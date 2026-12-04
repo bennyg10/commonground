@@ -76,6 +76,34 @@ img{max-width:100%}
   letter-spacing:-.05em;line-height:1}
 .hw-hero-price-note{font-size:10px;color:rgba(245,240,232,.35);margin-top:4px}
 
+/* ── PROJECT PROGRESS ── */
+.hw-progress{margin-bottom:20px;display:flex;flex-direction:column;gap:10px}
+.hw-prog-phase{border-radius:var(--r);overflow:hidden;border:1px solid var(--w08)}
+.hw-prog-done{border-color:var(--ok30);background:var(--ok15)}
+.hw-prog-next{background:var(--d3)}
+.hw-prog-phase-head{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--w08)}
+.hw-prog-done .hw-prog-phase-head{border-bottom-color:var(--ok30)}
+.hw-prog-phase-badge{font-size:10px;font-weight:700;padding:3px 9px;border-radius:20px;flex-shrink:0}
+.hw-prog-badge-done{background:var(--ok);color:#fff}
+.hw-prog-badge-next{background:var(--am15);color:var(--amb);border:1px solid var(--am30)}
+.hw-prog-phase-label{font-size:12px;font-weight:600;color:var(--ink)}
+.hw-prog-items{padding:10px 14px 14px}
+.hw-prog-section-label{font-size:9px;text-transform:uppercase;letter-spacing:.12em;color:var(--w50);font-weight:600;margin:12px 0 6px;padding-bottom:4px;border-bottom:1px solid var(--w06)}
+.hw-prog-section-label:first-child{margin-top:4px}
+.hw-prog-item{display:flex;align-items:flex-start;gap:10px;padding:8px 0;border-bottom:1px solid var(--w04)}
+.hw-prog-item:last-of-type{border-bottom:none}
+.hw-prog-item-icon{width:20px;height:20px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;flex-shrink:0;margin-top:1px}
+.hw-prog-icon-done{background:var(--ok);color:#fff}
+.hw-prog-icon-next{background:var(--w06);color:var(--w50);border:1px solid var(--w15)}
+.hw-prog-item-info{flex:1;min-width:0}
+.hw-prog-item-name{font-size:12px;font-weight:500;color:var(--ink);line-height:1.3}
+.hw-prog-item-note{font-size:10px;color:var(--w50);margin-top:1px;line-height:1.4}
+.hw-prog-item-cost{font-size:12px;font-weight:600;color:var(--ink);flex-shrink:0;white-space:nowrap}
+.hw-prog-cost-done{color:var(--w50);text-decoration:line-through}
+.hw-prog-subtotal{display:flex;justify-content:space-between;align-items:center;margin-top:12px;padding-top:10px;border-top:2px solid var(--w08)}
+.hw-prog-subtotal-label{font-size:11px;font-weight:600;color:var(--w70)}
+.hw-prog-subtotal-val{font-family:"Bungee",sans-serif;font-size:18px;color:var(--amb);letter-spacing:-.03em}
+
 /* ── TOC ── */
 .hw-toc{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:20px}
 .hw-toc-item{background:var(--d3);border:1px solid var(--w08);border-radius:var(--r);
@@ -276,6 +304,106 @@ img{max-width:100%}
       <div class="hw-hero-price-val" id="hw-grand-total">—</div>
       <div class="hw-hero-price-note">Includes 15% plant material buffer · Valid 30 days · Materials subject to market pricing</div>
     </div>
+  </div>
+
+  <!-- PROJECT PROGRESS -->
+  <div class="hw-progress">
+
+    <!-- COMPLETED -->
+    <div class="hw-prog-phase hw-prog-done">
+      <div class="hw-prog-phase-head">
+        <div class="hw-prog-phase-badge hw-prog-badge-done">✓ Completed</div>
+        <div class="hw-prog-phase-label">Phase 1 — Front Yard Site Prep</div>
+      </div>
+      <div class="hw-prog-items">
+        <div class="hw-prog-item">
+          <div class="hw-prog-item-icon hw-prog-icon-done">✓</div>
+          <div class="hw-prog-item-info">
+            <div class="hw-prog-item-name">Front Yard Excavation &amp; Soil Removal</div>
+            <div class="hw-prog-item-note">1 container hauled · site cleared and ready for soil</div>
+          </div>
+          <div class="hw-prog-item-cost hw-prog-cost-done">$1,200</div>
+        </div>
+        <div class="hw-prog-item">
+          <div class="hw-prog-item-icon hw-prog-icon-done">✓</div>
+          <div class="hw-prog-item-info">
+            <div class="hw-prog-item-name">Front Yard Excavation Labor</div>
+            <div class="hw-prog-item-note">Site crew · clearing &amp; prep</div>
+          </div>
+          <div class="hw-prog-item-cost hw-prog-cost-done">$800</div>
+        </div>
+        <div class="hw-prog-item">
+          <div class="hw-prog-item-icon hw-prog-icon-done">✓</div>
+          <div class="hw-prog-item-info">
+            <div class="hw-prog-item-name">Rose Transplant — Temporary Containers</div>
+            <div class="hw-prog-item-note">Existing roses protected and staged for reinstallation</div>
+          </div>
+          <div class="hw-prog-item-cost hw-prog-cost-done" style="color:var(--ok)">Saved</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- NEXT UP -->
+    <div class="hw-prog-phase hw-prog-next">
+      <div class="hw-prog-phase-head">
+        <div class="hw-prog-phase-badge hw-prog-badge-next">↓ Up Next</div>
+        <div class="hw-prog-phase-label">Phase 2 — Backyard &amp; Ground Works</div>
+      </div>
+      <div class="hw-prog-items">
+
+        <div class="hw-prog-section-label">Excavation</div>
+        <div class="hw-prog-item">
+          <div class="hw-prog-item-icon hw-prog-icon-next">○</div>
+          <div class="hw-prog-item-info">
+            <div class="hw-prog-item-name">Backyard Soil Removal &amp; Hauling</div>
+            <div class="hw-prog-item-note">1 load · $1,200/load</div>
+          </div>
+          <div class="hw-prog-item-cost">$1,200</div>
+        </div>
+
+        <div class="hw-prog-section-label">Drainage &amp; Irrigation</div>
+        <div class="hw-prog-item">
+          <div class="hw-prog-item-icon hw-prog-icon-next">○</div>
+          <div class="hw-prog-item-info">
+            <div class="hw-prog-item-name">Drain Head Inspection &amp; Install</div>
+            <div class="hw-prog-item-note">3 drain heads · verify placement and flow</div>
+          </div>
+          <div class="hw-prog-item-cost">$240</div>
+        </div>
+        <div class="hw-prog-item">
+          <div class="hw-prog-item-icon hw-prog-icon-next">○</div>
+          <div class="hw-prog-item-info">
+            <div class="hw-prog-item-name">Irrigation Valve Inspection &amp; Install</div>
+            <div class="hw-prog-item-note">3 valves · hose bibs, back flow preventer, drip &amp; pop-ups</div>
+          </div>
+          <div class="hw-prog-item-cost">$4,500</div>
+        </div>
+
+        <div class="hw-prog-section-label">Soil &amp; Lawn</div>
+        <div class="hw-prog-item">
+          <div class="hw-prog-item-icon hw-prog-icon-next">○</div>
+          <div class="hw-prog-item-info">
+            <div class="hw-prog-item-name">Fresh Organic Soil Blend</div>
+            <div class="hw-prog-item-note">Front &amp; backyard · ~10 yards @ $60/yd</div>
+          </div>
+          <div class="hw-prog-item-cost">$600</div>
+        </div>
+        <div class="hw-prog-item">
+          <div class="hw-prog-item-icon hw-prog-icon-next">○</div>
+          <div class="hw-prog-item-info">
+            <div class="hw-prog-item-name">Sod — Marathon II</div>
+            <div class="hw-prog-item-note">Backyard · 500 sqft @ $1.20/sqft</div>
+          </div>
+          <div class="hw-prog-item-cost">$750</div>
+        </div>
+
+        <div class="hw-prog-subtotal">
+          <div class="hw-prog-subtotal-label">Phase 2 Estimated Cost</div>
+          <div class="hw-prog-subtotal-val">$7,290</div>
+        </div>
+      </div>
+    </div>
+
   </div>
 
   <!-- TOC -->
