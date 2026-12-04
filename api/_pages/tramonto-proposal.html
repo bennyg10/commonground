@@ -104,6 +104,10 @@ img{max-width:100%}
 .hw-prog-subtotal{display:flex;justify-content:space-between;align-items:center;margin-top:12px;padding-top:10px;border-top:2px solid var(--w08)}
 .hw-prog-subtotal-label{font-size:11px;font-weight:600;color:var(--w70)}
 .hw-prog-subtotal-val{font-family:"Bungee",sans-serif;font-size:18px;color:var(--amb);letter-spacing:-.03em}
+.hw-prog-nowdue{margin-top:12px;border-radius:var(--r);background:var(--am15);border:1px solid var(--am30);overflow:hidden}
+.hw-prog-nowdue-head{font-size:9px;text-transform:uppercase;letter-spacing:.14em;font-weight:700;color:var(--amb);padding:8px 12px;border-bottom:1px solid var(--am30);background:var(--am15)}
+.hw-prog-nowdue-item{display:flex;justify-content:space-between;align-items:center;padding:7px 12px;font-size:12px;color:var(--ink);border-bottom:1px solid rgba(138,105,20,.08)}
+.hw-prog-nowdue-total{display:flex;justify-content:space-between;align-items:center;padding:9px 12px;font-size:13px;font-weight:700;color:var(--amb)}
 
 /* ── TOC ── */
 .hw-toc{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:20px}
@@ -362,15 +366,6 @@ img{max-width:100%}
           <div class="hw-prog-item-cost">$1,200</div>
         </div>
 
-        <div class="hw-prog-item">
-          <div class="hw-prog-item-icon hw-prog-icon-next">○</div>
-          <div class="hw-prog-item-info">
-            <div class="hw-prog-item-name">Site Labor</div>
-            <div class="hw-prog-item-note">Full crew · backyard excavation, grading &amp; site prep</div>
-          </div>
-          <div class="hw-prog-item-cost">$1,200</div>
-        </div>
-
         <div class="hw-prog-section-label">Drainage &amp; Irrigation</div>
         <div class="hw-prog-item">
           <div class="hw-prog-item-icon hw-prog-icon-next">○</div>
@@ -407,9 +402,35 @@ img{max-width:100%}
           <div class="hw-prog-item-cost">$750</div>
         </div>
 
+        <div class="hw-prog-section-label">Labor</div>
+        <div class="hw-prog-item">
+          <div class="hw-prog-item-icon hw-prog-icon-next">○</div>
+          <div class="hw-prog-item-info">
+            <div class="hw-prog-item-name">Site Labor</div>
+            <div class="hw-prog-item-note">Full crew · backyard excavation, grading &amp; site prep</div>
+          </div>
+          <div class="hw-prog-item-cost">$1,200</div>
+        </div>
+
         <div class="hw-prog-subtotal">
           <div class="hw-prog-subtotal-label">Phase 2 Estimated Cost</div>
           <div class="hw-prog-subtotal-val">$8,490</div>
+        </div>
+
+        <div class="hw-prog-nowdue">
+          <div class="hw-prog-nowdue-head">Now Due</div>
+          <div class="hw-prog-nowdue-item">
+            <span>Backyard Soil Removal &amp; Hauling</span><span>$1,200</span>
+          </div>
+          <div class="hw-prog-nowdue-item">
+            <span>Drain Head Inspection &amp; Install</span><span>$240</span>
+          </div>
+          <div class="hw-prog-nowdue-item">
+            <span>Site Labor (50%)</span><span>$600</span>
+          </div>
+          <div class="hw-prog-nowdue-total">
+            <span>Total Now Due</span><span>$2,040</span>
+          </div>
         </div>
       </div>
     </div>
