@@ -46,8 +46,8 @@ body{padding:0;max-width:100%;overflow-x:hidden}
 .topbar-right{display:flex;align-items:center;gap:14px}
 
 /* ── HERO ── */
-.hero{background:var(--sand);padding:44px max(28px,env(safe-area-inset-left,0px)) 36px;position:relative;overflow:hidden;text-align:center;border-bottom:1px solid var(--border)}
-.hero-eyebrow{font-size:9px;text-transform:uppercase;letter-spacing:.22em;color:var(--sage-lt);margin-bottom:24px;display:inline-flex;align-items:center;gap:10px}
+.hero{background:var(--sand);padding:44px max(28px,env(safe-area-inset-left,0px)) 36px;position:relative;overflow:hidden;text-align:center;border-bottom:1px solid var(--border);width:100%}
+.hero-eyebrow{font-size:9px;text-transform:uppercase;letter-spacing:.22em;color:var(--sage-lt);margin-bottom:24px;display:flex;align-items:center;gap:10px;max-width:100%;overflow:hidden}
 .hero-eyebrow::before,.hero-eyebrow::after{content:'';display:inline-block;width:20px;height:1px;background:var(--border2)}
 .hero-species-list{margin-bottom:24px;display:flex;flex-wrap:wrap;justify-content:center;gap:6px 22px}
 .hero-species-item{font-size:11px;font-style:italic;color:var(--sage-lt);letter-spacing:.01em;opacity:.6}
@@ -58,7 +58,7 @@ body{padding:0;max-width:100%;overflow-x:hidden}
 .hero-welcome p{font-size:13px;color:var(--sage);line-height:1.75;font-weight:400}
 .hero-welcome p em{color:var(--ink);font-style:normal;font-weight:500}
 .hero-divider{width:36px;height:1px;background:var(--border2);margin:22px auto 18px}
-.hero-meta{display:inline-flex;flex-wrap:wrap;justify-content:center;gap:0;border:1px solid var(--border2);border-radius:6px;overflow:hidden;background:var(--paper)}
+.hero-meta{display:flex;flex-wrap:wrap;justify-content:center;gap:0;border:1px solid var(--border2);border-radius:6px;overflow:hidden;background:var(--paper);max-width:100%}
 .hero-chip{font-size:10px;color:var(--sage);display:flex;align-items:center;gap:6px;padding:8px 16px;border-right:1px solid var(--border)}
 .hero-chip:last-child{border-right:none}
 .hero-chip strong{color:var(--ink);font-weight:600}
@@ -100,7 +100,7 @@ input[type=number],input[type=text],textarea,select{
 input:focus,textarea:focus,select:focus{border-color:#8c6a3a;background:#fff;box-shadow:0 0 0 3px rgba(140,106,58,.13)}
 textarea{resize:vertical;min-height:60px;font-size:12px;line-height:1.5}
 .avail-row{display:flex;gap:8px;align-items:center;grid-column:1/-1;flex-wrap:wrap;padding:4px 0 2px}
-.avail-label{font-size:11px;font-weight:500;color:var(--sage);flex:1;min-width:140px}
+.avail-label{font-size:11px;font-weight:500;color:var(--sage);flex:1;min-width:0}
 .avail-btns{display:flex;gap:6px}
 .avail-btn{padding:5px 13px;border-radius:20px;border:1.5px solid var(--border2);background:var(--sand);font-size:10px;font-weight:700;font-family:"DM Sans",sans-serif;cursor:pointer;transition:all .12s;color:var(--sage)}
 .avail-btn.on-yes{background:var(--ok15);border-color:var(--ok30);color:var(--ok)}
@@ -158,7 +158,7 @@ textarea{resize:vertical;min-height:60px;font-size:12px;line-height:1.5}
 .state-body{font-size:14px;color:var(--sage);line-height:1.8}
 
 /* ── TOAST ── */
-.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(80px);opacity:0;background:var(--ink);color:#fff;padding:11px 24px;border-radius:var(--r);font-size:12px;font-weight:600;box-shadow:0 8px 28px rgba(0,0,0,.22);transition:all .25s;z-index:1000;white-space:nowrap}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(80px);opacity:0;background:var(--ink);color:#fff;padding:11px 24px;border-radius:var(--r);font-size:12px;font-weight:600;box-shadow:0 8px 28px rgba(0,0,0,.22);transition:all .25s;z-index:1000;white-space:nowrap;max-width:calc(100vw - 32px)}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 
 @media(max-width:540px){
@@ -201,6 +201,14 @@ textarea{resize:vertical;min-height:60px;font-size:12px;line-height:1.5}
   /* lang gate */
   .lang-gate-btns{flex-direction:column;align-items:center}
   .lang-btn{max-width:200px;width:100%}
+
+  /* hard clamp everything to viewport */
+  .hero-welcome{max-width:100%}
+  .hero-eyebrow span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:calc(100vw - 100px)}
+  .summary-bar{flex-wrap:wrap}
+  .plant-card-head{min-height:70px}
+  .hardscape-card-head{flex-wrap:wrap;gap:6px}
+  .info-card{overflow:hidden}
 }
 </style>
 </head>
