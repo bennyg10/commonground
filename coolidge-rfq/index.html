@@ -11,7 +11,7 @@
 :root{
   --ink:#1a1a1a;--paper:#ffffff;
   --sand:#f2ede4;--sand2:#e8e2d8;--sand3:#ddd7cc;
-  --lime:#4a5a1e;--lime-fg:#ffffff;
+  --lime:#4a5a1e;--lime-fg:#ffffff;--lime-tint:#e8eddc;
   --sage:#6b6454;--sage-lt:#8c8070;
   --ok:#2E7D4F;--amb:#8A6914;--del:#C0392B;
   --ok15:rgba(46,125,79,.11);--ok30:rgba(46,125,79,.26);
@@ -77,7 +77,7 @@ body{padding:0;max-width:100%}
 
 /* ── PLANT CARD ── */
 .plant-card{background:var(--paper);border:1px solid var(--border);border-radius:var(--r);margin-bottom:12px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.04)}
-.plant-card-head{padding:14px 16px 12px;border-bottom:1px solid var(--border);background:var(--sand)}
+.plant-card-head{padding:14px 16px 12px;border-bottom:1px solid var(--border2);background:var(--lime-tint)}
 .plant-num{font-size:9px;text-transform:uppercase;letter-spacing:.12em;color:var(--sage-lt);margin-bottom:4px}
 .plant-name{font-size:15px;font-weight:600;color:var(--ink);line-height:1.2;margin-bottom:2px}
 .plant-botanical{font-size:11px;font-style:italic;color:var(--sage-lt)}
@@ -118,7 +118,7 @@ textarea{resize:vertical;min-height:60px;font-size:12px;line-height:1.5}
 .hardscape-add-row{padding:8px 16px 14px;border-top:1px solid var(--border);background:var(--paper)}
 .add-item-btn{background:none;border:1.5px dashed var(--border2);border-radius:var(--sm);padding:8px 16px;font-size:12px;font-family:"DM Sans",sans-serif;color:var(--sage-lt);cursor:pointer;width:100%;text-align:center;transition:all .12s}
 .add-item-btn:hover{border-color:var(--lime);color:var(--lime);background:rgba(74,90,30,.04)}
-.material-row{background:var(--sand);border:1px solid var(--border);border-radius:var(--sm);padding:12px;margin-bottom:8px;display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:8px;align-items:end}
+.material-row{background:var(--sand);border:1px solid var(--border);border-radius:var(--sm);padding:12px;margin-bottom:8px;display:grid;grid-template-columns:2fr 1fr 1fr auto;gap:8px;align-items:end;width:100%;box-sizing:border-box}
 .material-row .field-group{margin:0}
 .remove-row-btn{background:none;border:none;cursor:pointer;color:rgba(192,57,43,.4);font-size:16px;padding:4px;line-height:1;align-self:center;transition:color .12s}
 .remove-row-btn:hover{color:var(--del)}
