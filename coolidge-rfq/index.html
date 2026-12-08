@@ -97,7 +97,7 @@ input[type=number],input[type=text],textarea,select{
   padding:9px 12px;font-size:13px;font-family:"DM Sans",sans-serif;color:var(--ink);
   width:100%;outline:none;transition:border-color .15s,background .15s
 }
-input:focus,textarea:focus,select:focus{border-color:var(--lime);background:#fff;box-shadow:0 0 0 3px rgba(74,90,30,.08)}
+input:focus,textarea:focus,select:focus{border-color:#8c6a3a;background:#fff;box-shadow:0 0 0 3px rgba(140,106,58,.13)}
 textarea{resize:vertical;min-height:60px;font-size:12px;line-height:1.5}
 .avail-row{display:flex;gap:8px;align-items:center;grid-column:1/-1;flex-wrap:wrap;padding:4px 0 2px}
 .avail-label{font-size:11px;font-weight:500;color:var(--sage);flex:1;min-width:140px}
@@ -162,14 +162,43 @@ textarea{resize:vertical;min-height:60px;font-size:12px;line-height:1.5}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 
 @media(max-width:540px){
+  /* grids → single column */
   .plant-fields,.plant-pricing,.info-fields{grid-template-columns:1fr}
+
+  /* hero */
+  .hero{padding:28px 16px 24px}
   .hero-welcome h1{font-size:20px}
-  .summary-bar{gap:12px}
+  .hero-meta{width:100%;flex-direction:column;border-radius:var(--r)}
+  .hero-chip{padding:7px 14px;border-right:none;border-bottom:1px solid var(--border)}
+  .hero-chip:last-child{border-bottom:none}
+  .hero-species-list{gap:4px 14px}
+
+  /* topbar — keep it from overflowing */
+  .topbar{padding:11px 16px;gap:8px}
+  .topbar-name{font-size:10px;letter-spacing:.09em}
+
+  /* page body — tighter side gutters */
+  .page-body{padding:20px 14px 60px}
+
+  /* summary bar */
+  .summary-bar{gap:12px;padding:14px 16px}
   .summary-divider{display:none}
-  .hero-meta{width:100%}
-  .hero-chip{padding:7px 12px}
+  .summary-stat-num{font-size:18px}
+
+  /* hardscape material row: 2-col on mobile */
   .material-row{grid-template-columns:1fr 1fr;grid-template-rows:auto auto}
+  .material-row .field-group:first-child{grid-column:1/-1} /* description full width */
   .remove-row-btn{grid-column:2;justify-self:end}
+
+  /* plant card photo: smaller on mobile */
+  .plant-card-photo{width:80px}
+  .plant-name{font-size:14px}
+
+  /* avail buttons — wrap gracefully */
+  .avail-row{flex-direction:column;align-items:flex-start;gap:6px}
+  .avail-btns{flex-wrap:wrap}
+
+  /* lang gate */
   .lang-gate-btns{flex-direction:column;align-items:center}
   .lang-btn{max-width:200px;width:100%}
 }
