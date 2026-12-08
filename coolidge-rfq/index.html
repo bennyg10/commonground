@@ -3,18 +3,18 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Coolidge — Plant RFQ · CommonGround</title>
-<meta name="description" content="Nursery pricing request for the Coolidge residential landscape project — Trujillo Construction via CommonGround.">
+<title>Coolidge — Wholesale Bid Request · CommonGround</title>
+<meta name="description" content="Quick wholesale bid request for the Coolidge residential landscape project — Trujillo Construction via CommonGround.">
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 :root{
   --ink:#1a1a1a;--paper:#ffffff;--warm:#f7f5f0;--warm2:#eeebe3;
+  --hero-bg:#3d3830;--hero-fg:#f5f0e8;
   --lime:#5C6B2A;--sage:#7A7260;--ok:#2E7D4F;--amb:#8A6914;--del:#C0392B;
   --ok15:rgba(46,125,79,.12);--ok30:rgba(46,125,79,.28);
   --am15:rgba(138,105,20,.10);--am30:rgba(138,105,20,.22);
   --dl15:rgba(192,57,43,.10);--dl30:rgba(192,57,43,.20);
-  --l10:rgba(92,107,42,.10);--l20:rgba(92,107,42,.20);
   --border:#ddd8ce;--border2:#ccc7bc;
   --r:8px;--sm:5px
 }
@@ -22,35 +22,41 @@ html,body{min-height:100%;font-family:"DM Sans",system-ui,sans-serif;background:
 body{padding:0;max-width:100%}
 
 /* ── TOPBAR ── */
-.topbar{background:var(--ink);padding:12px max(20px,env(safe-area-inset-left,0px));display:flex;align-items:center;justify-content:space-between;gap:12px}
+.topbar{background:var(--hero-bg);padding:12px max(20px,env(safe-area-inset-left,0px));display:flex;align-items:center;justify-content:space-between;gap:12px}
 .topbar-brand{display:flex;align-items:center;gap:8px}
 .topbar-mark{width:24px;height:24px;background:var(--lime);border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;color:#fff;letter-spacing:.02em;flex-shrink:0}
-.topbar-name{font-size:11px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.9)}
-.topbar-rfq{font-size:10px;color:rgba(255,255,255,.4);margin-left:8px}
-.topbar-status{font-size:10px;color:rgba(255,255,255,.45);text-align:right;line-height:1.6}
+.topbar-name{font-size:11px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:rgba(245,240,232,.85)}
+.topbar-rfq{font-size:10px;color:rgba(245,240,232,.35);margin-left:8px}
+.topbar-status{font-size:10px;color:rgba(245,240,232,.38);text-align:right;line-height:1.6}
 
 /* ── HERO ── */
-.hero{background:var(--ink);padding:44px max(28px,env(safe-area-inset-left,0px)) 40px;border-bottom:1px solid rgba(255,255,255,.07);position:relative;overflow:hidden}
-.hero::before{content:'';position:absolute;top:-60px;right:-80px;width:320px;height:320px;background:radial-gradient(circle,rgba(92,107,42,.18) 0%,transparent 70%);pointer-events:none}
-.hero-eyebrow{font-size:9px;text-transform:uppercase;letter-spacing:.22em;color:rgba(255,255,255,.28);margin-bottom:16px;display:flex;align-items:center;gap:8px}
-.hero-eyebrow::before{content:'';display:inline-block;width:16px;height:1px;background:rgba(255,255,255,.2)}
-.hero-species-list{margin-bottom:22px}
-.hero-species-item{font-size:13px;font-style:italic;color:rgba(255,255,255,.32);line-height:1.9;letter-spacing:.01em}
-.hero-species-item:first-child{color:rgba(255,255,255,.55)}
-.hero h1{font-size:32px;font-weight:300;color:#fff;letter-spacing:-.03em;line-height:1.1;margin-bottom:6px}
-.hero h1 strong{font-weight:600;color:#fff}
-.hero-sub{font-size:13px;color:rgba(255,255,255,.38);margin-bottom:28px;letter-spacing:.01em}
-.hero-divider{width:32px;height:1px;background:rgba(255,255,255,.15);margin-bottom:20px}
-.hero-meta{display:flex;flex-wrap:wrap;gap:0;border:1px solid rgba(255,255,255,.08);border-radius:6px;overflow:hidden;width:fit-content}
-.hero-chip{font-size:10px;color:rgba(255,255,255,.38);display:flex;align-items:center;gap:6px;padding:8px 16px;border-right:1px solid rgba(255,255,255,.08)}
+.hero{background:var(--hero-bg);padding:48px max(28px,env(safe-area-inset-left,0px)) 52px;border-bottom:1px solid rgba(245,240,232,.07);position:relative;overflow:hidden;text-align:center}
+.hero::before{content:'';position:absolute;top:-80px;left:50%;transform:translateX(-50%);width:500px;height:380px;background:radial-gradient(ellipse,rgba(92,107,42,.14) 0%,transparent 68%);pointer-events:none}
+.hero-eyebrow{font-size:9px;text-transform:uppercase;letter-spacing:.22em;color:rgba(245,240,232,.3);margin-bottom:28px;display:inline-flex;align-items:center;gap:10px}
+.hero-eyebrow::before,.hero-eyebrow::after{content:'';display:inline-block;width:20px;height:1px;background:rgba(245,240,232,.18)}
+.hero-species-list{margin-bottom:28px;display:flex;flex-wrap:wrap;justify-content:center;gap:6px 20px}
+.hero-species-item{font-size:12px;font-style:italic;color:rgba(245,240,232,.28);letter-spacing:.01em}
+.hero-species-item:first-child{color:rgba(245,240,232,.52)}
+.hero-welcome{max-width:520px;margin:0 auto 20px;position:relative;z-index:1}
+.hero-welcome h1{font-size:28px;font-weight:300;color:var(--hero-fg);letter-spacing:-.02em;line-height:1.25;margin-bottom:16px}
+.hero-welcome h1 strong{font-weight:600}
+.hero-welcome p{font-size:14px;color:rgba(245,240,232,.52);line-height:1.75;font-weight:300}
+.hero-welcome p em{color:rgba(245,240,232,.72);font-style:normal}
+.hero-divider{width:40px;height:1px;background:rgba(245,240,232,.14);margin:28px auto 24px}
+.hero-meta{display:inline-flex;flex-wrap:wrap;justify-content:center;gap:0;border:1px solid rgba(245,240,232,.09);border-radius:6px;overflow:hidden}
+.hero-chip{font-size:10px;color:rgba(245,240,232,.35);display:flex;align-items:center;gap:6px;padding:8px 16px;border-right:1px solid rgba(245,240,232,.09)}
 .hero-chip:last-child{border-right:none}
-.hero-chip strong{color:rgba(255,255,255,.7);font-weight:500}
+.hero-chip strong{color:rgba(245,240,232,.65);font-weight:500}
 
 /* ── PAGE BODY ── */
 .page-body{padding:28px max(20px,env(safe-area-inset-left,0px)) 60px;max-width:780px;margin:0 auto}
 
 /* ── SECTION LABEL ── */
 .section-label{font-size:9px;text-transform:uppercase;letter-spacing:.14em;color:var(--sage);font-weight:700;margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid var(--border)}
+
+/* ── INTRO NUDGE ── */
+.intro-nudge{background:rgba(92,107,42,.07);border:1px solid rgba(92,107,42,.18);border-radius:var(--r);padding:14px 18px;margin-bottom:20px;font-size:13px;color:#4a5522;line-height:1.65}
+.intro-nudge strong{font-weight:600}
 
 /* ── PLANT CARD ── */
 .plant-card{background:var(--paper);border:1px solid var(--border);border-radius:var(--r);margin-bottom:12px;overflow:hidden}
@@ -82,16 +88,34 @@ textarea{resize:vertical;min-height:60px;font-size:12px;line-height:1.5}
 .subtotal-box{background:var(--warm);border:1px solid var(--border);border-radius:var(--sm);padding:9px 12px;font-size:13px;color:var(--ok);font-weight:600}
 .subtotal-label{font-size:9px;text-transform:uppercase;letter-spacing:.08em;color:var(--sage);margin-bottom:4px}
 
+/* ── HARDSCAPE SECTION ── */
+.hardscape-intro{font-size:13px;color:var(--sage);line-height:1.65;margin-bottom:14px}
+.hardscape-intro strong{color:var(--ink);font-weight:500}
+.hardscape-card{background:var(--paper);border:1px solid var(--border);border-radius:var(--r);margin-bottom:10px;overflow:hidden}
+.hardscape-card-head{padding:12px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;cursor:pointer;user-select:none}
+.hardscape-card-title{font-size:13px;font-weight:500;color:var(--ink)}
+.hardscape-card-sub{font-size:11px;color:var(--sage);margin-top:1px}
+.hardscape-toggle{font-size:10px;font-weight:700;color:var(--lime);text-transform:uppercase;letter-spacing:.08em;white-space:nowrap}
+.hardscape-body{padding:16px;display:none}
+.hardscape-body.open{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.hardscape-add-row{padding:8px 16px 14px;border-top:1px solid var(--border)}
+.add-item-btn{background:none;border:1.5px dashed var(--border2);border-radius:var(--sm);padding:8px 16px;font-size:12px;font-family:"DM Sans",sans-serif;color:var(--sage);cursor:pointer;width:100%;text-align:center;transition:all .12s}
+.add-item-btn:hover{border-color:var(--lime);color:var(--lime);background:rgba(92,107,42,.04)}
+.material-row{background:var(--warm);border:1px solid var(--border);border-radius:var(--sm);padding:12px;margin-bottom:8px;display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:8px;align-items:end}
+.material-row .field-group{margin:0}
+.remove-row-btn{background:none;border:none;cursor:pointer;color:rgba(192,57,43,.5);font-size:16px;padding:4px;line-height:1;align-self:center;transition:color .12s}
+.remove-row-btn:hover{color:var(--del)}
+
 /* ── NURSERY INFO ── */
 .info-card{background:var(--paper);border:1px solid var(--border);border-radius:var(--r);padding:16px;margin-bottom:20px}
 .info-fields{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 
 /* ── SUMMARY ── */
-.summary-bar{background:var(--ink);border-radius:var(--r);padding:16px 20px;margin-bottom:20px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.summary-bar{background:var(--hero-bg);border-radius:var(--r);padding:16px 20px;margin-bottom:20px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
 .summary-stat{display:flex;flex-direction:column;gap:1px}
-.summary-stat-num{font-size:20px;font-weight:600;color:#fff;font-variant-numeric:tabular-nums}
-.summary-stat-label{font-size:9px;text-transform:uppercase;letter-spacing:.10em;color:rgba(255,255,255,.4)}
-.summary-divider{width:1px;height:36px;background:rgba(255,255,255,.12);flex-shrink:0}
+.summary-stat-num{font-size:20px;font-weight:600;color:var(--hero-fg);font-variant-numeric:tabular-nums}
+.summary-stat-label{font-size:9px;text-transform:uppercase;letter-spacing:.10em;color:rgba(245,240,232,.38)}
+.summary-divider{width:1px;height:36px;background:rgba(245,240,232,.12);flex-shrink:0}
 
 /* ── SUBMIT ── */
 .submit-wrap{text-align:center;margin-top:28px}
@@ -101,23 +125,25 @@ textarea{resize:vertical;min-height:60px;font-size:12px;line-height:1.5}
 .submit-note{font-size:11px;color:var(--sage);margin-top:10px}
 
 /* ── STATES ── */
-.state-submitted{display:none;padding:60px 20px;text-align:center}
+.state-submitted{display:none;padding:60px 20px;text-align:center;max-width:520px;margin:0 auto}
 .state-submitted.on{display:block}
-.state-icon{font-size:48px;margin-bottom:16px}
+.state-icon{font-size:44px;margin-bottom:20px}
 .state-title{font-size:22px;font-weight:400;margin-bottom:10px;color:var(--ink)}
-.state-body{font-size:14px;color:var(--sage);line-height:1.7;max-width:400px;margin:0 auto}
+.state-body{font-size:14px;color:var(--sage);line-height:1.75}
 
 /* ── TOAST ── */
 .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(80px);opacity:0;background:var(--ink);color:#fff;padding:11px 24px;border-radius:var(--r);font-size:12px;font-weight:600;box-shadow:0 8px 28px rgba(0,0,0,.22);transition:all .25s;z-index:1000;white-space:nowrap}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 
 @media(max-width:540px){
-  .plant-fields,.plant-pricing,.info-fields{grid-template-columns:1fr}
-  .hero h1{font-size:24px}
+  .plant-fields,.plant-pricing,.info-fields,.hardscape-body.open{grid-template-columns:1fr}
+  .hero-welcome h1{font-size:22px}
   .summary-bar{gap:12px}
   .summary-divider{display:none}
   .hero-meta{width:100%}
   .hero-chip{padding:7px 12px}
+  .material-row{grid-template-columns:1fr 1fr;grid-template-rows:auto auto}
+  .remove-row-btn{grid-column:2;justify-self:end}
 }
 </style>
 </head>
@@ -135,34 +161,37 @@ textarea{resize:vertical;min-height:60px;font-size:12px;line-height:1.5}
 
 <!-- HERO -->
 <div class="hero">
-  <div class="hero-eyebrow">RFQ-COL-001 · Coolidge · Procurement Request</div>
+  <div class="hero-eyebrow">Coolidge Residence · Trujillo Construction · Dec 2026</div>
   <div class="hero-species-list">
     <div class="hero-species-item">Acacia podalyriifolia</div>
     <div class="hero-species-item">Olea europaea 'Wilsonii'</div>
     <div class="hero-species-item">Lavandula angustifolia 'Hidcote'</div>
     <div class="hero-species-item">Festuca glauca 'Elijah Blue'</div>
   </div>
-  <h1><strong>Quote these 4 species.</strong></h1>
-  <div class="hero-sub">Wholesale pricing · 105 plants · Trujillo Construction</div>
+  <div class="hero-welcome">
+    <h1>Can you help us build <strong>this project</strong>?</h1>
+    <p>We're putting together a wholesale bid for a residential landscape we're currently working on. You came <em>recommended</em>, and we're looking to build lasting relationships with the right nurseries.<br><br>Just put down what you have — <em>skip anything you don't carry</em> — and hit send. That's it. We'll take it from there.</p>
+  </div>
   <div class="hero-divider"></div>
   <div class="hero-meta">
-    <div class="hero-chip"><strong>4 species</strong></div>
-    <div class="hero-chip"><strong>5 line items</strong></div>
-    <div class="hero-chip"><strong>Dec 2026</strong></div>
+    <div class="hero-chip"><strong>4 plant species</strong></div>
+    <div class="hero-chip"><strong>105 plants total</strong></div>
+    <div class="hero-chip"><strong>Partial bids welcome</strong></div>
   </div>
 </div>
 
 <!-- SUBMITTED CONFIRMATION -->
 <div class="state-submitted" id="state-submitted">
-  <div class="state-icon">✅</div>
-  <div class="state-title">Quote submitted — thank you!</div>
-  <div class="state-body">Your pricing has been sent to Ben at Trujillo Construction. He'll review and reach out shortly with approval or any questions.</div>
+  <div class="state-icon">🌿</div>
+  <div class="state-title">Bid received — thank you!</div>
+  <div class="state-body">Your quote is on its way to Ben at Trujillo Construction. He'll be in touch shortly — we genuinely appreciate you taking the time, and we're excited about working together.</div>
 </div>
 
 <!-- MAIN FORM -->
 <div class="page-body" id="form-view">
 
-  <div class="section-label" style="margin-top:4px">Your Nursery</div>
+  <!-- WHO ARE YOU -->
+  <div class="section-label" style="margin-top:4px">First, tell us who you are</div>
   <div class="info-card">
     <div class="info-fields">
       <div class="field-group">
@@ -170,8 +199,8 @@ textarea{resize:vertical;min-height:60px;font-size:12px;line-height:1.5}
         <input type="text" id="nursery-name" placeholder="e.g. Valley Nursery Co.">
       </div>
       <div class="field-group">
-        <label>Contact Name *</label>
-        <input type="text" id="contact-name" placeholder="Your name">
+        <label>Your Name *</label>
+        <input type="text" id="contact-name" placeholder="Who should we ask for?">
       </div>
       <div class="field-group">
         <label>Email</label>
@@ -184,7 +213,9 @@ textarea{resize:vertical;min-height:60px;font-size:12px;line-height:1.5}
     </div>
   </div>
 
-  <div class="section-label">Plant Availability &amp; Pricing</div>
+  <!-- PLANTS -->
+  <div class="section-label">Plant availability &amp; pricing</div>
+  <div class="intro-nudge">Fill in what you carry — <strong>leave blank anything you don't</strong>. Partial bids are completely fine and still super helpful.</div>
 
   <!-- PLANT 1 — Blue Leaf Acacia -->
   <div class="plant-card" data-idx="0">
@@ -192,42 +223,42 @@ textarea{resize:vertical;min-height:60px;font-size:12px;line-height:1.5}
       <div class="plant-num">Species 01</div>
       <div class="plant-name">Blue Leaf Acacia</div>
       <div class="plant-botanical">Acacia podalyriifolia</div>
-      <div class="plant-requested"><span class="qty">2</span> plants requested · Mixed sizes (1× 24" box, 1× 36" box)</div>
+      <div class="plant-requested"><span class="qty">2</span> plants needed · 1× 24" box, 1× 36" box</div>
     </div>
     <div class="plant-fields">
       <div class="avail-row">
         <span class="avail-label">Do you carry this?</span>
         <div class="avail-btns">
-          <button class="avail-btn" onclick="setAvail(0,'yes',this)">Yes, fully</button>
-          <button class="avail-btn" onclick="setAvail(0,'part',this)">Partial</button>
-          <button class="avail-btn" onclick="setAvail(0,'no',this)">Not available</button>
+          <button class="avail-btn" onclick="setAvail(0,'yes',this)">Yes</button>
+          <button class="avail-btn" onclick="setAvail(0,'part',this)">Some sizes</button>
+          <button class="avail-btn" onclick="setAvail(0,'no',this)">Not currently</button>
         </div>
       </div>
       <div class="field-group">
-        <label>24" Box — Qty available</label>
+        <label>24" Box — Wholesale unit price</label>
+        <input type="number" class="unit-price" data-line="0a" placeholder="$0.00" min="0" step="0.01" oninput="calcSub(0)">
+      </div>
+      <div class="field-group">
+        <label>24" Box — Qty you have</label>
         <input type="number" class="qty-avail" data-line="0a" placeholder="0" min="0">
       </div>
       <div class="field-group">
-        <label>24" Box — Unit price (wholesale $)</label>
-        <input type="number" class="unit-price" data-line="0a" placeholder="0.00" min="0" step="0.01" oninput="calcSub(0)">
+        <label>36" Box — Wholesale unit price</label>
+        <input type="number" class="unit-price" data-line="0b" placeholder="$0.00" min="0" step="0.01" oninput="calcSub(0)">
       </div>
       <div class="field-group">
-        <label>36" Box — Qty available</label>
+        <label>36" Box — Qty you have</label>
         <input type="number" class="qty-avail" data-line="0b" placeholder="0" min="0">
       </div>
-      <div class="field-group">
-        <label>36" Box — Unit price (wholesale $)</label>
-        <input type="number" class="unit-price" data-line="0b" placeholder="0.00" min="0" step="0.01" oninput="calcSub(0)">
-      </div>
       <div class="field-group full">
-        <label>Bulk discount notes (optional)</label>
-        <input type="text" class="bulk-note" data-idx="0" placeholder="e.g. 10% off 5+ units, free delivery over $500">
+        <label>Volume discount or notes (optional)</label>
+        <input type="text" class="bulk-note" data-idx="0" placeholder="e.g. 10% off 5+, can source more with 2-week lead time…">
       </div>
     </div>
     <div class="plant-pricing">
       <div></div><div></div>
       <div>
-        <div class="subtotal-label">Subtotal</div>
+        <div class="subtotal-label">Estimated subtotal</div>
         <div class="subtotal-box" id="sub-0">$0.00</div>
       </div>
     </div>
@@ -239,34 +270,34 @@ textarea{resize:vertical;min-height:60px;font-size:12px;line-height:1.5}
       <div class="plant-num">Species 02</div>
       <div class="plant-name">Wilson Fruitless Olive</div>
       <div class="plant-botanical">Olea europaea 'Wilsonii'</div>
-      <div class="plant-requested"><span class="qty">3</span> plants requested · 24" box</div>
+      <div class="plant-requested"><span class="qty">3</span> plants needed · 24" box</div>
     </div>
     <div class="plant-fields">
       <div class="avail-row">
         <span class="avail-label">Do you carry this?</span>
         <div class="avail-btns">
-          <button class="avail-btn" onclick="setAvail(1,'yes',this)">Yes, fully</button>
-          <button class="avail-btn" onclick="setAvail(1,'part',this)">Partial</button>
-          <button class="avail-btn" onclick="setAvail(1,'no',this)">Not available</button>
+          <button class="avail-btn" onclick="setAvail(1,'yes',this)">Yes</button>
+          <button class="avail-btn" onclick="setAvail(1,'part',this)">Some sizes</button>
+          <button class="avail-btn" onclick="setAvail(1,'no',this)">Not currently</button>
         </div>
       </div>
       <div class="field-group">
-        <label>24" Box — Qty available</label>
-        <input type="number" class="qty-avail" data-line="1a" placeholder="0" min="0">
+        <label>24" Box — Wholesale unit price</label>
+        <input type="number" class="unit-price" data-line="1a" placeholder="$0.00" min="0" step="0.01" oninput="calcSub(1)">
       </div>
       <div class="field-group">
-        <label>24" Box — Unit price (wholesale $)</label>
-        <input type="number" class="unit-price" data-line="1a" placeholder="0.00" min="0" step="0.01" oninput="calcSub(1)">
+        <label>24" Box — Qty you have</label>
+        <input type="number" class="qty-avail" data-line="1a" placeholder="0" min="0">
       </div>
       <div class="field-group full">
-        <label>Bulk discount notes (optional)</label>
-        <input type="text" class="bulk-note" data-idx="1" placeholder="e.g. 10% off orders of 10+">
+        <label>Volume discount or notes (optional)</label>
+        <input type="text" class="bulk-note" data-idx="1" placeholder="e.g. Can bundle with other olives for better pricing…">
       </div>
     </div>
     <div class="plant-pricing">
       <div></div><div></div>
       <div>
-        <div class="subtotal-label">Subtotal</div>
+        <div class="subtotal-label">Estimated subtotal</div>
         <div class="subtotal-box" id="sub-1">$0.00</div>
       </div>
     </div>
@@ -278,34 +309,34 @@ textarea{resize:vertical;min-height:60px;font-size:12px;line-height:1.5}
       <div class="plant-num">Species 03</div>
       <div class="plant-name">English Lavender</div>
       <div class="plant-botanical">Lavandula angustifolia 'Hidcote'</div>
-      <div class="plant-requested"><span class="qty">40</span> plants requested · 5 gal</div>
+      <div class="plant-requested"><span class="qty">40</span> plants needed · 5 gal</div>
     </div>
     <div class="plant-fields">
       <div class="avail-row">
         <span class="avail-label">Do you carry this?</span>
         <div class="avail-btns">
-          <button class="avail-btn" onclick="setAvail(2,'yes',this)">Yes, fully</button>
-          <button class="avail-btn" onclick="setAvail(2,'part',this)">Partial</button>
-          <button class="avail-btn" onclick="setAvail(2,'no',this)">Not available</button>
+          <button class="avail-btn" onclick="setAvail(2,'yes',this)">Yes</button>
+          <button class="avail-btn" onclick="setAvail(2,'part',this)">Some sizes</button>
+          <button class="avail-btn" onclick="setAvail(2,'no',this)">Not currently</button>
         </div>
       </div>
       <div class="field-group">
-        <label>5 Gal — Qty available</label>
-        <input type="number" class="qty-avail" data-line="2a" placeholder="0" min="0">
+        <label>5 Gal — Wholesale unit price</label>
+        <input type="number" class="unit-price" data-line="2a" placeholder="$0.00" min="0" step="0.01" oninput="calcSub(2)">
       </div>
       <div class="field-group">
-        <label>5 Gal — Unit price (wholesale $)</label>
-        <input type="number" class="unit-price" data-line="2a" placeholder="0.00" min="0" step="0.01" oninput="calcSub(2)">
+        <label>5 Gal — Qty you have</label>
+        <input type="number" class="qty-avail" data-line="2a" placeholder="0" min="0">
       </div>
       <div class="field-group full">
-        <label>Bulk discount notes (optional)</label>
-        <input type="text" class="bulk-note" data-idx="2" placeholder="e.g. 15% off 30+ units">
+        <label>Volume discount or notes (optional)</label>
+        <input type="text" class="bulk-note" data-idx="2" placeholder="e.g. 15% off 30+ units, available immediately…">
       </div>
     </div>
     <div class="plant-pricing">
       <div></div><div></div>
       <div>
-        <div class="subtotal-label">Subtotal (@ requested qty)</div>
+        <div class="subtotal-label">Estimated subtotal</div>
         <div class="subtotal-box" id="sub-2">$0.00</div>
       </div>
     </div>
@@ -317,45 +348,100 @@ textarea{resize:vertical;min-height:60px;font-size:12px;line-height:1.5}
       <div class="plant-num">Species 04</div>
       <div class="plant-name">Elijah Blue Fescue</div>
       <div class="plant-botanical">Festuca glauca 'Elijah Blue'</div>
-      <div class="plant-requested"><span class="qty">60</span> plants requested · 1 gal</div>
+      <div class="plant-requested"><span class="qty">60</span> plants needed · 1 gal</div>
     </div>
     <div class="plant-fields">
       <div class="avail-row">
         <span class="avail-label">Do you carry this?</span>
         <div class="avail-btns">
-          <button class="avail-btn" onclick="setAvail(3,'yes',this)">Yes, fully</button>
-          <button class="avail-btn" onclick="setAvail(3,'part',this)">Partial</button>
-          <button class="avail-btn" onclick="setAvail(3,'no',this)">Not available</button>
+          <button class="avail-btn" onclick="setAvail(3,'yes',this)">Yes</button>
+          <button class="avail-btn" onclick="setAvail(3,'part',this)">Some sizes</button>
+          <button class="avail-btn" onclick="setAvail(3,'no',this)">Not currently</button>
         </div>
       </div>
       <div class="field-group">
-        <label>1 Gal — Qty available</label>
-        <input type="number" class="qty-avail" data-line="3a" placeholder="0" min="0">
+        <label>1 Gal — Wholesale unit price</label>
+        <input type="number" class="unit-price" data-line="3a" placeholder="$0.00" min="0" step="0.01" oninput="calcSub(3)">
       </div>
       <div class="field-group">
-        <label>1 Gal — Unit price (wholesale $)</label>
-        <input type="number" class="unit-price" data-line="3a" placeholder="0.00" min="0" step="0.01" oninput="calcSub(3)">
+        <label>1 Gal — Qty you have</label>
+        <input type="number" class="qty-avail" data-line="3a" placeholder="0" min="0">
       </div>
       <div class="field-group full">
-        <label>Bulk discount notes (optional)</label>
-        <input type="text" class="bulk-note" data-idx="3" placeholder="e.g. 10% off 50+ units">
+        <label>Volume discount or notes (optional)</label>
+        <input type="text" class="bulk-note" data-idx="3" placeholder="e.g. Flat rate on 50+ units…">
       </div>
     </div>
     <div class="plant-pricing">
       <div></div><div></div>
       <div>
-        <div class="subtotal-label">Subtotal (@ requested qty)</div>
+        <div class="subtotal-label">Estimated subtotal</div>
         <div class="subtotal-box" id="sub-3">$0.00</div>
       </div>
     </div>
   </div>
 
+  <!-- HARDSCAPE MATERIALS -->
+  <div class="section-label" style="margin-top:28px">Hardscape &amp; bulk materials <span style="font-size:9px;font-weight:400;color:var(--sage);text-transform:none;letter-spacing:0"> — optional</span></div>
+  <p class="hardscape-intro">If you carry any of the following, we'd love to know. <strong>Completely optional</strong> — only add what's relevant and available. This helps us source everything from fewer partners.</p>
+
+  <!-- BOULDERS -->
+  <div class="hardscape-card">
+    <div class="hardscape-card-head" onclick="toggleHardscape('boulders')">
+      <div>
+        <div class="hardscape-card-title">Boulders &amp; accent rock</div>
+        <div class="hardscape-card-sub">Fieldstone, granite, basalt, river rock, decorative boulders</div>
+      </div>
+      <span class="hardscape-toggle" id="toggle-boulders">+ Add</span>
+    </div>
+    <div class="hardscape-body" id="body-boulders">
+      <div id="rows-boulders"></div>
+    </div>
+    <div class="hardscape-add-row" id="addrow-boulders" style="display:none">
+      <button class="add-item-btn" onclick="addMaterialRow('boulders')">+ Add another boulder / rock type</button>
+    </div>
+  </div>
+
+  <!-- GRAVEL / DECOMPOSED GRANITE -->
+  <div class="hardscape-card">
+    <div class="hardscape-card-head" onclick="toggleHardscape('gravel')">
+      <div>
+        <div class="hardscape-card-title">Gravel, DG &amp; crushed rock</div>
+        <div class="hardscape-card-sub">Decomposed granite, pea gravel, crushed stone, pathway base</div>
+      </div>
+      <span class="hardscape-toggle" id="toggle-gravel">+ Add</span>
+    </div>
+    <div class="hardscape-body" id="body-gravel">
+      <div id="rows-gravel"></div>
+    </div>
+    <div class="hardscape-add-row" id="addrow-gravel" style="display:none">
+      <button class="add-item-btn" onclick="addMaterialRow('gravel')">+ Add another gravel / DG type</button>
+    </div>
+  </div>
+
+  <!-- SOIL / AMENDMENTS -->
+  <div class="hardscape-card">
+    <div class="hardscape-card-head" onclick="toggleHardscape('soil')">
+      <div>
+        <div class="hardscape-card-title">Soil, amendments &amp; mulch</div>
+        <div class="hardscape-card-sub">Top soil, compost, bark mulch, gorilla hair, planting mix</div>
+      </div>
+      <span class="hardscape-toggle" id="toggle-soil">+ Add</span>
+    </div>
+    <div class="hardscape-body" id="body-soil">
+      <div id="rows-soil"></div>
+    </div>
+    <div class="hardscape-add-row" id="addrow-soil" style="display:none">
+      <button class="add-item-btn" onclick="addMaterialRow('soil')">+ Add another soil / amendment</button>
+    </div>
+  </div>
+
   <!-- NOTES -->
-  <div class="section-label" style="margin-top:20px">Additional Notes</div>
+  <div class="section-label" style="margin-top:28px">Anything else?</div>
   <div class="info-card">
     <div class="field-group">
-      <label>Delivery info, lead times, or anything else we should know</label>
-      <textarea id="nursery-notes" placeholder="e.g. We can deliver to site, 3 day lead time on lavender, minimum order $200…" style="min-height:80px"></textarea>
+      <label>Delivery, lead times, minimums, or anything else we should know</label>
+      <textarea id="nursery-notes" placeholder="e.g. We deliver within 30 miles, 3-day lead time on lavender, $300 minimum order…" style="min-height:80px"></textarea>
     </div>
   </div>
 
@@ -363,12 +449,12 @@ textarea{resize:vertical;min-height:60px;font-size:12px;line-height:1.5}
   <div class="summary-bar">
     <div class="summary-stat">
       <span class="summary-stat-num" id="sum-total">$0</span>
-      <span class="summary-stat-label">Quoted total</span>
+      <span class="summary-stat-label">Plant total (est.)</span>
     </div>
     <div class="summary-divider"></div>
     <div class="summary-stat">
       <span class="summary-stat-num" id="sum-pct">0%</span>
-      <span class="summary-stat-label">Fulfillment</span>
+      <span class="summary-stat-label">Species covered</span>
     </div>
     <div class="summary-divider"></div>
     <div class="summary-stat">
@@ -379,8 +465,8 @@ textarea{resize:vertical;min-height:60px;font-size:12px;line-height:1.5}
 
   <!-- SUBMIT -->
   <div class="submit-wrap">
-    <button class="submit-btn" id="submit-btn" onclick="submitQuote()">Submit Quote to Trujillo Construction →</button>
-    <div class="submit-note">Your quote will be sent directly to Ben (GC). He'll review and approve or follow up.</div>
+    <button class="submit-btn" id="submit-btn" onclick="submitQuote()">Send my bid to Trujillo Construction →</button>
+    <div class="submit-note">Goes straight to Ben. He'll review and reach out — usually same day.</div>
   </div>
 
 </div><!-- /form-view -->
@@ -389,8 +475,9 @@ textarea{resize:vertical;min-height:60px;font-size:12px;line-height:1.5}
 
 <script>
 var avails = {0:null,1:null,2:null,3:null};
+var hardscapeRows = {boulders:[],gravel:[],soil:[]};
+var rowCounts = {boulders:0,gravel:0,soil:0};
 
-// Check if already submitted this session
 if (sessionStorage.getItem('rfq-col-001-submitted')) {
   document.getElementById('form-view').style.display = 'none';
   document.getElementById('state-submitted').classList.add('on');
@@ -431,13 +518,84 @@ function recalcSummary() {
 
 function fmt(n){ return '$'+Number(n||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}) }
 
+/* ── HARDSCAPE ── */
+function toggleHardscape(type) {
+  var body = document.getElementById('body-'+type);
+  var addrow = document.getElementById('addrow-'+type);
+  var toggle = document.getElementById('toggle-'+type);
+  var isOpen = body.classList.contains('open');
+  if (isOpen) {
+    body.classList.remove('open');
+    addrow.style.display = 'none';
+    toggle.textContent = '+ Add';
+  } else {
+    body.classList.add('open');
+    addrow.style.display = '';
+    toggle.textContent = '− Collapse';
+    if (document.getElementById('rows-'+type).children.length === 0) {
+      addMaterialRow(type);
+    }
+  }
+}
+
+var HARDSCAPE_LABELS = {
+  boulders: ['Type / description', 'Size (e.g. 18"–24")', 'Est. weight (lbs)', 'Price per unit ($)'],
+  gravel:   ['Type / description', 'Unit (e.g. per ton, per yard)', 'Qty available', 'Price per unit ($)'],
+  soil:     ['Type / description', 'Unit (e.g. per yard, per bag)', 'Qty available', 'Price per unit ($)']
+};
+var HARDSCAPE_PH = {
+  boulders: ['e.g. Granite fieldstone', 'e.g. 18–24"', 'e.g. 150', ''],
+  gravel:   ['e.g. 3/4" crushed granite', 'per ton', 'e.g. 20', ''],
+  soil:     ['e.g. Premium planting mix', 'per cubic yard', 'e.g. 10', '']
+};
+
+function addMaterialRow(type) {
+  var id = type + '_' + (++rowCounts[type]);
+  var labels = HARDSCAPE_LABELS[type];
+  var phs = HARDSCAPE_PH[type];
+  var row = document.createElement('div');
+  row.className = 'material-row';
+  row.id = 'mrow-'+id;
+  row.innerHTML =
+    '<div class="field-group"><label>'+labels[0]+'</label><input type="text" class="mat-desc" data-id="'+id+'" placeholder="'+phs[0]+'"></div>'+
+    '<div class="field-group"><label>'+labels[1]+'</label><input type="text" class="mat-size" data-id="'+id+'" placeholder="'+phs[1]+'"></div>'+
+    '<div class="field-group"><label>'+labels[2]+'</label><input type="text" class="mat-qty" data-id="'+id+'" placeholder="'+phs[2]+'"></div>'+
+    '<div class="field-group"><label>'+labels[3]+'</label><input type="number" class="mat-price" data-id="'+id+'" placeholder="0.00" min="0" step="0.01"></div>'+
+    '<button class="remove-row-btn" onclick="removeMaterialRow(\''+id+'\',\''+type+'\')" title="Remove">×</button>';
+  document.getElementById('rows-'+type).appendChild(row);
+  hardscapeRows[type].push(id);
+}
+
+function removeMaterialRow(id, type) {
+  var el = document.getElementById('mrow-'+id);
+  if(el) el.remove();
+  hardscapeRows[type] = hardscapeRows[type].filter(function(r){return r!==id});
+}
+
+function collectHardscape() {
+  var out = {};
+  ['boulders','gravel','soil'].forEach(function(type) {
+    var items = [];
+    hardscapeRows[type].forEach(function(id) {
+      var desc = (document.querySelector('.mat-desc[data-id="'+id+'"]')||{}).value||'';
+      var size = (document.querySelector('.mat-size[data-id="'+id+'"]')||{}).value||'';
+      var qty  = (document.querySelector('.mat-qty[data-id="'+id+'"]')||{}).value||'';
+      var price= (document.querySelector('.mat-price[data-id="'+id+'"]')||{}).value||'';
+      if(desc||price) items.push({description:desc.trim(),sizeOrUnit:size.trim(),qty:qty.trim(),pricePerUnit:parseFloat(price)||0});
+    });
+    if(items.length) out[type] = items;
+  });
+  return out;
+}
+
+/* ── SUBMIT ── */
 async function submitQuote() {
   var nurseryName = document.getElementById('nursery-name').value.trim();
   var contactName = document.getElementById('contact-name').value.trim();
-  if (!nurseryName || !contactName) { showToast('Please enter your nursery name and contact name'); return; }
+  if (!nurseryName || !contactName) { showToast('Please enter your nursery name and your name'); return; }
 
   var btn = document.getElementById('submit-btn');
-  btn.disabled = true; btn.textContent = 'Submitting…';
+  btn.disabled = true; btn.textContent = 'Sending…';
 
   var speciesInfo = [
     {name:'Blue Leaf Acacia', botanical:'Acacia podalyriifolia', lines:[{size:'24" box',qtyReq:1,lineKey:'0a'},{size:'36" box',qtyReq:1,lineKey:'0b'}]},
@@ -454,7 +612,7 @@ async function submitQuote() {
       var qtyAvail = parseInt((qtyEl&&qtyEl.value)||0);
       var unitPrice = parseFloat((priceEl&&priceEl.value)||0);
       grand += unitPrice * (l.qtyReq||0);
-      return {size:l.size, qtyRequested:l.qtyReq, qtyAvail:qtyAvail, unitPrice:unitPrice, subtotal:qtyAvail*unitPrice};
+      return {size:l.size, qtyRequested:l.qtyReq, qtyAvail:qtyAvail, unitPrice:unitPrice, subtotal:unitPrice*l.qtyReq};
     });
     var bulkEl = document.querySelector('.bulk-note[data-idx="'+idx+'"]');
     return {name:sp.name, botanical:sp.botanical, availability:avails[idx]||'unknown',
@@ -468,6 +626,7 @@ async function submitQuote() {
     contactPhone: document.getElementById('contact-phone').value.trim(),
     nurseryNotes: document.getElementById('nursery-notes').value.trim(),
     plants: plants,
+    hardscape: collectHardscape(),
     totalQuoted: grand,
     submittedAt: new Date().toISOString(),
     rfq: 'RFQ-COL-001',
@@ -475,7 +634,6 @@ async function submitQuote() {
     gc: 'Trujillo Construction'
   };
 
-  // Send to our API endpoint
   try {
     var res = await fetch('/api/rfq-submit', {
       method: 'POST',
@@ -484,7 +642,6 @@ async function submitQuote() {
     });
     if (!res.ok) throw new Error('API error');
   } catch(e) {
-    // If API not wired yet, still show confirmation (data captured client-side)
     console.log('RFQ payload:', JSON.stringify(payload, null, 2));
   }
 
