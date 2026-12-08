@@ -23,7 +23,8 @@ export default async function handler(req, res) {
   const contactName  = clean(body?.contactName  || '', 200);
   const contactEmail = clean(body?.contactEmail || '', 200);
   const contactPhone = clean(body?.contactPhone || '', 100);
-  const nurseryNotes = clean(body?.nurseryNotes || '', 1000);
+  const nurseryNotes  = clean(body?.nurseryNotes  || '', 1000);
+  const nurseryPhotos = clean(body?.nurseryPhotos || '', 2000);
   const rfq          = clean(body?.rfq          || 'RFQ-COL-001', 50);
   const project      = clean(body?.project      || 'Coolidge',    100);
   const plants       = Array.isArray(body?.plants) ? body.plants : [];
@@ -109,6 +110,7 @@ export default async function handler(req, res) {
     </div>
 
     ${nurseryNotes ? `<div style="margin-top:16px"><div style="font-size:10px;text-transform:uppercase;letter-spacing:.1em;color:#737F73;margin-bottom:6px">Their notes</div><p style="margin:0;font-size:13px;color:#E8EAE6;line-height:1.65;background:#1e1d24;border:1px solid #2a2930;border-radius:8px;padding:12px 14px">${escHtml(nurseryNotes)}</p></div>` : ''}
+    ${nurseryPhotos ? `<div style="margin-top:12px"><div style="font-size:10px;text-transform:uppercase;letter-spacing:.1em;color:#737F73;margin-bottom:6px">Photos / product links</div><p style="margin:0;font-size:13px;color:#D5DC99;line-height:1.65;background:#1e1d24;border:1px solid #2a2930;border-radius:8px;padding:12px 14px;word-break:break-all">${escHtml(nurseryPhotos)}</p></div>` : ''}
   `;
 
   let emailResult = { skipped: true };

@@ -114,7 +114,7 @@ textarea{resize:vertical;min-height:60px;font-size:12px;line-height:1.5}
 .hardscape-card-sub{font-size:11px;color:var(--sage-lt);margin-top:2px}
 .hardscape-toggle{font-size:10px;font-weight:700;color:var(--lime);text-transform:uppercase;letter-spacing:.08em;white-space:nowrap}
 .hardscape-body{padding:16px;display:none;background:var(--paper)}
-.hardscape-body.open{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.hardscape-body.open{display:block}
 .hardscape-add-row{padding:8px 16px 14px;border-top:1px solid var(--border);background:var(--paper)}
 .add-item-btn{background:none;border:1.5px dashed var(--border2);border-radius:var(--sm);padding:8px 16px;font-size:12px;font-family:"DM Sans",sans-serif;color:var(--sage-lt);cursor:pointer;width:100%;text-align:center;transition:all .12s}
 .add-item-btn:hover{border-color:var(--lime);color:var(--lime);background:rgba(74,90,30,.04)}
@@ -157,7 +157,7 @@ textarea{resize:vertical;min-height:60px;font-size:12px;line-height:1.5}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 
 @media(max-width:540px){
-  .plant-fields,.plant-pricing,.info-fields,.hardscape-body.open{grid-template-columns:1fr}
+  .plant-fields,.plant-pricing,.info-fields{grid-template-columns:1fr}
   .hero-welcome h1{font-size:20px}
   .summary-bar{gap:12px}
   .summary-divider{display:none}
@@ -469,6 +469,10 @@ textarea{resize:vertical;min-height:60px;font-size:12px;line-height:1.5}
         <label data-t="label-notes">Delivery, lead times, minimums, or anything else we should know</label>
         <textarea id="nursery-notes" data-t-ph="ph-notes" placeholder="e.g. We deliver within 30 miles, 3-day lead time on lavender, $300 minimum order…" style="min-height:80px"></textarea>
       </div>
+      <div class="field-group" style="margin-top:14px">
+        <label data-t="label-photos">Photos or product links <span style="font-weight:400;color:var(--sage-lt)" data-t="label-photos-opt">(optional)</span></label>
+        <textarea id="nursery-photos" data-t-ph="ph-photos" placeholder="e.g. nursery.com/acacia-24in — or paste links to photos, your availability PDF, or catalog pages" style="min-height:60px"></textarea>
+      </div>
     </div>
 
     <!-- SUMMARY -->
@@ -559,6 +563,9 @@ var T = {
     'section-notes':'Anything else?',
     'label-notes':'Delivery, lead times, minimums, or anything else we should know',
     'ph-notes':'e.g. We deliver within 30 miles, 3-day lead time on lavender, $300 minimum order…',
+    'label-photos':'Photos or product links',
+    'label-photos-opt':'(optional)',
+    'ph-photos':'e.g. nursery.com/acacia-24in — or paste links to photos, your availability PDF, or catalog pages',
     'sum-label-total':'Plant total (est.)',
     'sum-label-pct':'Species covered',
     'sum-label-lines':'Species quoted',
@@ -630,6 +637,9 @@ var T = {
     'section-notes':'¿Algo más?',
     'label-notes':'Entrega, plazos de entrega, mínimos, o cualquier cosa que debamos saber',
     'ph-notes':'p.ej. Entregamos en un radio de 30 millas, 3 días de plazo para lavanda, pedido mínimo $300…',
+    'label-photos':'Fotos o enlaces de productos',
+    'label-photos-opt':'(opcional)',
+    'ph-photos':'p.ej. vivero.com/acacia-24pulg — o pegue enlaces a fotos, su PDF de disponibilidad o páginas del catálogo',
     'sum-label-total':'Total plantas (est.)',
     'sum-label-pct':'Especies cubiertas',
     'sum-label-lines':'Especies cotizadas',
@@ -842,6 +852,7 @@ async function submitQuote() {
     contactEmail: document.getElementById('contact-email').value.trim(),
     contactPhone: document.getElementById('contact-phone').value.trim(),
     nurseryNotes: document.getElementById('nursery-notes').value.trim(),
+    nurseryPhotos: document.getElementById('nursery-photos').value.trim(),
     plants: plants,
     hardscape: collectHardscape(),
     totalQuoted: grand,
