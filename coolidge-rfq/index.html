@@ -202,6 +202,9 @@ textarea{resize:vertical;min-height:60px;font-size:12px;line-height:1.5}
   .lang-gate-btns{flex-direction:column;align-items:center}
   .lang-btn{max-width:200px;width:100%}
 
+  /* no progressive reveal on mobile — always show form */
+  #form-below{max-height:none;opacity:1;transition:none}
+
   /* hard clamp everything to viewport */
   .hero-welcome{max-width:100%}
   .hero-eyebrow span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:calc(100vw - 100px)}
@@ -748,7 +751,12 @@ function tr(key) {
 var avails = {0:null,1:null,2:null,3:null};
 var hardscapeRows = {boulders:[],gravel:[],soil:[]};
 var rowCounts = {boulders:0,gravel:0,soil:0};
+// On mobile, skip progressive reveal — show everything immediately
 var revealed = false;
+if (window.innerWidth <= 540) {
+  revealed = true;
+  document.getElementById('form-below').classList.add('revealed');
+}
 
 if (sessionStorage.getItem('rfq-col-001-submitted')) {
   document.getElementById('form-view').style.display = 'none';
