@@ -77,7 +77,12 @@ body{padding:0;max-width:100%}
 
 /* ── PLANT CARD ── */
 .plant-card{background:var(--paper);border:1px solid var(--border);border-radius:var(--r);margin-bottom:12px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.04)}
-.plant-card-head{padding:14px 16px 12px;border-bottom:1px solid var(--border2);background:var(--lime-tint)}
+.plant-card-head{display:flex;align-items:stretch;border-bottom:1px solid var(--border2);background:var(--lime-tint);min-height:90px}
+.plant-card-head-text{padding:14px 16px 12px;flex:1;min-width:0}
+.plant-card-photo{width:120px;flex-shrink:0;position:relative;overflow:hidden;background:var(--sand)}
+.plant-card-photo img{width:100%;height:100%;object-fit:cover;display:block;transition:opacity .3s}
+.plant-card-photo img.loading{opacity:0}
+.plant-card-photo-credit{position:absolute;bottom:0;right:0;font-size:8px;color:rgba(255,255,255,.7);background:rgba(0,0,0,.35);padding:2px 5px;line-height:1.4}
 .plant-num{font-size:9px;text-transform:uppercase;letter-spacing:.12em;color:var(--sage-lt);margin-bottom:4px}
 .plant-name{font-size:15px;font-weight:600;color:var(--ink);line-height:1.2;margin-bottom:2px}
 .plant-botanical{font-size:11px;font-style:italic;color:var(--sage-lt)}
