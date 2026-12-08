@@ -18,6 +18,9 @@
     },
     "api/tramonto-proposal.js": {
       "includeFiles": "api/_pages/**"
+    },
+    "api/rfq-submit.js": {
+      "maxDuration": 15
     }
   },
   "redirects": [
