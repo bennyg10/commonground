@@ -47,6 +47,7 @@ function sanitizeConfig(slug, c) {
   c = c || {};
   const divs = (Array.isArray(c.divs) ? c.divs : []).slice(0, 60).map((d) => ({
     id: clean(String(d.id || ''), 40) || 'd' + token(4), name: clean(d.name, 120) || 'Division',
+    ref: (Array.isArray(d.ref) ? d.ref : []).slice(0, 30).map((x) => clean(String(x), 240)).filter(Boolean),
   }));
   const divIds = new Set(divs.map((d) => d.id));
   const lines = (Array.isArray(c.lines) ? c.lines : []).slice(0, 400).filter((l) => divIds.has(String(l.div))).map((l) => ({

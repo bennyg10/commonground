@@ -1,415 +1,91 @@
 {
- "seedRev": 2,
+ "seedRev": 3,
  "title": "1329 Goucher \u00b7 Post-fire remediation",
  "eyebrow": "Post-fire remediation \u00b7 Pacific Palisades",
- "intro": "Tap a trade, price each item, tap your specs, save. Then the next trade.",
- "scopeNote": "Smoke and ash remediation of a three-level, architect-designed home that came through the fire standing. Oak floors (white oak / ash), a copper-clad vault roof, glass sliding walls and a stucco exterior. Every item below comes from the site walkthrough.",
+ "intro": "Tap a trade. Add your details, price it, save. Then the next one.",
+ "scopeNote": "Scope: patch drywall, rebuild the decks as concrete platforms, and paint the interior and exterior. The house is about 3,400 sq ft. Everything listed comes from the site walkthrough.",
  "open": true,
- "showBudget": true,
+ "showBudget": false,
  "notify": [
   "bmgordon10@gmail.com"
  ],
  "divs": [
   {
    "id": "dw",
-   "name": "Drywall"
-  },
-  {
-   "id": "ip",
-   "name": "Paint"
-  },
-  {
-   "id": "fl",
-   "name": "Flooring & stairs"
+   "name": "Drywall patch",
+   "ref": [
+    "Top office \u00b7 patch 3.5 \u00d7 8.75",
+    "Living room \u00b7 patch 4 \u00d7 20",
+    "Kitchen \u00b7 replace 2 \u00d7 3",
+    "Middle floor \u00b7 replace wall 9 \u00d7 8",
+    "Primary bedroom \u00b7 replace wall 9 \u00d7 8 + (2) 2 \u00d7 4",
+    "Primary bedroom \u00b7 south section 9 \u00d7 6 + 2 \u00d7 18 (option)",
+    "Bottom SE corner room \u00b7 replace wall 8 \u00d7 8",
+    "Bottom open area \u00b7 replace patch 8 \u00d7 6 + one small patch",
+    "About 480 sq ft in all"
+   ]
   },
   {
    "id": "cc",
-   "name": "Concrete decks"
+   "name": "Concrete platforms",
+   "ref": [
+    "Rebuild the decks as concrete platforms",
+    "Entrance deck \u00b7 21 \u00d7 15, 4 \u00d7 8, 7 \u00d7 7, 4 \u00d7 7 (424 sq ft)",
+    "Bottom deck \u00b7 12 \u00d7 40 (480 sq ft)",
+    "Kitchen deck \u00b7 9 \u00d7 15 (135 sq ft)",
+    "About 1,040 sq ft in all"
+   ]
+  },
+  {
+   "id": "ip",
+   "name": "Interior paint",
+   "ref": [
+    "Whole interior, three levels (house about 3,400 sq ft)",
+    "Rooms with repairs: top office, living room, kitchen, middle floor, middle SE corner room, primary bedroom, bottom SE corner room, bottom open area",
+    "Middle SE corner room: paint and clean only (Fleetwood is replacing the corner window)"
+   ]
   },
   {
    "id": "ex",
-   "name": "Exterior"
-  },
-  {
-   "id": "sa",
-   "name": "Systems audits"
-  },
-  {
-   "id": "cl",
-   "name": "Cleaning & closeout"
-  },
-  {
-   "id": "gc",
-   "name": "General conditions"
+   "name": "Exterior paint",
+   "ref": [
+    "West side wall \u00b7 roughly 50 \u00d7 50",
+    "Rest of the exterior to match",
+    "Copper vault and glass: protect, do not paint"
+   ]
   }
  ],
  "lines": [
   {
    "id": "dw1",
    "div": "dw",
-   "desc": "Top office \u00b7 patch 3.5 \u00d7 8.75",
-   "qty": 30.63,
+   "desc": "Drywall patch",
+   "qty": 480,
    "unit": "sf",
    "rate": 0
   },
   {
-   "id": "dw2",
-   "div": "dw",
-   "desc": "Living room \u00b7 patch wall 4 \u00d7 20",
-   "qty": 80,
+   "id": "cc1",
+   "div": "cc",
+   "desc": "Concrete platforms",
+   "qty": 1039,
    "unit": "sf",
-   "rate": 0
-  },
-  {
-   "id": "dw3",
-   "div": "dw",
-   "desc": "Kitchen \u00b7 replace 2 \u00d7 3",
-   "qty": 6,
-   "unit": "sf",
-   "rate": 0
-  },
-  {
-   "id": "dw4",
-   "div": "dw",
-   "desc": "Middle floor \u00b7 replace wall 9 \u00d7 8",
-   "qty": 72,
-   "unit": "sf",
-   "rate": 0
-  },
-  {
-   "id": "dw5",
-   "div": "dw",
-   "desc": "Primary bedroom \u00b7 replace wall 9 \u00d7 8",
-   "qty": 72,
-   "unit": "sf",
-   "rate": 0
-  },
-  {
-   "id": "dw6",
-   "div": "dw",
-   "desc": "Primary bedroom \u00b7 (2) pieces 2 \u00d7 4",
-   "qty": 16,
-   "unit": "sf",
-   "rate": 0
-  },
-  {
-   "id": "dw7",
-   "div": "dw",
-   "desc": "Primary bedroom \u00b7 south section 9 \u00d7 6 (option)",
-   "qty": 54,
-   "unit": "sf",
-   "rate": 0
-  },
-  {
-   "id": "dw8",
-   "div": "dw",
-   "desc": "Primary bedroom \u00b7 south section 2 \u00d7 18 (option)",
-   "qty": 36,
-   "unit": "sf",
-   "rate": 0
-  },
-  {
-   "id": "dw9",
-   "div": "dw",
-   "desc": "Bottom SE corner room \u00b7 replace wall 8 \u00d7 8",
-   "qty": 64,
-   "unit": "sf",
-   "rate": 0
-  },
-  {
-   "id": "dw10",
-   "div": "dw",
-   "desc": "Bottom open area \u00b7 replace patch 8 \u00d7 6",
-   "qty": 48,
-   "unit": "sf",
-   "rate": 0
-  },
-  {
-   "id": "dw11",
-   "div": "dw",
-   "desc": "Bottom open area \u00b7 small patch",
-   "qty": 1,
-   "unit": "EA",
    "rate": 0
   },
   {
    "id": "ip1",
    "div": "ip",
-   "desc": "Top office \u00b7 prime + paint after repairs",
-   "qty": 1,
-   "unit": "ROOM",
+   "desc": "Interior paint",
+   "qty": 3400,
+   "unit": "sf",
    "rate": 0
-  },
-  {
-   "id": "ip2",
-   "div": "ip",
-   "desc": "Living room \u00b7 prime + paint after repairs",
-   "qty": 1,
-   "unit": "ROOM",
-   "rate": 0
-  },
-  {
-   "id": "ip3",
-   "div": "ip",
-   "desc": "Kitchen \u00b7 prime + paint after repairs",
-   "qty": 1,
-   "unit": "ROOM",
-   "rate": 0
-  },
-  {
-   "id": "ip4",
-   "div": "ip",
-   "desc": "Middle floor \u00b7 prime + paint after repairs",
-   "qty": 1,
-   "unit": "ROOM",
-   "rate": 0
-  },
-  {
-   "id": "ip5",
-   "div": "ip",
-   "desc": "Middle SE corner room \u00b7 prime + paint after repairs",
-   "qty": 1,
-   "unit": "ROOM",
-   "rate": 0
-  },
-  {
-   "id": "ip6",
-   "div": "ip",
-   "desc": "Primary bedroom \u00b7 prime + paint after repairs",
-   "qty": 1,
-   "unit": "ROOM",
-   "rate": 0
-  },
-  {
-   "id": "ip7",
-   "div": "ip",
-   "desc": "Bottom SE corner room \u00b7 prime + paint after repairs",
-   "qty": 1,
-   "unit": "ROOM",
-   "rate": 0
-  },
-  {
-   "id": "ip8",
-   "div": "ip",
-   "desc": "Bottom open area \u00b7 prime + paint after repairs",
-   "qty": 1,
-   "unit": "ROOM",
-   "rate": 0
-  },
-  {
-   "id": "ip9",
-   "div": "ip",
-   "desc": "Remaining interior walls & ceilings (whole-house repaint)",
-   "qty": 1,
-   "unit": "LS",
-   "rate": 0
-  },
-  {
-   "id": "fl1",
-   "div": "fl",
-   "desc": "Living room \u00b7 floor 30 \u00d7 17",
-   "qty": 510,
-   "unit": "sf",
-   "rate": 5
-  },
-  {
-   "id": "fl2",
-   "div": "fl",
-   "desc": "Middle floor \u00b7 20 \u00d7 10",
-   "qty": 200,
-   "unit": "sf",
-   "rate": 5
-  },
-  {
-   "id": "fl3",
-   "div": "fl",
-   "desc": "Middle floor \u00b7 5 \u00d7 5",
-   "qty": 25,
-   "unit": "sf",
-   "rate": 5
-  },
-  {
-   "id": "fl4",
-   "div": "fl",
-   "desc": "Middle SE corner room \u00b7 3 \u00d7 20",
-   "qty": 60,
-   "unit": "sf",
-   "rate": 5
-  },
-  {
-   "id": "fl5",
-   "div": "fl",
-   "desc": "Middle SE corner room \u00b7 9 \u00d7 11",
-   "qty": 99,
-   "unit": "sf",
-   "rate": 5
-  },
-  {
-   "id": "fl6",
-   "div": "fl",
-   "desc": "Stairs (2nd level) \u00b7 treads, white oak / ash",
-   "qty": 13,
-   "unit": "step",
-   "rate": 65
-  },
-  {
-   "id": "fl7",
-   "div": "fl",
-   "desc": "Stairs (2nd level) \u00b7 trim at north edge",
-   "qty": 9,
-   "unit": "lf",
-   "rate": 12
-  },
-  {
-   "id": "fl8",
-   "div": "fl",
-   "desc": "Stairs (middle to bottom) \u00b7 14 \u00d7 3",
-   "qty": 42,
-   "unit": "sf",
-   "rate": 5
-  },
-  {
-   "id": "cc1",
-   "div": "cc",
-   "desc": "Entrance deck \u00b7 section A 21 \u00d7 15",
-   "qty": 315,
-   "unit": "sf",
-   "rate": 2
-  },
-  {
-   "id": "cc2",
-   "div": "cc",
-   "desc": "Entrance deck \u00b7 section B 4 \u00d7 8",
-   "qty": 32,
-   "unit": "sf",
-   "rate": 2
-  },
-  {
-   "id": "cc3",
-   "div": "cc",
-   "desc": "Entrance deck \u00b7 section C 7 \u00d7 7",
-   "qty": 49,
-   "unit": "sf",
-   "rate": 2
-  },
-  {
-   "id": "cc4",
-   "div": "cc",
-   "desc": "Entrance deck \u00b7 section D 4 \u00d7 7",
-   "qty": 28,
-   "unit": "sf",
-   "rate": 2
-  },
-  {
-   "id": "cc5",
-   "div": "cc",
-   "desc": "Bottom deck \u00b7 12 \u00d7 40",
-   "qty": 480,
-   "unit": "sf",
-   "rate": 2
-  },
-  {
-   "id": "cc6",
-   "div": "cc",
-   "desc": "Kitchen deck \u00b7 9 \u00d7 15",
-   "qty": 135,
-   "unit": "sf",
-   "rate": 2
   },
   {
    "id": "ex1",
    "div": "ex",
-   "desc": "West side wall \u00b7 wash, prime + paint (rough 50 \u00d7 50)",
-   "qty": 2500,
+   "desc": "Exterior paint",
+   "qty": 3400,
    "unit": "sf",
-   "rate": 4.15
-  },
-  {
-   "id": "ex2",
-   "div": "ex",
-   "desc": "Copper vault & cladding \u00b7 copper-safe clean",
-   "qty": 1,
-   "unit": "LS",
-   "rate": 1383
-  },
-  {
-   "id": "ex3",
-   "div": "ex",
-   "desc": "Outside planter box \u00b7 refresh",
-   "qty": 1,
-   "unit": "LS",
-   "rate": 0
-  },
-  {
-   "id": "sa1",
-   "div": "sa",
-   "desc": "HVAC \u00b7 full check + duct cleaning",
-   "qty": 1,
-   "unit": "LS",
-   "rate": 0
-  },
-  {
-   "id": "sa2",
-   "div": "sa",
-   "desc": "Plumbing \u00b7 full system check",
-   "qty": 1,
-   "unit": "LS",
-   "rate": 0
-  },
-  {
-   "id": "sa3",
-   "div": "sa",
-   "desc": "Electrical \u00b7 audit, every outlet tested",
-   "qty": 1,
-   "unit": "LS",
-   "rate": 0
-  },
-  {
-   "id": "sa4",
-   "div": "sa",
-   "desc": "Irrigation \u00b7 full audit",
-   "qty": 1,
-   "unit": "LS",
-   "rate": 0
-  },
-  {
-   "id": "sa5",
-   "div": "sa",
-   "desc": "Sonos speakers 8 in. \u00b7 check / clean",
-   "qty": 17,
-   "unit": "EA",
-   "rate": 0
-  },
-  {
-   "id": "cl1",
-   "div": "cl",
-   "desc": "Whole-house HEPA clean, top-down",
-   "qty": 1,
-   "unit": "LS",
-   "rate": 11300
-  },
-  {
-   "id": "cl2",
-   "div": "cl",
-   "desc": "Clearance testing coordination",
-   "qty": 1,
-   "unit": "LS",
-   "rate": 0
-  },
-  {
-   "id": "gc1",
-   "div": "gc",
-   "desc": "Supervision, protection, dumpsters, temp facilities",
-   "qty": 1,
-   "unit": "LS",
-   "rate": 12000
-  },
-  {
-   "id": "gc2",
-   "div": "gc",
-   "desc": "Remove wall mount and hand over to homeowner",
-   "qty": 1,
-   "unit": "EA",
    "rate": 0
   }
  ]
