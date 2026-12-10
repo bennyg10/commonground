@@ -81,6 +81,10 @@
       "destination": "/coolidge-rfq/index.html"
     },
     {
+      "source": "/tramonto-rfq",
+      "destination": "/tramonto-rfq/index.html"
+    },
+    {
       "source": "/tramonto",
       "destination": "/api/page?project=tramonto"
     },
