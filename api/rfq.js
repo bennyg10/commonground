@@ -187,6 +187,56 @@ function cleanItem(it, prev) {
   if (typeof it.inProposal === 'boolean') o.inProposal = it.inProposal;
   return o;
 }
+// ── walkthrough report: grouped by room, used by the printable page and the summary email
+function walkReport(w, cfg) {
+  const divName = (id) => { const d = cfg && (cfg.divs || []).find((x) => x.id === id); return d ? d.name : ''; };
+  const rooms = w.areas.map((a) => {
+    const its = w.items.filter((i) => i.area === a.id);
+    const notes = its.filter((i) => i.type === 'note').map((n) => ({ text: n.text || '', section: divName(n.div), photos: its.filter((p) => p.type === 'photo' && p.note === n.id) }));
+    const loose = its.filter((p) => p.type === 'photo' && (!p.note || !its.some((n) => n.id === p.note)));
+    const sizes = its.filter((i) => i.type === 'measure').map((m) => ({ label: m.label || '', qty: m.qty, unit: m.unit || '', section: divName(m.div) }));
+    return { name: a.name, notes, loose, sizes, photoCount: its.filter((i) => i.type === 'photo').length };
+  }).filter((r) => r.notes.length || r.loose.length || r.sizes.length);
+  const count = (t) => w.items.filter((i) => i.type === t).length;
+  return { rooms, notes: count('note'), sizes: count('measure'), photos: count('photo') };
+}
+const fmtQty = (q, u) => (q > 0 ? Number(q).toLocaleString('en-US') + ' ' + u : '');
+function walkReportHtml(slug, title, rep, by) {
+  const e = escHtml, pu = (id, s) => e(photoUrl(slug, id, s));
+  const ph = (list) => list.length ? `<div class="ph">${list.map((p) => `<a href="${pu(p.id, 'full')}" target="_blank"><img src="${pu(p.id, 'thumb')}" alt="${e(p.caption || '')}" loading="lazy">${p.inProposal === false ? '<span>hidden from proposal</span>' : ''}</a>`).join('')}</div>` : '';
+  const date = new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'America/Los_Angeles' });
+  return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Walkthrough · ${e(title)}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Bungee&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}body{background:#F4EFE7;color:#2E2924;font:15px/1.55 'DM Sans',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.wrap{max-width:820px;margin:0 auto;padding:28px 20px 60px}
+.bar{display:flex;gap:10px;align-items:center;margin-bottom:28px}.bar a,.bar button{font:600 14px 'DM Sans';color:#6D604F;background:none;border:1px solid #D8CCBA;border-radius:20px;padding:8px 16px;cursor:pointer;text-decoration:none}
+.bar button.pri{background:#6D604F;color:#FBF8F2;border-color:#6D604F}.bar .sp{flex:1}
+.brand{font-family:Bungee;font-size:14px;color:#6D604F;letter-spacing:.02em}
+h1{font-family:Bungee;font-weight:400;font-size:30px;line-height:1.15;margin:8px 0 6px}
+.meta{color:#6A6054;font-size:14px}.stats{display:flex;gap:22px;margin:18px 0 8px;padding:14px 0;border-top:1px solid #E6DDCF;border-bottom:1px solid #E6DDCF}
+.stats b{display:block;font-size:22px}.stats span{font-size:12px;color:#9C9183;text-transform:uppercase;letter-spacing:.08em}
+.room{margin-top:30px;break-inside:avoid-page}.room h2{font-size:13px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#6D604F;padding-bottom:8px;border-bottom:1px solid #D8CCBA;margin-bottom:12px}
+.note{padding:10px 0 12px;border-bottom:1px solid #E6DDCF;break-inside:avoid}.note p{white-space:pre-wrap}
+.tag{display:inline-block;font-size:11px;font-weight:600;color:#6D604F;border:1px solid #D8CCBA;border-radius:10px;padding:1px 8px;margin-top:6px}
+.ph{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:10px}
+.ph a{position:relative;display:block;aspect-ratio:4/3;border-radius:8px;overflow:hidden;background:#F1EBE1}.ph img{width:100%;height:100%;object-fit:cover;display:block}
+.ph span{position:absolute;left:6px;bottom:6px;font-size:10px;background:rgba(46,41,36,.75);color:#FBF8F2;padding:1px 6px;border-radius:6px}
+table{width:100%;border-collapse:collapse;margin-top:6px}td{padding:7px 0;border-bottom:1px solid #E6DDCF;font-size:14px}td.q{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:600}td.s{color:#9C9183;font-size:12px;padding-left:12px;white-space:nowrap;text-align:right}
+.sub{font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#9C9183;margin:16px 0 2px}
+.empty{color:#9C9183;margin-top:30px}
+@media print{.bar{display:none}body{background:#fff}.wrap{padding:0}.ph{grid-template-columns:repeat(4,1fr)}@page{margin:14mm}}
+</style></head><body><div class="wrap">
+<div class="bar"><a href="/walk/${e(slug)}">‹ Walkthrough</a><span class="sp"></span><button class="pri" onclick="window.print()">Save as PDF</button></div>
+<div class="brand">CommonGround</div><h1>${e(title)}</h1><div class="meta">Site walkthrough · ${e(date)}${by ? ' · ' + e(by) : ''}</div>
+<div class="stats"><div><b>${rep.rooms.length}</b><span>Rooms</span></div><div><b>${rep.notes}</b><span>Notes</span></div><div><b>${rep.sizes}</b><span>Sizes</span></div><div><b>${rep.photos}</b><span>Photos</span></div></div>
+${rep.rooms.length ? rep.rooms.map((r) => `<section class="room"><h2>${e(r.name)}</h2>
+${r.notes.map((n) => `<div class="note"><p>${e(n.text)}</p>${n.section ? `<span class="tag">${e(n.section)}</span>` : ''}${ph(n.photos)}</div>`).join('')}
+${r.loose.length ? (r.notes.length ? '<div class="sub">More photos</div>' : '') + ph(r.loose) : ''}
+${r.sizes.length ? `<div class="sub">Sizes</div><table>${r.sizes.map((m) => `<tr><td>${e(m.label)}</td><td class="q">${e(fmtQty(m.qty, m.unit))}</td><td class="s">${e(m.section)}</td></tr>`).join('')}</table>` : ''}
+</section>`).join('') : '<p class="empty">Nothing in this walkthrough yet.</p>'}
+</div></body></html>`;
+}
 const photoUrl = (slug, id, size) => `/api/rfq?action=photo&slug=${encodeURIComponent(slug)}&id=${encodeURIComponent(id)}&size=${size}`;
 async function proposalPhotos(slug) {
   const w = await getJSON(`cg:walk:${slug}`);
@@ -234,8 +284,8 @@ export default async function handler(req, res) {
         const photos = storageReady() ? await proposalPhotos(slug) : {};
         return sendHtml(res, inject(html, 'CG_PROP', { slug, photos, respond: storageReady() }));
       }
-      if (view === 'manage' || view === 'index' || view === 'walk') {
-        const next = view === 'index' ? '/rfq' : view === 'walk' ? `/walk/${slug}` : `/rfq/${slug}/manage`;
+      if (view === 'manage' || view === 'index' || view === 'walk' || view === 'walkreport') {
+        const next = view === 'index' ? '/rfq' : view === 'walk' ? `/walk/${slug}` : view === 'walkreport' ? `/walk/${slug}/report` : `/rfq/${slug}/manage`;
         if (canonicalRedirect(req, res, next)) return;
         const loginData = (message, extra) => Object.assign({ project: '', role: '', invite: '', message: message || '', storage: storageReady(), next, adminPage: true }, extra || {});
         if (!storageReady()) return sendHtml(res, inject(readPage('login.html'), 'CG_LOGIN', loginData('The database isn\'t connected yet.')));
@@ -246,6 +296,11 @@ export default async function handler(req, res) {
         if (!u.admin) return sendHtml(res, inject(readPage('login.html'), 'CG_LOGIN', loginData('Quote requests are managed by the platform admin.', { adminExists, signedIn: publicUser(u) })), 403);
         if ((view === 'manage' || view === 'walk') && slug) await loadConfig(slug); // seeds a bundled RFQ the first time it's opened
         if (view === 'walk') return sendHtml(res, inject(readPage('walk.html'), 'CG_WALK', { me: publicUser(u), slug }));
+        if (view === 'walkreport') {
+          const cfg = await loadConfig(slug), w = await loadWalk(slug);
+          res.setHeader('Cache-Control', 'private, no-store');
+          return sendHtml(res, walkReportHtml(slug, cfg ? cfg.title : slug, walkReport(w, cfg), ''));
+        }
         return sendHtml(res, inject(readPage('rfq-manage.html'), 'CG_RFQM', { me: publicUser(u), slug: view === 'manage' ? slug : '' }));
       }
       if (canonicalRedirect(req, res, `/rfq/${slug}`)) return;
@@ -428,6 +483,21 @@ export default async function handler(req, res) {
       }
       await saveWalk(w);
       return res.status(200).json({ ok: true, walk: w });
+    }
+    if (action === 'walk-email') {
+      const cfg = await loadConfig(slug), w = await loadWalk(slug), rp = walkReport(w, cfg);
+      const title = cfg ? cfg.title : slug;
+      const to = (me.identifier && me.identifier.includes('@')) ? me.identifier : 'bmgordon10@gmail.com';
+      if (!emailReady()) return res.status(503).json({ error: 'Email isn\'t set up on the platform yet.' });
+      const t = (x) => `<p style="margin:0 0 4px;font-size:13px;color:#E8EAE6;white-space:pre-wrap">${escHtml(x)}</p>`;
+      const body = `<p style="margin:0 0 14px;font-size:14px;color:#9BA5A3">${rp.rooms.length} rooms · ${rp.notes} notes · ${rp.sizes} sizes · ${rp.photos} photos</p>` +
+        rp.rooms.map((r) => `<p style="margin:16px 0 6px;font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:#D5DC99">${escHtml(r.name)}</p>` +
+          r.notes.map((n) => t('• ' + n.text + (n.photos.length ? `  (${n.photos.length} photo${n.photos.length === 1 ? '' : 's'})` : ''))).join('') +
+          r.sizes.map((m) => t('◦ ' + m.label + (fmtQty(m.qty, m.unit) ? ' — ' + fmtQty(m.qty, m.unit) : ''))).join('') +
+          (r.loose.length ? t(`${r.loose.length} more photo${r.loose.length === 1 ? '' : 's'}`) : '')).join('');
+      const r = await sendEmail({ to, subject: `Walkthrough summary · ${title}`, html: emailLayout(`Site walkthrough · ${title}`, body, { label: 'Open the full report with photos', url: `${siteOrigin(req)}/walk/${slug}/report` }) });
+      if (!r || !r.ok) return res.status(502).json({ error: 'The email didn\'t send. Try again in a minute.' });
+      return res.status(200).json({ ok: true, to });
     }
     if (action === 'walk-item') {
       const w = await loadWalk(slug), it = b.item || {};

@@ -235,9 +235,13 @@ function renderHome(){
       const its=W.items.filter(i=>i.area===a.id),ph=its.filter(i=>i.type==='photo'),nt=its.length-ph.length;
       return '<button class="room" data-room="'+esc(a.id)+'"><span class="room-name">'+esc(a.name)+'</span><span class="room-thumbs">'+ph.slice(-3).map(p=>'<img src="'+thumb(p.id)+'" alt="" loading="lazy">').join('')+'</span><span class="room-meta">'+nt+' note'+(nt===1?'':'s')+(ph.length?' · '+ph.length+' photo'+(ph.length===1?'':'s'):'')+'</span>'+CHEV+'</button>';
     }).join(''):'<p class="empty">Tap Add note, pick the room you\'re standing in, and write what you see.</p>')+'</div>':renderSections())+
-   '<div class="foot-links"><button class="link" id="toggleView">'+(view==='rooms'?'Organize by section':'Back to rooms')+'</button>'+(INFO.hasProposal?'<a class="link" href="/proposal/'+esc(SLUG)+'" target="_blank" rel="noopener">Client proposal</a>':'')+(INFO.rfq?'<a class="link" href="/rfq/'+esc(SLUG)+'/manage">Quotes</a>':'')+'</div>';
+   '<div class="foot-links"><button class="link" id="toggleView">'+(view==='rooms'?'Organize by section':'Back to rooms')+'</button>'+(INFO.hasProposal?'<a class="link" href="/proposal/'+esc(SLUG)+'" target="_blank" rel="noopener">Client proposal</a>':'')+(INFO.rfq?'<a class="link" href="/rfq/'+esc(SLUG)+'/manage">Quotes</a>':'')+'</div>'+
+   '<div class="foot-links"><a class="link" href="/walk/'+esc(SLUG)+'/report">Download (PDF)</a><button class="link" id="emailMe">Email me a summary</button></div>';
   $('addNote').onclick=()=>pickRoom();
   $('toggleView').onclick=()=>{view=view==='rooms'?'sections':'rooms';renderHome();};
+  $('emailMe').onclick=async e=>{const b=e.currentTarget;b.disabled=true;b.textContent='Sending…';
+    try{const j=await api('POST',{action:'walk-email',slug:SLUG});toast('Sent to '+j.to);}catch(err){toast(err.message);}
+    b.disabled=false;b.textContent='Email me a summary';};
   $('home').querySelectorAll('[data-room]').forEach(b=>b.onclick=()=>openRoom(b.dataset.room));
   const tr=$('toRfq');if(tr)tr.onclick=async()=>{tr.disabled=true;try{const j=await api('POST',{action:'walk-to-rfq',slug:SLUG});toast(j.added+' added and '+j.updated+' updated on the quote request');await load();}catch(e){toast(e.message);tr.disabled=false;}};
   $('home').querySelectorAll('[data-zoom]').forEach(b=>b.onclick=()=>zoom(b.dataset.zoom));

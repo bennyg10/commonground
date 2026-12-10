@@ -101,6 +101,10 @@
       "destination": "/api/rfq?slug=:slug&view=manage"
     },
     {
+      "source": "/walk/:slug([a-z0-9][a-z0-9-]{1,60})/report",
+      "destination": "/api/rfq?slug=:slug&view=walkreport"
+    },
+    {
       "source": "/walk/:slug([a-z0-9][a-z0-9-]{1,60})",
       "destination": "/api/rfq?slug=:slug&view=walk"
     },
