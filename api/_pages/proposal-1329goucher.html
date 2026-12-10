@@ -182,6 +182,15 @@ a{color:inherit}
 .modal input:focus,.modal textarea:focus{border-color:var(--lime)}
 .modal textarea{min-height:90px;resize:vertical}
 .modal-actions{display:flex;gap:10px;margin-top:6px}
+.modal{max-height:92vh;overflow:auto}
+.m-lbl{display:block;font-size:12px;font-weight:600;color:var(--fg2);margin:4px 0 5px}
+.slots{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:12px}
+.slots button{border:1px solid var(--border2);border-radius:10px;padding:9px 4px;font-size:13px;font-weight:600;color:var(--fg2);background:var(--s2);display:flex;flex-direction:column;align-items:center;gap:1px;min-height:52px}
+.slots button small{font-size:11px;font-weight:500;color:var(--fg3)}
+.slots button:hover{border-color:var(--lime)}
+.slots button.on{border-color:var(--lime);background:var(--lime-bg);color:var(--fg)}
+.m-err{font-size:13px;color:var(--del);min-height:0}
+@media (max-width:420px){.slots{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 @media (max-width:520px){
   .home-facts-grid{grid-template-columns:repeat(2,1fr)}
@@ -401,16 +410,16 @@ body{background:var(--bg)}
     </div>
     <div class="term-card">
       <div class="term-title">Insurance</div>
-      <p>Each line is tagged as fire-related, pre-existing or elective. We'll provide photos, testing reports and invoices in the format your adjuster needs. Your contract stays with us, and your claim stays with you.</p>
+      <p>Each line is tagged as fire-related, pre-existing or elective. We'll provide photos, testing reports and invoices in the format your adjuster needs.</p>
     </div>
 
     <div class="accept" id="acceptBox">
       <div id="acceptForm">
         <div class="accept-title">Ready to move forward?</div>
-        <div class="accept-sub">Approving the $130,458 proposal authorizes testing and mobilization to begin. Questions first? Send them over and we'll walk through them together.</div>
+        <div class="accept-sub">Approving the $130,458 proposal authorizes the project to begin upon receiving the down payment. Have questions? Let's discuss and walk through them together.</div>
         <div class="accept-btns">
           <button class="btn-primary" onclick="openModal('approve')">Approve Proposal</button>
-          <button class="btn-ghost" onclick="openModal('discuss')">Let's Discuss</button>
+          <button class="btn-ghost" onclick="openModal('call')">Schedule Call</button>
         </div>
         <div class="accept-fine">A formal contract for signature follows your approval. Prefer email? Write to commonground.helpme@gmail.com</div>
       </div>
@@ -427,8 +436,15 @@ body{background:var(--bg)}
   <div class="modal">
     <div class="modal-title" id="mTitle"></div>
     <div class="modal-body" id="mBody"></div>
-    <input id="mName" placeholder="Your name">
-    <textarea id="mNote" placeholder="Anything you'd like us to know (optional)"></textarea>
+    <label class="m-lbl" for="mName">Your name</label><input id="mName" autocomplete="name">
+    <div id="callFields" hidden>
+      <label class="m-lbl" for="mPhone">Mobile number</label><input id="mPhone" type="tel" autocomplete="tel" inputmode="tel" placeholder="(310) 555-0123">
+      <label class="m-lbl" for="mDay">Best day</label><input id="mDay" type="date">
+      <div class="m-lbl">Best time</div>
+      <div class="slots" id="mSlots"><button type="button" data-slot="Morning · 8–11">Morning<small>8–11</small></button><button type="button" data-slot="Midday · 11–2">Midday<small>11–2</small></button><button type="button" data-slot="Afternoon · 2–5">Afternoon<small>2–5</small></button><button type="button" data-slot="Evening · 5–7">Evening<small>5–7</small></button></div>
+    </div>
+    <label class="m-lbl" for="mNote" id="mNoteLbl">Anything you'd like to cover (optional)</label><textarea id="mNote"></textarea>
+    <div class="m-err" id="mErr" role="alert"></div>
     <div class="modal-actions">
       <button class="btn-ghost" onclick="closeModal()">Back</button>
       <button class="btn-primary" id="mGo"></button>
@@ -579,36 +595,55 @@ $('lbStage').addEventListener('touchend',e=>{if(tx==null)return;const dx=e.chang
 /* approve / discuss */
 const SLUG=(P&&P.slug)||'1329goucher';
 const TOTAL=DIVS.filter(d=>d.status!=='verify').reduce((s,d)=>s+d.price,0);
-let mode='approve';
+let mode='approve',slot='';
 function openModal(m){
-  mode=m;
-  $('mTitle').textContent=m==='approve'?'Approve this proposal?':'Let\'s talk it through';
-  $('mBody').textContent=m==='approve'
-    ?'This approves the '+money(TOTAL)+' proposal so testing and mobilization can be scheduled. A formal contract follows.'
-    :'Tell us what you\'d like to go over: a section, a price or the timing. We\'ll set up a time that works for you.';
-  $('mGo').textContent=m==='approve'?'Approve →':'Send →';$('mGo').disabled=false;
-  $('modal').classList.add('open');
+  mode=m;slot='';$('mErr').textContent='';
+  const call=m==='call';
+  $('callFields').hidden=!call;
+  document.querySelectorAll('#mSlots button').forEach(x=>x.classList.remove('on'));
+  if(call){const t=new Date();t.setDate(t.getDate()+1);const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');$('mDay').min=iso(new Date());if(!$('mDay').value)$('mDay').value=iso(t);}
+  $('mTitle').textContent=call?'Schedule a call':'Approve this proposal?';
+  $('mBody').textContent=call
+    ?'Pick a day and time that suits you. You\'ll get a text to confirm.'
+    :'This approves the '+money(TOTAL)+' proposal. The project begins once the down payment is received, and a formal contract follows.';
+  $('mNoteLbl').textContent=call?'What would you like to cover? (optional)':'Anything you\'d like us to know (optional)';
+  $('mGo').textContent=call?'Request call →':'Approve →';$('mGo').disabled=false;
+  $('modal').classList.add('open');setTimeout(()=>$('mName').focus(),50);
 }
+document.getElementById('mSlots').addEventListener('click',e=>{const b=e.target.closest('[data-slot]');if(!b)return;slot=b.dataset.slot;document.querySelectorAll('#mSlots button').forEach(x=>x.classList.toggle('on',x===b));});
 function closeModal(){$('modal').classList.remove('open');}
-function showApproved(name,ts){$('acceptForm').style.display='none';$('acceptedState').classList.add('show');$('acceptedMsg').textContent='Approved by '+name+' on '+new Date(ts).toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'})+'. We\'ll follow up within 24 hours with the contract.';}
+function showApproved(name,ts){$('acceptForm').style.display='none';$('acceptedState').classList.add('show');document.querySelector('.accepted-title').textContent='Approved';$('acceptedMsg').textContent='Approved by '+name+' on '+new Date(ts).toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'})+'. We\'ll be in touch about the down payment and the contract.';}
+function showCall(name,day,when){const d=day?new Date(day+'T12:00:00').toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'}):'';
+  $('acceptedState').classList.add('show');document.querySelector('.accepted-title').textContent='Call requested';
+  $('acceptedMsg').textContent='Thanks, '+name+'. We\'ll text you to confirm '+(d?d:'a time')+(when?', '+when.split(' · ')[0].toLowerCase():'')+'.';
+  $('acceptForm').style.display='';$('acceptForm').querySelector('.accept-btns').style.display='flex';}
 $('mGo').onclick=async()=>{
-  const name=$('mName').value.trim()||'Homeowner',note=$('mNote').value.trim();
+  const name=$('mName').value.trim(), note=$('mNote').value.trim();
+  const phone=$('mPhone').value.trim(), day=$('mDay').value;
+  $('mErr').textContent='';
+  if(!name){$('mErr').textContent='Add your name.';$('mName').focus();return;}
+  if(mode==='call'){
+    if(phone.replace(/\D/g,'').length<10){$('mErr').textContent='Add a mobile number so we can text you.';$('mPhone').focus();return;}
+    if(!day){$('mErr').textContent='Pick a day.';$('mDay').focus();return;}
+    if(!slot){$('mErr').textContent='Pick a time of day.';return;}
+  }
   if(P&&P.respond){
     $('mGo').disabled=true;$('mGo').textContent='Sending…';
     try{
-      const r=await fetch('/api/rfq',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'proposal-respond',slug:SLUG,mode,name,note})});
+      const r=await fetch('/api/rfq',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'proposal-respond',slug:SLUG,mode,name,note,phone,day,slot})});
       const j=await r.json().catch(()=>({}));if(!r.ok||!j.ok)throw new Error(j.error||'Could not send');
       closeModal();
       if(mode==='approve'){showApproved(name,Date.now());try{localStorage.setItem('cg_prop_ok_'+SLUG,JSON.stringify({name,ts:Date.now()}));}catch(e){}}
-      else{$('acceptedState').classList.add('show');$('acceptForm').style.display='none';$('acceptedMsg').textContent='Thanks, '+name+'. Your note is with the team and we\'ll reach out shortly.';document.querySelector('.accepted-title').textContent='Message sent';}
-    }catch(err){$('mGo').disabled=false;$('mGo').textContent='Try again';$('mBody').textContent=err.message+'. You can also write to '+CONTACT+'.';}
+      else showCall(name,day,slot);
+    }catch(err){$('mGo').disabled=false;$('mGo').textContent='Try again';$('mErr').textContent=err.message+'. You can also write to '+CONTACT+'.';}
     return;
   }
-  const subj=mode==='approve'?'1329 Goucher · Proposal approved':'1329 Goucher · Questions on the proposal';
-  const body=(mode==='approve'?name+' approved the '+money(TOTAL)+' proposal for 1329 Goucher St.':name+' would like to discuss the proposal for 1329 Goucher St.')+(note?'\n\nNote: '+note:'')+'\n\nSent '+new Date().toLocaleString('en-US');
+  const subj=mode==='approve'?'1329 Goucher · Proposal approved':'1329 Goucher · Call requested';
+  const body=mode==='approve'?name+' approved the '+money(TOTAL)+' proposal for 1329 Goucher St.'+(note?'\n\nNote: '+note:''):name+' would like a call about the 1329 Goucher proposal.\n\nMobile: '+phone+'\nDay: '+day+'\nTime: '+slot+(note?'\n\nTo cover: '+note:'');
   window.location.href='mailto:'+CONTACT+'?subject='+encodeURIComponent(subj)+'&body='+encodeURIComponent(body);
   closeModal();
   if(mode==='approve'){showApproved(name,Date.now());try{localStorage.setItem('cg_prop_ok_'+SLUG,JSON.stringify({name,ts:Date.now()}));}catch(e){}}
+  else showCall(name,day,slot);
 };
 
 renderObs();renderLines();

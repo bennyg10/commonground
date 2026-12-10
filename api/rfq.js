@@ -266,18 +266,30 @@ export default async function handler(req, res) {
     if (req.method === 'POST' && action === 'proposal-respond') {
       if (await rateLimited(`cg:rl:prop:${ip(req)}`, 10, 3600)) return res.status(429).json({ ok: false, error: 'Too many messages from this connection. Try again later.' });
       try { readPage(`proposal-${slug}.html`); } catch (e) { return res.status(404).json({ ok: false, error: 'Proposal not found' }); }
-      const mode = b.mode === 'approve' ? 'approve' : 'discuss';
+      const mode = b.mode === 'approve' ? 'approve' : b.mode === 'call' ? 'call' : 'discuss';
       const r = { mode, name: clean(b.name, 120) || 'Homeowner', note: clean(b.note, 3000), at: nowIso(), ip: ip(req) };
+      if (mode === 'call') {
+        r.phone = clean(b.phone, 40); r.day = clean(b.day, 20); r.slot = clean(b.slot, 40);
+        if (r.phone.replace(/\D/g, '').length < 10) return res.status(400).json({ ok: false, error: 'Add a mobile number so we can text you' });
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(r.day)) return res.status(400).json({ ok: false, error: 'Pick a day' });
+      }
       await redis(['LPUSH', `cg:propresp:${slug}`, JSON.stringify(r)]);
       const cfg = await getJSON(`cg:rfq:${slug}`);
       const title = (cfg && cfg.title ? cfg.title.split('·')[0].trim() : slug);
       let emailed = false;
       if (emailReady()) {
-        const body = `<p style="margin:0 0 10px;font-size:16px;font-weight:700;color:#E8EAE6">${escHtml(r.name)} ${mode === 'approve' ? 'approved the proposal' : 'would like to discuss the proposal'}.</p>${r.note ? `<p style="margin:0;font-size:14px;color:#E8EAE6;background:#1e1d24;border:1px solid #2a2930;border-radius:8px;padding:10px 12px;white-space:pre-wrap">${escHtml(r.note)}</p>` : ''}`;
+        const dayTxt = r.day ? new Date(r.day + 'T12:00:00Z').toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', timeZone: 'UTC' }) : '';
+        const digits = (r.phone || '').replace(/[^\d+]/g, '');
+        const head = mode === 'approve' ? 'approved the proposal' : mode === 'call' ? 'requested a call' : 'would like to discuss the proposal';
+        const row = (k, v) => (v ? `<p style="margin:0 0 6px;font-size:14px;color:#9BA5A3">${k}: <strong style="color:#E8EAE6">${escHtml(v)}</strong></p>` : '');
+        const body = `<p style="margin:0 0 12px;font-size:16px;font-weight:700;color:#E8EAE6">${escHtml(r.name)} ${head}.</p>` +
+          (mode === 'call' ? row('Mobile', r.phone) + row('Day', dayTxt) + row('Time', r.slot) : '') +
+          (r.note ? `<p style="margin:10px 0 0;font-size:14px;color:#E8EAE6;background:#1e1d24;border:1px solid #2a2930;border-radius:8px;padding:10px 12px;white-space:pre-wrap">${escHtml(r.note)}</p>` : '');
+        const subject = mode === 'approve' ? `${title} · Proposal approved · ${r.name}` : mode === 'call' ? `${title} · Call requested · ${r.name} · ${dayTxt}, ${(r.slot || '').split(' · ')[0]}` : `${title} · Homeowner wants to discuss · ${r.name}`;
         const m = await sendEmail({ to: (cfg && cfg.notify && cfg.notify.length) ? cfg.notify : DEFAULT_NOTIFY,
-          subject: `${title} · ${mode === 'approve' ? 'Proposal approved' : 'Homeowner wants to discuss'} · ${r.name}`.slice(0, 150),
-          html: emailLayout(`Proposal · ${title}`, body, { label: 'Open the proposal', url: `${siteOrigin(req)}/proposal/${slug}` }),
-          text: `${r.name} ${mode === 'approve' ? 'approved' : 'wants to discuss'} the ${title} proposal.${r.note ? '\n\n' + r.note : ''}` }).catch(() => null);
+          subject: subject.slice(0, 150),
+          html: emailLayout(`Proposal · ${title}`, body, mode === 'call' && digits ? { label: `Text ${r.name.split(' ')[0]}`, url: `sms:${digits}` } : { label: 'Open the proposal', url: `${siteOrigin(req)}/proposal/${slug}` }),
+          text: `${r.name} ${head} (${title}).` + (mode === 'call' ? `\nMobile: ${r.phone}\nDay: ${dayTxt}\nTime: ${r.slot}` : '') + (r.note ? '\n\n' + r.note : '') }).catch(() => null);
         emailed = !!(m && m.ok);
       }
       return res.status(200).json({ ok: true, emailed });
