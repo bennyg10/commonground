@@ -171,6 +171,46 @@ html,body{overflow-x:hidden}
 .done-sub{font-size:14px;color:var(--fg2);line-height:1.7;max-width:420px;margin:0 auto 18px}
 .err{color:#E08A8A}
 .btn[disabled]{opacity:.6;cursor:wait}
+.q{grid-template-columns:96px 160px minmax(0,1fr) 140px minmax(90px,1fr) 28px!important;row-gap:8px}
+.q>.qc-desc{grid-column:1/6}.q>.qc-x{grid-column:6;grid-row:1}
+.q-head{display:none!important}
+.q-bud::before{content:none!important}
+.q-bud{text-align:left!important;align-self:end;padding-bottom:6px}
+.q-ext{align-self:end;padding-bottom:9px}
+.q .f{text-align:left;font-size:14px;padding:8px 9px}
+.q .f.n{text-align:right}
+textarea.f.qd{resize:none;overflow:hidden;line-height:1.35;min-height:36px;display:block}
+.q-ext{text-align:right;font-size:13px;font-weight:600;white-space:nowrap}
+.q-ext small{display:block;font-size:11px;color:var(--fg3);font-weight:500}
+.chg{font-size:11px;color:#D9A757;margin-top:4px}
+.chg button{color:var(--lime);font-size:11px;font-weight:700;margin-left:6px;text-decoration:underline}
+.tag-add{display:inline-block;font-size:10px;font-weight:700;color:#D9A757;border:1px solid rgba(176,123,37,.35);border-radius:20px;padding:1px 7px;margin-left:6px;vertical-align:1px}
+.x{width:28px;height:28px;border-radius:8px;color:var(--fg3);font-size:16px;line-height:1}
+.x:hover{background:rgba(176,64,64,.15);color:#D06A6A}
+.add-line{margin:10px 0 4px;font-size:12px;font-weight:700;color:var(--lime);padding:8px 12px;border-radius:8px;border:1px dashed rgba(200,212,106,.35);min-height:36px}
+.add-line:hover{background:var(--lime-bg)}
+.dv-name-in{font-family:var(--font-brand);font-size:15px;letter-spacing:.03em;background:var(--s3);border:1px solid var(--border2);border-radius:8px;padding:6px 9px;color:var(--fg);outline:none;flex:1;min-width:0}
+.dv-name-in:focus{border-color:var(--lime)}
+.fw span{display:block;font-size:10px;font-weight:700;color:var(--fg3);text-transform:uppercase;letter-spacing:.07em;margin-bottom:3px}
+.summary{margin-top:20px;border-top:2px solid var(--border2);padding-top:18px}
+.summary h2{margin-bottom:12px}
+.sm-row{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--border);font-size:14px}
+.sm-row span:first-child{color:var(--fg2);min-width:0}
+.sm-row b{white-space:nowrap;font-variant-numeric:tabular-nums}
+.sm-row small{color:var(--fg3);font-size:12px;margin-left:6px}
+.sm-tot{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:14px 0 4px}
+.sm-tot span{font-size:15px;font-weight:700}
+.sm-tot b{font-family:var(--font-brand);font-size:26px;color:var(--lime);letter-spacing:.02em}
+.sm-note{font-size:12px;color:var(--fg3);line-height:1.6}
+@media (max-width:600px){
+  .q{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 28px!important;row-gap:8px}
+  .q>.qc-desc{grid-column:1/3}.q>.qc-x{grid-column:3;grid-row:1}
+  .q>.fw:nth-of-type(odd){grid-column:1}.q>.fw:nth-of-type(even){grid-column:2}
+  .q>.q-bud{grid-column:1/2}.q>.q-ext{grid-column:2/4;text-align:right}
+  .q>.qc-desc{grid-column:1/3}
+  .fw span{display:block;font-size:10px;font-weight:700;color:var(--fg3);text-transform:uppercase;letter-spacing:.07em;margin-bottom:3px}
+  .q .f{font-size:16px}
+}
 </style>
 </head>
 <body>
@@ -233,65 +273,133 @@ if(R.missing||!R.open){
   $('main').innerHTML='<div class="card done" style="margin-top:40px"><div class="done-title">'+(R.missing?'Quote request not found':'This quote request is closed')+'</div><p class="done-sub">'+(R.missing?'Check the link you were sent, or ask the GC for a new one.':'The GC is no longer taking quotes on this one. Thanks for your interest.')+'</p></div>';
   $('bar').hidden=true;
 }else{
-const DIVS=R.divs||[], LINES=R.lines||[];
+const UNITS=[
+ ['General',[['LS','LS — lump sum'],['ALLOW','ALLOW — allowance'],['EA','EA — each'],['PR','PR — pair'],['SET','SET — set'],['LOT','LOT — lot'],['VISIT','VISIT — site visit'],['TRIP','TRIP — trip'],['LOAD','LOAD — truck load'],['TEST','TEST — test / sample']]],
+ ['Labor & equipment',[['HR','HR — hour'],['MH','MH — man-hour'],['DAY','DAY — day'],['WK','WK — week'],['MO','MO — month'],['CREW-DAY','CREW-DAY — crew day']]],
+ ['Length',[['lf','LF — linear foot'],['ft','FT — foot'],['in','IN — inch'],['VLF','VLF — vertical linear foot']]],
+ ['Area',[['sf','SF — square foot'],['sy','SY — square yard'],['SQ','SQ — roofing square (100 sf)'],['MSF','MSF — 1,000 sq ft'],['ACRE','ACRE — acre'],['SFCA','SFCA — sq ft of contact area (formwork)']]],
+ ['Volume',[['cy','CY — cubic yard'],['cf','CF — cubic foot'],['gal','GAL — gallon'],['qt','QT — quart']]],
+ ['Weight',[['lb','LB — pound'],['TON','TON — ton'],['CWT','CWT — hundredweight']]],
+ ['Lumber & sheet goods',[['BF','BF — board foot'],['MBF','MBF — 1,000 board feet'],['SHT','SHT — sheet'],['STK','STK — stick'],['PC','PC — piece']]],
+ ['Packaged material',[['BAG','BAG — bag'],['BOX','BOX — box'],['CTN','CTN — carton'],['BNDL','BNDL — bundle'],['ROLL','ROLL — roll'],['PAIL','PAIL — pail / bucket'],['TUBE','TUBE — tube / cartridge'],['PLT','PLT — pallet'],['M','M — 1,000 pieces (brick, block)']]],
+ ['Openings, stairs & fixtures',[['OPNG','OPNG — opening (door / window)'],['LEAF','LEAF — door leaf'],['step','STEP — stair tread'],['RISER','RISER — stair riser'],['FLT','FLT — stair flight'],['FIXT','FIXT — plumbing / light fixture'],['DEV','DEV — device (outlet, switch)'],['CKT','CKT — electrical circuit'],['DROP','DROP — low-voltage drop'],['TON-HVAC','TON — HVAC cooling ton'],['ZONE','ZONE — HVAC / irrigation zone'],['HEAD','HEAD — sprinkler / irrigation head']]],
+ ['Landscape',[['FLAT','FLAT — flat'],['1-GAL','1 GAL — container'],['5-GAL','5 GAL — container'],['15-GAL','15 GAL — container'],['24BOX','24" BOX — tree'],['36BOX','36" BOX — tree'],['ROLL-SOD','ROLL — sod roll']]],
+ ['Permits & fees',[['PERMIT','PERMIT — permit'],['FEE','FEE — fee'],['INSP','INSP — inspection']]]
+];
+const UNIT_CODES=new Set(UNITS.flatMap(g=>g[1].map(u=>u[0])));
+function unitOptions(cur){
+  let h=UNITS.map(([g,us])=>'<optgroup label="'+g+'">'+us.map(([c,l])=>'<option value="'+c+'"'+(c===cur?' selected':'')+'>'+l+'</option>').join('')+'</optgroup>').join('');
+  if(cur&&!UNIT_CODES.has(cur))h='<option value="'+String(cur).replace(/"/g,'&quot;')+'" selected>'+String(cur).replace(/</g,'&lt;')+' — custom</option>'+h;
+  return h+'<option value="__other">Other… (type your own)</option>';
+}
+
+const DIVS=R.divs||[], BASE=R.lines||[];
+const BY=Object.fromEntries(BASE.map(l=>[l.id,l]));
 const KEY='cg_rfq_'+R.slug;
 document.title='Request for Quote · '+(R.title||'Common Ground');
 $('eyebrow').textContent=R.eyebrow||R.title||'';
-$('intro').textContent=R.intro||'';
+$('intro').textContent=(R.intro||'')+' Every field is yours to edit: change a description, quantity or unit if your take differs, and add any line or section we missed.';
 if(R.scopeNote)$('scopeNote').textContent=R.scopeNote;else $('scopeNote').hidden=true;
 
-let on=new Set(DIVS.map(d=>d.id)), price={};
+let on=new Set(DIVS.map(d=>d.id));
+let W=BASE.map(l=>({id:l.id,div:l.div,desc:l.desc,qty:l.qty,unit:l.unit,price:''}));
+let CDIVS=[];
 const FIELDS=['co','nm','em','ph','lic','avail','notes'];
-try{const sv=JSON.parse(localStorage.getItem(KEY)||'null');if(sv){on=new Set((sv.on||[]).filter(id=>DIVS.some(d=>d.id===id)));price=sv.price||{};FIELDS.forEach(k=>{if(sv[k])$(k).value=sv[k];});}}catch(e){}
-function save(){try{const o={on:[...on],price};FIELDS.forEach(k=>o[k]=$(k).value);localStorage.setItem(KEY,JSON.stringify(o));}catch(e){}}
+let seq=0;const nid=p=>p+Date.now().toString(36)+(seq++);
+try{const sv=JSON.parse(localStorage.getItem(KEY)||'null');if(sv){
+  on=new Set((sv.on||[]).filter(id=>DIVS.some(d=>d.id===id)));
+  CDIVS=Array.isArray(sv.CDIVS)?sv.CDIVS:[];
+  (sv.W||[]).forEach(x=>{ if(x.custom){ if(DIVS.some(d=>d.id===x.div)||CDIVS.some(d=>d.id===x.div))W.push(x);} else {const w=W.find(y=>y.id===x.id);if(w)Object.assign(w,{desc:x.desc,qty:x.qty,unit:x.unit,price:x.price});} });
+  if(!sv.W&&sv.price)Object.entries(sv.price).forEach(([id,p])=>{const w=W.find(y=>y.id===id);if(w)w.price=p;});
+  FIELDS.forEach(k=>{if(sv[k])$(k).value=sv[k];});
+}}catch(e){}
+function save(){try{const o={on:[...on],W,CDIVS};FIELDS.forEach(k=>o[k]=$(k).value);localStorage.setItem(KEY,JSON.stringify(o));}catch(e){}}
+const allDivs=()=>DIVS.map(d=>Object.assign({custom:false},d)).concat(CDIVS.map(d=>Object.assign({custom:true},d)));
+const active=d=>d.custom||on.has(d.id);
+const ext=w=>{const p=num(w.price),q=+w.qty||0;return p&&q>0?p*q:0;};
+const changed=w=>{const b=BY[w.id];return !w.custom&&b&&(String(w.desc)!==String(b.desc)||(+w.qty||0)!==(+b.qty||0)||w.unit!==b.unit);};
 
 function renderChips(){$('chips').innerHTML=DIVS.map(d=>'<button type="button" class="chip'+(on.has(d.id)?' on':'')+'" data-d="'+esc(d.id)+'" aria-pressed="'+on.has(d.id)+'">'+esc(d.name)+'</button>').join('');}
+function lineRow(w){
+  const i=W.indexOf(w), b=BY[w.id];
+  const bud=R.showBudget&&b&&!w.custom?(b.qty>0?usd(b.qty*b.rate):'$'+esc(b.rate)+' / '+esc(b.unit)):'';
+  const chg=changed(w)?'<div class="chg">Listed as: '+esc(b.qty>0?fmtQty(b.qty)+' '+b.unit:'qty TBD · '+b.unit)+(w.desc!==b.desc?' · '+esc(b.desc):'')+'<button type="button" data-undo="'+i+'">Undo</button></div>':'';
+  return '<div class="q" data-row="'+i+'">'+
+   '<div class="qc-desc"><textarea class="f qd" rows="1" data-i="'+i+'" data-k="desc" placeholder="Describe the work" aria-label="Description">'+esc(w.desc)+'</textarea>'+(w.custom?'<span class="tag-add">Added by you</span>':'')+chg+'</div>'+
+   '<label class="fw"><span>Qty</span><input class="f n" data-i="'+i+'" data-k="qty" value="'+esc(w.qty||'')+'" placeholder="measure" inputmode="decimal" aria-label="Quantity"></label>'+
+   '<label class="fw"><span>Unit</span><select class="f" data-i="'+i+'" data-k="unit" aria-label="Unit">'+unitOptions(w.unit)+'</select></label>'+
+   '<div class="q-bud">'+(bud?'<small style="display:block;font-size:10px;color:var(--fg3);text-transform:uppercase;letter-spacing:.07em">Budget</small>'+bud:'')+'</div>'+
+   '<label class="fw"><span>Your unit price</span><input class="f n" data-i="'+i+'" data-k="price" value="'+esc(w.price||'')+'" placeholder="$ / unit" inputmode="decimal" aria-label="Your unit price"></label>'+
+   '<div class="q-ext" data-ext="'+i+'"></div>'+
+   (w.custom?'<button type="button" class="x qc-x" data-del="'+i+'" aria-label="Remove line">×</button>':'<span class="qc-x"></span>')+'</div>';
+}
 function renderLines(){
-  const ds=DIVS.filter(d=>on.has(d.id));
-  const head='<div class="q q-head"><span>Line item</span><span>Qty</span><span>'+(R.showBudget?'Budget':'')+'</span><span>Your unit price</span></div>';
-  $('lines').innerHTML=ds.length?ds.map(d=>{
-    const ls=LINES.filter(l=>l.div===d.id);
-    const bud=ls.reduce((s,l)=>s+(l.qty||0)*(l.rate||0),0);
-    return '<div class="dv"><div class="dv-head"><div class="dv-name">'+esc(d.name)+'</div><div class="dv-sum">'+(R.showBudget?'Budget '+(bud?usd(bud):'TBD'):'')+'</div></div>'+head+
-      ls.map(l=>{
-        const measured=l.qty>0;
-        return '<div class="q"><div class="q-desc">'+esc(l.desc)+'</div>'+
-        '<div class="q-qty'+(measured?'':' q-tbd')+'">'+(measured?fmtQty(l.qty)+' '+esc(l.unit):'measure on site')+'</div>'+
-        '<div class="q-bud">'+(R.showBudget?(measured?usd(l.qty*l.rate):'$'+esc(l.rate)+' / '+esc(l.unit)):'')+'</div>'+
-        '<div class="q-in"><input class="f" data-id="'+esc(l.id)+'" inputmode="decimal" placeholder="$ / '+esc(l.unit)+'" value="'+esc(price[l.id]||'')+'" aria-label="Your unit price for '+esc(l.desc)+'"><div class="f-line" data-ft="'+esc(l.id)+'"></div></div></div>';
-      }).join('')+'</div>';
-  }).join(''):'<p class="sub" style="margin:0">Pick at least one division above.</p>';
-  if(!R.showBudget)document.querySelectorAll('.q-bud').forEach(e=>e.style.visibility='hidden');
+  const ds=allDivs().filter(active);
+  const head='<div class="q q-head"><span>Line item</span><span>Qty</span><span>Unit</span><span>'+(R.showBudget?'Budget':'')+'</span><span>Unit price</span><span>Extended</span><span></span></div>';
+  $('lines').innerHTML=(ds.length?ds.map(d=>{
+    const ws=W.filter(w=>w.div===d.id);
+    return '<div class="dv"><div class="dv-head">'+(d.custom?'<input class="dv-name-in" data-cdiv="'+esc(d.id)+'" value="'+esc(d.name)+'" placeholder="Name this section" aria-label="Section name"><button type="button" class="x" data-delcdiv="'+esc(d.id)+'" aria-label="Remove section">×</button>':'<div class="dv-name">'+esc(d.name)+'</div>')+'<div class="dv-sum" data-dsum="'+esc(d.id)+'"></div></div>'+head+
+      ws.map(lineRow).join('')+'<button type="button" class="add-line" data-add="'+esc(d.id)+'">+ Add line</button></div>';
+  }).join(''):'<p class="sub" style="margin:0">Pick at least one division above, or add your own section.</p>')+
+  '<button type="button" class="add-line" id="addSec" style="margin-top:18px">+ Add a section we missed</button>'+
+  '<div class="summary"><h2>Quote summary</h2><div id="smRows"></div><div class="sm-tot"><span>Total quote</span><b class="num" id="smTot">$0</b></div><p class="sm-note" id="smNote"></p></div>';
+  document.querySelectorAll('textarea.qd').forEach(fit);
   totals();
 }
+function fit(t){t.style.height='auto';t.style.height=t.scrollHeight+'px';}
 function totals(){
-  let t=0;
-  LINES.forEach(l=>{
-    if(!on.has(l.div))return;
-    const p=num(price[l.id]||0), el=document.querySelector('[data-ft="'+CSS.escape(l.id)+'"]');
-    if(el)el.textContent=p?(l.qty>0?'= '+usd(p*l.qty):'unit rate only'):'';
-    if(l.qty>0)t+=p*l.qty;
+  let t=0,rateOnly=0;const rows=[];
+  allDivs().filter(active).forEach(d=>{
+    const ws=W.filter(w=>w.div===d.id);let st=0,priced=0;
+    ws.forEach(w=>{const e=ext(w);st+=e;if(num(w.price))priced++;if(num(w.price)&&!(+w.qty>0))rateOnly++;
+      const el=document.querySelector('[data-ext="'+W.indexOf(w)+'"]');if(el)el.innerHTML=e?usd(e):(num(w.price)?'<small>rate only</small>':'');});
+    const ds=document.querySelector('[data-dsum="'+CSS.escape(d.id)+'"]');if(ds)ds.textContent=st?usd(st):'';
+    t+=st;rows.push('<div class="sm-row"><span>'+esc(d.name||'New section')+(d.custom?'<span class="tag-add">Added</span>':'')+'<small>'+priced+' of '+ws.length+' priced</small></span><b>'+usd(st)+'</b></div>');
   });
+  const r=$('smRows');if(r)r.innerHTML=rows.join('')||'<p class="sm-note">Nothing selected yet.</p>';
+  const s=$('smTot');if(s)s.textContent=usd(t);
+  const n=$('smNote');if(n)n.textContent=rateOnly?rateOnly+' line'+(rateOnly===1?' is':'s are')+' priced by unit rate only (quantity measured on site) and not included in the total.':'Totals are quantity × your unit price.';
   $('qTot').textContent=usd(t);save();return t;
 }
 $('chips').addEventListener('click',e=>{const c=e.target.closest('.chip');if(!c)return;on.has(c.dataset.d)?on.delete(c.dataset.d):on.add(c.dataset.d);renderChips();renderLines();});
-$('lines').addEventListener('input',e=>{const t=e.target;if(!t.dataset.id)return;price[t.dataset.id]=t.value;totals();});
+$('lines').addEventListener('input',e=>{
+  const t=e.target;
+  if(t.dataset.cdiv){const d=CDIVS.find(x=>x.id===t.dataset.cdiv);if(d)d.name=t.value;totals();return;}
+  if(t.dataset.i==null)return;
+  const w=W[+t.dataset.i],k=t.dataset.k;
+  if(k==='unit'&&t.value==='__other'){const inp=document.createElement('input');inp.className='f';inp.dataset.i=t.dataset.i;inp.dataset.k='unit';inp.placeholder='Type unit';inp.maxLength=20;t.replaceWith(inp);inp.focus();return;}
+  w[k]=t.value; if(k==='desc')fit(t);
+  const was=!!t.closest('.q').querySelector('.chg'), now=changed(w);
+  if(k!=='price'&&was!==now){const row=t.closest('.q');const pos=t.selectionStart;row.outerHTML=lineRow(w);const nt=document.querySelector('[data-i="'+t.dataset.i+'"][data-k="'+k+'"]');if(nt){nt.focus();try{nt.setSelectionRange(pos,pos);}catch(e){}if(k==='desc')fit(nt);}}
+  totals();
+});
+$('lines').addEventListener('change',e=>{if(e.target.tagName==='SELECT')e.target.dispatchEvent(new Event('input',{bubbles:true}));});
+$('lines').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.add){const w={id:nid('c'),div:b.dataset.add,desc:'',qty:'',unit:'LS',price:'',custom:true};W.push(w);renderLines();const t=document.querySelector('[data-i="'+W.indexOf(w)+'"][data-k="desc"]');t&&t.focus();}
+  else if(b.dataset.del!=null){W.splice(+b.dataset.del,1);renderLines();}
+  else if(b.dataset.undo!=null){const w=W[+b.dataset.undo],o=BY[w.id];Object.assign(w,{desc:o.desc,qty:o.qty,unit:o.unit});renderLines();}
+  else if(b.dataset.delcdiv){const id=b.dataset.delcdiv;CDIVS=CDIVS.filter(d=>d.id!==id);W=W.filter(w=>w.div!==id);renderLines();}
+  else if(b.id==='addSec'){const id=nid('x');CDIVS.push({id,name:''});W.push({id:nid('c'),div:id,desc:'',qty:'',unit:'LS',price:'',custom:true});renderLines();const n=document.querySelector('[data-cdiv="'+id+'"]');n&&n.focus();}
+});
 FIELDS.forEach(k=>$(k).addEventListener('input',save));
+addEventListener('resize',()=>document.querySelectorAll('textarea.qd').forEach(fit));
 
 let busy=false;
 $('sendBtn').onclick=async()=>{
   if(busy)return;
   const msg=$('msg');msg.className='msg';
-  const prices={};LINES.forEach(l=>{if(on.has(l.div)&&num(price[l.id]||0)>0)prices[l.id]=num(price[l.id]);});
-  if(!on.size){msg.className='msg err';msg.textContent='Pick at least one division you\'re bidding.';$('chips').scrollIntoView({behavior:'smooth',block:'center'});return;}
-  if(!Object.keys(prices).length){msg.className='msg err';msg.textContent='Enter a price on at least one line.';$('lines').scrollIntoView({behavior:'smooth',block:'start'});return;}
+  const act=allDivs().filter(active).map(d=>d.id);
+  const sendLines=W.filter(w=>act.includes(w.div)).map(w=>({id:w.id,div:w.div,desc:w.desc,qty:num(w.qty),unit:w.unit,price:num(w.price),custom:!!w.custom}));
+  if(!act.length){msg.className='msg err';msg.textContent='Pick at least one division you\'re bidding.';$('chips').scrollIntoView({behavior:'smooth',block:'center'});return;}
+  if(!sendLines.some(l=>l.price>0)){msg.className='msg err';msg.textContent='Enter a price on at least one line.';$('lines').scrollIntoView({behavior:'smooth',block:'start'});return;}
   if(!$('co').value.trim()){msg.className='msg err';msg.textContent='Add your company name.';$('co').focus();return;}
   if(!$('em').value.trim()&&!$('ph').value.trim()){msg.className='msg err';msg.textContent='Add an email or phone number so the GC can reach you.';$('em').focus();return;}
   busy=true;const b=$('sendBtn');b.disabled=true;b.textContent='Sending…';
   try{
     const r=await fetch('/api/rfq',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'submit',slug:R.slug,
       company:$('co').value,contact:$('nm').value,email:$('em').value,phone:$('ph').value,license:$('lic').value,start:$('avail').value,notes:$('notes').value,
-      divs:[...on],prices})});
+      divs:[...on],customDivs:CDIVS.map(d=>({id:d.id,name:d.name})),lines:sendLines})});
     const j=await r.json().catch(()=>({}));
     if(!r.ok||!j.ok)throw new Error(j.error||'We couldn\'t send your quote. Please try again.');
     $('form').hidden=true;$('bar').hidden=true;$('done').hidden=false;

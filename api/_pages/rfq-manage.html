@@ -324,7 +324,7 @@ function renderBids(){
   const rows=ids.filter(l=>B.some(b=>(b.prices||{})[l.id]));
   const cmp='<div class="card"><h2>Side by side</h2><p class="sub">Unit prices by line. The lowest price on each line is highlighted. A blank means that bidder didn\'t price the line, so compare totals by what each one covers.</p><div class="cmp-wrap"><table class="cmp"><thead><tr><th>Line</th>'+'<th>Budget rate</th>'+B.map(b=>'<th>'+esc(b.company)+'</th>').join('')+'</tr></thead><tbody>'+
     rows.map(l=>{const ps=B.map(b=>+((b.prices||{})[l.id])||0);const lo=Math.min(...ps.filter(p=>p>0));const cl=cur[l.id]||l;
-      return '<tr><td>'+esc(cl.desc)+'<div class="bid-meta">'+(cl.qty>0?cl.qty.toLocaleString('en-US')+' '+esc(cl.unit):'qty TBD · per '+esc(cl.unit))+'</div></td><td class="muted">'+(cl.rate?usd2(cl.rate):'—')+'</td>'+ps.map(p=>'<td class="'+(p&&p===lo&&ps.filter(x=>x>0).length>1?'low':'')+'">'+(p?usd2(p):'<span class="muted">—</span>')+'</td>').join('')+'</tr>';}).join('')+
+      const who=l.custom?B.find(b=>(b.lines||[]).some(x=>x.id===l.id)):null;return '<tr><td>'+esc(cl.desc)+(who?'<div class="bid-meta" style="color:#D9A757">added by '+esc(who.company)+'</div>':'')+'<div class="bid-meta">'+(cl.qty>0?cl.qty.toLocaleString('en-US')+' '+esc(cl.unit):'qty TBD · per '+esc(cl.unit))+'</div></td><td class="muted">'+(cl.rate?usd2(cl.rate):'—')+'</td>'+ps.map(p=>'<td class="'+(p&&p===lo&&ps.filter(x=>x>0).length>1?'low':'')+'">'+(p?usd2(p):'<span class="muted">—</span>')+'</td>').join('')+'</tr>';}).join('')+
     '</tbody><tfoot><tr><td>Total on measured lines</td><td></td>'+B.map(b=>'<td>'+usd(b.total)+'</td>').join('')+'</tr><tr><td class="muted" style="font-weight:500">Lines priced</td><td></td>'+B.map(b=>'<td class="muted" style="font-weight:500">'+Object.keys(b.prices||{}).length+' of '+(b.lines||[]).length+'</td>').join('')+'</tr></tfoot></table></div></div>';
   pane.innerHTML=cmp+'<div id="bidList">'+B.map(bidCard).join('')+'</div>';
   pane.querySelectorAll('.bid-top').forEach(t=>t.onclick=e=>{if(e.target.closest('select'))return;t.parentElement.classList.toggle('open');});
@@ -332,14 +332,18 @@ function renderBids(){
 }
 function bidCard(b){
   const priced=Object.keys(b.prices||{}).length, of=(b.lines||[]).length;
-  const divNames=C.divs.filter(d=>(b.divs||[]).includes(d.id)).map(d=>d.name).join(', ')||'—';
+  const divNames=C.divs.concat(b.customDivs||[]).filter(d=>(b.divs||[]).includes(d.id)).map(d=>d.name).join(', ')||'—';
+  const added=(b.lines||[]).filter(l=>l.custom).length, chg=(b.lines||[]).filter(l=>l.orig).length;
   return '<div class="bid" data-id="'+esc(b.id)+'"><div class="bid-top"><div class="bid-main"><div class="bid-co">'+esc(b.company)+'</div>'+
    '<div class="bid-meta">'+esc([b.contact,b.email,b.phone].filter(Boolean).join(' · '))+'</div>'+
-   '<div class="bid-cov">'+esc(divNames)+' · priced '+priced+' of '+of+' lines · '+esc(when(b.submittedAt))+(b.edited?' · edited':'')+'</div></div>'+
+   '<div class="bid-cov">'+esc(divNames)+' · priced '+priced+' of '+of+' lines · '+esc(when(b.submittedAt))+(b.edited?' · edited':'')+'</div>'+
+   (added||chg?'<div class="bid-cov" style="color:#D9A757">'+[added?added+' line'+(added===1?'':'s')+' added by bidder':'',chg?chg+' line'+(chg===1?'':'s')+' changed from your list':''].filter(Boolean).join(' · ')+'</div>':'')+'</div>'+
    '<div class="bid-tot"><b class="num" data-tot>'+usd(b.total)+'</b><select class="st s-'+esc(b.status)+'" data-k="status" aria-label="Status">'+Object.keys(STAT).map(k=>'<option value="'+k+'"'+(k===b.status?' selected':'')+'>'+STAT[k]+'</option>').join('')+'</select></div></div>'+
    '<div class="bid-body"><div class="bl bl-h"><span>Line</span><span>Budget rate</span><span>Their rate</span><span>Extended</span></div>'+
    (b.lines||[]).map(l=>{const p=(b.prices||{})[l.id]||'';const d=p&&l.rate?(+p-l.rate):0;
-     return '<div class="bl"><div class="d">'+esc(l.desc)+'<div class="bid-meta">'+(l.qty>0?l.qty.toLocaleString('en-US')+' '+esc(l.unit):'qty TBD')+'</div></div><div class="r">'+(l.rate?usd2(l.rate):'—')+'</div>'+
+     const sec=(b.customDivs||[]).find(d=>d.id===l.div);
+     const note=l.custom?'<span style="color:#D9A757"> · added by bidder'+(sec?' in “'+esc(sec.name)+'”':'')+'</span>':l.orig?'<span style="color:#D9A757"> · your list: '+(l.orig.qty>0?(+l.orig.qty).toLocaleString('en-US')+' '+esc(l.orig.unit):'qty TBD')+(l.orig.desc!==l.desc?' · “'+esc(l.orig.desc)+'”':'')+'</span>':'';
+     return '<div class="bl"><div class="d">'+esc(l.desc)+'<div class="bid-meta">'+(l.qty>0?l.qty.toLocaleString('en-US')+' '+esc(l.unit):'qty TBD')+note+'</div></div><div class="r">'+(l.rate?usd2(l.rate):'—')+'</div>'+
      '<div><input class="f n" data-line="'+esc(l.id)+'" value="'+esc(p)+'" placeholder="—" inputmode="decimal" aria-label="Their rate"></div>'+
      '<div class="ext'+(d<0?' under':d>0?' over':'')+'" data-ext="'+esc(l.id)+'">'+(p&&l.qty>0?usd(p*l.qty):p?'rate only':'—')+'</div></div>';}).join('')+
    (b.notes?'<label class="lb">Their notes</label><div style="font-size:14px;color:var(--fg2);line-height:1.6;white-space:pre-wrap">'+esc(b.notes)+'</div>':'')+

@@ -80,7 +80,7 @@ async function loadConfig(slug) {
 // what a sub can see: no notify list, budget only if the GC allows it
 function publicConfig(c) {
   return {
-    slug: c.slug, title: c.title, eyebrow: c.eyebrow, intro: c.intro, scopeNote: c.scopeNote, open: c.open, showBudget: c.showBudget,
+    slug: c.slug, rev: c.updatedAt, title: c.title, eyebrow: c.eyebrow, intro: c.intro, scopeNote: c.scopeNote, open: c.open, showBudget: c.showBudget,
     divs: c.divs,
     lines: c.lines.map((l) => {
       const o = { id: l.id, div: l.div, desc: l.desc, qty: l.qty, unit: l.unit };
@@ -108,11 +108,12 @@ async function emailBid(req, cfg, bid) {
   const rows = (bid.lines || []).filter((l) => num(bid.prices[l.id]) > 0).map((l) => {
     const p = num(bid.prices[l.id]);
     const ext = l.qty > 0 ? money(p * l.qty) : 'rate only';
-    return `<tr><td style="padding:6px 0;font-size:13px;color:#E8EAE6;border-bottom:1px solid #2a2930">${escHtml(l.desc)}</td>
+    const tag = l.custom ? ' <span style="color:#D9A757;font-size:11px">· added by bidder</span>' : l.orig ? ` <span style="color:#D9A757;font-size:11px">· changed (listed: ${escHtml(l.orig.qty > 0 ? l.orig.qty + ' ' + l.orig.unit : 'qty TBD')})</span>` : '';
+    return `<tr><td style="padding:6px 0;font-size:13px;color:#E8EAE6;border-bottom:1px solid #2a2930">${escHtml(l.desc)}${tag}</td>
       <td style="padding:6px 0 6px 10px;font-size:12px;color:#9BA5A3;text-align:right;white-space:nowrap;border-bottom:1px solid #2a2930">${escHtml(money(p))} / ${escHtml(l.unit)}${l.qty > 0 ? ' × ' + escHtml(String(l.qty)) : ''}</td>
       <td style="padding:6px 0 6px 10px;font-size:13px;color:#D5DC99;font-weight:700;text-align:right;white-space:nowrap;border-bottom:1px solid #2a2930">${escHtml(ext)}</td></tr>`;
   }).join('');
-  const divNames = cfg.divs.filter((d) => bid.divs.includes(d.id)).map((d) => d.name).join(', ');
+  const divNames = cfg.divs.concat(bid.customDivs || []).filter((d) => bid.divs.includes(d.id)).map((d) => d.name + ((bid.customDivs || []).some((x) => x.id === d.id) ? ' (added by bidder)' : '')).join(', ');
   const line = (k, v) => (v ? `<p style="margin:0 0 4px;font-size:13px;color:#9BA5A3">${k}: <strong style="color:#E8EAE6">${escHtml(v)}</strong></p>` : '');
   const body = `
     <p style="margin:0 0 8px;font-size:16px;font-weight:700;color:#E8EAE6">${escHtml(bid.company)}</p>
@@ -186,14 +187,47 @@ export default async function handler(req, res) {
       if (!company) return res.status(400).json({ ok: false, error: 'Add your company name.' });
       if (!email && !phone) return res.status(400).json({ ok: false, error: 'Add an email or phone number so the GC can reach you.' });
       const divs = (Array.isArray(b.divs) ? b.divs : []).map(String).filter((d) => cfg.divs.some((x) => x.id === d));
-      const inDivs = cfg.lines.filter((l) => divs.includes(l.div));
-      const prices = {};
-      for (const l of inDivs) { const p = num((b.prices || {})[l.id], 1e7); if (p > 0) prices[l.id] = Math.round(p * 100) / 100; }
+      const prices = {}, lines = [], baseById = Object.fromEntries(cfg.lines.map((l) => [l.id, l]));
+      // sections the bidder added (scope we didn't list)
+      const idMap = {}, customDivs = [];
+      for (const d of (Array.isArray(b.customDivs) ? b.customDivs : []).slice(0, 20)) {
+        const sid = 'x' + clean(String(d && d.id || ''), 24).replace(/[^a-z0-9]/gi, '').slice(0, 20) || 'x' + token(4);
+        idMap[String(d && d.id)] = sid; customDivs.push({ id: sid, name: clean(d && d.name, 120) || 'Additional scope' });
+      }
+      if (Array.isArray(b.lines)) {
+        const seen = new Set();
+        for (const it of b.lines.slice(0, 300)) {
+          if (!it || typeof it !== 'object') continue;
+          const base = baseById[String(it.id)];
+          const price = Math.round(num(it.price, 1e7) * 100) / 100;
+          if (base && !it.custom) {
+            if (!divs.includes(base.div) || seen.has(base.id)) continue;
+            seen.add(base.id);
+            const l = { id: base.id, div: base.div, desc: clean(it.desc, 300) || base.desc, qty: num(it.qty), unit: clean(it.unit, 20) || base.unit, rate: base.rate };
+            if (l.desc !== base.desc || l.qty !== base.qty || l.unit !== base.unit) l.orig = { desc: base.desc, qty: base.qty, unit: base.unit };
+            lines.push(l); if (price > 0) prices[l.id] = price;
+          } else if (it.custom) {
+            const div = divs.includes(String(it.div)) ? String(it.div) : idMap[String(it.div)];
+            const desc = clean(it.desc, 300);
+            if (!div || (!desc && !price)) continue;
+            const l = { id: 'c' + token(5), div, desc: desc || 'Added item', qty: num(it.qty), unit: clean(it.unit, 20) || 'LS', rate: 0, custom: true };
+            lines.push(l); if (price > 0) prices[l.id] = price;
+          }
+        }
+        // listed lines the page didn't send still belong to the sections they picked
+        for (const l of cfg.lines) if (divs.includes(l.div) && !seen.has(l.id)) lines.push({ id: l.id, div: l.div, desc: l.desc, qty: l.qty, unit: l.unit, rate: l.rate });
+      } else {
+        for (const l of cfg.lines.filter((x) => divs.includes(x.div))) {
+          lines.push({ id: l.id, div: l.div, desc: l.desc, qty: l.qty, unit: l.unit, rate: l.rate });
+          const p = num((b.prices || {})[l.id], 1e7); if (p > 0) prices[l.id] = Math.round(p * 100) / 100;
+        }
+      }
       if (!Object.keys(prices).length) return res.status(400).json({ ok: false, error: 'Enter a price on at least one line.' });
+      const usedCustom = customDivs.filter((d) => lines.some((l) => l.div === d.id));
       const bid = {
         id: token(6), submittedAt: nowIso(), company, contact, email, phone,
         license: clean(b.license, 40), start: clean(b.start, 80), notes: clean(b.notes, 3000),
-        divs, prices, lines: inDivs.map((l) => ({ id: l.id, div: l.div, desc: l.desc, qty: l.qty, unit: l.unit, rate: l.rate })),
+        divs: divs.concat(usedCustom.map((d) => d.id)), customDivs: usedCustom, prices, lines,
         status: 'new', gcNotes: '', edited: null, ip: ip(req),
       };
       bid.total = bidTotal(bid);
