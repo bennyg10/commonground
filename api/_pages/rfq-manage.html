@@ -351,7 +351,7 @@ function bidCard(b){
   const priced=Object.keys(b.prices||{}).length, of=(b.lines||[]).length;
   const divNames=C.divs.concat(b.customDivs||[]).filter(d=>(b.divs||[]).includes(d.id)).map(d=>d.name).join(', ')||'—';
   const added=(b.lines||[]).filter(l=>l.custom).length, chg=(b.lines||[]).filter(l=>l.orig).length;
-  return '<div class="bid" data-id="'+esc(b.id)+'"><div class="bid-top"><div class="bid-main"><div class="bid-co">'+esc(b.company)+'</div>'+
+  return '<div class="bid" data-id="'+esc(b.id)+'"><div class="bid-top"><div class="bid-main"><div class="bid-co">'+esc(b.company)+(b.lang==='es'?' <span style="font-size:12px;font-weight:600;color:var(--fg3)">· Español</span>':'')+'</div>'+
    '<div class="bid-meta">'+esc([b.contact,b.email,b.phone].filter(Boolean).join(' · '))+'</div>'+
    '<div class="bid-cov">'+esc(divNames)+' · priced '+priced+' of '+of+' lines · '+esc(when(b.submittedAt))+(b.edited?' · edited':'')+'</div>'+
    (added||chg?'<div class="bid-cov" style="color:#9C7236">'+[added?added+' line'+(added===1?'':'s')+' added by bidder':'',chg?chg+' line'+(chg===1?'':'s')+' changed from your list':''].filter(Boolean).join(' · ')+'</div>':'')+'</div>'+
@@ -416,7 +416,7 @@ function renderLines(){
   est.addEventListener('change',e=>{if(e.target.tagName==='SELECT')e.target.dispatchEvent(new Event('input',{bubbles:true}));});
   est.addEventListener('input',e=>{
     const t=e.target;
-    if(t.dataset.div){C.divs.find(d=>d.id===t.dataset.div).name=t.value;setDirty(true);return;}
+    if(t.dataset.div){const d=C.divs.find(d=>d.id===t.dataset.div);d.name=t.value;delete d.name_es;setDirty(true);return;}
     if(t.dataset.i==null)return;
     const l=C.lines[+t.dataset.i],k=t.dataset.k;
     if(k==='unit'&&t.value==='__other'){const inp=document.createElement('input');inp.className='f';inp.dataset.i=t.dataset.i;inp.dataset.k='unit';inp.placeholder='Type unit';inp.maxLength=20;t.replaceWith(inp);inp.focus();return;}

@@ -23,6 +23,10 @@ input,select,textarea{font-family:var(--font);font-size:16px;color:var(--ink)}
 .topbar{position:sticky;top:0;z-index:50;background:rgba(244,239,231,.94);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line);display:flex;align-items:center;height:56px;padding:0 max(20px,env(safe-area-inset-left,0px))}
 .brand{font-family:var(--brand);font-size:14px;letter-spacing:.04em}.brand span{color:var(--brown)}
 .sp{flex:1}
+.lang{display:flex;border:1px solid var(--line2);border-radius:18px;padding:2px;margin-right:10px;background:var(--paper)}
+.lang button{height:28px;min-width:38px;border-radius:14px;font-size:12px;font-weight:700;letter-spacing:.05em;color:var(--ink3)}
+.lang button.on{background:var(--brown);color:var(--paper)}
+@media (max-width:480px){.topbar .pill{display:none}.lang{margin-right:0}}
 .pill{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--brown);border:1px solid var(--line2);padding:4px 11px;border-radius:20px}
 .wrap{max-width:880px;margin:0 auto;padding:44px max(20px,env(safe-area-inset-left,0px)) 140px}
 .eyebrow{font-size:11px;font-weight:700;color:var(--brown);text-transform:uppercase;letter-spacing:.12em}
@@ -159,50 +163,50 @@ textarea.notes{margin-top:12px;min-height:150px;font-size:16px;line-height:1.7;r
 </style>
 </head>
 <body>
-<div class="topbar"><div class="brand">Common<span>Ground</span></div><div class="sp"></div><div class="pill">Request for quote</div></div>
+<div class="topbar"><div class="brand">Common<span>Ground</span></div><div class="sp"></div><div class="lang" role="group" aria-label="Language / Idioma"><button type="button" data-lang="en" lang="en">EN</button><button type="button" data-lang="es" lang="es">ES</button></div><div class="pill" data-i18n="Request for quote">Request for quote</div></div>
 
 <div class="wrap" id="main">
   <div class="eyebrow" id="eyebrow"></div>
-  <h1>Quote <span>your trades.</span></h1>
-  <p class="lede">Tap a trade. Add your details, price it, save. Then the next one.</p>
+  <h1 data-i18n-html="h1">Quote <span>your trades.</span></h1>
+  <p class="lede" data-i18n="lede">Tap a trade. Add your details, price it, save. Then the next one.</p>
   <p class="scope" id="scopeNote"></p>
   <div class="progress"><span id="progTxt"></span><div class="bar-track"><div class="bar-fill" id="progBar" style="width:0"></div></div></div>
   <div class="tiles" id="tiles"></div>
 </div>
 
-<div class="bar" id="bar"><div class="bar-in"><div class="bar-tot">Your quote<b id="qTot">$0</b></div><button class="btn" id="reviewBtn2" type="button">Review &amp; send</button></div></div>
+<div class="bar" id="bar"><div class="bar-in"><div class="bar-tot"><span data-i18n="Your quote">Your quote</span><b id="qTot">$0</b></div><button class="btn" id="reviewBtn2" type="button" data-i18n="Review & send">Review &amp; send</button></div></div>
 
 <!-- one trade -->
 <div class="panel" id="pTrade" role="dialog" aria-modal="true" aria-labelledby="tTitle">
-  <div class="p-top"><button class="back-btn" id="tBack" aria-label="Back to all trades"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>Trades</button><div class="p-title" id="tTitle"></div><div class="p-step" id="tStep"></div></div>
+  <div class="p-top"><button class="back-btn" id="tBack" aria-label="Back to all trades"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg><span data-i18n="Trades">Trades</span></button><div class="p-title" id="tTitle"></div><div class="p-step" id="tStep"></div></div>
   <div class="p-body" id="tBody"><div class="p-in" id="tIn"></div></div>
-  <div class="p-foot"><div class="p-foot-in"><div class="p-tot">Trade total<b id="tTot">$0</b></div><button class="btn" id="tNext" type="button"></button></div></div>
+  <div class="p-foot"><div class="p-foot-in"><div class="p-tot"><span data-i18n="Trade total">Trade total</span><b id="tTot">$0</b></div><button class="btn" id="tNext" type="button"></button></div></div>
 </div>
 
 <!-- review + send -->
 <div class="panel" id="pReview" role="dialog" aria-modal="true" aria-label="Review and send">
-  <div class="p-top"><button class="back-btn" id="rBack" aria-label="Back to trades"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>Trades</button><div class="p-title">Review &amp; send</div><div class="p-step"></div></div>
+  <div class="p-top"><button class="back-btn" id="rBack" aria-label="Back to trades"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg><span data-i18n="Trades">Trades</span></button><div class="p-title" data-i18n="Review & send">Review &amp; send</div><div class="p-step"></div></div>
   <div class="p-body"><div class="p-in" id="rIn">
-    <div class="blk-h" style="margin-top:0"><b>Your trades</b><span>Tap one to edit</span></div>
+    <div class="blk-h" style="margin-top:0"><b data-i18n="Your trades">Your trades</b><span data-i18n="Tap one to edit">Tap one to edit</span></div>
     <div id="rRows"></div>
-    <div class="r-tot"><span style="font-weight:700">Total</span><b id="rTot">$0</b></div>
+    <div class="r-tot"><span style="font-weight:700" data-i18n="Total">Total</span><b id="rTot">$0</b></div>
     <p class="scope" id="rNote" style="margin-top:0"></p>
-    <div class="blk"><div class="blk-h"><b>About you</b><span>So the GC can reach you</span></div>
+    <div class="blk"><div class="blk-h"><b data-i18n="About you">About you</b><span data-i18n="So the GC can reach you">So the GC can reach you</span></div>
       <div class="grid2">
-        <div><label class="lb" for="co">Company</label><input class="f" id="co" autocomplete="organization"></div>
-        <div><label class="lb" for="nm">Contact name</label><input class="f" id="nm" autocomplete="name"></div>
-        <div><label class="lb" for="em">Email</label><input class="f" id="em" type="email" autocomplete="email"></div>
-        <div><label class="lb" for="ph">Phone</label><input class="f" id="ph" type="tel" autocomplete="tel"></div>
-        <div><label class="lb" for="lic">CSLB license #</label><input class="f" id="lic"></div>
-        <div><label class="lb" for="avail">Earliest start</label><input class="f" id="avail" placeholder="e.g. Jan 12"></div>
-        <div class="full"><label class="lb" for="notes">Anything else (optional)</label><textarea class="f" id="notes" placeholder="Exclusions, lead times, assumptions"></textarea></div>
+        <div><label class="lb" for="co" data-i18n="Company">Company</label><input class="f" id="co" autocomplete="organization"></div>
+        <div><label class="lb" for="nm" data-i18n="Contact name">Contact name</label><input class="f" id="nm" autocomplete="name"></div>
+        <div><label class="lb" for="em" data-i18n="Email">Email</label><input class="f" id="em" type="email" autocomplete="email"></div>
+        <div><label class="lb" for="ph" data-i18n="Phone">Phone</label><input class="f" id="ph" type="tel" autocomplete="tel"></div>
+        <div><label class="lb" for="lic" data-i18n="CSLB license #">CSLB license #</label><input class="f" id="lic"></div>
+        <div><label class="lb" for="avail" data-i18n="Earliest start">Earliest start</label><input class="f" id="avail" placeholder="e.g. Jan 12" data-i18n-ph="e.g. Jan 12"></div>
+        <div class="full"><label class="lb" for="notes" data-i18n="Anything else (optional)">Anything else (optional)</label><textarea class="f" id="notes" placeholder="Exclusions, lead times, assumptions" data-i18n-ph="Exclusions, lead times, assumptions"></textarea></div>
       </div>
       <div class="msg" id="msg" role="alert"></div>
     </div>
   </div>
-  <div class="p-in done" id="done" hidden><div class="mark"><svg viewBox="0 0 24 24"><path d="M5 12l5 5L20 7"/></svg></div><div class="done-title">Quote sent</div><p id="doneSub"></p><button class="btn-ghost" id="again" type="button">Back to trades</button></div>
+  <div class="p-in done" id="done" hidden><div class="mark"><svg viewBox="0 0 24 24"><path d="M5 12l5 5L20 7"/></svg></div><div class="done-title" data-i18n="Quote sent">Quote sent</div><p id="doneSub"></p><button class="btn-ghost" id="again" type="button" data-i18n="Back to trades">Back to trades</button></div>
   </div>
-  <div class="p-foot" id="rFoot"><div class="p-foot-in"><div class="p-tot">Total<b id="rTot2">$0</b></div><button class="btn" id="sendBtn" type="button">Send quote</button></div></div>
+  <div class="p-foot" id="rFoot"><div class="p-foot-in"><div class="p-tot"><span data-i18n="Total">Total</span><b id="rTot2">$0</b></div><button class="btn" id="sendBtn" type="button" data-i18n="Send quote">Send quote</button></div></div>
 </div>
 
 <script>
@@ -222,9 +226,10 @@ const UNITS=[
 ];
 const UNIT_CODES=new Set(UNITS.flatMap(g=>g[1].map(u=>u[0])));
 function unitOptions(cur){
-  let h=UNITS.map(([g,us])=>'<optgroup label="'+g+'">'+us.map(([c,l])=>'<option value="'+c+'"'+(c===cur?' selected':'')+'>'+l+'</option>').join('')+'</optgroup>').join('');
-  if(cur&&!UNIT_CODES.has(cur))h='<option value="'+String(cur).replace(/"/g,'&quot;')+'" selected>'+String(cur).replace(/</g,'&lt;')+' — custom</option>'+h;
-  return h+'<option value="__other">Other… (type your own)</option>';
+  const lab=(c,l)=>LANG==='es'&&UNIT_ES[c]?l.split(' — ')[0]+' — '+UNIT_ES[c]:l;
+  let h=UNITS.map(([g,us])=>'<optgroup label="'+T(g)+'">'+us.map(([c,l])=>'<option value="'+c+'"'+(c===cur?' selected':'')+'>'+lab(c,l)+'</option>').join('')+'</optgroup>').join('');
+  if(cur&&!UNIT_CODES.has(cur))h='<option value="'+String(cur).replace(/"/g,'&quot;')+'" selected>'+String(cur).replace(/</g,'&lt;')+' — '+T('custom')+'</option>'+h;
+  return h+'<option value="__other">'+T('Other… (type your own)')+'</option>';
 }
 
 const R=window.CG_RFQ||{missing:true};
@@ -234,6 +239,69 @@ const usd=v=>'$'+Math.round(v).toLocaleString('en-US');
 const num=v=>parseFloat(String(v).replace(/[^0-9.]/g,''))||0;
 const fmtQty=q=>(+q).toLocaleString('en-US');
 const unitLabel=u=>{for(const [,us] of UNITS)for(const [c,l] of us)if(c===u)return l.split(' — ')[0];return u||'unit';};
+/* ── language ── */
+const ES={
+ 'Request for quote':'Solicitud de cotización','h1':'Cotiza <span>tus trabajos.</span>',
+ 'lede':'Toca un trabajo. Agrega tus detalles, ponle precio y guarda. Luego el siguiente.',
+ 'Your quote':'Tu cotización','Review & send':'Revisar y enviar','Trades':'Trabajos','Trade total':'Total del trabajo','Total':'Total',
+ 'Your trades':'Tus trabajos','Tap one to edit':'Toca uno para editar','About you':'Tus datos','So the GC can reach you':'Para que el GC te pueda contactar',
+ 'Company':'Empresa','Contact name':'Nombre de contacto','Email':'Correo','Phone':'Teléfono','CSLB license #':'Licencia CSLB #',
+ 'Earliest start':'Puedes empezar desde','Anything else (optional)':'Algo más (opcional)','e.g. Jan 12':'ej. 12 de enero',
+ 'Exclusions, lead times, assumptions':'Exclusiones, tiempos de entrega, supuestos','Quote sent':'Cotización enviada',
+ 'Back to trades':'Volver a los trabajos','Send quote':'Enviar cotización','Sending…':'Enviando…','Saved':'Guardado',
+ 'Quote request not found':'No encontramos esta solicitud','Check the link you were sent, or ask the GC for a new one.':'Revisa el enlace que te mandaron o pídele uno nuevo al GC.',
+ 'This quote request is closed':'Esta solicitud ya está cerrada','The GC is no longer taking quotes on this one. Thanks for your interest.':'El GC ya no está recibiendo cotizaciones para este proyecto. Gracias por tu interés.',
+ 'Done':'Listo','Saved · not priced yet':'Guardado · sin precio todavía','Tap to price':'Toca para cotizar','Add a trade':'Agregar un trabajo',
+ 'Anything we missed':'Algo que nos faltó','New trade':'Trabajo nuevo','Name this trade':'Nombre del trabajo','From the walkthrough':'Del recorrido de la obra',
+ 'Details':'Detalles','One point per line':'Un punto por línea','notesPh':'• Lo que vas a hacer\n• Materiales y marcas\n• Lo que no incluye',
+ 'Price':'Precio','However you measure it':'Como tú lo midas','+ Add another price':'+ Agregar otro precio','Specs':'Especificaciones','Tap what applies':'Toca lo que aplica',
+ 'pick any':'elige varios','Warranty':'Garantía','Optional':'Opcional','1 year':'1 año','2 years':'2 años','5 years':'5 años','10 years':'10 años',
+ 'warrTip':'Si la dejas en blanco, no aparece ninguna garantía en la propuesta al cliente. Si agregas una, se muestra como sello de tu trabajo.',
+ 'Remove this trade':'Quitar este trabajo','Save & next':'Guardar y siguiente','Save & review':'Guardar y revisar',
+ 'What this price is for (e.g. per-room option)':'Para qué es este precio (ej. opción por cuarto)','per':'por','Qty':'Cant.',
+ 'Use house size (3,400 sq ft)':'Usar tamaño de la casa (3,400 pies²)','Remove':'Quitar','More units…':'Más unidades…',
+ 'Other… (type your own)':'Otra… (escribe la tuya)','Type unit':'Escribe la unidad','custom':'personalizada',
+ 'SF':'Pie²','Room':'Cuarto','Lump sum':'Precio global','LF':'Pie lineal','Each':'Cada uno',
+ 'No trades priced yet. Go back and tap a trade.':'Todavía no hay trabajos con precio. Regresa y toca un trabajo.',
+ 'Price at least one trade first.':'Ponle precio a por lo menos un trabajo.','Add your company name.':'Agrega el nombre de tu empresa.',
+ 'Add an email or phone number.':'Agrega un correo o teléfono.',"We couldn't send your quote. Please try again.":'No pudimos enviar tu cotización. Inténtalo de nuevo.',
+ 'Coats':'Manos','Paint system':'Tipo de pintura','Elastomeric':'Elastomérica','100% acrylic':'100% acrílica','Stucco repair':'Reparación de estuco',
+ 'Included':'Incluido','Not needed':'No hace falta','Primer':'Primer','Shellac-based (odor sealing)':'Base shellac (sella olores)','Oil-based':'Base aceite',
+ 'Water-based':'Base agua','Sheen':'Brillo','Flat':'Mate (flat)','Matte':'Matte','Eggshell':'Eggshell','Satin':'Satinado','Included ':'Incluye',
+ 'Walls':'Paredes','Ceilings':'Techos','Trim':'Molduras','Doors':'Puertas','Finish level':'Nivel de acabado','Texture':'Textura',
+ 'Match existing':'Igualar la existente','Smooth':'Lisa','Orange peel':'Cáscara de naranja','Knockdown':'Knockdown','Thickness':'Grosor',
+ '4 in':'4 pulg','5 in':'5 pulg','6 in':'6 pulg','Reinforcement':'Refuerzo','Rebar':'Varilla','Wire mesh':'Malla','Fiber':'Fibra','Finish':'Acabado',
+ 'Broom':'Escoba','Smooth trowel':'Llana lisa','Exposed aggregate':'Agregado expuesto','Stamped':'Estampado',
+ 'Demo & haul-off of old deck':'Demolición y retiro de la terraza vieja','Not included':'No incluido','Method':'Método',
+ 'Screen & recoat':'Lijado ligero y nueva mano','Full sand & refinish':'Lijado completo y reacabado','Report':'Reporte',
+ 'Written report with photos':'Reporte escrito con fotos','Verbal walkthrough':'Explicación en sitio','Clearance testing':'Prueba de liberación',
+ 'Coordinated with hygienist':'Coordinada con el higienista','Crew on site':'Personal en sitio',
+ 'General':'General','Labor & equipment':'Mano de obra y equipo','Length':'Longitud','Area':'Área','Volume':'Volumen','Weight':'Peso',
+ 'Lumber & sheet goods':'Madera y hojas','Packaged material':'Material empacado','Openings, stairs & fixtures':'Aberturas, escaleras y aparatos',
+ 'Landscape':'Jardinería','Permits & fees':'Permisos y cuotas','Request for Quote':'Solicitud de cotización'
+};
+const UNIT_ES={LS:'suma global',ALLOW:'asignación',EA:'cada uno',ROOM:'cuarto',PR:'par',SET:'juego',LOT:'lote',VISIT:'visita a la obra',TRIP:'viaje',LOAD:'carga de camión',TEST:'prueba / muestra',
+ HR:'hora',MH:'hora-hombre',DAY:'día',WK:'semana',MO:'mes','CREW-DAY':'día de cuadrilla',lf:'pie lineal',ft:'pie',in:'pulgada',VLF:'pie lineal vertical',
+ sf:'pie cuadrado',sy:'yarda cuadrada',SQ:'cuadro de techo (100 pies²)',MSF:'1,000 pies²',ACRE:'acre',SFCA:'pie² de área de contacto (cimbra)',
+ cy:'yarda cúbica',cf:'pie cúbico',gal:'galón',qt:'cuarto de galón',lb:'libra',TON:'tonelada',CWT:'quintal',BF:'pie tablar',MBF:'1,000 pies tablares',
+ SHT:'hoja',STK:'pieza (tabla)',PC:'pieza',BAG:'bolsa',BOX:'caja',CTN:'cartón',BNDL:'bulto',ROLL:'rollo',PAIL:'cubeta',TUBE:'tubo / cartucho',PLT:'tarima',
+ M:'1,000 piezas (ladrillo, block)',OPNG:'abertura (puerta / ventana)',LEAF:'hoja de puerta',step:'huella de escalón',RISER:'peralte de escalón',FLT:'tramo de escalera',
+ FIXT:'aparato de plomería / luminaria',DEV:'dispositivo (contacto, apagador)',CKT:'circuito eléctrico',DROP:'salida de bajo voltaje','TON-HVAC':'tonelada de HVAC',
+ ZONE:'zona de HVAC / riego',HEAD:'aspersor / cabeza de riego',FLAT:'charola','1-GAL':'contenedor','5-GAL':'contenedor','15-GAL':'contenedor',
+ '24BOX':'árbol','36BOX':'árbol','ROLL-SOD':'rollo de pasto',PERMIT:'permiso',FEE:'cuota',INSP:'inspección'};
+let LANG=(()=>{try{const q=new URLSearchParams(location.search).get('lang');if(q==='es'||q==='en')return q;const s=localStorage.getItem('cg_lang');if(s)return s;}catch(e){}return /^es\b/i.test(navigator.language||'')?'es':'en';})();
+const T=k=>LANG==='es'&&ES[k]!=null?ES[k]:k;
+const EN_TXT={h1:'Quote <span>your trades.</span>',lede:'Tap a trade. Add your details, price it, save. Then the next one.',notesPh:"• What you'll do\n• Materials and brands\n• What's not included",warrTip:'Leave it blank and no warranty is shown on the client proposal. Add one and it shows as a mark of your work.'};
+const TX=k=>LANG==='es'?ES[k]:EN_TXT[k];
+const dn=d=>(LANG==='es'&&d.name_es)?d.name_es:d.name;
+const dref=d=>(LANG==='es'&&d.ref_es&&d.ref_es.length)?d.ref_es:(d.ref||[]);
+function applyStatic(){
+  document.documentElement.lang=LANG;
+  document.querySelectorAll('[data-i18n]').forEach(el=>{const k=el.dataset.i18n;el.textContent=k==='lede'?TX('lede'):T(k);});
+  document.querySelectorAll('[data-i18n-html]').forEach(el=>{el.innerHTML=TX(el.dataset.i18nHtml);});
+  document.querySelectorAll('[data-i18n-ph]').forEach(el=>{el.placeholder=T(el.dataset.i18nPh);});
+  document.querySelectorAll('[data-lang]').forEach(b=>{b.classList.toggle('on',b.dataset.lang===LANG);b.setAttribute('aria-pressed',b.dataset.lang===LANG);});
+}
 const CHECK='<svg viewBox="0 0 24 24"><path d="M5 12l5 5L20 7"/></svg>';
 
 /* trade library: icon, one-line "what's involved", add-label, quick-tap specs */
@@ -264,14 +332,19 @@ const QUICK=[['sf','SF'],['ROOM','Room'],['LS','Lump sum'],['lf','LF'],['EA','Ea
 const svg=(k,cls)=>'<svg class="'+(cls||'')+'" viewBox="0 0 24 24">'+(IC[k]||IC.other)+'</svg>';
 
 if(R.missing||!R.open){
-  $('main').innerHTML='<div class="done"><div class="done-title">'+(R.missing?'Quote request not found':'This quote request is closed')+'</div><p>'+(R.missing?'Check the link you were sent, or ask the GC for a new one.':'The GC is no longer taking quotes on this one. Thanks for your interest.')+'</p></div>';
+  applyStatic();$('main').innerHTML='<div class="done"><div class="done-title">'+T(R.missing?'Quote request not found':'This quote request is closed')+'</div><p>'+T(R.missing?'Check the link you were sent, or ask the GC for a new one.':'The GC is no longer taking quotes on this one. Thanks for your interest.')+'</p></div>';
   $('bar').hidden=true;
 }else{
 const DIVS=R.divs||[], BASE=R.lines||[], BY=Object.fromEntries(BASE.map(l=>[l.id,l]));
 const KEY='cg_rfq3_'+R.slug;
-document.title='Request for Quote · '+(R.title||'Common Ground');
-$('eyebrow').textContent=R.eyebrow||R.title||'';
-if(R.scopeNote)$('scopeNote').textContent=R.scopeNote;else $('scopeNote').hidden=true;
+function applyHead(){
+  applyStatic();
+  document.title=T('Request for Quote')+' · '+(R.title||'Common Ground');
+  $('eyebrow').textContent=(LANG==='es'&&R.eyebrow_es)||R.eyebrow||R.title||'';
+  const sn=(LANG==='es'&&R.scopeNote_es)||R.scopeNote;
+  if(sn){$('scopeNote').textContent=sn;$('scopeNote').hidden=false;}else $('scopeNote').hidden=true;
+}
+applyHead();
 let W=BASE.map(l=>({id:l.id,div:l.div,desc:l.desc,qty:l.qty,unit:l.unit,price:''})),CDIVS=[],SPECS={},TIME={},NOTES={},SAVED=[],open={};
 const FIELDS=['co','nm','em','ph','lic','avail','notes'];
 let seq=0;const nid=p=>p+Date.now().toString(36)+(seq++);
@@ -293,9 +366,9 @@ function renderBoard(){
   const ts=trades(), done=ts.filter(d=>priced(d.id)).length;
   $('tiles').innerHTML=ts.map(d=>{
     const t=tradeFor(d.name),n=W.filter(w=>w.div===d.id).length,isDone=priced(d.id);
-    return '<button class="tile'+(isDone?' done':'')+'" data-t="'+esc(d.id)+'"><span class="ok">'+CHECK+'</span>'+svg(t.ic,'ic')+'<span class="tile-name">'+esc(d.name||'New trade')+'</span><span class="tile-meta">'+(isDone?'Done · '+usd(tradeTotal(d.id)):(started(d.id)?'Saved · not priced yet':'Tap to price'))+'</span></button>';
-  }).join('')+'<button class="tile tile-add" id="addTrade">'+svg('other','ic')+'<span class="tile-name">Add a trade</span><span class="tile-meta">Anything we missed</span></button>';
-  $('progTxt').textContent=done+' of '+ts.length+' trades done';
+    return '<button class="tile'+(isDone?' done':'')+'" data-t="'+esc(d.id)+'"><span class="ok">'+CHECK+'</span>'+svg(t.ic,'ic')+'<span class="tile-name">'+esc(dn(d)||T('New trade'))+'</span><span class="tile-meta">'+(isDone?T('Done')+' · '+usd(tradeTotal(d.id)):T(started(d.id)?'Saved · not priced yet':'Tap to price'))+'</span></button>';
+  }).join('')+'<button class="tile tile-add" id="addTrade">'+svg('other','ic')+'<span class="tile-name">'+T('Add a trade')+'</span><span class="tile-meta">'+T('Anything we missed')+'</span></button>';
+  $('progTxt').textContent=LANG==='es'?done+' de '+ts.length+' trabajos listos':done+' of '+ts.length+' trades done';
   $('progBar').style.width=(ts.length?done/ts.length*100:0)+'%';
   $('qTot').textContent=usd(grand());
   save();
@@ -318,30 +391,30 @@ function backToTrades(){const was=cur&&document.getElementById('pTrade').classLi
 window.addEventListener('popstate',()=>{save();paint(null);renderBoard();});
 function priceRow(w,first){
   const i=W.indexOf(w), unit=w.unit||'sf';
-  const opts=QUICK.map(([c,l])=>'<option value="'+c+'"'+(c===unit?' selected':'')+'>'+l+'</option>').join('')+(QUICK.some(q=>q[0]===unit)?'':'<option value="'+esc(unit)+'" selected>'+esc(unitLabel(unit))+'</option>')+'<option value="__more">More units…</option>';
-  return '<div class="prow" data-row="'+i+'">'+(first?'':'<input class="f prow-desc" data-i="'+i+'" data-k="desc" value="'+esc(w.desc)+'" placeholder="What this price is for (e.g. per-room option)">')+
+  const opts=QUICK.map(([c,l])=>'<option value="'+c+'"'+(c===unit?' selected':'')+'>'+T(l)+'</option>').join('')+(QUICK.some(q=>q[0]===unit)?'':'<option value="'+esc(unit)+'" selected>'+esc(unitLabel(unit))+'</option>')+'<option value="__more">'+T('More units…')+'</option>';
+  return '<div class="prow" data-row="'+i+'">'+(first?'':'<input class="f prow-desc" data-i="'+i+'" data-k="desc" value="'+esc(w.desc)+'" placeholder="'+esc(T('What this price is for (e.g. per-room option)'))+'">')+
     '<div class="calc"><div class="price"><input data-i="'+i+'" data-k="price" value="'+esc(w.price||'')+'" inputmode="decimal" placeholder="0" aria-label="Price"></div>'+
-    '<span class="calc-x">per</span><select class="f calc-unit" data-i="'+i+'" data-k="unit" aria-label="Unit">'+opts+'</select>'+
-    '<span class="calc-x">×</span><input class="f calc-qty" data-i="'+i+'" data-k="qty" value="'+esc(w.qty||'')+'" inputmode="decimal" placeholder="Qty" aria-label="Quantity">'+
+    '<span class="calc-x">'+T('per')+'</span><select class="f calc-unit" data-i="'+i+'" data-k="unit" aria-label="Unit">'+opts+'</select>'+
+    '<span class="calc-x">×</span><input class="f calc-qty" data-i="'+i+'" data-k="qty" value="'+esc(w.qty||'')+'" inputmode="decimal" placeholder="'+T('Qty')+'" aria-label="Quantity">'+
     '<span class="calc-x">=</span><b class="calc-tot" data-ext="'+i+'">$0</b></div>'+
-    '<div class="calc-help">'+(unit==='sf'?'<button type="button" data-house="'+i+'">Use house size (3,400 sq ft)</button>':'')+(first?'':'<button type="button" data-del="'+i+'">Remove</button>')+'</div></div>';
+    '<div class="calc-help">'+(unit==='sf'?'<button type="button" data-house="'+i+'">'+T('Use house size (3,400 sq ft)')+'</button>':'')+(first?'':'<button type="button" data-del="'+i+'">'+T('Remove')+'</button>')+'</div></div>';
 }
-function openTrade(id,focusName){
+function openTrade(id,focusName,refOpen){
   cur=id;const ts=trades(),d=ts.find(x=>x.id===id),t=tradeFor(d.name),idx=ts.indexOf(d);
   const sp=SPECS[id]||{},tm=TIME[id]||{};
   if(!W.some(w=>w.div===id))W.push({id:nid('c'),div:id,desc:d.name||'Price',qty:'',unit:'sf',price:'',custom:true});
   const ws=W.filter(w=>w.div===id);
   if(!NOTES[id])NOTES[id]='• ';
-  $('tTitle').textContent=d.name||'New trade';$('tStep').textContent=(idx+1)+' / '+ts.length;
-  $('tIn').innerHTML='<div class="p-head">'+svg(t.ic)+(d.custom?'<input class="p-name-in" id="tName" value="'+esc(d.name)+'" placeholder="Name this trade" aria-label="Trade name">':'<div class="p-name">'+esc(d.name)+'</div>')+'</div>'+
-   ((d.ref||[]).length?'<details class="ref"><summary>From the walkthrough</summary><ul>'+d.ref.map(r=>'<li>'+esc(r)+'</li>').join('')+'</ul></details>':'')+
-   '<div class="blk"><div class="blk-h"><b>Details</b><span>One point per line</span></div><textarea class="f notes" id="tNotes" placeholder="• What you\'ll do&#10;• Materials and brands&#10;• What\'s not included">'+esc(NOTES[id])+'</textarea></div>'+
-   '<div class="blk"><div class="blk-h"><b>Price</b><span>However you measure it</span></div><div id="items">'+ws.map((w,k)=>priceRow(w,k===0)).join('')+'</div><button class="add" id="tAdd" type="button">'+esc(t.add)+'</button></div>'+
-   (t.specs.length?'<div class="blk"><div class="blk-h"><b>Specs</b><span>Tap what applies</span></div>'+t.specs.map(s=>'<div class="spec"><div class="spec-l">'+esc(s.k)+(s.m?'<small>pick any</small>':'')+'</div><div class="chips">'+s.o.map(o=>{const v=sp[s.k];const on=s.m?(Array.isArray(v)&&v.includes(o)):v===o;return '<button type="button" class="chip'+(on?' on':'')+'" data-sk="'+esc(s.k)+'" data-sv="'+esc(o)+'"'+(s.m?' data-multi="1"':'')+'>'+esc(o)+'</button>';}).join('')+'</div></div>').join('')+'</div>':'')+
-   '<div class="blk"><div class="blk-h"><b>Warranty</b><span>Optional</span></div><div class="spec" style="border-bottom:none"><div class="chips">'+['1 year','2 years','5 years','10 years'].map(o=>'<button type="button" class="chip'+(tm.warranty===o?' on':'')+'" data-warr="'+esc(o)+'">'+esc(o)+'</button>').join('')+'</div><p class="tip">Leave it blank and no warranty is shown on the client proposal. Add one and it shows as a mark of your work.</p></div></div>'+
-   (d.custom?'<button class="add" id="tRemove" type="button" style="color:var(--clay);margin-top:16px">Remove this trade</button>':'');
+  $('tTitle').textContent=dn(d)||T('New trade');$('tStep').textContent=(idx+1)+' / '+ts.length;
+  $('tIn').innerHTML='<div class="p-head">'+svg(t.ic)+(d.custom?'<input class="p-name-in" id="tName" value="'+esc(d.name)+'" placeholder="'+T('Name this trade')+'" aria-label="Trade name">':'<div class="p-name">'+esc(dn(d))+'</div>')+'</div>'+
+   (dref(d).length?'<details class="ref"'+(refOpen?' open':'')+'><summary>'+T('From the walkthrough')+'</summary><ul>'+dref(d).map(r=>'<li>'+esc(r)+'</li>').join('')+'</ul></details>':'')+
+   '<div class="blk"><div class="blk-h"><b>'+T('Details')+'</b><span>'+T('One point per line')+'</span></div><textarea class="f notes" id="tNotes" placeholder="'+esc(TX('notesPh'))+'">'+esc(NOTES[id])+'</textarea></div>'+
+   '<div class="blk"><div class="blk-h"><b>'+T('Price')+'</b><span>'+T('However you measure it')+'</span></div><div id="items">'+ws.map((w,k)=>priceRow(w,k===0)).join('')+'</div><button class="add" id="tAdd" type="button">'+esc(T(t.add))+'</button></div>'+
+   (t.specs.length?'<div class="blk"><div class="blk-h"><b>'+T('Specs')+'</b><span>'+T('Tap what applies')+'</span></div>'+t.specs.map(s=>'<div class="spec"><div class="spec-l">'+esc(s.m&&LANG==='es'&&s.k==='Included'?'Incluye':T(s.k))+(s.m?'<small>'+T('pick any')+'</small>':'')+'</div><div class="chips">'+s.o.map(o=>{const v=sp[s.k];const on=s.m?(Array.isArray(v)&&v.includes(o)):v===o;return '<button type="button" class="chip'+(on?' on':'')+'" data-sk="'+esc(s.k)+'" data-sv="'+esc(o)+'"'+(s.m?' data-multi="1"':'')+'>'+esc(T(o))+'</button>';}).join('')+'</div></div>').join('')+'</div>':'')+
+   '<div class="blk"><div class="blk-h"><b>'+T('Warranty')+'</b><span>'+T('Optional')+'</span></div><div class="spec" style="border-bottom:none"><div class="chips">'+['1 year','2 years','5 years','10 years'].map(o=>'<button type="button" class="chip'+(tm.warranty===o?' on':'')+'" data-warr="'+esc(o)+'">'+esc(T(o))+'</button>').join('')+'</div><p class="tip">'+TX('warrTip')+'</p></div></div>'+
+   (d.custom?'<button class="add" id="tRemove" type="button" style="color:var(--clay);margin-top:16px">'+T('Remove this trade')+'</button>':'');
   const nxt=ts[idx+1];
-  $('tNext').innerHTML=(nxt?'Save &amp; next<span class="nx">: '+esc(nxt.name||'next trade')+'</span>':'Save &amp; review')+' <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+  $('tNext').innerHTML=(nxt?esc(T('Save & next'))+'<span class="nx">: '+esc(dn(nxt)||T('New trade'))+'</span>':esc(T('Save & review')))+' <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
   $('tBody').scrollTop=0;show('pTrade');tTotals();fitNotes();
   if(focusName)setTimeout(()=>$('tName')&&$('tName').focus(),60);
 }
@@ -353,14 +426,14 @@ function tTotals(){
 function rerenderItems(){const box=$('items');box.innerHTML=W.filter(w=>w.div===cur).map((w,k)=>priceRow(w,k===0)).join('');tTotals();}
 $('tIn').addEventListener('input',e=>{
   const t=e.target;
-  if(t.id==='tName'){const d=CDIVS.find(x=>x.id===cur);if(d){d.name=t.value;$('tTitle').textContent=t.value||'New trade';}save();return;}
+  if(t.id==='tName'){const d=CDIVS.find(x=>x.id===cur);if(d){d.name=t.value;$('tTitle').textContent=t.value||T('New trade');}save();return;}
   if(t.id==='tStart'||t.id==='tDays'){TIME[cur]=Object.assign({},TIME[cur],{[t.id==='tStart'?'start':'days']:t.value});save();return;}
   if(t.id==='tNotes'){NOTES[cur]=t.value;fitNotes();save();return;}
   if(t.dataset.spec){SPECS[cur]=Object.assign({},SPECS[cur],{[t.dataset.spec]:t.value});save();return;}
   if(t.dataset.i==null)return;
   const w=W[+t.dataset.i],k=t.dataset.k;
   if(k==='unit'&&t.value==='__more'){const sel=document.createElement('select');sel.className='f calc-unit';sel.dataset.i=t.dataset.i;sel.dataset.k='unit';sel.innerHTML=unitOptions(w.unit);t.replaceWith(sel);sel.focus();return;}
-  if(k==='unit'&&t.value==='__other'){const inp=document.createElement('input');inp.className='f';inp.dataset.i=t.dataset.i;inp.dataset.k='unit';inp.placeholder='Type unit';inp.maxLength=20;t.replaceWith(inp);inp.focus();return;}
+  if(k==='unit'&&t.value==='__other'){const inp=document.createElement('input');inp.className='f';inp.dataset.i=t.dataset.i;inp.dataset.k='unit';inp.placeholder=T('Type unit');inp.maxLength=20;t.replaceWith(inp);inp.focus();return;}
   w[k]=t.value;
   if(k==='unit'){rerenderItems();return;}
   tTotals();
@@ -395,9 +468,9 @@ $('tNext').onclick=()=>{
 /* ── review & send ── */
 function openReview(){
   const ts=trades().filter(d=>priced(d.id));
-  $('rRows').innerHTML=ts.length?ts.map(d=>'<button class="r-row" data-t="'+esc(d.id)+'"><span>'+esc(d.name||'New trade')+'</span><b>'+usd(tradeTotal(d.id))+'</b></button>').join(''):'<p class="scope">No trades priced yet. Go back and tap a trade.</p>';
+  $('rRows').innerHTML=ts.length?ts.map(d=>'<button class="r-row" data-t="'+esc(d.id)+'"><span>'+esc(dn(d)||T('New trade'))+'</span><b>'+usd(tradeTotal(d.id))+'</b></button>').join(''):'<p class="scope">'+T('No trades priced yet. Go back and tap a trade.')+'</p>';
   const rateOnly=W.filter(w=>num(w.price)&&!(+w.qty>0)).length;
-  $('rNote').textContent=rateOnly?rateOnly+' item'+(rateOnly===1?' is':'s are')+' priced per unit with quantity measured on site, so not in the total yet.':'';
+  $('rNote').textContent=!rateOnly?'':LANG==='es'?rateOnly+(rateOnly===1?' partida tiene':' partidas tienen')+' precio por unidad con la cantidad a medir en sitio, así que aún no está en el total.':rateOnly+' item'+(rateOnly===1?' is':'s are')+' priced per unit with quantity measured on site, so not in the total yet.';
   $('rTot').textContent=usd(grand());$('rTot2').textContent=usd(grand());
   $('rIn').hidden=false;$('done').hidden=true;$('rFoot').hidden=false;$('msg').textContent='';
   show('pReview');
@@ -410,29 +483,37 @@ let busy=false;
 $('sendBtn').onclick=async()=>{
   if(busy)return;const msg=$('msg');msg.textContent='';
   const act=trades().filter(d=>priced(d.id)).map(d=>d.id);
-  if(!act.length){msg.textContent='Price at least one trade first.';return;}
-  if(!$('co').value.trim()){msg.textContent='Add your company name.';$('co').focus();return;}
-  if(!$('em').value.trim()&&!$('ph').value.trim()){msg.textContent='Add an email or phone number.';$('em').focus();return;}
-  busy=true;const b=$('sendBtn');b.disabled=true;b.textContent='Sending…';
+  if(!act.length){msg.textContent=T('Price at least one trade first.');return;}
+  if(!$('co').value.trim()){msg.textContent=T('Add your company name.');$('co').focus();return;}
+  if(!$('em').value.trim()&&!$('ph').value.trim()){msg.textContent=T('Add an email or phone number.');$('em').focus();return;}
+  busy=true;const b=$('sendBtn');b.disabled=true;b.textContent=T('Sending…');
   try{
     const pick=o=>Object.fromEntries(Object.entries(o).filter(([k])=>act.includes(k)));
-    const r=await fetch('/api/rfq',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'submit',slug:R.slug,
+    const r=await fetch('/api/rfq',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'submit',slug:R.slug,lang:LANG,
       company:$('co').value,contact:$('nm').value,email:$('em').value,phone:$('ph').value,license:$('lic').value,start:$('avail').value,notes:$('notes').value,
       divs:act.filter(id=>DIVS.some(d=>d.id===id)),customDivs:CDIVS.filter(d=>act.includes(d.id)).map(d=>({id:d.id,name:d.name})),
       lines:W.filter(w=>act.includes(w.div)).map(w=>({id:w.id,div:w.div,desc:w.desc,qty:num(w.qty),unit:w.unit,price:num(w.price),custom:!!w.custom})),
       specs:pick(SPECS),timing:pick(TIME),details:Object.fromEntries(Object.entries(pick(NOTES)).map(([k,v])=>[k,v.split('\n').filter(l=>l.replace(/^•\s*/,'').trim()).join('\n')]).filter(([,v])=>v))})});
     const j=await r.json().catch(()=>({}));
-    if(!r.ok||!j.ok)throw new Error(j.error||'We couldn\'t send your quote. Please try again.');
+    if(!r.ok||!j.ok)throw new Error(LANG==='es'?T("We couldn't send your quote. Please try again."):(j.error||'We couldn\'t send your quote. Please try again.'));
     $('rIn').hidden=true;$('rFoot').hidden=true;$('done').hidden=false;
-    $('doneSub').textContent='Thank you, '+($('nm').value.trim()||$('co').value.trim())+'. Your quote of '+usd(j.total)+' is with the GC (reference '+j.ref+').';
+    const who=$('nm').value.trim()||$('co').value.trim();
+    $('doneSub').textContent=LANG==='es'?'Gracias, '+who+'. Tu cotización de '+usd(j.total)+' ya la tiene el GC (referencia '+j.ref+').':'Thank you, '+who+'. Your quote of '+usd(j.total)+' is with the GC (reference '+j.ref+').';
   }catch(err){msg.textContent=err.message;}
-  busy=false;b.disabled=false;b.textContent='Send quote';
+  busy=false;b.disabled=false;b.textContent=T('Send quote');
 };
 $('again').onclick=()=>{show(null);renderBoard();};
+document.querySelector('.lang').addEventListener('click',e=>{
+  const b=e.target.closest('[data-lang]');if(!b||b.dataset.lang===LANG)return;
+  LANG=b.dataset.lang;try{localStorage.setItem('cg_lang',LANG);}catch(e){}
+  applyHead();renderBoard();
+  if($('pTrade').classList.contains('open')&&cur){const y=$('tBody').scrollTop,ro=!!document.querySelector('#tIn details.ref[open]');openTrade(cur,false,ro);$('tBody').scrollTop=y;}
+  if($('pReview').classList.contains('open')&&$('done').hidden)openReview();
+});
 renderBoard();
 }
 }
 </script>
-<div class="saved-note" id="savedNote">Saved</div>
+<div class="saved-note" id="savedNote" data-i18n="Saved">Saved</div>
 </body>
 </html>

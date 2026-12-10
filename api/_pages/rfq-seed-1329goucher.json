@@ -1,7 +1,7 @@
 {
- "seedRev": 3,
- "title": "1329 Goucher \u00b7 Post-fire remediation",
- "eyebrow": "Post-fire remediation \u00b7 Pacific Palisades",
+ "seedRev": 4,
+ "title": "1329 Goucher · Post-fire remediation",
+ "eyebrow": "Post-fire remediation · Pacific Palisades",
  "intro": "Tap a trade. Add your details, price it, save. Then the next one.",
  "scopeNote": "Scope: patch drywall, rebuild the decks as concrete platforms, and paint the interior and exterior. The house is about 3,400 sq ft. Everything listed comes from the site walkthrough.",
  "open": true,
@@ -14,15 +14,27 @@
    "id": "dw",
    "name": "Drywall patch",
    "ref": [
-    "Top office \u00b7 patch 3.5 \u00d7 8.75",
-    "Living room \u00b7 patch 4 \u00d7 20",
-    "Kitchen \u00b7 replace 2 \u00d7 3",
-    "Middle floor \u00b7 replace wall 9 \u00d7 8",
-    "Primary bedroom \u00b7 replace wall 9 \u00d7 8 + (2) 2 \u00d7 4",
-    "Primary bedroom \u00b7 south section 9 \u00d7 6 + 2 \u00d7 18 (option)",
-    "Bottom SE corner room \u00b7 replace wall 8 \u00d7 8",
-    "Bottom open area \u00b7 replace patch 8 \u00d7 6 + one small patch",
+    "Top office · patch 3.5 × 8.75",
+    "Living room · patch 4 × 20",
+    "Kitchen · replace 2 × 3",
+    "Middle floor · replace wall 9 × 8",
+    "Primary bedroom · replace wall 9 × 8 + (2) 2 × 4",
+    "Primary bedroom · south section 9 × 6 + 2 × 18 (option)",
+    "Bottom SE corner room · replace wall 8 × 8",
+    "Bottom open area · replace patch 8 × 6 + one small patch",
     "About 480 sq ft in all"
+   ],
+   "name_es": "Parche de drywall",
+   "ref_es": [
+    "Oficina de arriba · parche 3.5 × 8.75",
+    "Sala · parche 4 × 20",
+    "Cocina · reemplazar 2 × 3",
+    "Piso de en medio · reemplazar pared 9 × 8",
+    "Recámara principal · reemplazar pared 9 × 8 + (2) 2 × 4",
+    "Recámara principal · sección sur 9 × 6 + 2 × 18 (opcional)",
+    "Cuarto esquina SE de abajo · reemplazar pared 8 × 8",
+    "Área abierta de abajo · reemplazar parche 8 × 6 + un parche chico",
+    "Unos 480 pies cuadrados en total"
    ]
   },
   {
@@ -30,10 +42,18 @@
    "name": "Concrete platforms",
    "ref": [
     "Rebuild the decks as concrete platforms",
-    "Entrance deck \u00b7 21 \u00d7 15, 4 \u00d7 8, 7 \u00d7 7, 4 \u00d7 7 (424 sq ft)",
-    "Bottom deck \u00b7 12 \u00d7 40 (480 sq ft)",
-    "Kitchen deck \u00b7 9 \u00d7 15 (135 sq ft)",
+    "Entrance deck · 21 × 15, 4 × 8, 7 × 7, 4 × 7 (424 sq ft)",
+    "Bottom deck · 12 × 40 (480 sq ft)",
+    "Kitchen deck · 9 × 15 (135 sq ft)",
     "About 1,040 sq ft in all"
+   ],
+   "name_es": "Plataformas de concreto",
+   "ref_es": [
+    "Reconstruir las terrazas como plataformas de concreto",
+    "Terraza de la entrada · 21 × 15, 4 × 8, 7 × 7, 4 × 7 (424 pies²)",
+    "Terraza de abajo · 12 × 40 (480 pies²)",
+    "Terraza de la cocina · 9 × 15 (135 pies²)",
+    "Unos 1,040 pies cuadrados en total"
    ]
   },
   {
@@ -43,15 +63,27 @@
     "Whole interior, three levels (house about 3,400 sq ft)",
     "Rooms with repairs: top office, living room, kitchen, middle floor, middle SE corner room, primary bedroom, bottom SE corner room, bottom open area",
     "Middle SE corner room: paint and clean only (Fleetwood is replacing the corner window)"
+   ],
+   "name_es": "Pintura interior",
+   "ref_es": [
+    "Todo el interior, tres niveles (casa de unos 3,400 pies²)",
+    "Cuartos con reparaciones: oficina de arriba, sala, cocina, piso de en medio, cuarto esquina SE de en medio, recámara principal, cuarto esquina SE de abajo, área abierta de abajo",
+    "Cuarto esquina SE de en medio: solo pintar y limpiar (Fleetwood va a reemplazar la ventana de la esquina)"
    ]
   },
   {
    "id": "ex",
    "name": "Exterior paint",
    "ref": [
-    "West side wall \u00b7 roughly 50 \u00d7 50",
+    "West side wall · roughly 50 × 50",
     "Rest of the exterior to match",
     "Copper vault and glass: protect, do not paint"
+   ],
+   "name_es": "Pintura exterior",
+   "ref_es": [
+    "Pared del lado oeste · aprox. 50 × 50",
+    "El resto del exterior para que combine",
+    "Bóveda de cobre y vidrio: proteger, no pintar"
    ]
   }
  ],
@@ -88,5 +120,7 @@
    "unit": "sf",
    "rate": 0
   }
- ]
+ ],
+ "eyebrow_es": "Remediación después del incendio · Pacific Palisades",
+ "scopeNote_es": "Alcance: parchar drywall, reconstruir las terrazas como plataformas de concreto y pintar el interior y el exterior. La casa tiene unos 3,400 pies cuadrados. Todo lo que aparece viene del recorrido de la obra."
 }

@@ -48,6 +48,8 @@ function sanitizeConfig(slug, c) {
   const divs = (Array.isArray(c.divs) ? c.divs : []).slice(0, 60).map((d) => ({
     id: clean(String(d.id || ''), 40) || 'd' + token(4), name: clean(d.name, 120) || 'Division',
     ref: (Array.isArray(d.ref) ? d.ref : []).slice(0, 30).map((x) => clean(String(x), 240)).filter(Boolean),
+    name_es: clean(d.name_es, 120) || undefined,
+    ref_es: Array.isArray(d.ref_es) ? d.ref_es.slice(0, 30).map((x) => clean(String(x), 240)).filter(Boolean) : undefined,
   }));
   const divIds = new Set(divs.map((d) => d.id));
   const lines = (Array.isArray(c.lines) ? c.lines : []).slice(0, 400).filter((l) => divIds.has(String(l.div))).map((l) => ({
@@ -62,6 +64,8 @@ function sanitizeConfig(slug, c) {
     eyebrow: clean(c.eyebrow, 120),
     intro: clean(c.intro, 1200),
     scopeNote: clean(c.scopeNote, 1500),
+    eyebrow_es: clean(c.eyebrow_es, 120),
+    scopeNote_es: clean(c.scopeNote_es, 1500),
     open: c.open !== false,
     showBudget: c.showBudget !== false,
     notify: notify.length ? notify : DEFAULT_NOTIFY.slice(),
@@ -88,7 +92,7 @@ async function loadConfig(slug) {
 // what a sub can see: no notify list, budget only if the GC allows it
 function publicConfig(c) {
   return {
-    slug: c.slug, rev: c.updatedAt, title: c.title, eyebrow: c.eyebrow, intro: c.intro, scopeNote: c.scopeNote, open: c.open, showBudget: c.showBudget,
+    slug: c.slug, rev: c.updatedAt, title: c.title, eyebrow: c.eyebrow, intro: c.intro, scopeNote: c.scopeNote, eyebrow_es: c.eyebrow_es, scopeNote_es: c.scopeNote_es, open: c.open, showBudget: c.showBudget,
     divs: c.divs,
     lines: c.lines.map((l) => {
       const o = { id: l.id, div: l.div, desc: l.desc, qty: l.qty, unit: l.unit };
@@ -124,7 +128,7 @@ async function emailBid(req, cfg, bid) {
   const divNames = cfg.divs.concat(bid.customDivs || []).filter((d) => bid.divs.includes(d.id)).map((d) => d.name + ((bid.customDivs || []).some((x) => x.id === d.id) ? ' (added by bidder)' : '')).join(', ');
   const line = (k, v) => (v ? `<p style="margin:0 0 4px;font-size:13px;color:#9BA5A3">${k}: <strong style="color:#E8EAE6">${escHtml(v)}</strong></p>` : '');
   const body = `
-    <p style="margin:0 0 8px;font-size:16px;font-weight:700;color:#E8EAE6">${escHtml(bid.company)}</p>
+    <p style="margin:0 0 8px;font-size:16px;font-weight:700;color:#E8EAE6">${escHtml(bid.company)}${bid.lang === 'es' ? ' <span style="font-size:12px;font-weight:600;color:#9BA5A3">· filled out in Spanish</span>' : ''}</p>
     ${line('Contact', bid.contact)}${line('Email', bid.email)}${line('Phone', bid.phone)}${line('CSLB #', bid.license)}${line('Earliest start', bid.start)}
     ${line('Bidding', divNames)}
     <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin:14px 0">${rows || '<tr><td style="color:#9BA5A3;font-size:13px">No line prices entered.</td></tr>'}</table>
@@ -376,7 +380,7 @@ export default async function handler(req, res) {
       const bid = {
         id: token(6), submittedAt: nowIso(), company, contact, email, phone,
         license: clean(b.license, 40), start: clean(b.start, 80), notes: clean(b.notes, 3000),
-        divs: divs.concat(usedCustom.map((d) => d.id)), customDivs: usedCustom, prices, lines, details, specs, timing,
+        divs: divs.concat(usedCustom.map((d) => d.id)), customDivs: usedCustom, prices, lines, details, specs, timing, lang: b.lang === 'es' ? 'es' : 'en',
         status: 'new', gcNotes: '', edited: null, ip: ip(req),
       };
       bid.total = bidTotal(bid);
