@@ -107,6 +107,8 @@ h1 span{color:var(--brown)}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{border:1px solid var(--line2);border-radius:22px;padding:9px 15px;font-size:14px;color:var(--ink2);background:var(--paper);min-height:42px}
 .chip:hover{border-color:var(--brown)}
+.chip-add{border-style:dashed;color:var(--brown)}
+.spec-in{width:auto;min-width:180px;flex:1 1 180px;min-height:42px;padding:9px 14px;border-radius:22px}
 .chip.on{background:var(--brown);border-color:var(--brown);color:#FBF8F2}
 .timing{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:14px 0}
 .lb{display:block;font-size:13px;font-weight:600;color:var(--ink2);margin-bottom:5px}
@@ -286,6 +288,7 @@ const ES={
  'System type':'Tipo de sistema','Furnace + AC (split)':'Calentador + aire (split)','Heat pump':'Bomba de calor','Ductless mini-split':'Mini-split sin ductos',
  'Ductwork':'Ductos','Replace all':'Reemplazar todos','Clean & reuse existing':'Limpiar y reusar los existentes','Efficiency':'Eficiencia','Zones':'Zonas',
  'Permit & HERS testing':'Permiso y prueba HERS','Thermostats':'Termostatos','Remove & haul old equipment':'Retirar y desechar el equipo viejo','MERV-13 filtration':'Filtración MERV-13',
+ 'Tap all that apply':'Toca todo lo que aplica','+ Other':'+ Otro','Type and press Enter':'Escribe y presiona Enter',
  'Landscape':'Jardinería','Permits & fees':'Permisos y cuotas','Request for Quote':'Solicitud de cotización'
 };
 const UNIT_ES={LS:'suma global',ALLOW:'asignación',EA:'cada uno',ROOM:'cuarto',PR:'par',SET:'juego',LOT:'lote',VISIT:'visita a la obra',TRIP:'viaje',LOAD:'carga de camión',TEST:'prueba / muestra',
@@ -422,7 +425,9 @@ function openTrade(id,focusName,refOpen){
    (dref(d).length?'<details class="ref"'+(refOpen?' open':'')+'><summary>'+T('From the walkthrough')+'</summary><ul>'+dref(d).map(r=>'<li>'+esc(r)+'</li>').join('')+'</ul></details>':'')+
    '<div class="blk"><div class="blk-h"><b>'+T('Details')+'</b><span>'+T('One point per line')+'</span></div><textarea class="f notes" id="tNotes" placeholder="'+esc(TX('notesPh'))+'">'+esc(NOTES[id])+'</textarea></div>'+
    '<div class="blk"><div class="blk-h"><b>'+T('Price')+'</b><span>'+T('However you measure it')+'</span></div><div id="items">'+ws.map((w,k)=>priceRow(w,k===0)).join('')+'</div><button class="add" id="tAdd" type="button">'+esc(T(t.add))+'</button></div>'+
-   (t.specs.length?'<div class="blk"><div class="blk-h"><b>'+T('Specs')+'</b><span>'+T('Tap what applies')+'</span></div>'+t.specs.map(s=>'<div class="spec"><div class="spec-l">'+esc(s.m&&LANG==='es'&&s.k==='Included'?'Incluye':T(s.k))+(s.m?'<small>'+T('pick any')+'</small>':'')+'</div><div class="chips">'+s.o.map(o=>{const v=sp[s.k];const on=s.m?(Array.isArray(v)&&v.includes(o)):v===o;return '<button type="button" class="chip'+(on?' on':'')+'" data-sk="'+esc(s.k)+'" data-sv="'+esc(o)+'"'+(s.m?' data-multi="1"':'')+'>'+esc(T(o))+'</button>';}).join('')+'</div></div>').join('')+'</div>':'')+
+   (t.specs.length?'<div class="blk"><div class="blk-h"><b>'+T('Specs')+'</b><span>'+T('Tap all that apply')+'</span></div>'+t.specs.map(s=>{const v=specArr(sp[s.k]);const opts=s.o.concat(v.filter(x=>!s.o.includes(x)));
+     return '<div class="spec"><div class="spec-l">'+esc(LANG==='es'&&s.k==='Included'?'Incluye':T(s.k))+'</div><div class="chips">'+opts.map(o=>'<button type="button" class="chip'+(v.includes(o)?' on':'')+'" data-sk="'+esc(s.k)+'" data-sv="'+esc(o)+'">'+esc(T(o))+'</button>').join('')+
+     '<button type="button" class="chip chip-add" data-addspec="'+esc(s.k)+'">'+T('+ Other')+'</button></div></div>';}).join('')+'</div>':'')+
    '<div class="blk"><div class="blk-h"><b>'+T('Warranty')+'</b><span>'+T('Optional')+'</span></div><div class="spec" style="border-bottom:none"><div class="chips">'+['1 year','2 years','5 years','10 years'].map(o=>'<button type="button" class="chip'+(tm.warranty===o?' on':'')+'" data-warr="'+esc(o)+'">'+esc(T(o))+'</button>').join('')+'</div><p class="tip">'+TX('warrTip')+'</p></div></div>'+
    (d.custom?'<button class="add" id="tRemove" type="button" style="color:var(--clay);margin-top:16px">'+T('Remove this trade')+'</button>':'');
   const nxt=ts[idx+1];
@@ -430,6 +435,7 @@ function openTrade(id,focusName,refOpen){
   $('tBody').scrollTop=0;show('pTrade');tTotals();fitNotes();
   if(focusName)setTimeout(()=>$('tName')&&$('tName').focus(),60);
 }
+const specArr=x=>Array.isArray(x)?x.slice():(x?[x]:[]);
 function fitNotes(){const t=$('tNotes');if(!t)return;t.style.height='auto';t.style.height=Math.max(150,t.scrollHeight+2)+'px';}
 function tTotals(){
   W.forEach((w,i)=>{const el=document.querySelector('[data-ext="'+i+'"]');if(!el)return;el.textContent=usd(ext(w));});
@@ -459,9 +465,16 @@ $('tIn').addEventListener('change',e=>{if(e.target.tagName==='SELECT')e.target.d
 $('tIn').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
   if(b.dataset.sk){const s=Object.assign({},SPECS[cur]);const k=b.dataset.sk,v=b.dataset.sv;
-    if(b.dataset.multi){const a=Array.isArray(s[k])?s[k].slice():[];const i=a.indexOf(v);i<0?a.push(v):a.splice(i,1);s[k]=a;b.classList.toggle('on',i<0);}
-    else{const on=s[k]===v;s[k]=on?'':v;b.parentElement.querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',!on&&c===b));}
+    const a=specArr(s[k]);const i=a.indexOf(v);i<0?a.push(v):a.splice(i,1);s[k]=a;b.classList.toggle('on',i<0);
     SPECS[cur]=s;save();return;}
+  if(b.dataset.addspec){const k=b.dataset.addspec;const inp=document.createElement('input');inp.className='f spec-in';inp.placeholder=T('Type and press Enter');inp.setAttribute('aria-label',k);
+    b.replaceWith(inp);inp.focus();let done=false;
+    const commit=()=>{if(done)return;done=true;const val=inp.value.trim().slice(0,80);
+      if(val){const s=Object.assign({},SPECS[cur]);const a=specArr(s[k]);if(!a.includes(val))a.push(val);s[k]=a;SPECS[cur]=s;save();
+        const c=document.createElement('button');c.type='button';c.className='chip on';c.dataset.sk=k;c.dataset.sv=val;c.textContent=val;inp.before(c);}
+      const nb=document.createElement('button');nb.type='button';nb.className='chip chip-add';nb.dataset.addspec=k;nb.textContent=T('+ Other');inp.replaceWith(nb);};
+    inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();commit();}if(e.key==='Escape'){inp.value='';commit();}});
+    inp.addEventListener('blur',commit);return;}
   if(b.dataset.warr){const on=(TIME[cur]||{}).warranty===b.dataset.warr;TIME[cur]=Object.assign({},TIME[cur],{warranty:on?'':b.dataset.warr});b.parentElement.querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',!on&&c===b));save();return;}
   if(b.dataset.house!=null){W[+b.dataset.house].qty=HOUSE_SF;rerenderItems();return;}
   if(b.dataset.edit!=null){const w=W[+b.dataset.edit];open[w.id]=!open[w.id];rerenderItems();return;}
