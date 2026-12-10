@@ -41,12 +41,16 @@ a{color:inherit}
 .hero-intro{font-size:16px;color:var(--fg2);line-height:1.75;max-width:560px;position:relative}
 .hero-intro strong{color:var(--fg);font-weight:600}
 
-.tabs-wrap{position:sticky;top:56px;z-index:40;background:rgba(244,239,231,.92);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom:1px solid var(--border)}
+.tabs-wrap{position:sticky;top:56px;z-index:40;background:rgba(251,248,242,.94);border-top:1px solid var(--border);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom:1px solid var(--border)}
 .tabs{display:flex;max-width:680px;margin:0 auto;padding:0 max(20px,env(safe-area-inset-left,0px));overflow-x:auto;scrollbar-width:none}
 .tabs::-webkit-scrollbar{display:none}
-.tab-btn{padding:14px 16px;font-size:13px;font-weight:500;color:var(--fg3);border-bottom:2px solid transparent;transition:.15s;white-space:nowrap;flex:1;text-align:center}
-.tab-btn:hover{color:var(--fg2)}
-.tab-btn.active{color:var(--lime);border-bottom-color:var(--lime);font-weight:700}
+.tab-btn{padding:17px 14px 15px;font-size:15px;font-weight:500;color:var(--fg2);border-bottom:2px solid transparent;transition:color .2s,border-color .2s;white-space:nowrap;flex:1;text-align:center;letter-spacing:.01em;display:inline-flex;align-items:baseline;justify-content:center;gap:8px}
+.tab-num{font-family:var(--font-brand);font-size:11px;color:var(--fg3);letter-spacing:.06em;transition:color .2s}
+.tab-btn:hover{color:var(--fg)}
+.tab-btn:focus-visible{outline:2px solid var(--lime);outline-offset:-4px;border-radius:6px}
+.tab-btn.active{color:var(--fg);border-bottom-color:var(--lime);font-weight:600}
+.tab-btn.active .tab-num{color:var(--lime)}
+@media (max-width:520px){.tab-btn{font-size:14px;padding:15px 8px 13px;gap:6px}.tab-num{font-size:10px}}
 
 .content-wrap{max-width:680px;margin:0 auto;padding:32px max(20px,env(safe-area-inset-left,0px)) 96px}
 .tab-panel{display:none}
@@ -275,9 +279,9 @@ body{background:var(--bg)}
 
 <div class="tabs-wrap">
   <div class="tabs">
-    <button class="tab-btn active" data-tab="home">Your Home</button>
-    <button class="tab-btn" data-tab="invest">Investment</button>
-    <button class="tab-btn" data-tab="terms">Schedule &amp; Terms</button>
+    <button class="tab-btn active" data-tab="home"><span class="tab-num">01</span>Your Home</button>
+    <button class="tab-btn" data-tab="invest"><span class="tab-num">02</span>Investment</button>
+    <button class="tab-btn" data-tab="terms"><span class="tab-num">03</span>Schedule &amp; Terms</button>
   </div>
 </div>
 
@@ -504,7 +508,12 @@ const photosFor=id=>PHOTOS[id]||[];
 function goTab(id,scroll){
   document.querySelectorAll('.tab-panel').forEach(p=>p.classList.toggle('active',p.id==='tab-'+id));
   document.querySelectorAll('.tab-btn').forEach(b=>b.classList.toggle('active',b.dataset.tab===id));
-  if(scroll!==false)window.scrollTo({top:document.querySelector('.tabs-wrap').offsetTop-56,behavior:'smooth'});
+  if(scroll!==false){
+    // land at the top of the new page, just under the sticky header + tabs
+    const top=document.querySelector('.topbar'),tabs=document.querySelector('.tabs-wrap'),cw=document.querySelector('.content-wrap');
+    const y=cw.getBoundingClientRect().top+window.scrollY-((top?top.offsetHeight:0)+tabs.offsetHeight);
+    window.scrollTo({top:Math.max(0,y),behavior:'smooth'});
+  }
   if(location.hash!=='#'+id)history.replaceState(null,'','#'+id);
 }
 document.querySelectorAll('.tab-btn').forEach(b=>b.onclick=()=>goTab(b.dataset.tab));
