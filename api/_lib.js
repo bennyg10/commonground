@@ -42,7 +42,7 @@ export const BUILTIN = {
            classification: 'residential', scope: 'demolition', page: 'anita.html', builtin: true },
   coolidge: { id: 'coolidge', path: '2560coolidge', name: '2560 Coolidge Ave', title: '2560 Coolidge', address: '2560 Coolidge Ave, Santa Monica, CA',
               classification: 'residential', scope: 'remodel', page: 'coolidge.html', builtin: true },
-  tramonto: { id: 'tramonto', path: 'tramonto', name: 'Tramonto', title: 'Tramonto', address: 'Tramonto, AZ',
+  tramonto: { id: 'tramonto', path: 'tramonto', name: '17475 Tramonto Dr', title: '17475 Tramonto', address: '17475 Tramonto Dr, Pacific Palisades, CA 90272',
               classification: 'residential', scope: 'landscape', page: 'tramonto.html', builtin: true },
 };
 export const PROJECTS = Object.keys(BUILTIN);        // built-ins only; use listProjects() for everything

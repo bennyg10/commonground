@@ -1,206 +1,865 @@
 {
-  "projectName": "Tramonto",
-  "address": "Tramonto, AZ",
-  "phase": "Landscape Bid",
-  "formspreeEndpoint": "https://formspree.io/f/mzeerykz",
+  "seedRev": 3,
+  "projectName": "17475 Tramonto Dr",
+  "shortName": "Tramonto",
+  "address": "17475 Tramonto Dr, Pacific Palisades, CA 90272",
+  "concept": "Mediterranean Coastal · Lush & Layered · Private Retreat",
+  "homeowner": {
+    "name": "Roxana & Ramtin"
+  },
   "gc": {
     "name": "Javier Trujillo",
     "company": "Trujillo Construction"
   },
-  "homeowner": {
-    "name": "Heather"
+  "proposal": {
+    "url": "/tramonto-proposal",
+    "issued": "Nov 5, 2026",
+    "status": "Scope approved",
+    "plantBuffer": 0.15
   },
-  "items": [
+  "status": {
+    "label": "Underway",
+    "currentPhase": "demo",
+    "startedOn": "Nov 24, 2026"
+  },
+  "phases": [
     {
-      "id": "fh1_price",
-      "zone": "front",
-      "cat": "Prep",
-      "name": "Demo / Hauling",
-      "qty": 1,
-      "unit": "lot",
-      "pricingUnit": "lot",
-      "required": true
+      "id": "precon",
+      "name": "Pre-Construction",
+      "desc": "Site walk, material ordering, crew scheduling",
+      "duration": "1 week",
+      "state": "done"
     },
     {
-      "id": "fh2_price",
-      "zone": "front",
-      "cat": "Ground Cover",
-      "name": "Decomposed Granite",
-      "qty": null,
-      "unit": "",
-      "pricingUnit": "cuyd",
-      "required": true
+      "id": "demo",
+      "name": "Demo & Site Prep",
+      "desc": "Removal, grading, layout",
+      "duration": "3–4 days",
+      "state": "now"
     },
     {
-      "id": "fh3_price",
-      "zone": "front",
-      "cat": "Edging",
-      "name": "Mow Curb / Edging",
-      "qty": 1,
-      "unit": "lot",
-      "pricingUnit": "lot",
-      "required": true
+      "id": "hardscape",
+      "name": "Hardscape Installation",
+      "desc": "Curbing, gravel, edging",
+      "duration": "3–5 days",
+      "state": "next"
     },
     {
-      "id": "fh4_price",
-      "zone": "front",
-      "cat": "Plants",
-      "name": "Lantana (5 gal)",
-      "qty": 6,
-      "unit": "ea",
-      "pricingUnit": "ea",
-      "required": true
+      "id": "planting",
+      "name": "Planting & Irrigation",
+      "desc": "All plants, drip system, timer setup",
+      "duration": "2–3 days",
+      "state": "next"
     },
     {
-      "id": "fh5_price",
-      "zone": "front",
-      "cat": "Plants",
-      "name": "Yellow Bird of Paradise (5 gal)",
-      "qty": 4,
-      "unit": "ea",
-      "pricingUnit": "ea",
-      "required": true
-    },
-    {
-      "id": "fh6_price",
-      "zone": "front",
-      "cat": "Plants",
-      "name": "Desert Marigold (1 gal)",
-      "qty": 12,
-      "unit": "ea",
-      "pricingUnit": "ea",
-      "required": true
-    },
-    {
-      "id": "fh7_price",
-      "zone": "front",
-      "cat": "Plants",
-      "name": "Agave (5 gal)",
-      "qty": 3,
-      "unit": "ea",
-      "pricingUnit": "ea",
-      "required": true
-    },
-    {
-      "id": "fh8_price",
-      "zone": "front",
-      "cat": "Irrigation",
-      "name": "Drip Irrigation Install",
-      "qty": 1,
-      "unit": "lot",
-      "pricingUnit": "lot",
-      "required": true
-    },
-    {
-      "id": "sh1_price",
-      "zone": "side",
-      "cat": "Prep",
-      "name": "Demo / Hauling",
-      "qty": 1,
-      "unit": "lot",
-      "pricingUnit": "lot",
-      "required": true
-    },
-    {
-      "id": "sh2_price",
-      "zone": "side",
-      "cat": "Edging",
-      "name": "Mow Curb / Edging",
-      "qty": 1,
-      "unit": "lot",
-      "pricingUnit": "lot",
-      "required": false
-    },
-    {
-      "id": "sh3_price",
-      "zone": "side",
-      "cat": "Ground Cover",
-      "name": "Pea Gravel",
-      "qty": null,
-      "unit": "",
-      "pricingUnit": "cuyd",
-      "required": true
-    },
-    {
-      "id": "sh4_price",
-      "zone": "side",
-      "cat": "Plants",
-      "name": "Bougainvillea (5 gal)",
-      "qty": 4,
-      "unit": "ea",
-      "pricingUnit": "ea",
-      "required": true
-    },
-    {
-      "id": "rh1_price",
-      "zone": "rear",
-      "cat": "Prep",
-      "name": "Demo / Hauling",
-      "qty": 1,
-      "unit": "lot",
-      "pricingUnit": "lot",
-      "required": true
-    },
-    {
-      "id": "rh2_price",
-      "zone": "rear",
-      "cat": "Ground Cover",
-      "name": "Decomposed Granite",
-      "qty": null,
-      "unit": "",
-      "pricingUnit": "cuyd",
-      "required": true
-    },
-    {
-      "id": "rh3_price",
-      "zone": "rear",
-      "cat": "Patio",
-      "name": "Flagstone Patio",
-      "qty": 1,
-      "unit": "lot",
-      "pricingUnit": "lot",
-      "required": true
-    },
-    {
-      "id": "rh4_price",
-      "zone": "rear",
-      "cat": "Plants",
-      "name": "Palo Verde (15 gal)",
-      "qty": 2,
-      "unit": "ea",
-      "pricingUnit": "ea",
-      "required": true
-    },
-    {
-      "id": "rh5_price",
-      "zone": "rear",
-      "cat": "Plants",
-      "name": "Mexican Bush Sage (1 gal)",
-      "qty": 8,
-      "unit": "ea",
-      "pricingUnit": "ea",
-      "required": true
-    },
-    {
-      "id": "rh6_price",
-      "zone": "rear",
-      "cat": "Plants",
-      "name": "Ocotillo (5 ft)",
-      "qty": 2,
-      "unit": "ea",
-      "pricingUnit": "ea",
-      "required": false
-    },
-    {
-      "id": "rh7_price",
-      "zone": "rear",
-      "cat": "Irrigation",
-      "name": "Drip Irrigation Install",
-      "qty": 1,
-      "unit": "lot",
-      "pricingUnit": "lot",
-      "required": true
+      "id": "final",
+      "name": "Final Walkthrough",
+      "desc": "Client walk, punch list, care instructions",
+      "duration": "",
+      "state": "next"
     }
   ],
-  "seedRev": 1
+  "updates": [
+    {
+      "id": "u2",
+      "date": "Dec 10, 2026",
+      "title": "Backyard container delivered, soil extraction underway",
+      "phase": "Demo & Site Prep",
+      "by": "Trujillo Construction",
+      "summary": "A container was delivered for the backyard and soil extraction has started there, clearing the way for the new soil blend and drainage.",
+      "points": [
+        "Backyard container delivered and placed",
+        "Backyard soil extraction underway"
+      ],
+      "photos": []
+    },
+    {
+      "id": "u1",
+      "date": "Nov 24, 2026",
+      "title": "Project initiated",
+      "phase": "Demo & Site Prep",
+      "by": "Trujillo Construction",
+      "summary": "Crew is on site and work has started. The front yard is being excavated and cleared to get it ready for the new soil blend and drainage. The soil container is on site at the curb and is being filled with the first load.",
+      "points": [
+        "Front yard cleared of old plantings and debris; excavation underway",
+        "Grade being prepped for drainage before new soil goes in",
+        "Side yard and driveway strip cleared, layout marked in blue paint",
+        "Soil container on site, first load going out"
+      ],
+      "photos": [
+        {
+          "src": "/assets/tramonto-01-front-yard-cleared.jpg",
+          "caption": "Front yard cleared, excavation underway"
+        },
+        {
+          "src": "/assets/tramonto-02-front-elevation.jpg",
+          "caption": "Front of house, crew on site"
+        },
+        {
+          "src": "/assets/tramonto-07-container-soil.jpg",
+          "caption": "Container on site, first load of soil"
+        },
+        {
+          "src": "/assets/tramonto-03-driveway-side-strip.jpg",
+          "caption": "Driveway-side strip cleared"
+        },
+        {
+          "src": "/assets/tramonto-04-side-yard-marked.jpg",
+          "caption": "Side yard, layout marked"
+        },
+        {
+          "src": "/assets/tramonto-05-side-gate-marked.jpg",
+          "caption": "Side gate area, layout marked"
+        },
+        {
+          "src": "/assets/tramonto-06-side-yard-to-driveway.jpg",
+          "caption": "Side yard toward the driveway"
+        }
+      ]
+    }
+  ],
+  "nextUp": [
+    "Irrigation valves (3-zone)",
+    "Irrigation lines — drip and pop-ups",
+    "Front yard planting, per the design book"
+  ],
+  "payments": {
+    "received": [
+      {
+        "date": "Nov 24, 2026",
+        "amount": 2000,
+        "label": "1 container + excavation labor"
+      }
+    ],
+    "schedule": [
+      {
+        "pct": 0.2,
+        "label": "Initial deposit",
+        "when": "Due 1 week before start"
+      },
+      {
+        "pct": 0.3,
+        "label": "Site prep & demo complete",
+        "when": "End of Demo & Site Prep"
+      },
+      {
+        "pct": 0.3,
+        "label": "Plants & hardscape installed",
+        "when": "End of Planting & Irrigation"
+      },
+      {
+        "pct": 0.2,
+        "label": "Final balance",
+        "when": "Walkthrough & sign-off"
+      }
+    ]
+  },
+  "categories": [
+    {
+      "id": "site-prep",
+      "label": "Site Prep",
+      "groups": [
+        {
+          "label": "Excavation & Grading",
+          "items": [
+            {
+              "name": "Soil Removal & Hauling — Front Yard",
+              "qty": 1,
+              "unit": "load",
+              "price": 1200,
+              "spec": "$1,200/load · Additional loads $1,200 ea",
+              "desc": "Remove and haul 6\" of existing soil from the front yard."
+            },
+            {
+              "name": "Soil Removal & Hauling — Backyard",
+              "qty": 1,
+              "unit": "load",
+              "price": 1200,
+              "spec": "$1,200/load · Additional loads $1,200 ea",
+              "desc": "Remove and haul 6\" of existing soil from the backyard."
+            },
+            {
+              "name": "Grading & Site Preparation Labor",
+              "qty": 1,
+              "unit": "ls",
+              "price": 1500,
+              "spec": "Full grading crew · All zones",
+              "desc": "2–3 man crew for grading, slope correction, and drainage prep across the front yard and backyard. Initial excavation and site prep for the side yards is included for drainage and grade continuity."
+            }
+          ]
+        },
+        {
+          "label": "Phase 2",
+          "phase2": true,
+          "items": [
+            {
+              "name": "Side Yard Excavation & Soil Removal",
+              "qty": 1,
+              "unit": "ls",
+              "price": 0,
+              "spec": "Phase 2 — not in current scope",
+              "desc": "Side yard soil removal is held for Phase 2."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ground-works",
+      "label": "Ground Works",
+      "groups": [
+        {
+          "label": "Soil & Lawn",
+          "items": [
+            {
+              "name": "Fresh Organic Soil Blend",
+              "qty": 1,
+              "unit": "ls",
+              "price": 600,
+              "spec": "$60/yard · est. 10 yards"
+            },
+            {
+              "name": "Sod — Marathon II",
+              "qty": 1,
+              "unit": "ls",
+              "price": 750,
+              "spec": "$1.20/sqft · 500 sqft"
+            }
+          ]
+        },
+        {
+          "label": "Gravel & Drainage",
+          "items": [
+            {
+              "name": "Gravel",
+              "qty": 1,
+              "unit": "ls",
+              "price": 675,
+              "spec": "480 sqft · ~5 cu yd (3\" coverage)"
+            },
+            {
+              "name": "Drain Heads",
+              "qty": 3,
+              "unit": "ea",
+              "price": 80,
+              "spec": "$80/ea · 3 drain heads"
+            }
+          ]
+        },
+        {
+          "label": "Irrigation",
+          "items": [
+            {
+              "name": "Irrigation Valves (3-zone)",
+              "qty": 3,
+              "unit": "ea",
+              "price": 1500,
+              "spec": "$1,500/ea · 3 valves",
+              "desc": "Each valve includes hose bibs, Y-strainer, backflow preventer, pressure reducer, drip line and pop-ups."
+            }
+          ]
+        },
+        {
+          "label": "Labor",
+          "items": [
+            {
+              "name": "Ground Works Labor",
+              "qty": 1,
+              "unit": "ls",
+              "price": 2000,
+              "spec": "Full ground works crew"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "planting",
+      "label": "Planting",
+      "plants": true,
+      "groups": [
+        {
+          "label": "Plant Palette",
+          "items": [
+            {
+              "name": "Foxtail Agave \"Blue Boy\"",
+              "qty": 3,
+              "unit": "5-gal",
+              "price": 35
+            },
+            {
+              "name": "Lacey Blue Russian Sage",
+              "qty": 6,
+              "unit": "1-gal",
+              "price": 10
+            },
+            {
+              "name": "Elijah Blue Fescue",
+              "qty": 9,
+              "unit": "1-gal",
+              "price": 10
+            },
+            {
+              "name": "Iceberg Rose (shrub)",
+              "qty": 3,
+              "unit": "5-gal",
+              "price": 75
+            },
+            {
+              "name": "Little Ollie® Dwarf Olive",
+              "qty": 2,
+              "unit": "5-gal",
+              "price": 90
+            },
+            {
+              "name": "Itsy Bitsy White Heather",
+              "qty": 12,
+              "unit": "1-gal",
+              "price": 12
+            },
+            {
+              "name": "Coast Rosemary",
+              "qty": 2,
+              "unit": "5-gal",
+              "price": 35
+            },
+            {
+              "name": "Improved Meyer Lemon",
+              "qty": 1,
+              "unit": "15-gal",
+              "price": 180
+            },
+            {
+              "name": "Podocarpus",
+              "qty": 1,
+              "unit": "15-gal",
+              "price": 250
+            },
+            {
+              "name": "Camellia \"Nuccio's Gem\"",
+              "qty": 3,
+              "unit": "5-gal",
+              "price": 70
+            },
+            {
+              "name": "Foxtail Fern",
+              "qty": 6,
+              "unit": "5-gal",
+              "price": 30
+            },
+            {
+              "name": "Fragrant Sweet Box",
+              "qty": 6,
+              "unit": "1-gal",
+              "price": 20
+            },
+            {
+              "name": "Grassland Sedge",
+              "qty": 12,
+              "unit": "1-gal",
+              "price": 20
+            },
+            {
+              "name": "Iceberg Climbing Rose",
+              "qty": 2,
+              "unit": "5-gal",
+              "price": 70
+            },
+            {
+              "name": "Tuscan Blue Rosemary",
+              "qty": 2,
+              "unit": "5-gal",
+              "price": 35
+            },
+            {
+              "name": "Shade Annuals (Seasonal)",
+              "qty": 1,
+              "unit": "4-in pack",
+              "price": 5
+            },
+            {
+              "name": "Pottery Barn Sienna Outdoor Planter",
+              "qty": 1,
+              "unit": "ea",
+              "price": 550,
+              "spec": "Est. $400–$700"
+            }
+          ]
+        },
+        {
+          "label": "Labor",
+          "noBuffer": true,
+          "items": [
+            {
+              "name": "Installation Labor",
+              "qty": 1,
+              "unit": "ls",
+              "price": 2000,
+              "spec": "Planting, soil amendment and cleanup"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "site-finishing",
+      "label": "Site Finishing",
+      "groups": [
+        {
+          "label": "Hardscape",
+          "items": [
+            {
+              "name": "Precast Stepping Stone",
+              "qty": 7,
+              "unit": "ea",
+              "price": 30,
+              "spec": "$30 ea · 7 pavers"
+            },
+            {
+              "name": "Stone Curb Edge",
+              "qty": 1,
+              "unit": "ls",
+              "price": 1800,
+              "spec": "$37.50/ft · 48 linear ft",
+              "desc": "Includes cement base, rebar, bricks and labor."
+            }
+          ]
+        },
+        {
+          "label": "Management",
+          "items": [
+            {
+              "name": "Project Management & Site Coordination",
+              "qty": 1,
+              "unit": "ls",
+              "price": 3000,
+              "spec": "End-to-end project oversight"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "warranties": [
+    {
+      "item": "Drip irrigation (parts & labor)",
+      "term": "1 year from completion"
+    },
+    {
+      "item": "Ground cover, shrubs & vines",
+      "term": "90 days, with active maintenance contract"
+    },
+    {
+      "item": "Trees & large specimens (5 gal+)",
+      "term": "1 year, with active maintenance contract"
+    }
+  ],
+  "design": {
+    "title": "Mediterranean naturalism",
+    "subtitle": "Front garden · Design concept & procurement package · December 2026",
+    "tagline": "A garden designed to flow.",
+    "note": "Concept design, not a measured construction plan. Quantities are quote allowances; areas, grades and plant spacing get field-measured before ordering.",
+    "hero": "/assets/tramonto-design-hero.jpg",
+    "highlights": [
+      "Drought-tolerant Mediterranean palette",
+      "English lavender and silver-blue grasses",
+      "Sculptural olive and natural stone",
+      "Curving paths and warm brass lighting",
+      "Dedicated children's edible garden"
+    ],
+    "views": [
+      {
+        "src": "/assets/tramonto-design-view-01-entry.jpg",
+        "caption": "01 · Entry outlook"
+      },
+      {
+        "src": "/assets/tramonto-design-view-02-street.jpg",
+        "caption": "02 · Street approach"
+      },
+      {
+        "src": "/assets/tramonto-design-view-03-diagonal.jpg",
+        "caption": "03 · Diagonal concept"
+      },
+      {
+        "src": "/assets/tramonto-design-view-04-foundation.jpg",
+        "caption": "04 · Foundation-side view"
+      }
+    ],
+    "viewsNote": "Four generated views of one garden. Illustrative, not a calibrated 3D model.",
+    "site": [
+      {
+        "src": "/assets/tramonto-design-site-6990.jpg",
+        "caption": "Existing site · IMG_6990"
+      },
+      {
+        "src": "/assets/tramonto-design-site-6991.jpg",
+        "caption": "Existing site · IMG_6991"
+      },
+      {
+        "src": "/assets/tramonto-design-site-6992.jpg",
+        "caption": "Existing site · IMG_6992"
+      },
+      {
+        "src": "/assets/tramonto-design-site-6993.jpg",
+        "caption": "Existing site · IMG_6993"
+      },
+      {
+        "src": "/assets/tramonto-design-site-6994.jpg",
+        "caption": "Existing site · IMG_6994"
+      },
+      {
+        "src": "/assets/tramonto-design-site-6995.jpg",
+        "caption": "Existing site · IMG_6995"
+      },
+      {
+        "src": "/assets/tramonto-design-site-6996.jpg",
+        "caption": "Existing site · IMG_6996"
+      }
+    ],
+    "plants": [
+      [
+        "Wilson Fruitless Olive",
+        "Olea europaea 'Wilsonii'",
+        "48 in box",
+        1,
+        "Multi-trunk; hand select"
+      ],
+      [
+        "Little Ollie Dwarf Olive",
+        "Olea europaea 'Montra'",
+        "15 gal",
+        3,
+        "Structure / containers"
+      ],
+      [
+        "Little Ollie Dwarf Olive",
+        "Olea europaea 'Montra'",
+        "5 gal",
+        6,
+        "Rounded shrubs"
+      ],
+      [
+        "Hidcote English Lavender",
+        "Lavandula angustifolia 'Hidcote'",
+        "5 gal",
+        30,
+        "Sweeping drifts"
+      ],
+      [
+        "Elijah Blue Fescue",
+        "Festuca glauca 'Elijah Blue'",
+        "1 gal",
+        25,
+        "Blue-gray mounds"
+      ],
+      [
+        "Grey Box Coastal Rosemary",
+        "Westringia fruticosa 'WES04'",
+        "5 gal",
+        8,
+        "Silver-green texture"
+      ],
+      [
+        "Tuscan Blue Rosemary",
+        "Salvia rosmarinus 'Tuscan Blue'",
+        "5 gal",
+        5,
+        "Upright accent"
+      ],
+      [
+        "Snow-in-Summer",
+        "Cerastium tomentosum",
+        "1 gal",
+        12,
+        "Silver groundcover"
+      ],
+      [
+        "White Sweet Alyssum",
+        "Lobularia maritima",
+        "4 in",
+        24,
+        "White flowers"
+      ],
+      [
+        "White Rockrose",
+        "Cistus × corbariensis",
+        "5 gal",
+        4,
+        "Low-water white flower"
+      ],
+      [
+        "Australia Canna Lily",
+        "Canna 'Australia'",
+        "Existing",
+        0,
+        "Retain if healthy; cultivar unconfirmed"
+      ]
+    ],
+    "plantsNote": "118 new ornamental plants. Existing canna retained if healthy.",
+    "edible": {
+      "note": "Cedar bed, about 4 × 6 ft, on its own irrigation zone. Confirm sunlight, clean soil, safe access and final bed position before install. Not counted in the 118.",
+      "items": [
+        [
+          "Dwarf sunflower",
+          "Helianthus annuus",
+          "4 in / seed"
+        ],
+        [
+          "Sweet basil",
+          "Ocimum basilicum",
+          "4 in"
+        ],
+        [
+          "Strawberry",
+          "Fragaria × ananassa",
+          "4 in"
+        ],
+        [
+          "Cherry tomato",
+          "Solanum lycopersicum",
+          "1 gal"
+        ],
+        [
+          "Garden thyme",
+          "Thymus vulgaris",
+          "4 in"
+        ],
+        [
+          "Italian parsley",
+          "Petroselinum crispum",
+          "4 in"
+        ],
+        [
+          "Sugar snap peas",
+          "Pisum sativum",
+          "Seed"
+        ]
+      ]
+    },
+    "materials": [
+      [
+        "Stabilized Desert Gold DG",
+        "1/4–3/8 in minus; warm beige",
+        "3–5 CY"
+      ],
+      [
+        "California Gold gravel",
+        "3/8 in; mineral mulch",
+        "2–3 CY"
+      ],
+      [
+        "Aggregate base",
+        "3/4 in minus crushed aggregate",
+        "3–5 CY"
+      ],
+      [
+        "Feature sandstone boulders",
+        "30–36 in; rounded weathered buff",
+        "2"
+      ],
+      [
+        "Secondary sandstone boulders",
+        "18–24 in; matching stone",
+        "4"
+      ],
+      [
+        "River cobble",
+        "3–6 in; rounded tan",
+        "0.5 CY"
+      ],
+      [
+        "Flexible steel edging",
+        "4 in high; ~1/8 in thick; bronze/black",
+        "100–150 LF"
+      ],
+      [
+        "Edging stakes",
+        "Compatible with edging",
+        "TBD"
+      ],
+      [
+        "Planting soil",
+        "Well-draining landscape mix",
+        "3–5 CY"
+      ],
+      [
+        "Soil amendment",
+        "Based on soil assessment",
+        "TBD"
+      ]
+    ],
+    "infrastructure": [
+      [
+        "Raised-bed soil",
+        "Organic edible garden mix",
+        "1–1.25 CY"
+      ],
+      [
+        "Cedar/redwood raised bed",
+        "4 × 6 ft × 16 in; untreated; rounded corners",
+        "1"
+      ],
+      [
+        "Bamboo trellis",
+        "4–5 ft high",
+        "1"
+      ],
+      [
+        "Terracotta planters",
+        "20–26 in diameter; drainage holes",
+        "2"
+      ],
+      [
+        "Geotextile",
+        "Where needed under base",
+        "TBD"
+      ],
+      [
+        "Drainage grates",
+        "Retain or replace as needed",
+        "TBD"
+      ],
+      [
+        "Solid PVC drain pipe",
+        "Size after drainage assessment",
+        "TBD"
+      ],
+      [
+        "Drip irrigation",
+        "Pressure-regulated; separate edible zone",
+        "TBD"
+      ],
+      [
+        "Raised bed fasteners",
+        "Stainless steel",
+        "TBD"
+      ]
+    ],
+    "lightingNote": "2700K warm white · 13 new fixtures · existing wall lanterns retained. Verify cable lengths, voltage drop, fixture loading and transformer placement before ordering.",
+    "lighting": [
+      [
+        "Brass mushroom path light",
+        "15–18 in; bronze; 12V; 2–3W; 2700K",
+        "8"
+      ],
+      [
+        "Olive tree uplight",
+        "Adjustable brass; MR16; 12V; 4–5W; 36–60°; 2700K",
+        "2"
+      ],
+      [
+        "Accent spotlight",
+        "Brass; 12V; 3W; 2700K",
+        "3"
+      ],
+      [
+        "Transformer",
+        "150W; outdoor rated; 12–15V",
+        "1"
+      ],
+      [
+        "Landscape cable",
+        "12/2 direct burial",
+        "250 LF"
+      ],
+      [
+        "Waterproof connectors",
+        "Direct burial rated",
+        "30"
+      ],
+      [
+        "Timer / photocell",
+        "Astronomical timer or photocell",
+        "1"
+      ],
+      [
+        "Ground stakes",
+        "Heavy duty; fits fixtures",
+        "13"
+      ],
+      [
+        "Spare lamps",
+        "2 per lamp type",
+        "TBD"
+      ]
+    ],
+    "suppliers": [
+      [
+        "Berylwood Tree Farm",
+        "Specimen olives",
+        "https://berylwoodtreefarm.com/inventory"
+      ],
+      [
+        "Briggs Tree Company",
+        "Trees and shrubs",
+        "https://www.briggstree.com/availability/"
+      ],
+      [
+        "Saticoy Nursery",
+        "Wholesale plants",
+        "https://www.saticoynursery.com/"
+      ],
+      [
+        "Southland Nursery",
+        "Ornamental plants",
+        "https://southlandnursery.com/plants"
+      ],
+      [
+        "Classic Nursery",
+        "Ornamental plants",
+        "https://www.classicnursery.net/"
+      ],
+      [
+        "C&M Topsoil",
+        "Aggregates, soil, boulders",
+        "https://cmtopsoils.com/"
+      ],
+      [
+        "AG Soil",
+        "Decorative rock and boulders",
+        "https://agsoil.com/landscape-products/decorative-rocks-and-boulders/"
+      ],
+      [
+        "VOLT Lighting",
+        "Landscape lighting",
+        "https://www.voltlighting.com/shop/landscape-lighting/kits"
+      ],
+      [
+        "Sunbright Lighting",
+        "Brass lighting",
+        "https://www.sunbrightlighting.com/"
+      ]
+    ],
+    "suppliersNote": "Sourcing leads. Stock, prices and websites not independently verified.",
+    "controls": [
+      [
+        "Grading and drainage",
+        "Survey slopes, locate utilities, test existing drain inlets and confirm a lawful outlet. Keep inlets accessible."
+      ],
+      [
+        "Fire-conscious perimeter",
+        "Verify defensible-space requirements; keep near-house areas noncombustible as required."
+      ],
+      [
+        "Plant selection",
+        "Hand-select olive architecture; match lavender batches and blue fescue color. Wilsonii may bear occasional fruit."
+      ],
+      [
+        "Stone and finish",
+        "Select six matching rounded boulders; approve DG and gravel samples before bulk purchase."
+      ],
+      [
+        "Irrigation and edible garden",
+        "Separate low-water plants, existing higher-water plants and the edible bed; verify clean growing soil."
+      ],
+      [
+        "Lighting",
+        "Use matching solid brass fixtures and test nighttime aiming. Confirm circuit and transformer requirements."
+      ],
+      [
+        "Quantities",
+        "Field-measure areas, bed lengths and mature plant spacing; quantities are allowances, not a measured takeoff."
+      ]
+    ]
+  }
 }
