@@ -1,0 +1,199 @@
+{
+ "title": "1329 Goucher \u00b7 Post-fire remediation",
+ "eyebrow": "Post-fire remediation \u00b7 Pacific Palisades",
+ "intro": "Thanks for pricing this job. Pick the divisions you cover, enter a unit price for each line, and submit. Quantities marked \"measure on site\" get confirmed at the walkthrough, so a unit rate is all we need for those.",
+ "scopeNote": "Smoke and ash remediation of a three-level, architect-designed home that came through the fire standing. Oak floors, a copper-clad vault roof, glass sliding walls and a stucco exterior. Independent clearance testing sets the standard for \"clean.\" Walkthrough times go to bidders directly.",
+ "open": true,
+ "showBudget": true,
+ "notify": [
+  "bmgordon10@gmail.com"
+ ],
+ "divs": [
+  {
+   "id": "gc",
+   "name": "General conditions"
+  },
+  {
+   "id": "dw",
+   "name": "Drywall restoration"
+  },
+  {
+   "id": "ip",
+   "name": "Interior painting"
+  },
+  {
+   "id": "fl",
+   "name": "Flooring & carpentry"
+  },
+  {
+   "id": "cc",
+   "name": "Concrete"
+  },
+  {
+   "id": "ex",
+   "name": "Exterior restoration"
+  },
+  {
+   "id": "sa",
+   "name": "Systems audits"
+  },
+  {
+   "id": "cl",
+   "name": "Cleaning & closeout"
+  }
+ ],
+ "lines": [
+  {
+   "id": "gc1",
+   "div": "gc",
+   "desc": "General conditions",
+   "qty": 1,
+   "unit": "LS",
+   "rate": 12000.0
+  },
+  {
+   "id": "dw1",
+   "div": "dw",
+   "desc": "Drywall restoration",
+   "qty": 1,
+   "unit": "LS",
+   "rate": 12600.0
+  },
+  {
+   "id": "ip1",
+   "div": "ip",
+   "desc": "Interior painting",
+   "qty": 1,
+   "unit": "LS",
+   "rate": 15287.5
+  },
+  {
+   "id": "fl1",
+   "div": "fl",
+   "desc": "Flooring & carpentry \u2014 remaining scope",
+   "qty": 1,
+   "unit": "LS",
+   "rate": 6626.5
+  },
+  {
+   "id": "fl2",
+   "div": "fl",
+   "desc": "Oak floors \u2014 sand to bare wood",
+   "qty": 0,
+   "unit": "sf",
+   "rate": 2.25
+  },
+  {
+   "id": "fl3",
+   "div": "fl",
+   "desc": "Oak floors \u2014 stain/seal + 2 finish coats",
+   "qty": 0,
+   "unit": "sf",
+   "rate": 2.75
+  },
+  {
+   "id": "fl4",
+   "div": "fl",
+   "desc": "Oak floors \u2014 buff & recoat (alternate to full refinish)",
+   "qty": 0,
+   "unit": "sf",
+   "rate": 1.75
+  },
+  {
+   "id": "fl5",
+   "div": "fl",
+   "desc": "Stair treads \u2014 sand & refinish",
+   "qty": 0,
+   "unit": "step",
+   "rate": 65.0
+  },
+  {
+   "id": "cc1",
+   "div": "cc",
+   "desc": "Concrete \u2014 pressure wash & degrease (stairs, courtyard, terraces)",
+   "qty": 0,
+   "unit": "sf",
+   "rate": 0.75
+  },
+  {
+   "id": "cc2",
+   "div": "cc",
+   "desc": "Concrete \u2014 penetrating sealer",
+   "qty": 0,
+   "unit": "sf",
+   "rate": 1.25
+  },
+  {
+   "id": "cc3",
+   "div": "cc",
+   "desc": "Concrete floors \u2014 grind & polish",
+   "qty": 0,
+   "unit": "sf",
+   "rate": 4.5
+  },
+  {
+   "id": "cc4",
+   "div": "cc",
+   "desc": "Concrete \u2014 crack repair",
+   "qty": 0,
+   "unit": "lf",
+   "rate": 12.0
+  },
+  {
+   "id": "ex1",
+   "div": "ex",
+   "desc": "Exterior \u2014 pressure wash, scrape, patch & caulk",
+   "qty": 3400,
+   "unit": "sf",
+   "rate": 0.85
+  },
+  {
+   "id": "ex2",
+   "div": "ex",
+   "desc": "Exterior \u2014 stain-blocking primer on smoke-stained areas",
+   "qty": 3400,
+   "unit": "sf",
+   "rate": 0.9
+  },
+  {
+   "id": "ex3",
+   "div": "ex",
+   "desc": "Exterior \u2014 body paint, 2 coats",
+   "qty": 3400,
+   "unit": "sf",
+   "rate": 2.4
+  },
+  {
+   "id": "ex4",
+   "div": "ex",
+   "desc": "Exterior \u2014 trim, fascia & doors",
+   "qty": 1,
+   "unit": "LS",
+   "rate": 1500.0
+  },
+  {
+   "id": "ex5",
+   "div": "ex",
+   "desc": "Copper vault & cladding \u2014 copper-safe clean",
+   "qty": 1,
+   "unit": "LS",
+   "rate": 1383.0
+  },
+  {
+   "id": "sa1",
+   "div": "sa",
+   "desc": "Systems audits",
+   "qty": 1,
+   "unit": "LS",
+   "rate": 6525.0
+  },
+  {
+   "id": "cl1",
+   "div": "cl",
+   "desc": "Cleaning & closeout",
+   "qty": 1,
+   "unit": "LS",
+   "rate": 11300.0
+  }
+ ]
+}

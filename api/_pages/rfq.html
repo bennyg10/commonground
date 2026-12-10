@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Request for Quote · Common Ground</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=DM+Sans:wght@400;500;600;700&display=swap">
+<style>
+:root{
+  --bg:#111210;--s1:#181A17;--s2:#1E211C;--s3:#252822;
+  --border:#2A2D27;--border2:#333630;
+  --fg:#EDECEA;--fg2:#9E9C96;--fg3:#6A6864;
+  --lime:#C8D46A;--lime-dk:#8FA020;--lime-bg:rgba(200,212,106,.1);
+  --ok:#3D8C60;--ok-bg:rgba(61,140,96,.12);
+  --warn:#B07B25;--warn-bg:rgba(176,123,37,.12);
+  --c-direct:#4E5A45;--c-oh:#8F9A80;--c-cont:#C2A06E;--c-profit:#C8D46A;
+  --font-brand:'Bungee',sans-serif;--font:'DM Sans',system-ui,sans-serif;
+  --radius:14px;color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{font-family:var(--font);background:var(--bg);color:var(--fg);font-size:15px;line-height:1.55}
+button{font-family:var(--font);cursor:pointer;border:none;background:none;color:inherit}
+.num{font-variant-numeric:tabular-nums}
+
+.topbar{position:sticky;top:0;z-index:50;background:rgba(17,18,16,.9);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 max(20px,env(safe-area-inset-left,0px));height:56px;gap:12px}
+.brand{font-family:var(--font-brand);font-size:15px;letter-spacing:.04em}
+.brand span{color:var(--lime)}
+.sp{flex:1}
+.internal{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#D06A6A;background:rgba(176,64,64,.12);border:1px solid rgba(176,64,64,.3);padding:4px 10px;border-radius:20px}
+
+.wrap{max-width:760px;margin:0 auto;padding:36px max(20px,env(safe-area-inset-left,0px)) 96px}
+.eyebrow{font-size:11px;font-weight:700;color:var(--fg3);text-transform:uppercase;letter-spacing:.1em;margin-bottom:6px}
+h1{font-family:var(--font-brand);font-size:clamp(24px,5vw,34px);letter-spacing:.02em;line-height:1.15;margin-bottom:8px}
+h1 span{color:var(--lime)}
+.lede{color:var(--fg2);font-size:15px;max-width:600px;margin-bottom:28px}
+h2{font-family:var(--font-brand);font-size:18px;letter-spacing:.03em;margin-bottom:4px}
+.sub{font-size:13px;color:var(--fg2);margin-bottom:16px}
+
+.card{background:var(--s2);border:1px solid var(--border);border-radius:16px;padding:22px;margin-bottom:18px}
+
+/* hero number */
+.contract{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:16px}
+.contract-label{font-size:12px;font-weight:700;color:var(--fg3);text-transform:uppercase;letter-spacing:.08em}
+.contract-val{font-family:var(--font-brand);font-size:clamp(32px,7vw,46px);color:var(--lime);line-height:1;letter-spacing:.02em}
+.contract-side{text-align:right;font-size:13px;color:var(--fg2)}
+.contract-side strong{color:var(--fg)}
+.bar{display:flex;height:16px;border-radius:8px;overflow:hidden;background:var(--s3);margin-bottom:10px}
+.bar div{height:100%;transition:width .2s ease}
+.bar div+div{border-left:2px solid var(--s2)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12px;color:var(--fg2)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+
+/* presets */
+.presets{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:18px}
+.preset{background:var(--s2);border:1px solid var(--border2);border-radius:12px;padding:12px;text-align:left;transition:.15s}
+.preset:hover{border-color:var(--lime)}
+.preset.active{border-color:var(--lime);background:var(--lime-bg)}
+.preset-name{font-size:13px;font-weight:700}
+.preset-desc{font-size:11px;color:var(--fg3);margin-top:2px;line-height:1.4}
+
+/* sliders */
+.slider-row{padding:12px 0;border-bottom:1px solid var(--border)}
+.slider-row:last-child{border-bottom:none}
+.slider-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:8px}
+.slider-name{font-size:14px;font-weight:600}
+.slider-hint{font-size:12px;color:var(--fg3)}
+.slider-val{font-size:15px;font-weight:700;white-space:nowrap}
+.slider-val span{color:var(--fg3);font-weight:500;font-size:13px;margin-left:8px}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:8px;border-radius:4px;background:var(--s3);outline:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:var(--fg);border:3px solid var(--bg);box-shadow:0 0 0 1px var(--border2);cursor:pointer}
+input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:var(--fg);border:3px solid var(--bg);cursor:pointer}
+.markup-note{font-size:12px;color:var(--fg3);margin-top:6px}
+.markup-note strong{color:var(--fg2)}
+
+/* table */
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{font-size:11px;font-weight:700;color:var(--fg3);text-transform:uppercase;letter-spacing:.07em;text-align:right;padding:0 6px 10px}
+th:first-child{text-align:left;padding-left:0}
+td{padding:7px 6px;border-top:1px solid var(--border);text-align:right;vertical-align:middle}
+td:first-child{text-align:left;padding-left:0;color:var(--fg)}
+td.client{color:var(--fg2)}
+td.save{color:var(--lime)}
+tfoot td{font-weight:700;border-top:1px solid var(--border2);padding-top:12px}
+.cell-in{width:100%;max-width:120px;padding:7px 10px;border-radius:20px;border:1px solid var(--border2);background:var(--s3);color:var(--fg);font-family:var(--font);font-size:14px;text-align:right;outline:none;font-variant-numeric:tabular-nums}
+.cell-in:focus{border-color:var(--lime)}
+.fine{font-size:12px;color:var(--fg3);line-height:1.6;margin-top:12px}
+
+/* breakdown */
+.break-row{display:flex;justify-content:space-between;padding:8px 0;font-size:14px;color:var(--fg2);border-bottom:1px solid var(--border)}
+.break-row strong{color:var(--fg)}
+.break-row:last-child{border-bottom:none}
+
+/* price to win */
+.ptw{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.ptw .cell-in{max-width:170px;font-size:16px;padding:10px 14px}
+.btn{background:var(--lime);color:var(--bg);padding:10px 18px;border-radius:20px;font-size:13px;font-weight:700}
+.btn:hover{background:#dde87a}
+.btn-ghost{border:1px solid var(--border2);color:var(--fg2);padding:9px 16px;border-radius:20px;font-size:13px;font-weight:600}
+.btn-ghost:hover{border-color:var(--lime);color:var(--lime)}
+.ptw-out{font-size:14px;color:var(--fg2);line-height:1.6}
+.ptw-out strong{color:var(--fg)}
+.flag{display:inline-block;font-size:11px;font-weight:700;padding:2px 9px;border-radius:20px;margin-left:6px}
+.flag-ok{background:var(--ok-bg);color:var(--ok)}
+.flag-warn{background:var(--warn-bg);color:var(--warn)}
+
+/* performance */
+.perf-bars{margin:6px 0 18px}
+.pb-row{margin-bottom:12px}
+.pb-head{display:flex;justify-content:space-between;font-size:14px;margin-bottom:6px}
+.pb-track{height:12px;border-radius:6px;background:var(--s3);overflow:hidden}
+.pb-fill{height:100%;border-radius:6px;transition:width .2s}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.stat{background:var(--s3);border:1px solid var(--border);border-radius:12px;padding:14px}
+.stat-label{font-size:11px;font-weight:700;color:var(--fg3);text-transform:uppercase;letter-spacing:.07em}
+.stat-val{font-family:var(--font-brand);font-size:22px;margin-top:4px;letter-spacing:.02em}
+.stat-val.lime{color:var(--lime)}
+
+@media (max-width:560px){
+  .presets{grid-template-columns:repeat(2,1fr)}
+  .hide-sm{display:none}
+  .cell-in{max-width:96px;font-size:13px;padding:6px 8px}
+}
+</style>
+<style>
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+.chip{padding:8px 14px;border-radius:20px;font-size:13px;font-weight:600;border:1px solid var(--border2);color:var(--fg3);min-height:40px}
+.chip.on{background:var(--lime);color:var(--bg);border-color:var(--lime)}
+.dv{margin-bottom:18px}
+.dv-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:6px}
+.dv-name{font-family:var(--font-brand);font-size:15px;letter-spacing:.03em}
+.dv-sum{font-size:13px;color:var(--fg2);white-space:nowrap}
+.q{display:grid;grid-template-columns:minmax(0,1fr) 96px 96px 120px;gap:8px;align-items:center;padding:10px 0;border-top:1px solid var(--border)}
+.q-head{font-size:10px;font-weight:700;color:var(--fg3);text-transform:uppercase;letter-spacing:.07em;border-top:none;padding:0 0 4px}
+.q-head span{text-align:right}.q-head span:first-child{text-align:left}
+.q-desc{font-size:14px}
+.q-qty,.q-bud{text-align:right;font-size:13px;color:var(--fg2);white-space:nowrap}
+.q-bud{color:var(--fg)}
+.q-tbd{color:var(--warn)}
+.f{width:100%;padding:9px 10px;border-radius:8px;border:1px solid var(--border2);background:var(--s3);color:var(--fg);font-family:var(--font);font-size:15px;outline:none;text-align:right;font-variant-numeric:tabular-nums}
+.f:focus{border-color:var(--lime)}
+.f-line{font-size:11px;color:var(--fg3);text-align:right;margin-top:3px}
+.form{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.form label{font-size:12px;font-weight:600;color:var(--fg2);display:block;margin-bottom:4px}
+.form input,.form textarea{width:100%;padding:11px 12px;border-radius:8px;border:1px solid var(--border2);background:var(--s3);color:var(--fg);font-family:var(--font);font-size:16px;outline:none}
+.form input:focus,.form textarea:focus{border-color:var(--lime)}
+.form .full{grid-column:1/-1}
+.form textarea{min-height:90px;resize:vertical}
+.sum-bar{position:sticky;bottom:0;background:rgba(17,18,16,.95);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--border2);padding:12px max(20px,env(safe-area-inset-left,0px)) max(12px,env(safe-area-inset-bottom,0px));z-index:40}
+.sum-in{max-width:760px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.sum-tot{font-size:13px;color:var(--fg2)}.sum-tot b{font-family:var(--font-brand);font-size:20px;color:var(--lime);margin-left:6px}
+.msg{font-size:13px;margin-top:10px;color:var(--fg2)}
+.scope-note{background:var(--s3);border:1px solid var(--border2);border-left:3px solid var(--lime);border-radius:12px;padding:14px 16px;font-size:13px;color:var(--fg2);line-height:1.65;margin-bottom:20px}
+@media (max-width:600px){
+  .q{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .q-desc{grid-column:1/-1}.q-head{display:none}
+  .q-qty,.q-bud{text-align:left}
+  .q-qty::before{content:'Qty ';color:var(--fg3)}.q-bud::before{content:'Budget ';color:var(--fg3)}
+  .q-in{grid-column:1/-1}
+  .form{grid-template-columns:1fr}
+}
+</style>
+<style>
+html,body{overflow-x:hidden}
+.done{text-align:center;padding:36px 10px}
+.done-mark{width:56px;height:56px;border-radius:50%;background:var(--ok-bg);border:1px solid rgba(61,140,96,.35);display:flex;align-items:center;justify-content:center;margin:0 auto 14px}
+.done-mark svg{width:26px;height:26px;stroke:#4CAF80;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.done-title{font-family:var(--font-brand);font-size:22px;letter-spacing:.03em;margin-bottom:8px}
+.done-sub{font-size:14px;color:var(--fg2);line-height:1.7;max-width:420px;margin:0 auto 18px}
+.err{color:#E08A8A}
+.btn[disabled]{opacity:.6;cursor:wait}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div class="brand">Common<span>Ground</span></div>
+  <div class="sp"></div>
+  <div class="internal" style="color:var(--lime);background:var(--lime-bg);border-color:rgba(200,212,106,.3)">Request for quote</div>
+</div>
+
+<div class="wrap" id="main" style="padding-bottom:40px">
+  <div class="eyebrow" id="eyebrow"></div>
+  <h1>Quote <span>your trade.</span></h1>
+  <p class="lede" id="intro"></p>
+  <div class="scope-note" id="scopeNote"></div>
+
+  <div id="form">
+    <div class="eyebrow">Divisions you're bidding</div>
+    <div class="chips" id="chips"></div>
+    <div class="card"><div id="lines"></div></div>
+
+    <div class="card">
+      <h2>Your company</h2>
+      <p class="sub">So we can compare quotes fairly and reach you with questions.</p>
+      <div class="form">
+        <div><label for="co">Company</label><input id="co" autocomplete="organization"></div>
+        <div><label for="nm">Contact name</label><input id="nm" autocomplete="name"></div>
+        <div><label for="em">Email</label><input id="em" type="email" autocomplete="email"></div>
+        <div><label for="ph">Phone</label><input id="ph" type="tel" autocomplete="tel"></div>
+        <div><label for="lic">CSLB license #</label><input id="lic"></div>
+        <div><label for="avail">Earliest start</label><input id="avail" placeholder="e.g. Jan 12"></div>
+        <div class="full"><label for="notes">Inclusions, exclusions and assumptions</label><textarea id="notes" placeholder="What's in, what's out, lead times, anything we should know"></textarea></div>
+      </div>
+      <div class="msg" id="msg" role="status"></div>
+    </div>
+  </div>
+
+  <div class="card done" id="done" hidden>
+    <div class="done-mark"><svg viewBox="0 0 24 24"><path d="M5 12l5 5L20 7"/></svg></div>
+    <div class="done-title">Quote received</div>
+    <p class="done-sub" id="doneSub"></p>
+    <button class="btn-ghost" id="again">Send a revised quote</button>
+  </div>
+</div>
+
+<div class="sum-bar" id="bar"><div class="sum-in">
+  <div class="sum-tot">Your quote<b class="num" id="qTot">$0</b></div>
+  <button class="btn" id="sendBtn">Submit quote</button>
+</div></div>
+
+<script>
+{
+const R=window.CG_RFQ||{missing:true};
+const $=id=>document.getElementById(id);
+const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const usd=v=>'$'+Math.round(v).toLocaleString('en-US');
+const num=v=>parseFloat(String(v).replace(/[^0-9.]/g,''))||0;
+const fmtQty=q=>(+q).toLocaleString('en-US');
+
+if(R.missing||!R.open){
+  $('main').innerHTML='<div class="card done" style="margin-top:40px"><div class="done-title">'+(R.missing?'Quote request not found':'This quote request is closed')+'</div><p class="done-sub">'+(R.missing?'Check the link you were sent, or ask the GC for a new one.':'The GC is no longer taking quotes on this one. Thanks for your interest.')+'</p></div>';
+  $('bar').hidden=true;
+}else{
+const DIVS=R.divs||[], LINES=R.lines||[];
+const KEY='cg_rfq_'+R.slug;
+document.title='Request for Quote · '+(R.title||'Common Ground');
+$('eyebrow').textContent=R.eyebrow||R.title||'';
+$('intro').textContent=R.intro||'';
+if(R.scopeNote)$('scopeNote').textContent=R.scopeNote;else $('scopeNote').hidden=true;
+
+let on=new Set(DIVS.map(d=>d.id)), price={};
+const FIELDS=['co','nm','em','ph','lic','avail','notes'];
+try{const sv=JSON.parse(localStorage.getItem(KEY)||'null');if(sv){on=new Set((sv.on||[]).filter(id=>DIVS.some(d=>d.id===id)));price=sv.price||{};FIELDS.forEach(k=>{if(sv[k])$(k).value=sv[k];});}}catch(e){}
+function save(){try{const o={on:[...on],price};FIELDS.forEach(k=>o[k]=$(k).value);localStorage.setItem(KEY,JSON.stringify(o));}catch(e){}}
+
+function renderChips(){$('chips').innerHTML=DIVS.map(d=>'<button type="button" class="chip'+(on.has(d.id)?' on':'')+'" data-d="'+esc(d.id)+'" aria-pressed="'+on.has(d.id)+'">'+esc(d.name)+'</button>').join('');}
+function renderLines(){
+  const ds=DIVS.filter(d=>on.has(d.id));
+  const head='<div class="q q-head"><span>Line item</span><span>Qty</span><span>'+(R.showBudget?'Budget':'')+'</span><span>Your unit price</span></div>';
+  $('lines').innerHTML=ds.length?ds.map(d=>{
+    const ls=LINES.filter(l=>l.div===d.id);
+    const bud=ls.reduce((s,l)=>s+(l.qty||0)*(l.rate||0),0);
+    return '<div class="dv"><div class="dv-head"><div class="dv-name">'+esc(d.name)+'</div><div class="dv-sum">'+(R.showBudget?'Budget '+(bud?usd(bud):'TBD'):'')+'</div></div>'+head+
+      ls.map(l=>{
+        const measured=l.qty>0;
+        return '<div class="q"><div class="q-desc">'+esc(l.desc)+'</div>'+
+        '<div class="q-qty'+(measured?'':' q-tbd')+'">'+(measured?fmtQty(l.qty)+' '+esc(l.unit):'measure on site')+'</div>'+
+        '<div class="q-bud">'+(R.showBudget?(measured?usd(l.qty*l.rate):'$'+esc(l.rate)+' / '+esc(l.unit)):'')+'</div>'+
+        '<div class="q-in"><input class="f" data-id="'+esc(l.id)+'" inputmode="decimal" placeholder="$ / '+esc(l.unit)+'" value="'+esc(price[l.id]||'')+'" aria-label="Your unit price for '+esc(l.desc)+'"><div class="f-line" data-ft="'+esc(l.id)+'"></div></div></div>';
+      }).join('')+'</div>';
+  }).join(''):'<p class="sub" style="margin:0">Pick at least one division above.</p>';
+  if(!R.showBudget)document.querySelectorAll('.q-bud').forEach(e=>e.style.visibility='hidden');
+  totals();
+}
+function totals(){
+  let t=0;
+  LINES.forEach(l=>{
+    if(!on.has(l.div))return;
+    const p=num(price[l.id]||0), el=document.querySelector('[data-ft="'+CSS.escape(l.id)+'"]');
+    if(el)el.textContent=p?(l.qty>0?'= '+usd(p*l.qty):'unit rate only'):'';
+    if(l.qty>0)t+=p*l.qty;
+  });
+  $('qTot').textContent=usd(t);save();return t;
+}
+$('chips').addEventListener('click',e=>{const c=e.target.closest('.chip');if(!c)return;on.has(c.dataset.d)?on.delete(c.dataset.d):on.add(c.dataset.d);renderChips();renderLines();});
+$('lines').addEventListener('input',e=>{const t=e.target;if(!t.dataset.id)return;price[t.dataset.id]=t.value;totals();});
+FIELDS.forEach(k=>$(k).addEventListener('input',save));
+
+let busy=false;
+$('sendBtn').onclick=async()=>{
+  if(busy)return;
+  const msg=$('msg');msg.className='msg';
+  const prices={};LINES.forEach(l=>{if(on.has(l.div)&&num(price[l.id]||0)>0)prices[l.id]=num(price[l.id]);});
+  if(!on.size){msg.className='msg err';msg.textContent='Pick at least one division you\'re bidding.';$('chips').scrollIntoView({behavior:'smooth',block:'center'});return;}
+  if(!Object.keys(prices).length){msg.className='msg err';msg.textContent='Enter a price on at least one line.';$('lines').scrollIntoView({behavior:'smooth',block:'start'});return;}
+  if(!$('co').value.trim()){msg.className='msg err';msg.textContent='Add your company name.';$('co').focus();return;}
+  if(!$('em').value.trim()&&!$('ph').value.trim()){msg.className='msg err';msg.textContent='Add an email or phone number so the GC can reach you.';$('em').focus();return;}
+  busy=true;const b=$('sendBtn');b.disabled=true;b.textContent='Sending…';
+  try{
+    const r=await fetch('/api/rfq',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'submit',slug:R.slug,
+      company:$('co').value,contact:$('nm').value,email:$('em').value,phone:$('ph').value,license:$('lic').value,start:$('avail').value,notes:$('notes').value,
+      divs:[...on],prices})});
+    const j=await r.json().catch(()=>({}));
+    if(!r.ok||!j.ok)throw new Error(j.error||'We couldn\'t send your quote. Please try again.');
+    $('form').hidden=true;$('bar').hidden=true;$('done').hidden=false;
+    $('doneSub').textContent='Thanks, '+($('nm').value.trim()||$('co').value.trim())+'. Your quote of '+usd(j.total)+' on measured lines is with the GC (reference '+j.ref+'). They\'ll reach out with any questions.';
+    window.scrollTo({top:0,behavior:'smooth'});
+  }catch(err){msg.className='msg err';msg.textContent=err.message;}
+  busy=false;b.disabled=false;b.textContent='Submit quote';
+};
+$('again').onclick=()=>{$('done').hidden=true;$('form').hidden=false;$('bar').hidden=false;};
+renderChips();renderLines();
+}
+}
+</script>
+</body>
+</html>
