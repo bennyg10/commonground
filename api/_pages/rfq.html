@@ -65,6 +65,12 @@ h1 span{color:var(--brown)}
 .p-step{width:60px;text-align:right;font-size:13px;color:var(--ink3);padding-right:8px}
 .icon-btn{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--ink2);font-size:24px;line-height:1}
 .icon-btn:hover{background:var(--sand)}
+.p-top .back-btn,.p-top .p-step{flex:0 0 96px}.p-top .p-step{text-align:right;padding-right:8px}
+.back-btn{display:inline-flex;align-items:center;gap:2px;height:40px;padding:0 12px 0 6px;border-radius:20px;color:var(--brown);font-weight:600;font-size:15px;justify-self:start}
+.back-btn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.back-btn:hover{background:var(--sand)}
+.saved-note{position:fixed;left:50%;bottom:96px;transform:translate(-50%,8px);background:var(--ink);color:var(--paper);font-size:14px;padding:9px 16px;border-radius:20px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:60}
+.saved-note.on{opacity:1;transform:translate(-50%,0)}
 .p-body{flex:1;overflow:auto}
 .p-in{max-width:680px;margin:0 auto;padding:26px max(20px,env(safe-area-inset-left,0px)) 40px}
 .p-head{display:flex;align-items:center;gap:14px;margin-bottom:6px}
@@ -168,14 +174,14 @@ textarea.notes{margin-top:12px;min-height:150px;font-size:16px;line-height:1.7;r
 
 <!-- one trade -->
 <div class="panel" id="pTrade" role="dialog" aria-modal="true" aria-labelledby="tTitle">
-  <div class="p-top"><button class="icon-btn" id="tBack" aria-label="Back to all trades">×</button><div class="p-title" id="tTitle"></div><div class="p-step" id="tStep"></div></div>
+  <div class="p-top"><button class="back-btn" id="tBack" aria-label="Back to all trades"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>Trades</button><div class="p-title" id="tTitle"></div><div class="p-step" id="tStep"></div></div>
   <div class="p-body" id="tBody"><div class="p-in" id="tIn"></div></div>
   <div class="p-foot"><div class="p-foot-in"><div class="p-tot">Trade total<b id="tTot">$0</b></div><button class="btn" id="tNext" type="button"></button></div></div>
 </div>
 
 <!-- review + send -->
 <div class="panel" id="pReview" role="dialog" aria-modal="true" aria-label="Review and send">
-  <div class="p-top"><button class="icon-btn" id="rBack" aria-label="Back to trades">‹</button><div class="p-title">Review &amp; send</div><div class="p-step"></div></div>
+  <div class="p-top"><button class="back-btn" id="rBack" aria-label="Back to trades"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>Trades</button><div class="p-title">Review &amp; send</div><div class="p-step"></div></div>
   <div class="p-body"><div class="p-in" id="rIn">
     <div class="blk-h" style="margin-top:0"><b>Your trades</b><span>Tap one to edit</span></div>
     <div id="rRows"></div>
@@ -274,6 +280,7 @@ try{const sv=JSON.parse(localStorage.getItem(KEY)||'null');if(sv&&sv.rev===R.rev
   (sv.W||[]).forEach(x=>{if(x.custom){if(DIVS.some(d=>d.id===x.div)||CDIVS.some(d=>d.id===x.div))W.push(x);}else{const w=W.find(y=>y.id===x.id);if(w)Object.assign(w,{desc:x.desc,qty:x.qty,unit:x.unit,price:x.price});}});
   FIELDS.forEach(k=>{if(sv[k])$(k).value=sv[k];});
 }}catch(e){}
+function started(id){return W.some(w=>w.div===id&&(num(w.price)||(w.custom&&w.desc&&w.desc!==(trades().find(d=>d.id===id)||{}).name)))||(NOTES[id]||'').replace(/•/g,'').trim()||Object.keys(SPECS[id]||{}).length||(TIME[id]||{}).warranty;}
 function save(){try{const o={rev:R.rev,W,CDIVS,SPECS,TIME,NOTES,SAVED};FIELDS.forEach(k=>o[k]=$(k).value);localStorage.setItem(KEY,JSON.stringify(o));}catch(e){}}
 const trades=()=>DIVS.map(d=>Object.assign({custom:false},d)).concat(CDIVS.map(d=>Object.assign({custom:true},d)));
 const ext=w=>{const p=num(w.price),q=+w.qty||0;return p&&q>0?p*q:0;};
@@ -286,7 +293,7 @@ function renderBoard(){
   const ts=trades(), done=ts.filter(d=>priced(d.id)).length;
   $('tiles').innerHTML=ts.map(d=>{
     const t=tradeFor(d.name),n=W.filter(w=>w.div===d.id).length,isDone=priced(d.id);
-    return '<button class="tile'+(isDone?' done':'')+'" data-t="'+esc(d.id)+'"><span class="ok">'+CHECK+'</span>'+svg(t.ic,'ic')+'<span class="tile-name">'+esc(d.name||'New trade')+'</span><span class="tile-meta">'+(isDone?'Done · '+usd(tradeTotal(d.id)):'Tap to price')+'</span></button>';
+    return '<button class="tile'+(isDone?' done':'')+'" data-t="'+esc(d.id)+'"><span class="ok">'+CHECK+'</span>'+svg(t.ic,'ic')+'<span class="tile-name">'+esc(d.name||'New trade')+'</span><span class="tile-meta">'+(isDone?'Done · '+usd(tradeTotal(d.id)):(started(d.id)?'Saved · not priced yet':'Tap to price'))+'</span></button>';
   }).join('')+'<button class="tile tile-add" id="addTrade">'+svg('other','ic')+'<span class="tile-name">Add a trade</span><span class="tile-meta">Anything we missed</span></button>';
   $('progTxt').textContent=done+' of '+ts.length+' trades done';
   $('progBar').style.width=(ts.length?done/ts.length*100:0)+'%';
@@ -300,7 +307,15 @@ $('tiles').addEventListener('click',e=>{
 
 /* ── one trade ── */
 let cur=null;
-function show(id){document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('open',p.id===id));document.body.style.overflow=id?'hidden':'';}
+function paint(id){document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('open',p.id===id));document.body.style.overflow=id?'hidden':'';}
+function show(id){
+  const inPanel=history.state&&history.state.cgp;
+  if(id&&!inPanel)try{history.pushState({cgp:1},'');}catch(e){}
+  if(!id&&inPanel){try{history.back();return;}catch(e){}}
+  paint(id);
+}
+function backToTrades(){const was=cur&&document.getElementById('pTrade').classList.contains('open');save();show(null);paint(null);renderBoard();if(was){const n=$('savedNote');n.classList.add('on');clearTimeout(n._t);n._t=setTimeout(()=>n.classList.remove('on'),1600);}}
+window.addEventListener('popstate',()=>{save();paint(null);renderBoard();});
 function priceRow(w,first){
   const i=W.indexOf(w), unit=w.unit||'sf';
   const opts=QUICK.map(([c,l])=>'<option value="'+c+'"'+(c===unit?' selected':'')+'>'+l+'</option>').join('')+(QUICK.some(q=>q[0]===unit)?'':'<option value="'+esc(unit)+'" selected>'+esc(unitLabel(unit))+'</option>')+'<option value="__more">More units…</option>';
@@ -369,7 +384,7 @@ $('tIn').addEventListener('click',e=>{
   if(b.id==='tAdd'){const w={id:nid('c'),div:cur,desc:'',qty:1,unit:'ROOM',price:'',custom:true};W.push(w);rerenderItems();const n=document.querySelector('[data-i="'+W.indexOf(w)+'"][data-k="desc"]');n&&n.focus();return;}
   if(b.id==='tRemove'){CDIVS=CDIVS.filter(d=>d.id!==cur);W=W.filter(w=>w.div!==cur);delete SPECS[cur];delete TIME[cur];delete NOTES[cur];show(null);renderBoard();}
 });
-$('tBack').onclick=()=>{show(null);renderBoard();};
+$('tBack').onclick=backToTrades;
 $('tNext').onclick=()=>{
   if(!SAVED.includes(cur))SAVED.push(cur);
   const ts=trades(),i=ts.findIndex(d=>d.id===cur);
@@ -388,7 +403,7 @@ function openReview(){
   show('pReview');
 }
 $('rRows').addEventListener('click',e=>{const r=e.target.closest('[data-t]');if(r)openTrade(r.dataset.t);});
-$('rBack').onclick=()=>{show(null);renderBoard();};
+$('rBack').onclick=backToTrades;
 $('reviewBtn2').onclick=openReview;
 FIELDS.forEach(k=>$(k).addEventListener('input',save));
 let busy=false;
@@ -418,5 +433,6 @@ renderBoard();
 }
 }
 </script>
+<div class="saved-note" id="savedNote">Saved</div>
 </body>
 </html>
