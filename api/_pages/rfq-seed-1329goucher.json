@@ -1,9 +1,9 @@
 {
- "seedRev": 5,
+ "seedRev": 6,
  "title": "1329 Goucher · Post-fire remediation",
  "eyebrow": "Post-fire remediation · Pacific Palisades",
  "intro": "Tap a trade. Add your details, price it, save. Then the next one.",
- "scopeNote": "Scope: patch drywall, rebuild the decks as concrete platforms, paint the interior and exterior, refinish the wood floors, wash the windows, and a final move-out deep clean. The house is about 3,400 sq ft. Everything listed comes from the site walkthrough.",
+ "scopeNote": "Scope: patch drywall, rebuild the decks as concrete platforms, paint the interior and exterior, refinish the wood floors, replace the whole HVAC system, wash the windows, and a final move-out deep clean. The house is about 3,400 sq ft. Everything listed comes from the site walkthrough.",
  "open": true,
  "showBudget": false,
  "notify": [
@@ -110,6 +110,19 @@
    ]
   },
   {
+   "id": "hv",
+   "name": "HVAC replacement",
+   "name_es": "Reemplazo de HVAC",
+   "ref": [
+    "Replace the whole HVAC system",
+    "House about 3,400 sq ft, three levels"
+   ],
+   "ref_es": [
+    "Reemplazar todo el sistema de HVAC",
+    "Casa de unos 3,400 pies², tres niveles"
+   ]
+  },
+  {
    "id": "wn",
    "name": "Window washing",
    "name_es": "Lavado de ventanas",
@@ -190,6 +203,14 @@
    "rate": 0
   },
   {
+   "id": "hv1",
+   "div": "hv",
+   "desc": "HVAC replacement",
+   "qty": 1,
+   "unit": "LS",
+   "rate": 0
+  },
+  {
    "id": "wn1",
    "div": "wn",
    "desc": "Window washing",
@@ -207,5 +228,5 @@
   }
  ],
  "eyebrow_es": "Remediación después del incendio · Pacific Palisades",
- "scopeNote_es": "Alcance: parchar drywall, reconstruir las terrazas como plataformas de concreto, pintar el interior y el exterior, restaurar los pisos de madera, lavar las ventanas y una limpieza profunda final de salida. La casa tiene unos 3,400 pies cuadrados. Todo lo que aparece viene del recorrido de la obra."
+ "scopeNote_es": "Alcance: parchar drywall, reconstruir las terrazas como plataformas de concreto, pintar el interior y el exterior, restaurar los pisos de madera, reemplazar todo el sistema de HVAC, lavar las ventanas y una limpieza profunda final de salida. La casa tiene unos 3,400 pies cuadrados. Todo lo que aparece viene del recorrido de la obra."
 }

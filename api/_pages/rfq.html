@@ -283,6 +283,9 @@ const ES={
  'Screens':'Mosquiteros','Tracks & sills':'Rieles y repisas','Frames':'Marcos','Smoke/ash film removal':'Quitar película de humo y ceniza','Products':'Productos',
  'Eco / non-toxic':'Ecológicos / no tóxicos','Inside cabinets & drawers':'Dentro de gabinetes y cajones','Appliances':'Electrodomésticos','Baseboards & trim':'Zócalos y molduras',
  'Light fixtures & vents':'Lámparas y rejillas','Closets':'Clósets','HEPA vacuum':'Aspiradora HEPA',
+ 'System type':'Tipo de sistema','Furnace + AC (split)':'Calentador + aire (split)','Heat pump':'Bomba de calor','Ductless mini-split':'Mini-split sin ductos',
+ 'Ductwork':'Ductos','Replace all':'Reemplazar todos','Clean & reuse existing':'Limpiar y reusar los existentes','Efficiency':'Eficiencia','Zones':'Zonas',
+ 'Permit & HERS testing':'Permiso y prueba HERS','Thermostats':'Termostatos','Remove & haul old equipment':'Retirar y desechar el equipo viejo','MERV-13 filtration':'Filtración MERV-13',
  'Landscape':'Jardinería','Permits & fees':'Permisos y cuotas','Request for Quote':'Solicitud de cotización'
 };
 const UNIT_ES={LS:'suma global',ALLOW:'asignación',EA:'cada uno',ROOM:'cuarto',PR:'par',SET:'juego',LOT:'lote',VISIT:'visita a la obra',TRIP:'viaje',LOAD:'carga de camión',TEST:'prueba / muestra',
@@ -320,9 +323,11 @@ const IC={
  cleaning:'<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5L18 18M6 18l2.5-2.5M15.5 8.5L18 6"/>',
  general:'<path d="M4 18h16"/><path d="M6 18a6 6 0 0 1 12 0"/><path d="M12 8V5M9 9l-1-2M15 9l1-2"/>',
  window:'<rect x="4" y="3" width="16" height="18" rx="1"/><path d="M12 3v18M4 12h16"/>',
+ hvac:'<path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9"/><path d="M10 4.5l2 1.5 2-1.5M10 19.5l2-1.5 2 1.5"/>',
  other:'<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M12 8v8M8 12h8"/>'
 };
 const TRADES=[
+ [/hvac|heating|furnace|air.?condition|mini.?split/i,'hvac','+ Add another price',[{k:'System type',o:['Furnace + AC (split)','Heat pump','Ductless mini-split']},{k:'Ductwork',o:['Replace all','Clean & reuse existing']},{k:'Efficiency',o:['14–15 SEER2','16–17 SEER2','18+ SEER2']},{k:'Zones',o:['1','2','3']},{k:'Included',m:1,o:['Permit & HERS testing','Thermostats','Remove & haul old equipment','MERV-13 filtration']}]],
  [/window|glass/i,'window','+ Add another price',[{k:'Sides',o:['Inside & out','Outside only']},{k:'Included',m:1,o:['Screens','Tracks & sills','Frames']},{k:'Smoke/ash film removal',o:['Included','Not included']}]],
  [/exterior|stucco|siding|facade/i,'exterior','+ Add another price',[{k:'Coats',o:['1','2']},{k:'Paint system',o:['Elastomeric','100% acrylic']},{k:'Stucco repair',o:['Included','Not needed']}]],
  [/paint/i,'paint','+ Add another price',[{k:'Coats',o:['1','2','3']},{k:'Primer',o:['Shellac-based (odor sealing)','Oil-based','Water-based']},{k:'Sheen',o:['Flat','Matte','Eggshell','Satin']},{k:'Included',m:1,o:['Walls','Ceilings','Trim','Doors']}]],
