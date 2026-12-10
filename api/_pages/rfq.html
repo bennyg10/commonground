@@ -10,13 +10,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=DM+Sans:wght@400;500;600;700&display=swap">
 <style>
-/* VOICE: calm, clear, one thing at a time. IDEA: a printed bid form on good paper — numbered sections, ruled lines.
-   PICTURE: each section is its own sheet. COLOUR: sandstone paper, graphite ink, stone-brown marks. TYPE: Bungee wordmark + title, DM Sans. */
+/* VOICE: stupid simple, calm. IDEA: a board of trade cards; tap one, fill it, save, next. PICTURE: the tile grid.
+   COLOUR: sandstone paper, graphite ink, stone-brown marks, moss for done. TYPE: Bungee wordmark + title, DM Sans. */
 :root{--bg:#F4EFE7;--paper:#FBF8F2;--sand:#F1EBE1;--line:#E6DDCF;--line2:#D8CCBA;--ink:#2E2924;--ink2:#6A6054;--ink3:#9C9183;
-  --brown:#6D604F;--brown-dk:#4F4538;--brown-bg:rgba(109,96,79,.07);--moss:#5E7048;--clay:#A0543E;--amber:#9C7236;
+  --brown:#6D604F;--brown-dk:#4F4538;--brown-bg:rgba(109,96,79,.07);--moss:#5E7048;--moss-bg:rgba(94,112,72,.08);--clay:#A0543E;
   --brand:'Bungee',sans-serif;--font:'DM Sans',system-ui,sans-serif;color-scheme:light}
 *{box-sizing:border-box;margin:0;padding:0;min-width:0}
-html,body{background:var(--bg);color:var(--ink);font:16px/1.6 var(--font);overflow-x:hidden}
+html,body{background:var(--bg);color:var(--ink);font:16px/1.55 var(--font);overflow-x:hidden}
 button{font-family:var(--font);cursor:pointer;border:none;background:none;color:inherit}
 input,select,textarea{font-family:var(--font);font-size:16px;color:var(--ink)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -24,103 +24,108 @@ input,select,textarea{font-family:var(--font);font-size:16px;color:var(--ink)}
 .brand{font-family:var(--brand);font-size:14px;letter-spacing:.04em}.brand span{color:var(--brown)}
 .sp{flex:1}
 .pill{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--brown);border:1px solid var(--line2);padding:4px 11px;border-radius:20px}
-.wrap{max-width:760px;margin:0 auto;padding:48px max(20px,env(safe-area-inset-left,0px)) 140px}
+.wrap{max-width:880px;margin:0 auto;padding:44px max(20px,env(safe-area-inset-left,0px)) 140px}
 .eyebrow{font-size:11px;font-weight:700;color:var(--brown);text-transform:uppercase;letter-spacing:.12em}
-h1{font-family:var(--brand);font-size:clamp(28px,6vw,40px);line-height:1.1;letter-spacing:.02em;margin:10px 0 14px;font-weight:400}
+h1{font-family:var(--brand);font-weight:400;font-size:clamp(28px,6vw,40px);line-height:1.1;letter-spacing:.02em;margin:10px 0 12px}
 h1 span{color:var(--brown)}
 .lede{font-size:17px;color:var(--ink2);max-width:600px}
-.scope{font-size:15px;color:var(--ink2);border-left:2px solid var(--line2);padding-left:16px;margin:22px 0 0;max-width:620px}
-.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;margin:36px 0 44px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
-.step{padding:16px 14px 16px 0;font-size:14px;color:var(--ink2)}
-.step+.step{border-left:1px solid var(--line);padding-left:16px}
-.step b{display:block;font-family:var(--brand);font-weight:400;font-size:13px;color:var(--brown);letter-spacing:.04em;margin-bottom:2px}
-.sec{border-top:1px solid var(--line2);padding:28px 0 30px}
-.sec:last-of-type{border-bottom:1px solid var(--line2)}
-.sec-head{display:flex;align-items:flex-start;gap:16px}
-.sec-num{font-family:var(--brand);font-size:15px;color:var(--brown);width:34px;flex-shrink:0;padding-top:3px}
-.sec-main{flex:1}
-.sec-name{font-size:20px;font-weight:600;line-height:1.3}
-.sec-name-in{font-size:20px;font-weight:600;border:none;border-bottom:1px solid var(--line2);background:transparent;padding:2px 0;width:100%;outline:none}
-.sec-name-in:focus{border-color:var(--brown)}
-.sec-sub{font-size:14px;color:var(--ink3);margin-top:2px}
-.bid-toggle{flex-shrink:0;border:1px solid var(--line2);border-radius:22px;padding:9px 16px;font-size:14px;font-weight:600;color:var(--ink2);min-height:44px;display:inline-flex;align-items:center;gap:8px;background:var(--paper)}
-.bid-toggle:hover{border-color:var(--brown);color:var(--brown)}
-.bid-toggle.on{background:var(--brown);border-color:var(--brown);color:#FBF8F2}
-.bid-toggle svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2.2}
-.sec-body{margin:22px 0 0 50px}
-.sec:not(.on) .sec-body{display:none}
-.blk-label{font-size:11px;font-weight:700;color:var(--brown);text-transform:uppercase;letter-spacing:.12em;margin:0 0 10px}
-.involved{list-style:none;margin-bottom:26px;display:grid;gap:4px}
-.involved li{font-size:15px;color:var(--ink2);padding-left:18px;position:relative}
-.involved li::before{content:'';position:absolute;left:2px;top:.75em;width:7px;height:1px;background:var(--brown)}
-.items{border-top:1px solid var(--line);margin-bottom:10px}
-.it{display:grid;grid-template-columns:minmax(0,1fr) 150px 110px;gap:14px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}
-.it.editing{grid-template-columns:minmax(0,1fr) 150px 110px}.it.editing>.it-main{grid-column:1/-1}.it.editing>.price{grid-column:2}.it.editing>.it-tot{grid-column:3}
-.it-desc{font-size:15px}
-.it-meta{font-size:13px;color:var(--ink3);margin-top:2px}
-.it-meta button{color:var(--brown);font-size:13px;font-weight:600;margin-left:8px;text-decoration:underline;text-underline-offset:2px}
-.it-edit{display:grid;grid-template-columns:minmax(0,1fr) 90px 140px;gap:8px;margin-top:10px}
-.price{position:relative}
-.price input{width:100%;padding:11px 12px 11px 24px;border:1px solid var(--line2);border-radius:10px;background:var(--paper);text-align:right;outline:none;font-variant-numeric:tabular-nums}
-.price::before{content:'$';position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--ink3);font-size:15px}
-.price input:focus,.f:focus{border-color:var(--brown)}
-.price small{display:block;font-size:11px;color:var(--ink3);text-align:right;margin-top:3px}
-.it-tot{text-align:right;font-size:15px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
-.it-tot small{display:block;font-size:12px;color:var(--ink3);font-weight:500}
-.f{width:100%;padding:10px 12px;border:1px solid var(--line2);border-radius:10px;background:var(--paper);outline:none}
-.x{color:var(--ink3);font-size:13px;font-weight:600;padding:6px 8px;border-radius:8px}
-.x:hover{color:var(--clay)}
-.add{display:inline-flex;align-items:center;gap:8px;color:var(--brown);font-weight:600;font-size:14px;padding:10px 2px;min-height:44px}
-.add:hover{text-decoration:underline;text-underline-offset:3px}
-.details{margin-top:24px}
-.details textarea{width:100%;min-height:170px;padding:14px 16px;border:1px solid var(--line2);border-radius:12px;background:var(--paper);outline:none;line-height:1.6;resize:vertical}
-.details textarea:focus{border-color:var(--brown)}
-.prompts-label{font-size:13px;color:var(--ink3);margin:12px 0 8px}
-.prompts{display:flex;flex-wrap:wrap;gap:8px}
-.prompt{border:1px dashed var(--line2);border-radius:20px;padding:7px 13px;font-size:13px;color:var(--ink2);min-height:36px;background:transparent}
-.prompt:hover{border-color:var(--brown);color:var(--brown);border-style:solid}
-.prompt.used{border-style:solid;color:var(--moss);border-color:rgba(94,112,72,.4)}
-.sec-total{display:flex;justify-content:flex-end;align-items:baseline;gap:12px;margin-top:22px;font-size:14px;color:var(--ink3)}
-.sec-total b{font-size:20px;color:var(--ink);font-variant-numeric:tabular-nums}
-.add-sec{margin:24px 0 0}
-.summary{margin-top:48px}
-.sum-title{font-family:var(--brand);font-weight:400;font-size:18px;letter-spacing:.03em;margin-bottom:14px}
-.sm-row{display:flex;justify-content:space-between;gap:14px;padding:10px 0;border-bottom:1px solid var(--line);font-size:15px}
-.sm-row span:first-child{color:var(--ink2)}
-.sm-row b{font-variant-numeric:tabular-nums;white-space:nowrap}
-.sm-tot{display:flex;justify-content:space-between;align-items:baseline;padding:16px 0 4px}
-.sm-tot span{font-weight:700}
-.sm-tot b{font-family:var(--brand);font-weight:400;font-size:28px;color:var(--brown);letter-spacing:.02em}
-.note{font-size:13px;color:var(--ink3);margin-top:6px}
-.company{margin-top:48px}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px 16px;margin-top:16px}
-.grid2 .full{grid-column:1/-1}
-label.lb{display:block;font-size:13px;font-weight:600;color:var(--ink2);margin-bottom:5px}
-.grid2 textarea{min-height:100px;resize:vertical}
-.msg{font-size:14px;margin-top:14px;color:var(--ink2)}.msg.err{color:var(--clay)}
-.bar{position:fixed;left:0;right:0;bottom:0;z-index:60;background:rgba(244,239,231,.96);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--line2);padding:12px max(20px,env(safe-area-inset-left,0px)) max(12px,env(safe-area-inset-bottom,0px))}
-.bar-in{max-width:760px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:14px}
-.bar-tot{font-size:13px;color:var(--ink3)}
-.bar-tot b{display:block;font-size:22px;color:var(--ink);font-variant-numeric:tabular-nums;line-height:1.2}
-.btn{background:var(--brown);color:#FBF8F2;font-weight:700;font-size:15px;border-radius:24px;padding:13px 24px;min-height:48px}
+.scope{font-size:14px;color:var(--ink3);margin-top:12px;max-width:640px}
+.progress{display:flex;align-items:center;gap:14px;margin:32px 0 14px;font-size:14px;color:var(--ink2)}
+.bar-track{flex:1;height:4px;border-radius:2px;background:var(--line)}
+.bar-fill{height:100%;border-radius:2px;background:var(--moss);transition:width .3s}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.tile{position:relative;text-align:left;background:var(--paper);border:1px solid var(--line2);border-radius:16px;padding:18px 16px 16px;min-height:140px;display:flex;flex-direction:column;gap:6px;transition:border-color .15s,transform .15s}
+.tile:hover{border-color:var(--brown);transform:translateY(-1px)}
+.tile:focus-visible{outline:2px solid var(--brown);outline-offset:2px}
+.tile svg.ic{width:26px;height:26px;stroke:var(--brown);fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;margin-bottom:6px}
+.tile-name{font-size:16px;font-weight:700;line-height:1.25}
+.tile-meta{font-size:13px;color:var(--ink3);margin-top:auto}
+.tile.done{border-color:rgba(94,112,72,.45);background:linear-gradient(var(--paper),var(--paper))}
+.tile.done .tile-meta{color:var(--moss);font-weight:600}
+.tile .ok{position:absolute;top:12px;right:12px;width:22px;height:22px;border-radius:50%;background:var(--moss);display:none;align-items:center;justify-content:center}
+.tile.done .ok{display:flex}
+.tile .ok svg{width:13px;height:13px;stroke:#fff;fill:none;stroke-width:3}
+.tile.tile-add{border-style:dashed;align-items:flex-start;justify-content:center;color:var(--brown);background:transparent}
+.tile.tile-add .tile-name{font-weight:600}
+.cta{margin-top:28px;display:flex;justify-content:flex-end}
+.btn{background:var(--brown);color:#FBF8F2;font-weight:700;font-size:16px;border-radius:26px;padding:14px 26px;min-height:50px;display:inline-flex;align-items:center;gap:10px;justify-content:center}
 .btn:hover{background:var(--brown-dk)}
 .btn[disabled]{opacity:.6;cursor:wait}
-.btn-ghost{border:1px solid var(--line2);color:var(--ink2);border-radius:24px;padding:11px 18px;font-weight:600;font-size:14px;min-height:44px}
+.btn svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2.2}
+.btn-ghost{border:1px solid var(--line2);color:var(--ink2);border-radius:26px;padding:12px 20px;font-weight:600;font-size:15px;min-height:48px;background:var(--paper)}
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:60;background:rgba(244,239,231,.96);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--line2);padding:12px max(20px,env(safe-area-inset-left,0px)) max(12px,env(safe-area-inset-bottom,0px))}
+.bar-in{max-width:880px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:14px}
+.bar-tot{font-size:13px;color:var(--ink3)}
+.bar-tot b{display:block;font-size:22px;color:var(--ink);font-variant-numeric:tabular-nums;line-height:1.2}
+/* trade panel */
+.panel{position:fixed;inset:0;z-index:100;background:var(--bg);display:none;flex-direction:column}
+.panel.open{display:flex}
+.p-top{display:flex;align-items:center;gap:8px;height:60px;padding:0 max(10px,env(safe-area-inset-left,0px));border-bottom:1px solid var(--line);background:var(--bg)}
+.p-title{flex:1;text-align:center;font-weight:700;font-size:16px}
+.p-step{width:60px;text-align:right;font-size:13px;color:var(--ink3);padding-right:8px}
+.icon-btn{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--ink2);font-size:24px;line-height:1}
+.icon-btn:hover{background:var(--sand)}
+.p-body{flex:1;overflow:auto}
+.p-in{max-width:680px;margin:0 auto;padding:26px max(20px,env(safe-area-inset-left,0px)) 40px}
+.p-head{display:flex;align-items:center;gap:14px;margin-bottom:6px}
+.p-head svg{width:34px;height:34px;stroke:var(--brown);fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+.p-name{font-family:var(--brand);font-weight:400;font-size:24px;letter-spacing:.02em;line-height:1.15}
+.p-name-in{font-size:22px;font-weight:700;border:none;border-bottom:1px solid var(--line2);background:transparent;padding:4px 0;width:100%;outline:none}
+.p-sub{font-size:15px;color:var(--ink2);margin-bottom:22px}
+.blk{margin-top:30px}
+.blk-h{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid var(--line2);padding-bottom:8px;margin-bottom:4px}
+.blk-h b{font-size:12px;font-weight:700;color:var(--brown);text-transform:uppercase;letter-spacing:.12em}
+.blk-h span{font-size:13px;color:var(--ink3)}
+.item{display:grid;grid-template-columns:minmax(0,1fr) 150px 96px;gap:14px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}
+.item-desc{font-size:15px;font-weight:600;line-height:1.35}
+.item-meta{font-size:13px;color:var(--ink3);margin-top:2px}
+.item-meta button{color:var(--brown);font-weight:600;font-size:13px;margin-left:8px;text-decoration:underline;text-underline-offset:2px}
+.edit{display:grid;grid-template-columns:minmax(0,1fr) 84px 130px;gap:8px;margin-top:8px}
+.f{width:100%;padding:10px 12px;border:1px solid var(--line2);border-radius:10px;background:var(--paper);outline:none}
+.f:focus,.price input:focus,textarea.f:focus{border-color:var(--brown)}
+.price{position:relative}
+.price input{width:100%;padding:12px 12px 12px 26px;border:1px solid var(--line2);border-radius:12px;background:var(--paper);text-align:right;outline:none;font-size:17px;font-weight:600;font-variant-numeric:tabular-nums}
+.price::before{content:'$';position:absolute;left:12px;top:22px;transform:translateY(-50%);color:var(--ink3)}
+.price small{display:block;font-size:11px;color:var(--ink3);text-align:right;margin-top:3px}
+.item-tot{text-align:right;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.item-tot small{display:block;font-weight:500;font-size:12px;color:var(--ink3)}
+.add{color:var(--brown);font-weight:600;font-size:15px;padding:12px 0;min-height:48px}
+.add:hover{text-decoration:underline;text-underline-offset:3px}
+.spec{padding:14px 0;border-bottom:1px solid var(--line)}
+.spec-l{font-size:14px;font-weight:600;margin-bottom:8px}
+.spec-l small{font-weight:500;color:var(--ink3);margin-left:6px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line2);border-radius:22px;padding:9px 15px;font-size:14px;color:var(--ink2);background:var(--paper);min-height:42px}
+.chip:hover{border-color:var(--brown)}
+.chip.on{background:var(--brown);border-color:var(--brown);color:#FBF8F2}
+.timing{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:14px 0}
+.lb{display:block;font-size:13px;font-weight:600;color:var(--ink2);margin-bottom:5px}
+textarea.f{min-height:110px;resize:vertical;line-height:1.55}
+.p-foot{border-top:1px solid var(--line);background:var(--bg);padding:12px max(20px,env(safe-area-inset-left,0px)) max(12px,env(safe-area-inset-bottom,0px))}
+.p-foot-in{max-width:680px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:14px}
+.p-tot{font-size:13px;color:var(--ink3)}.p-tot b{display:block;font-size:22px;color:var(--ink);font-variant-numeric:tabular-nums;line-height:1.2}
+/* review */
+.r-row{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:15px 0;border-bottom:1px solid var(--line);font-size:16px}
+.r-row span{flex:1}.r-row b{font-variant-numeric:tabular-nums}.r-row small{color:var(--ink3);font-size:13px}
+.r-tot{display:flex;justify-content:space-between;align-items:baseline;padding:18px 0 6px}
+.r-tot b{font-family:var(--brand);font-weight:400;font-size:28px;color:var(--brown)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px 16px;margin-top:10px}
+.grid2 .full{grid-column:1/-1}
+.msg{font-size:14px;margin-top:12px;color:var(--clay);min-height:1em}
 .done{text-align:center;padding:60px 10px}
 .done-title{font-family:var(--brand);font-weight:400;font-size:24px;margin:16px 0 8px}
 .done p{color:var(--ink2);max-width:440px;margin:0 auto 22px}
 .mark{width:56px;height:56px;border-radius:50%;border:1px solid var(--line2);display:flex;align-items:center;justify-content:center;margin:0 auto}
 .mark svg{width:24px;height:24px;stroke:var(--moss);fill:none;stroke-width:2.2}
-@media (max-width:640px){
-  .wrap{padding-top:32px}
-  .steps{grid-template-columns:1fr}.step+.step{border-left:none;border-top:1px solid var(--line);padding-left:0}
-  .sec-head{flex-wrap:wrap}.bid-toggle{margin-left:50px}
-  .sec-body{margin-left:0}
-  .it{grid-template-columns:minmax(0,1fr) minmax(0,1fr);row-gap:10px}
-  .it>.it-main{grid-column:1/-1}
-  .it.editing{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.it.editing>.price{grid-column:1}.it.editing>.it-tot{grid-column:2}
-  .it-edit{grid-template-columns:1fr 1fr}.it-edit>:first-child{grid-column:1/-1}
-  .grid2{grid-template-columns:1fr}
+@media (max-width:820px){.tiles{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:600px){
+  .wrap{padding-top:30px}
+  .tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .tile{min-height:124px;padding:16px 14px}
+  .item{grid-template-columns:minmax(0,1fr) minmax(0,1fr);row-gap:10px}.item>.item-main{grid-column:1/-1}
+  .edit{grid-template-columns:1fr 1fr}.edit>:first-child{grid-column:1/-1}
+  .timing,.grid2{grid-template-columns:1fr}
+  .p-name{font-size:20px}
 }
 </style>
 </head>
@@ -129,20 +134,31 @@ label.lb{display:block;font-size:13px;font-weight:600;color:var(--ink2);margin-b
 
 <div class="wrap" id="main">
   <div class="eyebrow" id="eyebrow"></div>
-  <h1>Quote <span>your trade.</span></h1>
-  <p class="lede" id="intro"></p>
+  <h1>Quote <span>your trades.</span></h1>
+  <p class="lede">Tap a trade. Price each item, tap your specs, save. Then the next one.</p>
   <p class="scope" id="scopeNote"></p>
-  <div class="steps"><div class="step"><b>1 · Choose</b>Tap "Bid this section" on the work you do.</div><div class="step"><b>2 · Price</b>Enter your price for each item.</div><div class="step"><b>3 · Explain</b>Describe your approach, then send.</div></div>
+  <div class="progress"><span id="progTxt"></span><div class="bar-track"><div class="bar-fill" id="progBar" style="width:0"></div></div></div>
+  <div class="tiles" id="tiles"></div>
+</div>
 
-  <div id="form">
-    <div id="secs"></div>
-    <button class="add add-sec" id="addSec" type="button">+ Add a section we missed</button>
+<div class="bar" id="bar"><div class="bar-in"><div class="bar-tot">Your quote<b id="qTot">$0</b></div><button class="btn" id="reviewBtn2" type="button">Review &amp; send</button></div></div>
 
-    <div class="summary"><div class="sum-title">Your quote</div><div id="smRows"></div><div class="sm-tot"><span>Total</span><b id="smTot">$0</b></div><p class="note" id="smNote"></p></div>
+<!-- one trade -->
+<div class="panel" id="pTrade" role="dialog" aria-modal="true" aria-labelledby="tTitle">
+  <div class="p-top"><button class="icon-btn" id="tBack" aria-label="Back to all trades">×</button><div class="p-title" id="tTitle"></div><div class="p-step" id="tStep"></div></div>
+  <div class="p-body" id="tBody"><div class="p-in" id="tIn"></div></div>
+  <div class="p-foot"><div class="p-foot-in"><div class="p-tot">Trade total<b id="tTot">$0</b></div><button class="btn" id="tNext" type="button"></button></div></div>
+</div>
 
-    <div class="company">
-      <div class="sum-title">About you</div>
-      <p class="note" style="margin:0">So the GC can compare quotes fairly and reach you with questions.</p>
+<!-- review + send -->
+<div class="panel" id="pReview" role="dialog" aria-modal="true" aria-label="Review and send">
+  <div class="p-top"><button class="icon-btn" id="rBack" aria-label="Back to trades">‹</button><div class="p-title">Review &amp; send</div><div class="p-step"></div></div>
+  <div class="p-body"><div class="p-in" id="rIn">
+    <div class="blk-h" style="margin-top:0"><b>Your trades</b><span>Tap one to edit</span></div>
+    <div id="rRows"></div>
+    <div class="r-tot"><span style="font-weight:700">Total</span><b id="rTot">$0</b></div>
+    <p class="scope" id="rNote" style="margin-top:0"></p>
+    <div class="blk"><div class="blk-h"><b>About you</b><span>So the GC can reach you</span></div>
       <div class="grid2">
         <div><label class="lb" for="co">Company</label><input class="f" id="co" autocomplete="organization"></div>
         <div><label class="lb" for="nm">Contact name</label><input class="f" id="nm" autocomplete="name"></div>
@@ -150,26 +166,20 @@ label.lb{display:block;font-size:13px;font-weight:600;color:var(--ink2);margin-b
         <div><label class="lb" for="ph">Phone</label><input class="f" id="ph" type="tel" autocomplete="tel"></div>
         <div><label class="lb" for="lic">CSLB license #</label><input class="f" id="lic"></div>
         <div><label class="lb" for="avail">Earliest start</label><input class="f" id="avail" placeholder="e.g. Jan 12"></div>
-        <div class="full"><label class="lb" for="notes">Anything else (exclusions, lead times, assumptions)</label><textarea class="f" id="notes"></textarea></div>
+        <div class="full"><label class="lb" for="notes">Anything else (optional)</label><textarea class="f" id="notes" placeholder="Exclusions, lead times, assumptions"></textarea></div>
       </div>
-      <div class="msg" id="msg" role="status"></div>
+      <div class="msg" id="msg" role="alert"></div>
     </div>
   </div>
-
-  <div class="done" id="done" hidden>
-    <div class="mark"><svg viewBox="0 0 24 24"><path d="M5 12l5 5L20 7"/></svg></div>
-    <div class="done-title">Quote received</div>
-    <p id="doneSub"></p>
-    <button class="btn-ghost" id="again" type="button">Send a revised quote</button>
+  <div class="p-in done" id="done" hidden><div class="mark"><svg viewBox="0 0 24 24"><path d="M5 12l5 5L20 7"/></svg></div><div class="done-title">Quote sent</div><p id="doneSub"></p><button class="btn-ghost" id="again" type="button">Back to trades</button></div>
   </div>
+  <div class="p-foot" id="rFoot"><div class="p-foot-in"><div class="p-tot">Total<b id="rTot2">$0</b></div><button class="btn" id="sendBtn" type="button">Send quote</button></div></div>
 </div>
-
-<div class="bar" id="bar"><div class="bar-in"><div class="bar-tot">Your quote<b id="qTot">$0</b></div><button class="btn" id="sendBtn" type="button">Submit quote</button></div></div>
 
 <script>
 {
 const UNITS=[
- ['General',[['LS','LS — lump sum'],['ALLOW','ALLOW — allowance'],['EA','EA — each'],['PR','PR — pair'],['SET','SET — set'],['LOT','LOT — lot'],['VISIT','VISIT — site visit'],['TRIP','TRIP — trip'],['LOAD','LOAD — truck load'],['TEST','TEST — test / sample']]],
+ ['General',[['LS','LS — lump sum'],['ALLOW','ALLOW — allowance'],['EA','EA — each'],['ROOM','ROOM — room'],['PR','PR — pair'],['SET','SET — set'],['LOT','LOT — lot'],['VISIT','VISIT — site visit'],['TRIP','TRIP — trip'],['LOAD','LOAD — truck load'],['TEST','TEST — test / sample']]],
  ['Labor & equipment',[['HR','HR — hour'],['MH','MH — man-hour'],['DAY','DAY — day'],['WK','WK — week'],['MO','MO — month'],['CREW-DAY','CREW-DAY — crew day']]],
  ['Length',[['lf','LF — linear foot'],['ft','FT — foot'],['in','IN — inch'],['VLF','VLF — vertical linear foot']]],
  ['Area',[['sf','SF — square foot'],['sy','SY — square yard'],['SQ','SQ — roofing square (100 sf)'],['MSF','MSF — 1,000 sq ft'],['ACRE','ACRE — acre'],['SFCA','SFCA — sq ft of contact area (formwork)']]],
@@ -194,151 +204,189 @@ const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;'
 const usd=v=>'$'+Math.round(v).toLocaleString('en-US');
 const num=v=>parseFloat(String(v).replace(/[^0-9.]/g,''))||0;
 const fmtQty=q=>(+q).toLocaleString('en-US');
-const unitLabel=u=>{for(const [,us] of UNITS)for(const [c,l] of us)if(c===u)return l.split(' — ')[0];return u;};
+const unitLabel=u=>{for(const [,us] of UNITS)for(const [c,l] of us)if(c===u)return l.split(' — ')[0];return u||'unit';};
+const CHECK='<svg viewBox="0 0 24 24"><path d="M5 12l5 5L20 7"/></svg>';
 
-/* craft guidance: what's involved + prompts that make a bid stronger */
-const CRAFT=[
- [/general|condition|mobiliz/i,['Supervision on site and who runs the crew','Protection of floors, glass and finishes','Dumpsters, haul-off and disposal','Temporary power, water and sanitation','Daily cleanup and site security'],['Crew size & duration','Protection plan','Disposal & dumpsters','Permits & inspections','Insurance (COI)','Start date & schedule']],
- [/drywall|plaster|wall/i,['Decide patch or replace for each wall','Containment and HEPA vacuum of open cavities','Insulation behind any removed board','Tape, mud and texture matched to existing','A finish ready for primer'],['Patch vs. replace, room by room','Texture match','Finish level (L4 / L5)','Insulation','Containment & dust control','Disposal','Visits & dry time']],
- [/paint|coat|finish/i,['Clean and degloss smoke-affected surfaces','Odor-sealing primer (shellac-based or equal)','Walls, ceilings, trim and doors as listed','Color matched or new selections','Masking and protection of floors and fixtures'],['Primer product','Paint brand & sheen','Number of coats','Ceilings, trim & doors included?','Color matching','Prep & small repairs','Low-VOC / odor']],
- [/floor|carpent|stair|wood|millwork/i,['Species and color matched (white oak / ash)','Screen & recoat, or full sand to bare wood','Stain samples for approval','Finish system and cure time','Stair treads, nosings and trim'],['Sand vs. recoat','Stain samples','Finish (water / oil, sheen)','Number of coats','Stairs & nosings','Trim & transitions','Cure time & furniture']],
- [/concrete|deck|hardscape|paving|masonry/i,['Confirm areas and thickness on site','Pressure wash and degrease','Crack and spall repair','Sealer or coating with slip resistance','Check drainage and slope'],['Surface prep method','Crack repair method','Sealer / coating product','Slip resistance','Color & finish','Cure time & access','Drainage']],
- [/exterior|stucco|siding|facade|roof|copper/i,['Low-pressure wash of exterior surfaces','Stucco repair with texture match','Primer and exterior paint system','Trim, fascia and doors','Masking of glass, copper and planting'],['Wash method','Stucco repair & texture','Paint system (elastomeric / acrylic)','Number of coats','Ladders, lifts or scaffold','Copper & metal care','Warranty']],
- [/system|hvac|electric|plumb|audit|irrigat|mechanical/i,['HVAC duct cleaning to NADCA standards','Coil, blower and filter service','Outlet-by-outlet electrical test and detectors','Plumbing flush and water test','Irrigation zone check','A written report with photos'],['Method & standard','What gets tested','Report you deliver','Repairs: included or priced separately','License & certifications','Turnaround']],
- [/clean|closeout|remediat|smoke|ash/i,['HEPA vacuum and damp-wipe, top-down','Odor treatment once surfaces are clean','Coordination with the hygienist for clearance','Final detail clean and punch list'],['Cleaning method','Products used','Odor treatment','Clearance testing','Contents handling','Crew & days']],
- [/landscape|planter|garden|tree/i,['Soil and plant condition review','Removal of damaged material','Replanting plan','Irrigation repair'],['Plant list & sizes','Soil prep','Irrigation','Warranty on plants','Maintenance period']]
+/* trade library: icon, one-line "what's involved", add-label, quick-tap specs */
+const IC={
+ paint:'<path d="M4 4h13v5H4z"/><path d="M17 6.5h3v5h-8v3"/><path d="M11 14.5h2v6h-2z"/>',
+ drywall:'<rect x="3" y="4" width="18" height="16" rx="1"/><path d="M3 10h18M9 4v6M15 10v10"/>',
+ floor:'<path d="M3 20h18M3 15h18M3 10h18"/><path d="M8 10v5M15 15v5M12 5v5M5 5h14"/>',
+ concrete:'<path d="M3 18l9 3 9-3V9l-9-3-9 3z"/><path d="M3 9l9 3 9-3M12 12v9"/>',
+ exterior:'<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/>',
+ systems:'<path d="M13 3L5 14h6l-1 7 8-11h-6z"/>',
+ cleaning:'<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5L18 18M6 18l2.5-2.5M15.5 8.5L18 6"/>',
+ general:'<path d="M4 18h16"/><path d="M6 18a6 6 0 0 1 12 0"/><path d="M12 8V5M9 9l-1-2M15 9l1-2"/>',
+ other:'<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M12 8v8M8 12h8"/>'
+};
+const TRADES=[
+ [/paint/i,'paint','Prime and paint the rooms below after repairs, with odor-sealing primer where smoke reached.','+ Add a room',[
+   {k:'Primer',o:['Shellac-based (odor sealing)','Oil-based','Water-based']},{k:'Wall sheen',o:['Flat','Matte','Eggshell','Satin']},{k:'Coats',o:['1','2','3']},
+   {k:'Included',m:1,o:['Walls','Ceilings','Trim','Doors','Closets']},{k:'Paint brand',t:'e.g. Benjamin Moore Regal'}]],
+ [/drywall|plaster/i,'drywall','Patch or replace each wall listed, texture matched, ready for paint.','+ Add a wall',[
+   {k:'Finish level',o:['L3','L4','L5']},{k:'Texture',o:['Match existing','Smooth','Orange peel','Knockdown']},{k:'Insulation behind',o:['Included','Not included']},{k:'Dust containment',o:['Included','Not included']}]],
+ [/floor|stair|carpent/i,'floor','Refinish the oak (white oak / ash color) in the areas below, plus stair treads and trim.','+ Add an area',[
+   {k:'Method',o:['Screen & recoat','Full sand & refinish','Replace damaged boards']},{k:'Stain',o:['Natural','Match existing','New color']},{k:'Finish',o:['Water-based poly','Oil-based poly','Hardwax oil']},{k:'Sheen',o:['Matte','Satin','Semi-gloss']},{k:'Coats',o:['2','3']}]],
+ [/concrete|deck|hardscape/i,'concrete','Each deck section is listed with its size. Price per square foot.','+ Add a deck or section',[
+   {k:'Surface prep',m:1,o:['Pressure wash','Degrease','Grind']},{k:'Repairs',m:1,o:['Crack fill','Spall patch','None needed']},{k:'Finish',o:['Penetrating sealer','Topical sealer','Stain + seal','Resurface overlay']},{k:'Slip resistance',o:['Added grit','Not needed']}]],
+ [/exterior|stucco|siding|roof|copper/i,'exterior','Clean and restore the exterior surfaces below.','+ Add an area',[
+   {k:'Wash',o:['Low-pressure wash','Soft wash','Hand clean']},{k:'Stucco repair',o:['Included, texture matched','Not needed']},{k:'Paint system',o:['Elastomeric','100% acrylic']},{k:'Coats',o:['1','2']},{k:'Access',o:['Ladders','Lift','Scaffold']}]],
+ [/system|hvac|electric|plumb|audit|irrigat/i,'systems','Inspect, test and clean the systems below, and report what you find.','+ Add an item',[
+   {k:'Included',m:1,o:['HVAC duct cleaning (NADCA)','Coil & blower service','Every outlet tested','Smoke / CO detectors','Plumbing flush & water test','Irrigation zone check','Sonos check']},{k:'Report',o:['Written report with photos','Verbal walkthrough']},{k:'Repairs found',o:['Priced separately','Included up to an allowance']}]],
+ [/clean|closeout/i,'cleaning','Whole-house smoke and ash cleaning, ready for clearance testing.','+ Add an item',[
+   {k:'Method',m:1,o:['HEPA vacuum','Damp wipe top-down','Hydroxyl odor treatment','Duct-safe fogging']},{k:'Clearance testing',o:['Coordinated with hygienist','Not included']},{k:'Contents',o:['Cleaned in place','Pack-out','Not included']}]],
+ [/general|condition/i,'general','Supervision, protection, dumpsters and temporary facilities for the job.','+ Add an item',[
+   {k:'Crew on site',o:['1–2','3–4','5+']},{k:'Protection',m:1,o:['Floors','Glass','Cabinets','Landscaping']},{k:'Disposal',o:['Dumpster included','Haul-off included','Not included']}]]
 ];
-const DEFAULT_CRAFT=[['Describe the work as you would do it','Name your materials and brands','List anything not included'],['What\'s included','What\'s excluded','Materials & brands','Crew & duration','Warranty','Assumptions']];
-const craftFor=name=>{for(const [re,inv,pr] of CRAFT)if(re.test(name||''))return [inv,pr];return DEFAULT_CRAFT;};
+const tradeFor=name=>{for(const [re,ic,inv,add,specs] of TRADES)if(re.test(name||''))return {ic,inv,add,specs};return {ic:'other',inv:'Describe and price the work.',add:'+ Add an item',specs:[{k:'Scope',o:['Labor + materials','Labor only']}]};};
+const svg=(k,cls)=>'<svg class="'+(cls||'')+'" viewBox="0 0 24 24">'+(IC[k]||IC.other)+'</svg>';
 
 if(R.missing||!R.open){
   $('main').innerHTML='<div class="done"><div class="done-title">'+(R.missing?'Quote request not found':'This quote request is closed')+'</div><p>'+(R.missing?'Check the link you were sent, or ask the GC for a new one.':'The GC is no longer taking quotes on this one. Thanks for your interest.')+'</p></div>';
   $('bar').hidden=true;
 }else{
-const DIVS=R.divs||[], BASE=R.lines||[];
-const BY=Object.fromEntries(BASE.map(l=>[l.id,l]));
-const KEY='cg_rfq2_'+R.slug;
+const DIVS=R.divs||[], BASE=R.lines||[], BY=Object.fromEntries(BASE.map(l=>[l.id,l]));
+const KEY='cg_rfq3_'+R.slug;
 document.title='Request for Quote · '+(R.title||'Common Ground');
 $('eyebrow').textContent=R.eyebrow||R.title||'';
-$('intro').textContent='Choose the sections you do, price each item, and tell us how you\'d approach it. Everything is editable, and you can add anything we missed.';
 if(R.scopeNote)$('scopeNote').textContent=R.scopeNote;else $('scopeNote').hidden=true;
-
-let on=new Set(), W=BASE.map(l=>({id:l.id,div:l.div,desc:l.desc,qty:l.qty,unit:l.unit,price:''})), CDIVS=[], DET={}, open={};
+let W=BASE.map(l=>({id:l.id,div:l.div,desc:l.desc,qty:l.qty,unit:l.unit,price:''})),CDIVS=[],SPECS={},TIME={},NOTES={},SAVED=[],open={};
 const FIELDS=['co','nm','em','ph','lic','avail','notes'];
 let seq=0;const nid=p=>p+Date.now().toString(36)+(seq++);
-try{const sv=JSON.parse(localStorage.getItem(KEY)||'null');if(sv){
-  on=new Set((sv.on||[]).filter(id=>DIVS.some(d=>d.id===id)||(sv.CDIVS||[]).some(d=>d.id===id)));
-  CDIVS=Array.isArray(sv.CDIVS)?sv.CDIVS:[];DET=sv.DET||{};
+try{const sv=JSON.parse(localStorage.getItem(KEY)||'null');if(sv&&sv.rev===R.rev){
+  CDIVS=sv.CDIVS||[];SPECS=sv.SPECS||{};TIME=sv.TIME||{};NOTES=sv.NOTES||{};SAVED=sv.SAVED||[];
   (sv.W||[]).forEach(x=>{if(x.custom){if(DIVS.some(d=>d.id===x.div)||CDIVS.some(d=>d.id===x.div))W.push(x);}else{const w=W.find(y=>y.id===x.id);if(w)Object.assign(w,{desc:x.desc,qty:x.qty,unit:x.unit,price:x.price});}});
   FIELDS.forEach(k=>{if(sv[k])$(k).value=sv[k];});
 }}catch(e){}
-function save(){try{const o={on:[...on],W,CDIVS,DET};FIELDS.forEach(k=>o[k]=$(k).value);localStorage.setItem(KEY,JSON.stringify(o));}catch(e){}}
-const allDivs=()=>DIVS.map(d=>Object.assign({custom:false},d)).concat(CDIVS.map(d=>Object.assign({custom:true},d)));
+function save(){try{const o={rev:R.rev,W,CDIVS,SPECS,TIME,NOTES,SAVED};FIELDS.forEach(k=>o[k]=$(k).value);localStorage.setItem(KEY,JSON.stringify(o));}catch(e){}}
+const trades=()=>DIVS.map(d=>Object.assign({custom:false},d)).concat(CDIVS.map(d=>Object.assign({custom:true},d)));
 const ext=w=>{const p=num(w.price),q=+w.qty||0;return p&&q>0?p*q:0;};
-const changed=w=>{const b=BY[w.id];return !w.custom&&b&&(String(w.desc)!==String(b.desc)||(+w.qty||0)!==(+b.qty||0)||w.unit!==b.unit);};
-const CHECK='<svg viewBox="0 0 24 24"><path d="M5 12l5 5L20 7"/></svg>';
+const tradeTotal=id=>W.filter(w=>w.div===id).reduce((s,w)=>s+ext(w),0);
+const priced=id=>W.some(w=>w.div===id&&num(w.price)>0);
+const grand=()=>trades().reduce((s,d)=>s+tradeTotal(d.id),0);
 
-function itemRow(w){
-  const i=W.indexOf(w), b=BY[w.id], editing=open[w.id]||w.custom;
-  const qty=+w.qty>0?fmtQty(w.qty)+' '+esc(unitLabel(w.unit)):'Quantity measured on site · priced per '+esc(unitLabel(w.unit));
-  const bud=R.showBudget&&b&&!w.custom&&b.rate?' · budget '+(b.qty>0?usd(b.qty*b.rate):'$'+b.rate+' / '+esc(unitLabel(b.unit))):'';
-  return '<div class="it'+(editing?' editing':'')+'" data-row="'+i+'"><div class="it-main">'+
-    (editing?'':'<div class="it-desc">'+esc(w.desc)+'</div><div class="it-meta">'+qty+bud+(changed(w)?' · <span style="color:var(--amber)">edited</span>':'')+'<button type="button" data-edit="'+i+'">Edit</button></div>')+
-    (editing?'<div class="it-edit" style="margin-top:0"><input class="f" data-i="'+i+'" data-k="desc" value="'+esc(w.desc)+'" placeholder="Describe the item" aria-label="Item"><input class="f" data-i="'+i+'" data-k="qty" value="'+esc(w.qty||'')+'" placeholder="Qty" inputmode="decimal" aria-label="Quantity"><select class="f" data-i="'+i+'" data-k="unit" aria-label="Unit">'+unitOptions(w.unit)+'</select></div>'+
-      '<div class="it-meta" style="margin-top:6px">'+(w.custom?'Added by you<button type="button" data-del="'+i+'">Remove</button>':(changed(w)?'<button type="button" data-undo="'+i+'" style="margin-left:0">Undo changes</button>':'')+'<button type="button" data-edit="'+i+'">Done</button>')+'</div>':'')+
-    '</div><div class="price"><input data-i="'+i+'" data-k="price" value="'+esc(w.price||'')+'" inputmode="decimal" placeholder="0" aria-label="Your price per unit"><small data-per="'+i+'">per '+esc(unitLabel(w.unit))+'</small></div>'+
-    '<div class="it-tot" data-ext="'+i+'"></div></div>';
+/* ── board ── */
+function renderBoard(){
+  const ts=trades(), done=ts.filter(d=>priced(d.id)).length;
+  $('tiles').innerHTML=ts.map(d=>{
+    const t=tradeFor(d.name),n=W.filter(w=>w.div===d.id).length,isDone=priced(d.id);
+    return '<button class="tile'+(isDone?' done':'')+'" data-t="'+esc(d.id)+'"><span class="ok">'+CHECK+'</span>'+svg(t.ic,'ic')+'<span class="tile-name">'+esc(d.name||'New trade')+'</span><span class="tile-meta">'+(isDone?'Done · '+usd(tradeTotal(d.id)):n+' item'+(n===1?'':'s')+' to price')+'</span></button>';
+  }).join('')+'<button class="tile tile-add" id="addTrade">'+svg('other','ic')+'<span class="tile-name">Add a trade</span><span class="tile-meta">Anything we missed</span></button>';
+  $('progTxt').textContent=done+' of '+ts.length+' trades done';
+  $('progBar').style.width=(ts.length?done/ts.length*100:0)+'%';
+  $('qTot').textContent=usd(grand());
+  save();
 }
-function secHtml(d,n){
-  const [inv,pr]=craftFor(d.name);
-  const ws=W.filter(w=>w.div===d.id), isOn=on.has(d.id);
-  const bud=R.showBudget&&!d.custom?ws.reduce((s,w)=>{const b=BY[w.id];return s+(b?(b.qty||0)*(b.rate||0):0);},0):0;
-  const txt=DET[d.id]||'';
-  return '<section class="sec'+(isOn?' on':'')+'" data-sec="'+esc(d.id)+'"><div class="sec-head"><div class="sec-num">'+String(n).padStart(2,'0')+'</div><div class="sec-main">'+
-    (d.custom?'<input class="sec-name-in" data-cdiv="'+esc(d.id)+'" value="'+esc(d.name)+'" placeholder="Name this section" aria-label="Section name">':'<div class="sec-name">'+esc(d.name)+'</div>')+
-    '<div class="sec-sub">'+ws.length+' item'+(ws.length===1?'':'s')+(bud?' · budget '+usd(bud):'')+'</div></div>'+
-    '<button type="button" class="bid-toggle'+(isOn?' on':'')+'" data-toggle="'+esc(d.id)+'" aria-pressed="'+isOn+'">'+(isOn?CHECK+'Bidding':'Bid this section')+'</button></div>'+
-    '<div class="sec-body">'+
-      '<div class="blk-label">What\'s involved</div><ul class="involved">'+inv.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>'+
-      '<div class="blk-label">Price each item</div><div class="items">'+ws.map(itemRow).join('')+'</div>'+
-      '<button type="button" class="add" data-add="'+esc(d.id)+'">+ Add an item</button>'+
-      '<div class="details"><div class="blk-label">Your approach</div><textarea data-det="'+esc(d.id)+'" placeholder="How you\'d do this work: method, materials and brands, crew and timing, what\'s included and what isn\'t.">'+esc(txt)+'</textarea>'+
-      '<div class="prompts-label">Strengthen your bid. Tap to add a line:</div><div class="prompts">'+pr.map(p=>'<button type="button" class="prompt'+(txt.includes(p+':')?' used':'')+'" data-prompt="'+esc(p)+'" data-pdiv="'+esc(d.id)+'">+ '+esc(p)+'</button>').join('')+'</div></div>'+
-      (d.custom?'<button type="button" class="x" data-delcdiv="'+esc(d.id)+'" style="margin-top:14px">Remove this section</button>':'')+
-      '<div class="sec-total">Section total <b data-dsum="'+esc(d.id)+'">$0</b></div>'+
-    '</div></section>';
-}
-function render(){
-  $('secs').innerHTML=allDivs().map((d,i)=>secHtml(d,i+1)).join('');
-  totals();
-}
-function totals(){
-  let t=0,rateOnly=0;const rows=[];
-  allDivs().filter(d=>on.has(d.id)).forEach(d=>{
-    let st=0;W.filter(w=>w.div===d.id).forEach(w=>{const e=ext(w);st+=e;if(num(w.price)&&!(+w.qty>0))rateOnly++;});
-    t+=st;rows.push('<div class="sm-row"><span>'+esc(d.name||'New section')+'</span><b>'+usd(st)+'</b></div>');
-    const ds=document.querySelector('[data-dsum="'+CSS.escape(d.id)+'"]');if(ds)ds.textContent=usd(st);
-  });
-  W.forEach((w,i)=>{const el=document.querySelector('[data-ext="'+i+'"]');if(!el)return;const e=ext(w);el.innerHTML=e?usd(e):(num(w.price)?'<small>per unit</small>':'');});
-  $('smRows').innerHTML=rows.join('')||'<p class="note">Choose a section above to start your quote.</p>';
-  $('smTot').textContent=usd(t);$('qTot').textContent=usd(t);
-  $('smNote').textContent=rateOnly?rateOnly+' item'+(rateOnly===1?' is':'s are')+' priced per unit with quantity measured on site, so not in the total yet.':'';
-  save();return t;
-}
-const secs=$('secs');
-secs.addEventListener('click',e=>{
-  const b=e.target.closest('button');if(!b)return;
-  if(b.dataset.toggle){const id=b.dataset.toggle;on.has(id)?on.delete(id):on.add(id);const s=b.closest('.sec');s.outerHTML=secHtml(allDivs().find(d=>d.id===id),[...secs.children].indexOf(s)+1);totals();if(on.has(id)){const n=document.querySelector('[data-sec="'+CSS.escape(id)+'"] .price input');n&&n.focus({preventScroll:true});}return;}
-  if(b.dataset.edit!=null){const w=W[+b.dataset.edit];open[w.id]=!open[w.id];rerenderSec(w.div);return;}
-  if(b.dataset.undo!=null){const w=W[+b.dataset.undo],o=BY[w.id];Object.assign(w,{desc:o.desc,qty:o.qty,unit:o.unit});open[w.id]=false;rerenderSec(w.div);return;}
-  if(b.dataset.del!=null){const w=W[+b.dataset.del];W.splice(+b.dataset.del,1);rerenderSec(w.div);return;}
-  if(b.dataset.add){const w={id:nid('c'),div:b.dataset.add,desc:'',qty:'',unit:'LS',price:'',custom:true};W.push(w);rerenderSec(w.div);const t=document.querySelector('[data-i="'+W.indexOf(w)+'"][data-k="desc"]');t&&t.focus();return;}
-  if(b.dataset.prompt){const id=b.dataset.pdiv,ta=document.querySelector('[data-det="'+CSS.escape(id)+'"]');const line='• '+b.dataset.prompt+': ';ta.value=(ta.value&&!ta.value.endsWith('\n')?ta.value+'\n':ta.value)+line;DET[id]=ta.value;b.classList.add('used');ta.focus();ta.setSelectionRange(ta.value.length,ta.value.length);save();return;}
-  if(b.dataset.delcdiv){const id=b.dataset.delcdiv;CDIVS=CDIVS.filter(d=>d.id!==id);W=W.filter(w=>w.div!==id);on.delete(id);delete DET[id];render();}
+$('tiles').addEventListener('click',e=>{
+  if(e.target.closest('#addTrade')){const id=nid('x');CDIVS.push({id,name:''});W.push({id:nid('c'),div:id,desc:'',qty:1,unit:'LS',price:'',custom:true});openTrade(id,true);return;}
+  const t=e.target.closest('[data-t]');if(t)openTrade(t.dataset.t);
 });
-function rerenderSec(id){const s=document.querySelector('[data-sec="'+CSS.escape(id)+'"]');if(!s)return render();s.outerHTML=secHtml(allDivs().find(d=>d.id===id),[...secs.children].indexOf(s)+1);totals();}
-secs.addEventListener('input',e=>{
+
+/* ── one trade ── */
+let cur=null;
+function show(id){document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('open',p.id===id));document.body.style.overflow=id?'hidden':'';}
+function itemHtml(w){
+  const i=W.indexOf(w),b=BY[w.id],ed=open[w.id]||w.custom;
+  const qty=+w.qty>0?fmtQty(w.qty)+' '+esc(unitLabel(w.unit)):'measure on site · per '+esc(unitLabel(w.unit));
+  const bud=R.showBudget&&b&&!w.custom&&b.rate?' · budget $'+(+b.rate).toLocaleString('en-US')+' / '+esc(unitLabel(b.unit)):'';
+  return '<div class="item" data-row="'+i+'"><div class="item-main">'+
+    (ed?'<div class="edit" style="margin-top:0"><input class="f" data-i="'+i+'" data-k="desc" value="'+esc(w.desc)+'" placeholder="Location or item" aria-label="Item"><input class="f" data-i="'+i+'" data-k="qty" value="'+esc(w.qty||'')+'" inputmode="decimal" placeholder="Qty" aria-label="Quantity"><select class="f" data-i="'+i+'" data-k="unit" aria-label="Unit">'+unitOptions(w.unit)+'</select></div><div class="item-meta">'+(w.custom?'<button data-del="'+i+'" style="margin-left:0">Remove</button>':'<button data-edit="'+i+'" style="margin-left:0">Done</button>')+'</div>'
+      :'<div class="item-desc">'+esc(w.desc)+'</div><div class="item-meta">'+qty+bud+'<button data-edit="'+i+'">Edit</button></div>')+
+    '</div><div class="price"><input data-i="'+i+'" data-k="price" value="'+esc(w.price||'')+'" inputmode="decimal" placeholder="0" aria-label="Price per '+esc(unitLabel(w.unit))+' for '+esc(w.desc)+'"><small data-per="'+i+'">per '+esc(unitLabel(w.unit))+'</small></div><div class="item-tot" data-ext="'+i+'"></div></div>';
+}
+function openTrade(id,focusName){
+  cur=id;const ts=trades(),d=ts.find(x=>x.id===id),t=tradeFor(d.name),idx=ts.indexOf(d);
+  const sp=SPECS[id]||{},tm=TIME[id]||{};
+  $('tTitle').textContent=d.name||'New trade';$('tStep').textContent=(idx+1)+' / '+ts.length;
+  $('tIn').innerHTML='<div class="p-head">'+svg(t.ic)+(d.custom?'<input class="p-name-in" id="tName" value="'+esc(d.name)+'" placeholder="Name this trade" aria-label="Trade name">':'<div class="p-name">'+esc(d.name)+'</div>')+'</div><p class="p-sub">'+esc(t.inv)+'</p>'+
+   '<div class="blk" style="margin-top:6px"><div class="blk-h"><b>The work</b><span>Your price per unit</span></div><div id="items">'+W.filter(w=>w.div===id).map(itemHtml).join('')+'</div><button class="add" id="tAdd" type="button">'+esc(t.add)+'</button></div>'+
+   '<div class="blk"><div class="blk-h"><b>Your specs</b><span>Tap what applies</span></div>'+t.specs.map(s=>'<div class="spec"><div class="spec-l">'+esc(s.k)+(s.m?'<small>pick any</small>':'')+'</div>'+(s.t?'<input class="f" data-spec="'+esc(s.k)+'" value="'+esc(sp[s.k]||'')+'" placeholder="'+esc(s.t)+'">':'<div class="chips">'+s.o.map(o=>{const v=sp[s.k];const on=s.m?(Array.isArray(v)&&v.includes(o)):v===o;return '<button type="button" class="chip'+(on?' on':'')+'" data-sk="'+esc(s.k)+'" data-sv="'+esc(o)+'"'+(s.m?' data-multi="1"':'')+'>'+esc(o)+'</button>';}).join('')+'</div>')+'</div>').join('')+'</div>'+
+   '<div class="blk"><div class="blk-h"><b>Timing &amp; warranty</b><span></span></div><div class="timing"><div><label class="lb" for="tStart">Can start</label><input class="f" id="tStart" value="'+esc(tm.start||'')+'" placeholder="e.g. Jan 12"></div><div><label class="lb" for="tDays">Days on site</label><input class="f" id="tDays" value="'+esc(tm.days||'')+'" inputmode="numeric" placeholder="e.g. 5"></div></div>'+
+   '<div class="spec" style="border-bottom:none;padding-top:0"><div class="spec-l">Warranty</div><div class="chips">'+['None','1 year','2 years','5 years'].map(o=>'<button type="button" class="chip'+(tm.warranty===o?' on':'')+'" data-warr="'+esc(o)+'">'+esc(o)+'</button>').join('')+'</div></div></div>'+
+   '<div class="blk"><div class="blk-h"><b>Notes</b><span>Optional</span></div><textarea class="f" id="tNotes" style="margin-top:10px" placeholder="Anything the GC should know about this trade">'+esc(NOTES[id]||'')+'</textarea></div>'+
+   (d.custom?'<button class="add" id="tRemove" type="button" style="color:var(--clay);margin-top:16px">Remove this trade</button>':'');
+  const nxt=ts[idx+1];
+  $('tNext').innerHTML=(nxt?'Save &amp; next: '+esc(nxt.name||'next trade'):'Save &amp; review')+' <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+  $('tBody').scrollTop=0;show('pTrade');tTotals();
+  if(focusName)setTimeout(()=>$('tName')&&$('tName').focus(),60);
+}
+function tTotals(){
+  W.forEach((w,i)=>{const el=document.querySelector('[data-ext="'+i+'"]');if(!el)return;const e=ext(w);el.innerHTML=e?usd(e):(num(w.price)?'<small>per unit</small>':'');});
+  $('tTot').textContent=usd(tradeTotal(cur));save();
+}
+function rerenderItems(){const box=$('items');box.innerHTML=W.filter(w=>w.div===cur).map(itemHtml).join('');tTotals();}
+$('tIn').addEventListener('input',e=>{
   const t=e.target;
-  if(t.dataset.cdiv){const d=CDIVS.find(x=>x.id===t.dataset.cdiv);if(d)d.name=t.value;totals();return;}
-  if(t.dataset.det){DET[t.dataset.det]=t.value;save();return;}
+  if(t.id==='tName'){const d=CDIVS.find(x=>x.id===cur);if(d){d.name=t.value;$('tTitle').textContent=t.value||'New trade';}save();return;}
+  if(t.id==='tStart'||t.id==='tDays'){TIME[cur]=Object.assign({},TIME[cur],{[t.id==='tStart'?'start':'days']:t.value});save();return;}
+  if(t.id==='tNotes'){NOTES[cur]=t.value;save();return;}
+  if(t.dataset.spec){SPECS[cur]=Object.assign({},SPECS[cur],{[t.dataset.spec]:t.value});save();return;}
   if(t.dataset.i==null)return;
   const w=W[+t.dataset.i],k=t.dataset.k;
   if(k==='unit'&&t.value==='__other'){const inp=document.createElement('input');inp.className='f';inp.dataset.i=t.dataset.i;inp.dataset.k='unit';inp.placeholder='Type unit';inp.maxLength=20;t.replaceWith(inp);inp.focus();return;}
   w[k]=t.value;
   if(k==='unit'){const pe=document.querySelector('[data-per="'+t.dataset.i+'"]');if(pe)pe.textContent='per '+unitLabel(w.unit);}
-  totals();
+  tTotals();
 });
-secs.addEventListener('change',e=>{if(e.target.tagName==='SELECT')e.target.dispatchEvent(new Event('input',{bubbles:true}));});
-$('addSec').onclick=()=>{const id=nid('x');CDIVS.push({id,name:''});on.add(id);W.push({id:nid('c'),div:id,desc:'',qty:'',unit:'LS',price:'',custom:true});render();const n=document.querySelector('[data-cdiv="'+id+'"]');n&&n.focus();};
-FIELDS.forEach(k=>$(k).addEventListener('input',save));
+$('tIn').addEventListener('change',e=>{if(e.target.tagName==='SELECT')e.target.dispatchEvent(new Event('input',{bubbles:true}));});
+$('tIn').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.sk){const s=Object.assign({},SPECS[cur]);const k=b.dataset.sk,v=b.dataset.sv;
+    if(b.dataset.multi){const a=Array.isArray(s[k])?s[k].slice():[];const i=a.indexOf(v);i<0?a.push(v):a.splice(i,1);s[k]=a;b.classList.toggle('on',i<0);}
+    else{const on=s[k]===v;s[k]=on?'':v;b.parentElement.querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',!on&&c===b));}
+    SPECS[cur]=s;save();return;}
+  if(b.dataset.warr){const on=(TIME[cur]||{}).warranty===b.dataset.warr;TIME[cur]=Object.assign({},TIME[cur],{warranty:on?'':b.dataset.warr});b.parentElement.querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',!on&&c===b));save();return;}
+  if(b.dataset.edit!=null){const w=W[+b.dataset.edit];open[w.id]=!open[w.id];rerenderItems();return;}
+  if(b.dataset.del!=null){W.splice(+b.dataset.del,1);rerenderItems();return;}
+  if(b.id==='tAdd'){const w={id:nid('c'),div:cur,desc:'',qty:'',unit:(W.find(x=>x.div===cur)||{}).unit||'LS',price:'',custom:true};W.push(w);rerenderItems();const n=document.querySelector('[data-i="'+W.indexOf(w)+'"][data-k="desc"]');n&&n.focus();return;}
+  if(b.id==='tRemove'){CDIVS=CDIVS.filter(d=>d.id!==cur);W=W.filter(w=>w.div!==cur);delete SPECS[cur];delete TIME[cur];delete NOTES[cur];show(null);renderBoard();}
+});
+$('tBack').onclick=()=>{show(null);renderBoard();};
+$('tNext').onclick=()=>{
+  if(!SAVED.includes(cur))SAVED.push(cur);
+  const ts=trades(),i=ts.findIndex(d=>d.id===cur);
+  if(ts[i+1])openTrade(ts[i+1].id);else openReview();
+  renderBoard();
+};
 
+/* ── review & send ── */
+function openReview(){
+  const ts=trades().filter(d=>priced(d.id));
+  $('rRows').innerHTML=ts.length?ts.map(d=>'<button class="r-row" data-t="'+esc(d.id)+'"><span>'+esc(d.name||'New trade')+'</span><b>'+usd(tradeTotal(d.id))+'</b></button>').join(''):'<p class="scope">No trades priced yet. Go back and tap a trade.</p>';
+  const rateOnly=W.filter(w=>num(w.price)&&!(+w.qty>0)).length;
+  $('rNote').textContent=rateOnly?rateOnly+' item'+(rateOnly===1?' is':'s are')+' priced per unit with quantity measured on site, so not in the total yet.':'';
+  $('rTot').textContent=usd(grand());$('rTot2').textContent=usd(grand());
+  $('rIn').hidden=false;$('done').hidden=true;$('rFoot').hidden=false;$('msg').textContent='';
+  show('pReview');
+}
+$('rRows').addEventListener('click',e=>{const r=e.target.closest('[data-t]');if(r)openTrade(r.dataset.t);});
+$('rBack').onclick=()=>{show(null);renderBoard();};
+$('reviewBtn2').onclick=openReview;
+FIELDS.forEach(k=>$(k).addEventListener('input',save));
 let busy=false;
 $('sendBtn').onclick=async()=>{
-  if(busy)return;
-  const msg=$('msg');msg.className='msg';
-  const act=allDivs().filter(d=>on.has(d.id)).map(d=>d.id);
-  const sendLines=W.filter(w=>act.includes(w.div)).map(w=>({id:w.id,div:w.div,desc:w.desc,qty:num(w.qty),unit:w.unit,price:num(w.price),custom:!!w.custom}));
-  const fail=(t,el)=>{msg.className='msg err';msg.textContent=t;(el||msg).scrollIntoView({behavior:'smooth',block:'center'});};
-  if(!act.length)return fail('Tap "Bid this section" on at least one section.',$('secs'));
-  if(!sendLines.some(l=>l.price>0))return fail('Enter a price on at least one item.',$('secs'));
-  if(!$('co').value.trim()){fail('Add your company name.');$('co').focus();return;}
-  if(!$('em').value.trim()&&!$('ph').value.trim()){fail('Add an email or phone number so the GC can reach you.');$('em').focus();return;}
+  if(busy)return;const msg=$('msg');msg.textContent='';
+  const act=trades().filter(d=>priced(d.id)).map(d=>d.id);
+  if(!act.length){msg.textContent='Price at least one trade first.';return;}
+  if(!$('co').value.trim()){msg.textContent='Add your company name.';$('co').focus();return;}
+  if(!$('em').value.trim()&&!$('ph').value.trim()){msg.textContent='Add an email or phone number.';$('em').focus();return;}
   busy=true;const b=$('sendBtn');b.disabled=true;b.textContent='Sending…';
   try{
-    const details={};act.forEach(id=>{if((DET[id]||'').trim())details[id]=DET[id];});
+    const pick=o=>Object.fromEntries(Object.entries(o).filter(([k])=>act.includes(k)));
     const r=await fetch('/api/rfq',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'submit',slug:R.slug,
       company:$('co').value,contact:$('nm').value,email:$('em').value,phone:$('ph').value,license:$('lic').value,start:$('avail').value,notes:$('notes').value,
-      divs:act.filter(id=>DIVS.some(d=>d.id===id)),customDivs:CDIVS.filter(d=>on.has(d.id)).map(d=>({id:d.id,name:d.name})),lines:sendLines,details})});
+      divs:act.filter(id=>DIVS.some(d=>d.id===id)),customDivs:CDIVS.filter(d=>act.includes(d.id)).map(d=>({id:d.id,name:d.name})),
+      lines:W.filter(w=>act.includes(w.div)).map(w=>({id:w.id,div:w.div,desc:w.desc,qty:num(w.qty),unit:w.unit,price:num(w.price),custom:!!w.custom})),
+      specs:pick(SPECS),timing:pick(TIME),details:pick(NOTES)})});
     const j=await r.json().catch(()=>({}));
     if(!r.ok||!j.ok)throw new Error(j.error||'We couldn\'t send your quote. Please try again.');
-    $('form').hidden=true;$('bar').hidden=true;$('done').hidden=false;
-    $('doneSub').textContent='Thank you, '+($('nm').value.trim()||$('co').value.trim())+'. Your quote of '+usd(j.total)+' is with the GC (reference '+j.ref+'). They\'ll be in touch with any questions.';
-    window.scrollTo({top:0,behavior:'smooth'});
-  }catch(err){fail(err.message);}
-  busy=false;b.disabled=false;b.textContent='Submit quote';
+    $('rIn').hidden=true;$('rFoot').hidden=true;$('done').hidden=false;
+    $('doneSub').textContent='Thank you, '+($('nm').value.trim()||$('co').value.trim())+'. Your quote of '+usd(j.total)+' is with the GC (reference '+j.ref+').';
+  }catch(err){msg.textContent=err.message;}
+  busy=false;b.disabled=false;b.textContent='Send quote';
 };
-$('again').onclick=()=>{$('done').hidden=true;$('form').hidden=false;$('bar').hidden=false;};
-render();
+$('again').onclick=()=>{show(null);renderBoard();};
+renderBoard();
 }
 }
 </script>

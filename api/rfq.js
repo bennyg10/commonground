@@ -65,6 +65,7 @@ function sanitizeConfig(slug, c) {
     showBudget: c.showBudget !== false,
     notify: notify.length ? notify : DEFAULT_NOTIFY.slice(),
     divs, lines,
+    seedRev: Math.round(num(c.seedRev, 1000)) || 1,
     createdAt: c.createdAt || nowIso(),
     updatedAt: nowIso(),
   };
@@ -72,10 +73,12 @@ function sanitizeConfig(slug, c) {
 async function loadConfig(slug) {
   if (!SLUG_RE.test(slug)) return null;
   let c = await getJSON(`cg:rfq:${slug}`);
-  if (!c) {
-    const seed = readSeed(slug);
+  const seed = readSeed(slug);
+  // a bundled seed with a higher seedRev replaces the line items once, keeping the GC's settings
+  if (!c || (seed && (seed.seedRev || 1) > (c.seedRev || 1))) {
     if (!seed) return null;
-    c = sanitizeConfig(slug, seed);
+    const keep = c ? { notify: c.notify, open: c.open, showBudget: c.showBudget, createdAt: c.createdAt } : {};
+    c = sanitizeConfig(slug, Object.assign({}, seed, keep));
     await setJSON(`cg:rfq:${slug}`, c);
     await redis(['SADD', 'cg:rfqs', slug]);
   }
@@ -125,6 +128,8 @@ async function emailBid(req, cfg, bid) {
     ${line('Bidding', divNames)}
     <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin:14px 0">${rows || '<tr><td style="color:#9BA5A3;font-size:13px">No line prices entered.</td></tr>'}</table>
     <p style="margin:0 0 4px;font-size:13px;color:#9BA5A3">Total on measured lines: <strong style="color:#D5DC99;font-size:18px">${escHtml(money(bid.total))}</strong></p>
+    ${Object.entries(bid.specs || {}).map(([k, o]) => `<p style="margin:14px 0 4px;font-size:12px;font-weight:700;color:#9BA5A3;text-transform:uppercase;letter-spacing:.06em">${escHtml((cfg.divs.concat(bid.customDivs || []).find((d) => d.id === k) || {}).name || 'Trade')} · specs</p><p style="margin:0;font-size:13px;color:#E8EAE6">${Object.entries(o).map(([sk, sv]) => escHtml(sk) + ': ' + escHtml(Array.isArray(sv) ? sv.join(', ') : sv)).join(' · ')}</p>`).join('')}
+    ${Object.entries(bid.timing || {}).map(([k, t]) => `<p style="margin:6px 0 0;font-size:13px;color:#9BA5A3">${escHtml((cfg.divs.concat(bid.customDivs || []).find((d) => d.id === k) || {}).name || 'Trade')} timing: <strong style="color:#E8EAE6">${escHtml([t.start ? 'start ' + t.start : '', t.days ? t.days + ' days on site' : '', t.warranty ? 'warranty ' + t.warranty : ''].filter(Boolean).join(' · '))}</strong></p>`).join('')}
     ${Object.entries(bid.details || {}).map(([k, t]) => `<p style="margin:14px 0 4px;font-size:12px;font-weight:700;color:#9BA5A3;text-transform:uppercase;letter-spacing:.06em">${escHtml((cfg.divs.concat(bid.customDivs || []).find((d) => d.id === k) || {}).name || 'Section')} · their approach</p><p style="margin:0;font-size:13px;color:#E8EAE6;white-space:pre-wrap">${escHtml(t)}</p>`).join('')}
     ${bid.notes ? `<p style="margin:14px 0 0;font-size:13px;color:#E8EAE6;background:#1e1d24;border:1px solid #2a2930;border-radius:8px;padding:10px 12px">${escHtml(bid.notes)}</p>` : ''}`;
   const text = [`New quote: ${bid.company} · ${cfg.title}`, `Contact: ${bid.contact} ${bid.email} ${bid.phone}`, `Total (measured lines): ${money(bid.total)}`,
@@ -342,6 +347,24 @@ export default async function handler(req, res) {
       }
       if (!Object.keys(prices).length) return res.status(400).json({ ok: false, error: 'Enter a price on at least one line.' });
       const usedCustom = customDivs.filter((d) => lines.some((l) => l.div === d.id));
+      // quick-tap specs and timing per trade
+      const mapDiv = (k) => (divs.includes(String(k)) ? String(k) : idMap[String(k)]);
+      const specs = {}, timing = {};
+      for (const [k, v] of Object.entries(b.specs && typeof b.specs === 'object' ? b.specs : {}).slice(0, 40)) {
+        const id = mapDiv(k); if (!id || !v || typeof v !== 'object') continue;
+        const o = {};
+        for (const [sk, sv] of Object.entries(v).slice(0, 20)) {
+          const key = clean(String(sk), 40); if (!key) continue;
+          const val = Array.isArray(sv) ? sv.slice(0, 12).map((x) => clean(String(x), 80)).filter(Boolean) : clean(String(sv || ''), 200);
+          if (Array.isArray(val) ? val.length : val) o[key] = val;
+        }
+        if (Object.keys(o).length) specs[id] = o;
+      }
+      for (const [k, v] of Object.entries(b.timing && typeof b.timing === 'object' ? b.timing : {}).slice(0, 40)) {
+        const id = mapDiv(k); if (!id || !v || typeof v !== 'object') continue;
+        const t = { start: clean(String(v.start || ''), 40), days: Math.round(num(v.days, 3650)) || 0, warranty: clean(String(v.warranty || ''), 40) };
+        if (t.start || t.days || t.warranty) timing[id] = t;
+      }
       // the bidder's written approach per section
       const details = {};
       for (const [k, v] of Object.entries(b.details && typeof b.details === 'object' ? b.details : {}).slice(0, 40)) {
@@ -352,7 +375,7 @@ export default async function handler(req, res) {
       const bid = {
         id: token(6), submittedAt: nowIso(), company, contact, email, phone,
         license: clean(b.license, 40), start: clean(b.start, 80), notes: clean(b.notes, 3000),
-        divs: divs.concat(usedCustom.map((d) => d.id)), customDivs: usedCustom, prices, lines, details,
+        divs: divs.concat(usedCustom.map((d) => d.id)), customDivs: usedCustom, prices, lines, details, specs, timing,
         status: 'new', gcNotes: '', edited: null, ip: ip(req),
       };
       bid.total = bidTotal(bid);
