@@ -3,163 +3,176 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Site walkthrough · Common Ground</title>
+<title>Walkthrough · Common Ground</title>
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#111210">
+<meta name="theme-color" content="#F4EFE7">
 <link rel="icon" href="/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=DM+Sans:wght@400;500;600;700&display=swap">
 <style>
-/* VOICE: a field tool, calm and fast. IDEA: a site clipboard — rooms down the left, the camera always one tap away.
-   PICTURE: the capture bar. COLOUR/TYPE: Common Ground dark + lime, Bungee + DM Sans. LAYOUT: one column on phones. */
-:root{--bg:#111210;--s1:#181A17;--s2:#1E211C;--s3:#252822;--border:#2A2D27;--border2:#333630;--fg:#EDECEA;--fg2:#9E9C96;--fg3:#6A6864;
-  --lime:#C8D46A;--lime-dk:#8FA020;--lime-bg:rgba(200,212,106,.1);--ok:#4CAF80;--warn:#D9A757;--del:#D06A6A;
-  --font-brand:'Bungee',sans-serif;--font:'DM Sans',system-ui,sans-serif;color-scheme:dark}
+/* VOICE: quiet field notebook. IDEA: one note at a time, room by room. PICTURE: the "Add note" button.
+   COLOUR: sandstone paper, graphite ink, stone-brown marks. TYPE: Bungee wordmark, DM Sans. LAYOUT: single column, thumb-reach buttons. */
+:root{--bg:#F4EFE7;--paper:#FBF8F2;--sand:#F1EBE1;--line:#E6DDCF;--line2:#D8CCBA;--ink:#2E2924;--ink2:#6A6054;--ink3:#9C9183;
+  --brown:#6D604F;--brown-dk:#4F4538;--moss:#5E7048;--clay:#A0543E;--brand:'Bungee',sans-serif;--font:'DM Sans',system-ui,sans-serif;color-scheme:light}
 *{box-sizing:border-box;margin:0;padding:0;min-width:0}
-html,body{background:var(--bg);color:var(--fg);font:15px/1.5 var(--font);overflow-x:hidden}
+html,body{background:var(--bg);color:var(--ink);font:16px/1.55 var(--font);overflow-x:hidden}
 button{font-family:var(--font);cursor:pointer;border:none;background:none;color:inherit}
-input,select,textarea{font-family:var(--font);font-size:16px}
+input,select,textarea{font-family:var(--font);font-size:16px;color:var(--ink)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-.topbar{position:sticky;top:0;z-index:50;background:rgba(17,18,16,.92);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:12px;height:56px;padding:0 max(16px,env(safe-area-inset-left,0px))}
-.brand{font-family:var(--font-brand);font-size:14px;letter-spacing:.04em}.brand span{color:var(--lime)}
+.topbar{position:sticky;top:0;z-index:50;background:rgba(244,239,231,.94);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line);display:flex;align-items:center;height:56px;padding:0 max(18px,env(safe-area-inset-left,0px))}
+.brand{font-family:var(--brand);font-size:14px;letter-spacing:.04em}.brand span{color:var(--brown)}
 .sp{flex:1}
-.top-links{display:flex;gap:14px;font-size:13px}.top-links a{color:var(--fg2);text-decoration:none}.top-links a:hover{color:var(--lime)}
-.wrap{max-width:880px;margin:0 auto;padding:22px max(16px,env(safe-area-inset-left,0px)) 140px}
-.eyebrow{font-size:11px;font-weight:700;color:var(--fg3);text-transform:uppercase;letter-spacing:.1em}
-h1{font-family:var(--font-brand);font-size:clamp(22px,5vw,30px);letter-spacing:.02em;line-height:1.15;margin:4px 0 6px}
-h1 span{color:var(--lime)}
-.stats{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 16px}
-.stat{background:var(--s2);border:1px solid var(--border);border-radius:20px;padding:5px 12px;font-size:12px;color:var(--fg2)}
-.stat b{color:var(--fg)}
-.seg{display:flex;background:var(--s2);border:1px solid var(--border);border-radius:12px;padding:4px;margin-bottom:16px}
-.seg button{flex:1;padding:10px;border-radius:9px;font-size:14px;font-weight:600;color:var(--fg3);min-height:44px}
-.seg button.on{background:var(--s3);color:var(--lime)}
-.card{background:var(--s2);border:1px solid var(--border);border-radius:14px;padding:16px;margin-bottom:12px}
-.area-row{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:14px 16px;border-radius:14px;background:var(--s2);border:1px solid var(--border);margin-bottom:8px;min-height:60px}
-.area-row:hover{border-color:var(--border2)}
-.area-row.on{border-color:var(--lime-dk)}
-.area-name{flex:1;font-weight:700;font-size:15px}
-.area-counts{font-size:12px;color:var(--fg3);white-space:nowrap}
-.area-thumbs{display:flex;gap:4px}
-.area-thumbs img{width:34px;height:34px;object-fit:cover;border-radius:6px;border:1px solid var(--border2)}
-.btn{background:var(--lime);color:var(--bg);font-weight:700;border-radius:12px;padding:12px 18px;font-size:14px;min-height:44px}
-.btn:hover{background:#dde87a}
-.btn-ghost{border:1px solid var(--border2);color:var(--fg2);border-radius:12px;padding:11px 16px;font-size:14px;font-weight:600;min-height:44px}
-.btn-ghost:hover{border-color:var(--lime);color:var(--lime)}
-.btn-del{color:var(--del);font-size:13px;font-weight:600;padding:8px 10px;border-radius:8px}
-.btn-del:hover{background:rgba(176,64,64,.12)}
-.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.f{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--border2);background:var(--s3);color:var(--fg);outline:none}
-.f:focus{border-color:var(--lime)}
-textarea.f{resize:vertical;min-height:70px;line-height:1.45}
-.lbl{display:block;font-size:11px;font-weight:700;color:var(--fg3);text-transform:uppercase;letter-spacing:.07em;margin:0 0 4px}
-.area-head{display:flex;align-items:center;gap:10px;margin:4px 0 12px}
-.area-title{flex:1;font-family:var(--font-brand);font-size:18px;letter-spacing:.03em;background:transparent;border:1px solid transparent;border-radius:8px;padding:4px 6px;color:var(--fg);outline:none}
-.area-title:focus{border-color:var(--lime);background:var(--s3)}
-.back{color:var(--fg2);font-size:14px;font-weight:600;padding:8px 4px;min-height:44px;display:inline-flex;align-items:center;gap:6px}
-.back:hover{color:var(--lime)}
-.tagbar{display:flex;align-items:center;gap:10px;background:var(--s3);border:1px solid var(--border2);border-radius:12px;padding:10px 12px;margin-bottom:12px}
-.tagbar span{font-size:12px;color:var(--fg2);white-space:nowrap}
-.tagbar select{flex:1}
-.item{background:var(--s2);border:1px solid var(--border);border-radius:14px;padding:12px;margin-bottom:10px}
-.item-top{display:flex;gap:12px;align-items:flex-start}
-.item-photo{width:120px;aspect-ratio:4/3;border-radius:10px;overflow:hidden;flex-shrink:0;background:var(--s3);border:1px solid var(--border2);cursor:zoom-in;padding:0}
-.item-photo img{width:100%;height:100%;object-fit:cover;display:block}
-.item-body{flex:1;display:grid;gap:8px}
-.item-kind{font-size:11px;font-weight:700;color:var(--fg3);text-transform:uppercase;letter-spacing:.08em;display:flex;align-items:center;gap:6px}
-.item-kind svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:1.8}
-.grid3{display:grid;grid-template-columns:minmax(0,1fr) 90px 130px;gap:8px}
-.toggle{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--fg2);cursor:pointer}
-.toggle input{width:20px;height:20px;accent-color:#C8D46A}
-.item-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:6px;font-size:11px;color:var(--fg3)}
-.saved{color:var(--ok)}
-.capture{position:fixed;left:0;right:0;bottom:0;z-index:60;background:rgba(17,18,16,.96);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--border2);padding:10px max(14px,env(safe-area-inset-left,0px)) max(12px,env(safe-area-inset-bottom,0px))}
-.capture-in{max-width:880px;margin:0 auto;display:grid;grid-template-columns:2fr 1fr 1fr;gap:8px}
-.cap{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border-radius:14px;min-height:62px;font-size:13px;font-weight:700;background:var(--s3);border:1px solid var(--border2);color:var(--fg)}
-.cap svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8}
-.cap.main{background:var(--lime);color:var(--bg);border-color:var(--lime)}
-.cap-ctx{max-width:880px;margin:0 auto 8px;font-size:12px;color:var(--fg2);display:flex;justify-content:space-between;gap:8px}
-.cap-ctx b{color:var(--fg)}
-.queue{color:var(--warn)}
-.sheet{position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.7);display:none;align-items:flex-end;justify-content:center}
-.sheet.open{display:flex}
-.sheet-in{background:var(--s2);border:1px solid var(--border2);border-radius:18px 18px 0 0;width:100%;max-width:640px;max-height:86vh;overflow:auto;padding:18px max(16px,env(safe-area-inset-left,0px)) max(20px,env(safe-area-inset-bottom,0px))}
-.sheet-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
-.sheet-title{font-family:var(--font-brand);font-size:17px;letter-spacing:.03em}
-.x{width:44px;height:44px;border-radius:50%;background:var(--s3);color:var(--fg2);font-size:22px;line-height:1}
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
-.chip{padding:9px 14px;border-radius:20px;font-size:13px;font-weight:600;border:1px solid var(--border2);color:var(--fg2);min-height:40px}
-.chip:hover{border-color:var(--lime);color:var(--lime)}
-.chip.used{opacity:.45}
-.grp{font-size:11px;font-weight:700;color:var(--fg3);text-transform:uppercase;letter-spacing:.08em;margin:4px 0 8px}
-.sec{margin-bottom:22px}
-.sec-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:10px;border-bottom:1px solid var(--border);padding-bottom:8px}
-.sec-name{font-family:var(--font-brand);font-size:15px;letter-spacing:.03em}
-.sec-meta{font-size:12px;color:var(--fg3)}
-.pgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:10px}
-.pgrid button{aspect-ratio:4/3;border-radius:10px;overflow:hidden;background:var(--s3);border:1px solid var(--border2);padding:0;position:relative;cursor:zoom-in}
+.wrap{max-width:640px;margin:0 auto;padding:32px max(18px,env(safe-area-inset-left,0px)) 120px}
+.eyebrow{font-size:11px;font-weight:700;color:var(--brown);text-transform:uppercase;letter-spacing:.12em}
+h1{font-family:var(--brand);font-weight:400;font-size:clamp(24px,6vw,32px);letter-spacing:.02em;line-height:1.15;margin:6px 0 4px}
+.sub{font-size:14px;color:var(--ink3)}
+.btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;background:var(--brown);color:#FBF8F2;font-weight:700;font-size:17px;border-radius:16px;padding:18px;min-height:60px}
+.btn:hover{background:var(--brown-dk)}
+.btn svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2}
+.btn2{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;border:1px solid var(--line2);color:var(--ink);background:var(--paper);font-weight:600;font-size:15px;border-radius:14px;padding:14px;min-height:52px}
+.btn2:hover{border-color:var(--brown)}
+.btn2 svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.9}
+.link{color:var(--brown);font-weight:600;font-size:14px;padding:10px 0;min-height:44px;display:inline-flex;align-items:center}
+.link:hover{text-decoration:underline;text-underline-offset:3px}
+.list{margin-top:30px;border-top:1px solid var(--line)}
+.room{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:16px 2px;border-bottom:1px solid var(--line);min-height:64px}
+.room:hover .room-name{color:var(--brown)}
+.room-name{flex:1;font-size:17px;font-weight:600}
+.room-meta{font-size:13px;color:var(--ink3);white-space:nowrap}
+.room-thumbs{display:flex;gap:4px}
+.room-thumbs img{width:36px;height:36px;border-radius:8px;object-fit:cover}
+.chev{width:16px;height:16px;stroke:var(--ink3);fill:none;stroke-width:2}
+.foot-links{display:flex;gap:18px;flex-wrap:wrap;margin-top:26px}
+.empty{color:var(--ink2);text-align:center;padding:30px 10px 10px;font-size:15px}
+/* panel (full-screen step) */
+.panel{position:fixed;inset:0;z-index:100;background:var(--bg);display:none;flex-direction:column}
+.panel.open{display:flex}
+.panel-top{display:flex;align-items:center;gap:10px;height:56px;padding:0 max(10px,env(safe-area-inset-left,0px));border-bottom:1px solid var(--line)}
+.panel-title{flex:1;font-weight:700;font-size:16px;text-align:center}
+.icon-btn{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--ink2);font-size:22px}
+.icon-btn:hover{background:var(--sand)}
+.panel-body{flex:1;overflow:auto;padding:22px max(18px,env(safe-area-inset-left,0px)) 24px}
+.panel-in{max-width:600px;margin:0 auto}
+.panel-foot{border-top:1px solid var(--line);padding:12px max(18px,env(safe-area-inset-left,0px)) max(14px,env(safe-area-inset-bottom,0px));background:var(--bg)}
+.panel-foot .panel-in{display:grid;gap:10px}
+.q{font-size:22px;font-weight:600;margin-bottom:16px}
+.pick{display:flex;align-items:center;width:100%;text-align:left;padding:15px 16px;border:1px solid var(--line2);border-radius:14px;background:var(--paper);margin-bottom:8px;font-size:16px;font-weight:600;min-height:56px}
+.pick:hover{border-color:var(--brown)}
+.pick span{flex:1}.pick small{color:var(--ink3);font-weight:500;font-size:13px}
+.new-room{display:flex;gap:8px;margin:18px 0 12px}
+.f{width:100%;padding:13px 14px;border:1px solid var(--line2);border-radius:12px;background:var(--paper);outline:none}
+.f:focus,textarea.note:focus{border-color:var(--brown)}
+.add-btn{border-radius:12px;background:var(--brown);color:#FBF8F2;font-weight:700;padding:0 18px;min-height:50px;white-space:nowrap}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px dashed var(--line2);border-radius:20px;padding:8px 13px;font-size:14px;color:var(--ink2);min-height:40px}
+.chip:hover{border-style:solid;border-color:var(--brown);color:var(--brown)}
+.room-line{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.room-line b{font-size:20px}
+textarea.note{width:100%;min-height:200px;border:1px solid var(--line2);border-radius:14px;background:var(--paper);padding:16px;font-size:17px;line-height:1.6;outline:none;resize:vertical}
+.media{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:14px}
+.media .m{position:relative;aspect-ratio:1;border-radius:10px;overflow:hidden;background:var(--sand)}
+.media img{width:100%;height:100%;object-fit:cover;display:block}
+.media .m button{position:absolute;top:4px;right:4px;width:26px;height:26px;border-radius:50%;background:rgba(46,41,36,.6);color:#fff;font-size:15px;line-height:1}
+.extras{margin-top:16px;display:grid;gap:4px;font-size:14px;color:var(--ink2)}
+.extra-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.extra-row select,.extra-row input{width:auto;padding:9px 10px;border:1px solid var(--line2);border-radius:10px;background:var(--paper)}
+.size{display:grid;grid-template-columns:110px 160px;gap:8px;margin-top:6px}
+.done-mark{width:64px;height:64px;border-radius:50%;border:1px solid var(--line2);display:flex;align-items:center;justify-content:center;margin:40px auto 16px}
+.done-mark svg{width:28px;height:28px;stroke:var(--moss);fill:none;stroke-width:2.2}
+.center{text-align:center}
+.uploading{font-size:13px;color:var(--ink3);margin-top:8px;text-align:center}
+/* room view */
+.notecard{padding:18px 0;border-bottom:1px solid var(--line)}
+.notecard textarea{width:100%;border:none;background:transparent;font-size:16px;line-height:1.6;resize:none;outline:none;padding:0}
+.notecard textarea:focus{background:var(--paper);border-radius:8px;padding:8px;margin:-8px;width:calc(100% + 16px)}
+.nc-meta{display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-size:13px;color:var(--ink3);margin-top:8px}
+.nc-meta select{border:none;background:transparent;color:var(--brown);font-weight:600;font-size:13px;padding:2px 0}
+.nc-meta .del{color:var(--ink3);font-size:13px;margin-left:auto}
+.nc-meta .del:hover{color:var(--clay)}
+.pgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:10px}
+.pgrid button{aspect-ratio:1;border-radius:8px;overflow:hidden;background:var(--sand);padding:0;position:relative}
 .pgrid img{width:100%;height:100%;object-fit:cover;display:block}
-.pgrid .off{position:absolute;left:6px;top:6px;font-size:10px;font-weight:700;background:rgba(17,18,16,.8);color:var(--fg2);border-radius:20px;padding:2px 7px}
-.lst{font-size:14px;color:var(--fg2);line-height:1.6;padding:6px 0;border-top:1px dashed var(--border)}
-.lst b{color:var(--fg);font-weight:600}
-.lst small{color:var(--fg3);font-size:12px}
-.empty{text-align:center;color:var(--fg2);padding:28px 12px;font-size:14px;line-height:1.7}
-.lb{position:fixed;inset:0;z-index:300;background:rgba(0,0,0,.94);display:none;flex-direction:column}
+.pgrid .hid{position:absolute;left:4px;bottom:4px;font-size:10px;background:rgba(46,41,36,.6);color:#fff;border-radius:10px;padding:1px 6px}
+.room-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:24px}
+.sec{margin-top:26px}
+.sec-h{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid var(--line2);padding-bottom:8px;margin-bottom:10px}
+.sec-h b{font-size:16px}.sec-h span{font-size:12px;color:var(--ink3)}
+.li{font-size:14px;color:var(--ink2);padding:6px 0;border-bottom:1px dashed var(--line)}
+.li small{color:var(--ink3)}
+.lb{position:fixed;inset:0;z-index:300;background:rgba(30,27,23,.95);display:none;flex-direction:column}
 .lb.open{display:flex}
-.lb-top{display:flex;justify-content:flex-end;padding:max(12px,env(safe-area-inset-top,0px)) 14px 8px}
+.lb-top{display:flex;justify-content:space-between;align-items:center;padding:max(10px,env(safe-area-inset-top,0px)) 12px 8px;color:#EDE6DA;font-size:13px}
+.lb .icon-btn{color:#fff}
 .lb-stage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:0 10px}
-.lb-stage img{max-width:100%;max-height:100%;object-fit:contain;border-radius:8px}
-.lb-cap{padding:12px 16px max(18px,env(safe-area-inset-bottom,0px));text-align:center;font-size:14px;color:#fff}
-.toast{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);background:var(--s3);border:1px solid var(--border2);padding:10px 16px;border-radius:20px;font-size:13px;z-index:400;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw;text-align:center}
+.lb-stage img{max-width:100%;max-height:100%;object-fit:contain;border-radius:6px}
+.lb-foot{display:flex;justify-content:center;gap:18px;padding:12px 16px max(16px,env(safe-area-inset-bottom,0px));color:#EDE6DA;font-size:14px}
+.lb-foot button{color:#EDE6DA;text-decoration:underline;text-underline-offset:3px}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:10px 16px;border-radius:20px;font-size:14px;z-index:400;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw;text-align:center}
 .toast.show{opacity:1}
-@media (max-width:600px){
-  .grid3{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
-  .grid3>:first-child{grid-column:1/3}
-  .item-top{flex-direction:column}
-  .item-photo{width:100%}
-  .item-body{width:100%}
-  .pgrid{grid-template-columns:repeat(3,minmax(0,1fr))}
-  .top-links a.hide-sm{display:none}
-}
+@media (max-width:480px){.media,.pgrid{grid-template-columns:repeat(3,minmax(0,1fr))}.room-thumbs{display:none}}
 </style>
 </head>
 <body>
-<div class="topbar">
-  <div class="brand">Common<span>Ground</span></div>
-  <div class="sp"></div>
-  <div class="top-links" id="topLinks"></div>
-</div>
-<div class="wrap">
-  <div class="eyebrow">Site walkthrough</div>
-  <h1 id="title">Loading…</h1>
-  <div class="stats" id="stats"></div>
-  <div class="seg" role="tablist"><button data-v="rooms" class="on">By room</button><button data-v="sections">By section</button></div>
-  <div id="view"></div>
+<div class="topbar"><div class="brand">Common<span>Ground</span></div><div class="sp"></div><a class="link" id="topLink" href="/rfq" style="font-size:13px">Projects</a></div>
+<div class="wrap" id="home"><p class="sub">Loading…</p></div>
+
+<!-- step 1: room -->
+<div class="panel" id="pRoom" role="dialog" aria-modal="true" aria-label="Choose a room">
+  <div class="panel-top"><button class="icon-btn" data-close aria-label="Close">×</button><div class="panel-title">Add note</div><span style="width:44px"></span></div>
+  <div class="panel-body"><div class="panel-in">
+    <div class="q">Which room?</div>
+    <div id="roomPicks"></div>
+    <div class="q" style="font-size:16px;margin:22px 0 8px">Or a new room</div>
+    <div class="new-room"><input class="f" id="newRoom" placeholder="e.g. Guest bath" autocomplete="off"><button class="add-btn" id="newRoomGo">Start</button></div>
+    <div class="chips" id="roomChips"></div>
+  </div></div>
 </div>
 
-<div class="capture" id="capture" hidden>
-  <div class="cap-ctx"><span>Capturing in <b id="capArea"></b> · <b id="capDiv"></b></span><span class="queue" id="queue"></span></div>
-  <div class="capture-in">
-    <button class="cap main" id="capPhoto"><svg viewBox="0 0 24 24"><path d="M4 7h3l2-3h6l2 3h3v13H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Photo</button>
-    <button class="cap" id="capNote"><svg viewBox="0 0 24 24"><path d="M5 4h14v16H5z"/><path d="M8 9h8M8 13h8M8 17h5"/></svg>Note</button>
-    <button class="cap" id="capMeasure"><svg viewBox="0 0 24 24"><path d="M3 17l14-14 4 4L7 21z"/><path d="M7 13l2 2M10 10l2 2M13 7l2 2"/></svg>Measure</button>
-  </div>
-  <input type="file" id="fileIn" accept="image/*" multiple hidden>
+<!-- step 2: note -->
+<div class="panel" id="pNote" role="dialog" aria-modal="true" aria-label="Write a note">
+  <div class="panel-top"><button class="icon-btn" data-close aria-label="Close">×</button><div class="panel-title" id="noteTitle">Note</div><span style="width:44px"></span></div>
+  <div class="panel-body"><div class="panel-in">
+    <div class="room-line"><b id="noteRoom"></b><button class="link" id="changeRoom">Change room</button></div>
+    <textarea class="note" id="noteText" placeholder="What did you see? What needs to happen?"></textarea>
+    <div class="media" id="noteMedia"></div>
+    <div class="extras">
+      <div class="extra-row">Section <select id="noteDiv" aria-label="Section"></select></div>
+      <div><button class="link" id="sizeToggle">+ Add a size</button><div class="size" id="sizeRow" hidden><input class="f" id="noteQty" inputmode="decimal" placeholder="Qty"><select class="f" id="noteUnit" aria-label="Unit"></select></div></div>
+    </div>
+  </div></div>
+  <div class="panel-foot"><div class="panel-in">
+    <button class="btn2" id="addMedia"><svg viewBox="0 0 24 24"><path d="M4 7h3l2-3h6l2 3h3v13H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Add photos / videos</button>
+    <button class="btn" id="saveNote">Save note</button>
+  </div></div>
+  <input type="file" id="fileIn" accept="image/*,video/*" multiple hidden>
 </div>
 
-<div class="sheet" id="areaSheet" role="dialog" aria-modal="true" aria-labelledby="asTitle">
-  <div class="sheet-in">
-    <div class="sheet-head"><div class="sheet-title" id="asTitle">Add a room or area</div><button class="x" data-close="areaSheet" aria-label="Close">×</button></div>
-    <div id="presets"></div>
-    <label class="lbl" for="customArea">Or name your own</label>
-    <div class="row"><input class="f" id="customArea" placeholder="e.g. Guest casita" style="flex:1"><button class="btn" id="addCustom">Add</button></div>
-  </div>
+<!-- step 3: saved -->
+<div class="panel" id="pDone" role="dialog" aria-modal="true" aria-label="Saved">
+  <div class="panel-top"><span style="width:44px"></span><div class="panel-title">Saved</div><button class="icon-btn" data-close aria-label="Close">×</button></div>
+  <div class="panel-body"><div class="panel-in center">
+    <div class="done-mark"><svg viewBox="0 0 24 24"><path d="M5 12l5 5L20 7"/></svg></div>
+    <div class="q" id="doneMsg" style="margin-bottom:6px"></div>
+    <p class="uploading" id="upMsg"></p>
+  </div></div>
+  <div class="panel-foot"><div class="panel-in">
+    <button class="btn" id="againSame"></button>
+    <button class="btn2" id="againNew">New room</button>
+    <button class="link" data-close style="justify-content:center">Done</button>
+  </div></div>
+</div>
+
+<!-- room view -->
+<div class="panel" id="pView" role="dialog" aria-modal="true" aria-label="Room">
+  <div class="panel-top"><button class="icon-btn" data-close aria-label="Back">‹</button><div class="panel-title" id="viewTitle"></div><button class="icon-btn" id="roomMenu" aria-label="Rename or delete room">⋯</button></div>
+  <div class="panel-body"><div class="panel-in" id="viewBody"></div></div>
+  <div class="panel-foot"><div class="panel-in"><button class="btn" id="viewAdd"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Add note here</button></div></div>
 </div>
 
 <div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="Photo">
-  <div class="lb-top"><button class="x" id="lbX" aria-label="Close photo">×</button></div>
+  <div class="lb-top"><span id="lbInfo"></span><button class="icon-btn" id="lbX" aria-label="Close photo">×</button></div>
   <div class="lb-stage"><img id="lbImg" alt=""></div>
-  <div class="lb-cap" id="lbCap"></div>
+  <div class="lb-foot"><button id="lbVis"></button><button id="lbDel">Delete photo</button></div>
 </div>
 <div class="toast" id="toast" role="status"></div>
 
@@ -185,17 +198,12 @@ function unitOptions(cur){
   return h+'<option value="__other">Other… (type your own)</option>';
 }
 
-const M=window.CG_WALK||{};
-const SLUG=M.slug;
+const M=window.CG_WALK||{}, SLUG=M.slug;
 const $=id=>document.getElementById(id);
 const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let tt;function toast(t){const e=$('toast');e.textContent=t;e.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('show'),2600);}
-const ICON={photo:'<svg viewBox="0 0 24 24"><path d="M4 7h3l2-3h6l2 3h3v13H4z"/><circle cx="12" cy="13" r="3.5"/></svg>',note:'<svg viewBox="0 0 24 24"><path d="M5 4h14v16H5z"/><path d="M8 9h8M8 13h8M8 17h5"/></svg>',measure:'<svg viewBox="0 0 24 24"><path d="M3 17l14-14 4 4L7 21z"/></svg>'};
-const PRESETS=[
- ['Exterior',['Front elevation','Rear elevation','Left side','Right side','Roof','Garage','Driveway','Entry & porch','Courtyard','Terraces & decks','Landscape','Fencing & gates','Pool & spa']],
- ['Interior',['Entry','Living room','Dining room','Kitchen','Family room','Great room','Primary bedroom','Primary bath','Bedroom 2','Bedroom 3','Bedroom 4','Bathroom','Powder room','Laundry','Hallways','Stairs','Office','Closets']],
- ['Systems & hidden',['Attic','Crawlspace','Basement','HVAC equipment','Ductwork','Electrical panel','Water heater','Plumbing']]
-];
+let tt;function toast(t){const e=$('toast');e.textContent=t;e.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('show'),2800);}
+const PRESETS=['Kitchen','Living room','Dining room','Primary bedroom','Bedroom','Bathroom','Powder room','Office','Stairs','Hallway','Laundry','Garage','Exterior','Roof','Deck','Attic','Whole house'];
+const CHEV='<svg class="chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>';
 async function api(method,body,qs){
   const r=await fetch('/api/rfq'+(qs||''),method==='GET'?{credentials:'same-origin'}:{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
   const j=await r.json().catch(()=>({}));
@@ -203,165 +211,161 @@ async function api(method,body,qs){
   if(!r.ok||j.ok===false)throw new Error(j.error||('Error '+r.status));
   return j;
 }
-let W={areas:[],items:[]},DIVS=[],INFO={},view='rooms',cur=null,lastDiv={};
-try{lastDiv=JSON.parse(localStorage.getItem('cg_walk_div_'+SLUG)||'{}');}catch(e){}
-const divName=id=>(DIVS.find(d=>d.id===id)||{}).name||'Unassigned';
-const thumbUrl=id=>'/api/rfq?action=photo&slug='+encodeURIComponent(SLUG)+'&id='+encodeURIComponent(id)+'&size=thumb';
-const fullUrl=id=>'/api/rfq?action=photo&slug='+encodeURIComponent(SLUG)+'&id='+encodeURIComponent(id)+'&size=full';
-function divOptions(sel){return '<option value="">Unassigned</option>'+DIVS.map(d=>'<option value="'+esc(d.id)+'"'+(d.id===sel?' selected':'')+'>'+esc(d.name)+'</option>').join('');}
+let W={areas:[],items:[]},DIVS=[],INFO={},room=null,draft=null,openPanel=null,view='rooms';
+const thumb=id=>'/api/rfq?action=photo&slug='+encodeURIComponent(SLUG)+'&id='+encodeURIComponent(id)+'&size=thumb';
+const full=id=>'/api/rfq?action=photo&slug='+encodeURIComponent(SLUG)+'&id='+encodeURIComponent(id)+'&size=full';
+const roomName=id=>(W.areas.find(a=>a.id===id)||{}).name||'';
+const divName=id=>(DIVS.find(d=>d.id===id)||{}).name||'No section';
+function roomDiv(a){const c={};W.items.filter(i=>i.area===a&&i.div).forEach(i=>c[i.div]=(c[i.div]||0)+1);return Object.keys(c).sort((x,y)=>c[y]-c[x])[0]||'';}
+const divOpts=sel=>'<option value="">No section</option>'+DIVS.map(d=>'<option value="'+esc(d.id)+'"'+(d.id===sel?' selected':'')+'>'+esc(d.name)+'</option>').join('');
 
-async function load(){
-  const j=await api('GET',null,'?action=walk-get&slug='+encodeURIComponent(SLUG));
-  W=j.walk;DIVS=j.divs;INFO=j;
-  $('title').innerHTML=esc((j.title||SLUG).split('·')[0].trim())+' <span>walkthrough.</span>';
-  $('topLinks').innerHTML=(j.rfq?'<a href="/rfq/'+esc(SLUG)+'/manage">Quotes</a>':'')+(j.hasProposal?'<a href="/proposal/'+esc(SLUG)+'" target="_blank" rel="noopener">Proposal</a>':'')+'<a class="hide-sm" href="/rfq">All projects</a>';
-  render();
-}
-function stats(){
-  const c=t=>W.items.filter(i=>i.type===t).length;
-  $('stats').innerHTML='<span class="stat"><b>'+W.areas.length+'</b> areas</span><span class="stat"><b>'+c('photo')+'</b> photos</span><span class="stat"><b>'+c('note')+'</b> notes</span><span class="stat"><b>'+c('measure')+'</b> measurements</span>';
-}
-function render(){
-  stats();
-  document.querySelectorAll('.seg button').forEach(b=>b.classList.toggle('on',b.dataset.v===view));
-  $('capture').hidden=!(view==='rooms'&&cur);
-  if(view==='sections')return renderSections();
-  if(cur&&W.areas.some(a=>a.id===cur))return renderArea();
-  cur=null;$('capture').hidden=true;
-  const v=$('view');
-  v.innerHTML=(W.areas.length?W.areas.map(a=>{
-    const its=W.items.filter(i=>i.area===a.id), ph=its.filter(i=>i.type==='photo');
-    return '<button class="area-row" data-area="'+esc(a.id)+'"><span class="area-name">'+esc(a.name)+'</span><span class="area-thumbs">'+ph.slice(-3).map(p=>'<img src="'+thumbUrl(p.id)+'" alt="" loading="lazy">').join('')+'</span><span class="area-counts">'+ph.length+' photos · '+(its.length-ph.length)+' notes</span></button>';
-  }).join(''):'<div class="card empty">Start by adding the first room or area you\'re standing in.<br>Photos, notes and measurements are captured inside each one.</div>')+
-  '<button class="btn" id="addArea" style="width:100%;margin-top:6px">+ Add room or area</button>';
-  $('addArea').onclick=openAreas;
-  v.querySelectorAll('[data-area]').forEach(b=>b.onclick=()=>{cur=b.dataset.area;render();window.scrollTo({top:0});});
-}
-function itemHtml(it){
-  const area=(W.areas.find(a=>a.id===it.area)||{}).name||'';
-  const foot='<div class="item-foot"><span>'+esc(new Date(it.at).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))+(it.lineId?' · on quote request':'')+'</span><span class="saved" data-st="'+esc(it.id)+'"></span><button class="btn-del" data-del="'+esc(it.id)+'">Delete</button></div>';
-  if(it.type==='photo')return '<div class="item" data-id="'+esc(it.id)+'"><div class="item-top"><button class="item-photo" data-zoom="'+esc(it.id)+'" aria-label="Enlarge photo"><img src="'+thumbUrl(it.id)+'" alt="'+esc(it.caption)+'" loading="lazy"></button><div class="item-body">'+
-    '<div class="item-kind">'+ICON.photo+'Photo · '+esc(area)+'</div><input class="f" data-k="caption" value="'+esc(it.caption)+'" placeholder="What does this show? (homeowner sees this)">'+
-    '<select class="f" data-k="div" aria-label="Section">'+divOptions(it.div)+'</select>'+
-    '<label class="toggle"><input type="checkbox" data-k="inProposal"'+(it.inProposal?' checked':'')+'> Show in the proposal</label></div></div>'+foot+'</div>';
-  if(it.type==='note')return '<div class="item" data-id="'+esc(it.id)+'"><div class="item-kind" style="margin-bottom:8px">'+ICON.note+'Note · '+esc(area)+'</div><div class="item-body"><textarea class="f" data-k="text" placeholder="Type or tap the mic on your keyboard to dictate">'+esc(it.text)+'</textarea><select class="f" data-k="div" aria-label="Section">'+divOptions(it.div)+'</select></div>'+foot+'</div>';
-  return '<div class="item" data-id="'+esc(it.id)+'"><div class="item-kind" style="margin-bottom:8px">'+ICON.measure+'Measurement · '+esc(area)+'</div><div class="item-body"><div class="grid3"><input class="f" data-k="label" value="'+esc(it.label)+'" placeholder="What (e.g. Oak floor, Exterior wall)"><input class="f" data-k="qty" value="'+esc(it.qty||'')+'" placeholder="Qty" inputmode="decimal"><select class="f" data-k="unit" aria-label="Unit">'+unitOptions(it.unit||'sf')+'</select></div><select class="f" data-k="div" aria-label="Section">'+divOptions(it.div)+'</select></div>'+foot+'</div>';
-}
-function roomDiv(area){const c={};W.items.filter(i=>i.area===area&&i.div).forEach(i=>c[i.div]=(c[i.div]||0)+1);return Object.keys(c).sort((a,b)=>c[b]-c[a])[0]||'';}
-function fitTA(t){t.style.height='auto';t.style.height=(t.scrollHeight+2)+'px';}
-function renderArea(){
-  const a=W.areas.find(x=>x.id===cur), its=W.items.filter(i=>i.area===cur).slice().reverse();
-  const d=lastDiv[cur]||roomDiv(cur);
-  $('capArea').textContent=a.name;$('capDiv').textContent=divName(d);
-  $('view').innerHTML='<button class="back" id="back">‹ All areas</button><div class="area-head"><input class="area-title" id="areaName" value="'+esc(a.name)+'" aria-label="Area name"><button class="btn-del" id="delArea">Delete area</button></div>'+
-   '<div class="tagbar"><span>New captures go to</span><select class="f" id="tagDiv" aria-label="Section for new captures">'+divOptions(d)+'</select></div>'+
-   (its.length?its.map(itemHtml).join(''):'<div class="card empty">Nothing captured in '+esc(a.name)+' yet.<br>Use the buttons below: take photos, jot a note, or log a measurement.</div>');
-  $('back').onclick=()=>{cur=null;render();};
-  $('tagDiv').onchange=e=>{lastDiv[cur]=e.target.value;try{localStorage.setItem('cg_walk_div_'+SLUG,JSON.stringify(lastDiv));}catch(er){}$('capDiv').textContent=divName(e.target.value);};
-  let rn;$('areaName').oninput=e=>{a.name=e.target.value;clearTimeout(rn);rn=setTimeout(()=>api('POST',{action:'walk-area',slug:SLUG,op:'rename',id:a.id,name:a.name}).catch(er=>toast(er.message)),600);$('capArea').textContent=a.name;};
-  armDel($('delArea'),'Tap again: deletes '+its.length+' items',async()=>{const j=await api('POST',{action:'walk-area',slug:SLUG,op:'delete',id:a.id});W=j.walk;cur=null;render();toast('Area deleted');});
-  wireItems($('view'));
-  $('view').querySelectorAll('textarea').forEach(t=>{fitTA(t);t.addEventListener('input',()=>fitTA(t));});
-}
-function armDel(btn,label,fn){let armed=false,t;btn.onclick=async()=>{if(!armed){armed=true;const o=btn.textContent;btn.textContent=label;t=setTimeout(()=>{armed=false;btn.textContent=o;},3000);return;}clearTimeout(t);try{await fn();}catch(e){toast(e.message);}};}
-const timers={};
-function wireItems(root){
-  root.querySelectorAll('.item').forEach(el=>{
-    const id=el.dataset.id, it=W.items.find(x=>x.id===id);
-    const push=()=>{clearTimeout(timers[id]);const st=el.querySelector('[data-st]');st.textContent='Saving…';st.style.color='var(--fg3)';
-      timers[id]=setTimeout(async()=>{try{await api('POST',{action:'walk-item',slug:SLUG,item:Object.assign({id},pick(it))});st.textContent='Saved';st.style.color='';}catch(e){st.textContent='Not saved — retrying';setTimeout(push,4000);}},500);};
-    el.querySelectorAll('[data-k]').forEach(inp=>{
-      const k=inp.dataset.k, ev=inp.type==='checkbox'||inp.tagName==='SELECT'?'change':'input';
-      inp.addEventListener(ev,()=>{
-        if(k==='unit'&&inp.value==='__other'){const x=document.createElement('input');x.className='f';x.dataset.k='unit';x.placeholder='Type unit';inp.replaceWith(x);x.focus();x.addEventListener('input',()=>{it.unit=x.value;push();});return;}
-        it[k]=inp.type==='checkbox'?inp.checked:inp.value;push();if(view==='sections'&&k==='div')renderSections();
-      });
-    });
-    const z=el.querySelector('[data-zoom]');if(z)z.onclick=()=>zoom(id);
-    armDel(el.querySelector('[data-del]'),'Tap again to delete',async()=>{await api('POST',{action:'walk-delete-item',slug:SLUG,id});W.items=W.items.filter(x=>x.id!==id);render();toast('Deleted');});
-  });
-}
-const pick=it=>{const o={};['div','caption','text','label','qty','unit','inProposal'].forEach(k=>{if(it[k]!==undefined)o[k]=it[k];});return o;};
+async function load(){const j=await api('GET',null,'?action=walk-get&slug='+encodeURIComponent(SLUG));W=j.walk;DIVS=j.divs;INFO=j;renderHome();}
+function show(id){document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('open',p.id===id));openPanel=id;document.body.style.overflow=id?'hidden':'';}
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>{if(openPanel==='pNote'&&(($('noteText').value.trim())||draft.files.length)&&!confirmLeave())return;show(null);renderHome();});
+let leaveArmed=false;function confirmLeave(){if(leaveArmed){leaveArmed=false;return true;}leaveArmed=true;toast('Tap × again to discard this note');setTimeout(()=>leaveArmed=false,3000);return false;}
 
-/* sections view: everything organized for the proposal and the quote request */
+/* ── home ── */
+function renderHome(){
+  const t=(INFO.title||SLUG).split('·')[0].trim();
+  const c=k=>W.items.filter(i=>i.type===k).length;
+  const notes=c('note')+c('measure');
+  $('home').innerHTML='<div class="eyebrow">Walkthrough</div><h1>'+esc(t)+'</h1><p class="sub">'+W.areas.length+' rooms · '+notes+' notes · '+c('photo')+' photos</p>'+
+   '<div style="margin-top:26px"><button class="btn" id="addNote"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Add note</button></div>'+
+   (view==='rooms'?'<div class="list">'+(W.areas.length?W.areas.map(a=>{
+      const its=W.items.filter(i=>i.area===a.id),ph=its.filter(i=>i.type==='photo'),nt=its.length-ph.length;
+      return '<button class="room" data-room="'+esc(a.id)+'"><span class="room-name">'+esc(a.name)+'</span><span class="room-thumbs">'+ph.slice(-3).map(p=>'<img src="'+thumb(p.id)+'" alt="" loading="lazy">').join('')+'</span><span class="room-meta">'+nt+' note'+(nt===1?'':'s')+(ph.length?' · '+ph.length+' photo'+(ph.length===1?'':'s'):'')+'</span>'+CHEV+'</button>';
+    }).join(''):'<p class="empty">Tap Add note, pick the room you\'re standing in, and write what you see.</p>')+'</div>':renderSections())+
+   '<div class="foot-links"><button class="link" id="toggleView">'+(view==='rooms'?'Organize by section':'Back to rooms')+'</button>'+(INFO.hasProposal?'<a class="link" href="/proposal/'+esc(SLUG)+'" target="_blank" rel="noopener">Client proposal</a>':'')+(INFO.rfq?'<a class="link" href="/rfq/'+esc(SLUG)+'/manage">Quotes</a>':'')+'</div>';
+  $('addNote').onclick=()=>pickRoom();
+  $('toggleView').onclick=()=>{view=view==='rooms'?'sections':'rooms';renderHome();};
+  $('home').querySelectorAll('[data-room]').forEach(b=>b.onclick=()=>openRoom(b.dataset.room));
+  const tr=$('toRfq');if(tr)tr.onclick=async()=>{tr.disabled=true;try{const j=await api('POST',{action:'walk-to-rfq',slug:SLUG});toast(j.added+' added and '+j.updated+' updated on the quote request');await load();}catch(e){toast(e.message);tr.disabled=false;}};
+  $('home').querySelectorAll('[data-zoom]').forEach(b=>b.onclick=()=>zoom(b.dataset.zoom));
+}
 function renderSections(){
-  $('capture').hidden=true;
-  const groups=[...DIVS.map(d=>({id:d.id,name:d.name})),{id:'',name:'Unassigned'}];
-  const areaName=id=>(W.areas.find(a=>a.id===id)||{}).name||'';
-  const meas=W.items.filter(i=>i.type==='measure'&&i.div&&+i.qty>0);
-  $('view').innerHTML='<div class="card"><div class="row" style="justify-content:space-between"><div><b>Turn this walkthrough into a proposal</b><div style="font-size:13px;color:var(--fg2);margin-top:2px">Photos tagged to a section and marked "Show in the proposal" appear in that section for the homeowner. Measurements become quote-request line items.</div></div>'+
-   '<div class="row"><button class="btn" id="toRfq"'+(INFO.rfq&&meas.length?'':' disabled style="opacity:.5"')+'>Send '+meas.length+' measurement'+(meas.length===1?'':'s')+' to quote request</button>'+(INFO.hasProposal?'<a class="btn-ghost" href="/proposal/'+esc(SLUG)+'#invest" target="_blank" rel="noopener" style="text-decoration:none;display:inline-flex;align-items:center">Preview proposal</a>':'')+'</div></div></div>'+
-   (INFO.responses&&INFO.responses.length?'<div class="card"><b>Homeowner responses</b>'+INFO.responses.map(r=>'<div class="lst"><b>'+esc(r.name)+'</b> '+(r.mode==='approve'?'approved':'asked to discuss')+' <small>'+esc(new Date(r.at).toLocaleString('en-US'))+'</small>'+(r.note?'<br>'+esc(r.note):'')+'</div>').join('')+'</div>':'')+
+  const ms=W.items.filter(i=>i.type==='measure'&&(i.div||roomDiv(i.area))&&+i.qty>0);
+  const groups=DIVS.concat([{id:'',name:'No section'}]);
+  return '<div style="margin-top:26px">'+(INFO.rfq?'<button class="btn2" id="toRfq">Send '+ms.length+' size'+(ms.length===1?'':'s')+' to the quote request</button>':'')+'</div>'+
    groups.map(g=>{
-    const its=W.items.filter(i=>(i.div||'')===g.id);
-    if(!its.length&&g.id==='')return '';
-    const ph=its.filter(i=>i.type==='photo'), nt=its.filter(i=>i.type==='note'), ms=its.filter(i=>i.type==='measure');
-    return '<div class="sec"><div class="sec-head"><span class="sec-name">'+esc(g.name)+'</span><span class="sec-meta">'+ph.length+' photos · '+nt.length+' notes · '+ms.length+' measurements</span></div>'+
-      (ph.length?'<div class="pgrid">'+ph.map(p=>'<button data-zoom="'+esc(p.id)+'" aria-label="Enlarge photo"><img src="'+thumbUrl(p.id)+'" alt="'+esc(p.caption)+'" loading="lazy">'+(p.inProposal?'':'<span class="off">Hidden</span>')+'</button>').join('')+'</div>':'')+
-      ms.map(m=>'<div class="lst"><b>'+esc(m.label||'Measurement')+'</b> · '+esc(m.qty||'—')+' '+esc(m.unit||'')+' <small>'+esc(areaName(m.area))+(m.lineId?' · on quote request':'')+'</small></div>').join('')+
-      nt.map(n=>'<div class="lst">'+esc(n.text||'(empty note)')+' <small>'+esc(areaName(n.area))+'</small></div>').join('')+
-      (its.length?'':'<div class="lst"><small>Nothing tagged here yet.</small></div>')+'</div>';
+     const its=W.items.filter(i=>(i.div||roomDiv(i.area)||'')===g.id);if(!its.length)return '';
+     const ph=its.filter(i=>i.type==='photo');
+     return '<div class="sec"><div class="sec-h"><b>'+esc(g.name)+'</b><span>'+ph.length+' photos · '+(its.length-ph.length)+' notes</span></div>'+
+      (ph.length?'<div class="pgrid">'+ph.map(p=>'<button data-zoom="'+esc(p.id)+'"><img src="'+thumb(p.id)+'" alt="" loading="lazy">'+(p.inProposal?'':'<span class="hid">hidden</span>')+'</button>').join('')+'</div>':'')+
+      its.filter(i=>i.type!=='photo').map(n=>'<div class="li">'+esc(n.text||n.label||'')+(n.qty?' · <b>'+esc(n.qty)+' '+esc(n.unit||'')+'</b>':'')+' <small>'+esc(roomName(n.area))+'</small></div>').join('')+'</div>';
    }).join('');
-  $('view').querySelectorAll('[data-zoom]').forEach(b=>b.onclick=()=>zoom(b.dataset.zoom));
-  const tr=$('toRfq');if(tr&&!tr.disabled)tr.onclick=async()=>{tr.disabled=true;try{const j=await api('POST',{action:'walk-to-rfq',slug:SLUG});toast(j.added+' added, '+j.updated+' updated on the quote request');await load();}catch(e){toast(e.message);tr.disabled=false;}};
 }
 
-/* areas sheet (closes only with ×) */
-function openAreas(){
+/* ── step 1: room ── */
+function pickRoom(){
+  $('roomPicks').innerHTML=W.areas.length?W.areas.slice().reverse().map(a=>'<button class="pick" data-pick="'+esc(a.id)+'"><span>'+esc(a.name)+'</span>'+CHEV+'</button>').join(''):'';
   const used=new Set(W.areas.map(a=>a.name.toLowerCase()));
-  $('presets').innerHTML=PRESETS.map(([g,list])=>'<div class="grp">'+g+'</div><div class="chips">'+list.map(n=>'<button class="chip'+(used.has(n.toLowerCase())?' used':'')+'" data-n="'+esc(n)+'">'+esc(n)+'</button>').join('')+'</div>').join('');
-  $('areaSheet').classList.add('open');
+  $('roomChips').innerHTML=PRESETS.filter(p=>!used.has(p.toLowerCase())).map(p=>'<button class="chip" data-new="'+esc(p)+'">'+esc(p)+'</button>').join('');
+  $('newRoom').value='';show('pRoom');
 }
-async function addArea(name){
-  name=name.trim();if(!name)return;
-  try{const j=await api('POST',{action:'walk-area',slug:SLUG,op:'add',name});W=j.walk;cur=W.areas[W.areas.length-1].id;$('areaSheet').classList.remove('open');$('customArea').value='';view='rooms';render();window.scrollTo({top:0});}
-  catch(e){toast(e.message);}
-}
-$('presets').addEventListener('click',e=>{const c=e.target.closest('.chip');if(c)addArea(c.dataset.n);});
-$('addCustom').onclick=()=>addArea($('customArea').value);
-$('customArea').addEventListener('keydown',e=>{if(e.key==='Enter')addArea($('customArea').value);});
-document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>$(b.dataset.close).classList.remove('open'));
+$('roomPicks').addEventListener('click',e=>{const b=e.target.closest('[data-pick]');if(b)startNote(b.dataset.pick);});
+$('roomChips').addEventListener('click',e=>{const b=e.target.closest('[data-new]');if(b)newRoom(b.dataset.new);});
+$('newRoomGo').onclick=()=>newRoom($('newRoom').value);
+$('newRoom').addEventListener('keydown',e=>{if(e.key==='Enter')newRoom($('newRoom').value);});
+async function newRoom(name){name=(name||'').trim();if(!name){$('newRoom').focus();return;}try{const j=await api('POST',{action:'walk-area',slug:SLUG,op:'add',name});W=j.walk;startNote(W.areas[W.areas.length-1].id);}catch(e){toast(e.message);}}
 
-/* capture: notes + measurements */
-async function addItem(type){
-  try{const j=await api('POST',{action:'walk-item',slug:SLUG,item:{type,area:cur,div:lastDiv[cur]||roomDiv(cur),unit:type==='measure'?'sf':undefined}});W.items.push(j.item);render();
-    const el=document.querySelector('.item[data-id="'+j.item.id+'"] [data-k="'+(type==='note'?'text':'label')+'"]');if(el){el.focus();el.scrollIntoView({block:'center'});}}
-  catch(e){toast(e.message);}
+/* ── step 2: note ── */
+$('noteUnit').innerHTML=unitOptions('sf');
+function startNote(areaId){
+  room=areaId;draft={files:[]};
+  $('noteRoom').textContent=roomName(areaId);$('noteTitle').textContent='Note';
+  $('noteText').value='';$('noteMedia').innerHTML='';$('noteQty').value='';$('sizeRow').hidden=true;$('sizeToggle').hidden=false;
+  $('noteDiv').innerHTML=divOpts(roomDiv(areaId));
+  show('pNote');setTimeout(()=>$('noteText').focus(),50);
 }
-$('capNote').onclick=()=>addItem('note');
-$('capMeasure').onclick=()=>addItem('measure');
+$('changeRoom').onclick=()=>pickRoom();
+$('sizeToggle').onclick=()=>{$('sizeRow').hidden=false;$('sizeToggle').hidden=true;$('noteQty').focus();};
+$('addMedia').onclick=()=>$('fileIn').click();
+$('fileIn').onchange=e=>{
+  const fs=[...e.target.files];e.target.value='';
+  const vids=fs.filter(f=>f.type.startsWith('video/'));
+  if(vids.length)toast('Videos need file storage turned on first. Photos are added.');
+  fs.filter(f=>f.type.startsWith('image/')||!f.type).forEach(f=>{draft.files.push(f);const u=URL.createObjectURL(f);const d=document.createElement('div');d.className='m';d.innerHTML='<img src="'+u+'" alt=""><button aria-label="Remove photo">×</button>';d.querySelector('button').onclick=()=>{draft.files=draft.files.filter(x=>x!==f);d.remove();};$('noteMedia').appendChild(d);});
+};
+$('saveNote').onclick=async()=>{
+  const text=$('noteText').value.trim(), qty=+$('noteQty').value||0, div=$('noteDiv').value;
+  if(!text&&!draft.files.length){toast('Write a note or add a photo');$('noteText').focus();return;}
+  const b=$('saveNote');b.disabled=true;b.textContent='Saving…';
+  try{
+    let noteId='';
+    if(text||qty){const item=qty?{type:'measure',area:room,div,label:text||'Size',qty,unit:$('noteUnit').value}:{type:'note',area:room,div,text};
+      const j=await api('POST',{action:'walk-item',slug:SLUG,item});W.items.push(j.item);noteId=j.item.id;}
+    const files=draft.files.slice();
+    files.forEach(f=>Q.push({f,area:room,div,note:noteId,caption:text.slice(0,140)}));pump();
+    $('doneMsg').textContent='Saved to '+roomName(room)+'.';
+    $('againSame').textContent='Another note in '+roomName(room);
+    show('pDone');updUp();
+  }catch(e){toast(e.message);}
+  b.disabled=false;b.textContent='Save note';
+};
+$('againSame').onclick=()=>startNote(room);
+$('againNew').onclick=()=>{pickRoom();setTimeout(()=>$('newRoom').focus(),50);};
 
-/* capture: photos — resized on the phone before upload */
-$('capPhoto').onclick=()=>$('fileIn').click();
+/* ── photo upload queue (resized on the phone) ── */
 const Q=[];let busy=false;
-$('fileIn').onchange=e=>{const fs=[...e.target.files];e.target.value='';fs.forEach(f=>Q.push({f,area:cur,div:lastDiv[cur]||roomDiv(cur)}));pump();};
-function loadImg(file){return new Promise((res,rej)=>{const u=URL.createObjectURL(file);const im=new Image();im.onload=()=>{res(im);};im.onerror=()=>rej(new Error('Could not read that photo'));im.src=u;});}
+function updUp(){$('upMsg').textContent=Q.length?'Uploading '+Q.length+' photo'+(Q.length===1?'':'s')+'… you can keep going.':'';}
+function loadImg(file){return new Promise((res,rej)=>{const u=URL.createObjectURL(file);const im=new Image();im.onload=()=>res(im);im.onerror=()=>rej(new Error('Could not read a photo'));im.src=u;});}
 function jpeg(im,max,q){const s=Math.min(1,max/Math.max(im.naturalWidth,im.naturalHeight));const c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*s);c.height=Math.round(im.naturalHeight*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);return {b64:c.toDataURL('image/jpeg',q).split(',')[1],w:c.width,h:c.height};}
 async function pump(){
   if(busy)return;busy=true;
   while(Q.length){
-    $('queue').textContent='Uploading '+Q.length+' photo'+(Q.length===1?'':'s')+'…';
-    const job=Q[0];
-    try{
-      const im=await loadImg(job.f);
-      let full=jpeg(im,1600,.72);if(full.b64.length>1300000)full=jpeg(im,1280,.65);
-      const th=jpeg(im,480,.7);
-      const j=await api('POST',{action:'walk-photo',slug:SLUG,area:job.area,div:job.div,caption:'',full:full.b64,thumb:th.b64,w:full.w,h:full.h});
-      W.items.push(j.item);Q.shift();
-      if(view==='rooms'&&cur===job.area)render();else stats();
-    }catch(err){$('queue').textContent='Upload paused: '+err.message+'. Retrying…';await new Promise(r=>setTimeout(r,4000));}
+    const job=Q[0];updUp();
+    try{const im=await loadImg(job.f);let fu=jpeg(im,1600,.72);if(fu.b64.length>1300000)fu=jpeg(im,1280,.65);const th=jpeg(im,480,.7);
+      const j=await api('POST',{action:'walk-photo',slug:SLUG,area:job.area,div:job.div,note:job.note,caption:job.caption,full:fu.b64,thumb:th.b64,w:fu.w,h:fu.h});
+      W.items.push(j.item);Q.shift();if(!openPanel)renderHome();}
+    catch(err){$('upMsg').textContent='Upload paused ('+err.message+'). Retrying…';await new Promise(r=>setTimeout(r,4000));}
   }
-  $('queue').textContent='';busy=false;
+  busy=false;updUp();if(!openPanel)renderHome();if(openPanel==='pView')openRoom(room);
 }
 addEventListener('beforeunload',e=>{if(Q.length){e.preventDefault();e.returnValue='';}});
 
-/* zoom */
-function zoom(id){const it=W.items.find(x=>x.id===id);$('lbImg').src=fullUrl(id);$('lbCap').textContent=(it&&it.caption)||'';$('lb').classList.add('open');}
+/* ── room view ── */
+function openRoom(id){
+  room=id;$('viewTitle').textContent=roomName(id);
+  const its=W.items.filter(i=>i.area===id), notes=its.filter(i=>i.type!=='photo').reverse(), loose=its.filter(i=>i.type==='photo'&&!notes.some(n=>n.id===i.note));
+  const ph=n=>its.filter(i=>i.type==='photo'&&i.note===n.id);
+  const grid=ps=>ps.length?'<div class="pgrid">'+ps.map(p=>'<button data-zoom="'+esc(p.id)+'" aria-label="Open photo"><img src="'+thumb(p.id)+'" alt="" loading="lazy">'+(p.inProposal?'':'<span class="hid">hidden</span>')+'</button>').join('')+'</div>':'';
+  $('viewBody').innerHTML=(notes.length||loose.length?'':'<p class="empty">No notes in this room yet.</p>')+
+   notes.map(n=>'<div class="notecard" data-id="'+esc(n.id)+'"><textarea rows="2" data-k="'+(n.type==='measure'?'label':'text')+'" aria-label="Note">'+esc(n.type==='measure'?n.label:n.text)+'</textarea>'+grid(ph(n))+
+     '<div class="nc-meta">'+(n.type==='measure'?'<span>'+esc(n.qty)+' '+esc(n.unit||'')+'</span>':'')+'<select data-k="div" aria-label="Section">'+divOpts(n.div)+'</select><span data-st></span><button class="del" data-del="'+esc(n.id)+'">Delete</button></div></div>').join('')+
+   (loose.length?'<div class="notecard"><div class="nc-meta" style="margin:0 0 4px">Photos</div>'+grid(loose)+'</div>':'');
+  $('viewBody').querySelectorAll('textarea').forEach(t=>t.addEventListener('input',()=>fit(t)));
+  $('viewBody').querySelectorAll('.notecard[data-id]').forEach(el=>{
+    const id=el.dataset.id,it=W.items.find(x=>x.id===id);let tm;
+    const push=()=>{clearTimeout(tm);const st=el.querySelector('[data-st]');st.textContent='Saving…';tm=setTimeout(async()=>{try{await api('POST',{action:'walk-item',slug:SLUG,item:{id,[el.querySelector('textarea').dataset.k]:el.querySelector('textarea').value,div:el.querySelector('select').value}});Object.assign(it,{div:el.querySelector('select').value});it[el.querySelector('textarea').dataset.k]=el.querySelector('textarea').value;st.textContent='Saved';}catch(e){st.textContent='Not saved';}},600);};
+    el.querySelector('textarea').addEventListener('input',push);el.querySelector('select').addEventListener('change',push);
+    armDel(el.querySelector('[data-del]'),'Tap again',async()=>{await api('POST',{action:'walk-delete-item',slug:SLUG,id});W.items=W.items.filter(x=>x.id!==id);openRoom(room);});
+  });
+  $('viewBody').querySelectorAll('[data-zoom]').forEach(b=>b.onclick=()=>zoom(b.dataset.zoom));
+  show('pView');
+  requestAnimationFrame(()=>$('viewBody').querySelectorAll('textarea').forEach(fit));
+}
+function fit(t){t.style.height='auto';t.style.height=(t.scrollHeight+2)+'px';}
+function armDel(btn,label,fn){let armed=false,t;btn.onclick=async()=>{if(!armed){armed=true;const o=btn.textContent;btn.textContent=label;t=setTimeout(()=>{armed=false;btn.textContent=o;},3000);return;}clearTimeout(t);try{await fn();}catch(e){toast(e.message);}};}
+$('viewAdd').onclick=()=>startNote(room);
+$('roomMenu').onclick=async()=>{
+  const name=roomName(room);
+  $('viewTitle').innerHTML='<input class="f" id="renameIn" value="'+esc(name)+'" style="padding:6px 10px;text-align:center"><div style="display:flex;gap:14px;justify-content:center;margin-top:2px"><button class="link" id="renameOk" style="min-height:30px;padding:0">Save name</button><button class="link" id="roomDel" style="min-height:30px;padding:0;color:var(--clay)">Delete room</button></div>';
+  document.querySelector('#pView .panel-top').style.height='auto';document.querySelector('#pView .panel-top').style.padding='8px';
+  $('renameOk').onclick=async()=>{const v=$('renameIn').value.trim();if(!v)return;try{await api('POST',{action:'walk-area',slug:SLUG,op:'rename',id:room,name:v});W.areas.find(a=>a.id===room).name=v;resetTop();openRoom(room);}catch(e){toast(e.message);}};
+  armDel($('roomDel'),'Tap again: deletes everything here',async()=>{const j=await api('POST',{action:'walk-area',slug:SLUG,op:'delete',id:room});W=j.walk;resetTop();show(null);renderHome();});
+};
+function resetTop(){const t=document.querySelector('#pView .panel-top');t.style.height='';t.style.padding='';}
+
+/* ── photo viewer ── */
+let zid=null;
+function zoom(id){zid=id;const it=W.items.find(x=>x.id===id)||{};$('lbImg').src=full(id);$('lbInfo').textContent=roomName(it.area)+' · '+divName(it.div||roomDiv(it.area));$('lbVis').textContent=it.inProposal?'Hide from proposal':'Show in proposal';$('lb').classList.add('open');}
 $('lbX').onclick=()=>{$('lb').classList.remove('open');$('lbImg').src='';};
+$('lbVis').onclick=async()=>{const it=W.items.find(x=>x.id===zid);if(!it)return;it.inProposal=!it.inProposal;try{await api('POST',{action:'walk-item',slug:SLUG,item:{id:zid,inProposal:it.inProposal}});$('lbVis').textContent=it.inProposal?'Hide from proposal':'Show in proposal';toast(it.inProposal?'Shown in proposal':'Hidden from proposal');}catch(e){toast(e.message);}};
+armDel($('lbDel'),'Tap again to delete',async()=>{await api('POST',{action:'walk-delete-item',slug:SLUG,id:zid});W.items=W.items.filter(x=>x.id!==zid);$('lbX').click();if(openPanel==='pView')openRoom(room);else renderHome();});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('lb').classList.contains('open'))$('lbX').click();});
 
-document.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{view=b.dataset.v;render();});
-load().catch(e=>{$('view').innerHTML='<div class="card empty">'+esc(e.message)+'</div>';});
+$('topLink').href=SLUG?'/rfq/'+encodeURIComponent(SLUG)+'/manage':'/rfq';$('topLink').textContent='Quotes';
+load().catch(e=>{$('home').innerHTML='<p class="empty">'+esc(e.message)+'</p>';});
 }
 </script>
 </body>

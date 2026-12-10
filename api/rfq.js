@@ -125,6 +125,7 @@ async function emailBid(req, cfg, bid) {
     ${line('Bidding', divNames)}
     <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin:14px 0">${rows || '<tr><td style="color:#9BA5A3;font-size:13px">No line prices entered.</td></tr>'}</table>
     <p style="margin:0 0 4px;font-size:13px;color:#9BA5A3">Total on measured lines: <strong style="color:#D5DC99;font-size:18px">${escHtml(money(bid.total))}</strong></p>
+    ${Object.entries(bid.details || {}).map(([k, t]) => `<p style="margin:14px 0 4px;font-size:12px;font-weight:700;color:#9BA5A3;text-transform:uppercase;letter-spacing:.06em">${escHtml((cfg.divs.concat(bid.customDivs || []).find((d) => d.id === k) || {}).name || 'Section')} · their approach</p><p style="margin:0;font-size:13px;color:#E8EAE6;white-space:pre-wrap">${escHtml(t)}</p>`).join('')}
     ${bid.notes ? `<p style="margin:14px 0 0;font-size:13px;color:#E8EAE6;background:#1e1d24;border:1px solid #2a2930;border-radius:8px;padding:10px 12px">${escHtml(bid.notes)}</p>` : ''}`;
   const text = [`New quote: ${bid.company} · ${cfg.title}`, `Contact: ${bid.contact} ${bid.email} ${bid.phone}`, `Total (measured lines): ${money(bid.total)}`,
     ...(bid.lines || []).filter((l) => num(bid.prices[l.id]) > 0).map((l) => `- ${l.desc}: ${money(bid.prices[l.id])}/${l.unit}${l.qty > 0 ? ' x ' + l.qty + ' = ' + money(num(bid.prices[l.id]) * l.qty) : ''}`),
@@ -182,9 +183,16 @@ async function proposalPhotos(slug) {
   if (!w) return {};
   const areas = Object.fromEntries((w.areas || []).map((a) => [a.id, a.name]));
   const out = {};
+  // a photo with no section takes its room's most-used section
+  const roomDiv = {};
+  for (const a of w.areas || []) {
+    const c = {}; for (const x of w.items || []) if (x.area === a.id && x.div) c[x.div] = (c[x.div] || 0) + 1;
+    roomDiv[a.id] = Object.keys(c).sort((p, q) => c[q] - c[p])[0] || '';
+  }
   for (const it of w.items || []) {
-    if (it.type !== 'photo' || !it.inProposal || !it.div) continue;
-    (out[it.div] = out[it.div] || []).push({ id: it.id, thumb: photoUrl(slug, it.id, 'thumb'), full: photoUrl(slug, it.id, 'full'), caption: it.caption || '', area: areas[it.area] || '' });
+    const div = it.div || roomDiv[it.area];
+    if (it.type !== 'photo' || !it.inProposal || !div) continue;
+    (out[div] = out[div] || []).push({ id: it.id, thumb: photoUrl(slug, it.id, 'thumb'), full: photoUrl(slug, it.id, 'full'), caption: it.caption || '', area: areas[it.area] || '' });
   }
   return out;
 }
@@ -322,10 +330,17 @@ export default async function handler(req, res) {
       }
       if (!Object.keys(prices).length) return res.status(400).json({ ok: false, error: 'Enter a price on at least one line.' });
       const usedCustom = customDivs.filter((d) => lines.some((l) => l.div === d.id));
+      // the bidder's written approach per section
+      const details = {};
+      for (const [k, v] of Object.entries(b.details && typeof b.details === 'object' ? b.details : {}).slice(0, 40)) {
+        const id = divs.includes(String(k)) ? String(k) : idMap[String(k)];
+        const t = clean(String(v || ''), 4000);
+        if (id && t) details[id] = t;
+      }
       const bid = {
         id: token(6), submittedAt: nowIso(), company, contact, email, phone,
         license: clean(b.license, 40), start: clean(b.start, 80), notes: clean(b.notes, 3000),
-        divs: divs.concat(usedCustom.map((d) => d.id)), customDivs: usedCustom, prices, lines,
+        divs: divs.concat(usedCustom.map((d) => d.id)), customDivs: usedCustom, prices, lines, details,
         status: 'new', gcNotes: '', edited: null, ip: ip(req),
       };
       bid.total = bidTotal(bid);
@@ -402,7 +417,7 @@ export default async function handler(req, res) {
       await redis(['SET', `cg:wph:${slug}:${id}:thumb`, thumb]);
       const item = Object.assign({ id, type: 'photo', at: nowIso(), by: me.name || me.identifier, inProposal: true,
         photo: { w: Math.round(num(b.w, 20000)), h: Math.round(num(b.h, 20000)), bytes: Math.round(full.length * 0.75) } },
-        cleanItem({ area, div: String(b.div || ''), caption: String(b.caption || '') }));
+        cleanItem({ area, div: String(b.div || ''), caption: String(b.caption || '') }), b.note ? { note: clean(String(b.note), 24) } : {});
       w.items.push(item);
       await saveWalk(w);
       return res.status(200).json({ ok: true, item });
