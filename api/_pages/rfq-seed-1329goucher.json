@@ -1,9 +1,9 @@
 {
- "seedRev": 4,
+ "seedRev": 5,
  "title": "1329 Goucher · Post-fire remediation",
  "eyebrow": "Post-fire remediation · Pacific Palisades",
  "intro": "Tap a trade. Add your details, price it, save. Then the next one.",
- "scopeNote": "Scope: patch drywall, rebuild the decks as concrete platforms, and paint the interior and exterior. The house is about 3,400 sq ft. Everything listed comes from the site walkthrough.",
+ "scopeNote": "Scope: patch drywall, rebuild the decks as concrete platforms, paint the interior and exterior, refinish the wood floors, wash the windows, and a final move-out deep clean. The house is about 3,400 sq ft. Everything listed comes from the site walkthrough.",
  "open": true,
  "showBudget": false,
  "notify": [
@@ -85,6 +85,59 @@
     "El resto del exterior para que combine",
     "Bóveda de cobre y vidrio: proteger, no pintar"
    ]
+  },
+  {
+   "id": "fl",
+   "name": "Wood floor refinishing",
+   "name_es": "Restauración de pisos de madera",
+   "ref": [
+    "Sand and refinish the wood floors",
+    "Living room · 30 × 17 (510 sq ft)",
+    "Middle floor · 5 × 5 and 20 × 10 (225 sq ft)",
+    "Middle SE corner room · 3 × 20 and 9 × 11 (159 sq ft)",
+    "Upper stairs · 13 treads, white oak / ash color; add trim at the north edge where drywall meets wood (9 LF)",
+    "Lower stairs · 14 × 3 (42 sq ft)",
+    "About 894 sq ft of floor, plus both stairs"
+   ],
+   "ref_es": [
+    "Lijar y dar nuevo acabado a los pisos de madera",
+    "Sala · 30 × 17 (510 pies²)",
+    "Piso de en medio · 5 × 5 y 20 × 10 (225 pies²)",
+    "Cuarto esquina SE de en medio · 3 × 20 y 9 × 11 (159 pies²)",
+    "Escalera de arriba · 13 escalones, color roble blanco / fresno; agregar moldura en la orilla norte donde el drywall se junta con la madera (9 pies lineales)",
+    "Escalera de abajo · 14 × 3 (42 pies²)",
+    "Unos 894 pies² de piso, más las dos escaleras"
+   ]
+  },
+  {
+   "id": "wn",
+   "name": "Window washing",
+   "name_es": "Lavado de ventanas",
+   "ref": [
+    "Whole house, all three levels",
+    "Glass sliding walls included",
+    "Middle SE corner window: skip (Fleetwood is replacing it)"
+   ],
+   "ref_es": [
+    "Toda la casa, los tres niveles",
+    "Incluye las paredes corredizas de vidrio",
+    "Ventana de la esquina SE de en medio: no tocar (Fleetwood la va a reemplazar)"
+   ]
+  },
+  {
+   "id": "cl",
+   "name": "Deep clean · move-out (eco)",
+   "name_es": "Limpieza profunda de salida (ecológica)",
+   "ref": [
+    "Whole house, three levels (about 3,400 sq ft)",
+    "Move-out level deep clean with eco-friendly, non-toxic products",
+    "Final clean, after paint and floors are done"
+   ],
+   "ref_es": [
+    "Toda la casa, tres niveles (unos 3,400 pies²)",
+    "Limpieza profunda nivel mudanza con productos ecológicos y no tóxicos",
+    "Limpieza final, después de la pintura y los pisos"
+   ]
   }
  ],
  "lines": [
@@ -119,8 +172,40 @@
    "qty": 3400,
    "unit": "sf",
    "rate": 0
+  },
+  {
+   "id": "fl1",
+   "div": "fl",
+   "desc": "Wood floor refinishing",
+   "qty": 894,
+   "unit": "sf",
+   "rate": 0
+  },
+  {
+   "id": "fl2",
+   "div": "fl",
+   "desc": "Stair treads (upper stairs)",
+   "qty": 13,
+   "unit": "step",
+   "rate": 0
+  },
+  {
+   "id": "wn1",
+   "div": "wn",
+   "desc": "Window washing",
+   "qty": 1,
+   "unit": "LS",
+   "rate": 0
+  },
+  {
+   "id": "cl1",
+   "div": "cl",
+   "desc": "Deep clean · move-out (eco)",
+   "qty": 3400,
+   "unit": "sf",
+   "rate": 0
   }
  ],
  "eyebrow_es": "Remediación después del incendio · Pacific Palisades",
- "scopeNote_es": "Alcance: parchar drywall, reconstruir las terrazas como plataformas de concreto y pintar el interior y el exterior. La casa tiene unos 3,400 pies cuadrados. Todo lo que aparece viene del recorrido de la obra."
+ "scopeNote_es": "Alcance: parchar drywall, reconstruir las terrazas como plataformas de concreto, pintar el interior y el exterior, restaurar los pisos de madera, lavar las ventanas y una limpieza profunda final de salida. La casa tiene unos 3,400 pies cuadrados. Todo lo que aparece viene del recorrido de la obra."
 }
