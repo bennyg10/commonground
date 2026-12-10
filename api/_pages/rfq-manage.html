@@ -268,8 +268,8 @@ function twice(btn,key,label,fn){if(armed.has(key)){armed.delete(key);fn();retur
 /* ───────── index: every RFQ ───────── */
 async function index(){
   const j=await api('GET',null,'?action=admin-list');
-  app.innerHTML='<div class="eyebrow">GC console</div><h1>Quote <span>requests.</span></h1><p class="lede">One link per project. Send it to your subs; every quote lands here and in your email.</p>'+
-   '<div class="card"><h2>Your requests</h2>'+(j.rfqs.length?j.rfqs.map(r=>'<div class="list-item"><div style="flex:1;min-width:0"><a href="/rfq/'+esc(r.slug)+'/manage">'+esc(r.title)+'</a><div class="bid-meta">/rfq/'+esc(r.slug)+' · '+r.lines+' lines</div></div><span class="pill '+(r.open?'p-open':'p-closed')+'">'+(r.open?'Open':'Closed')+'</span><b class="num" style="white-space:nowrap">'+r.bids+' quote'+(r.bids===1?'':'s')+'</b></div>').join(''):'<p class="sub" style="margin:0">None yet.</p>')+'</div>'+
+  app.innerHTML='<div class="eyebrow">GC console</div><h1>Quote <span>requests.</span></h1><p class="lede">One link per project. Walk the site, send the quote link to your subs, and every quote lands here and in your email.</p>'+
+   '<div class="card"><h2>Your requests</h2>'+(j.rfqs.length?j.rfqs.map(r=>'<div class="list-item"><div style="flex:1;min-width:0"><a href="/rfq/'+esc(r.slug)+'/manage">'+esc(r.title)+'</a><div class="bid-meta">/rfq/'+esc(r.slug)+' · '+r.lines+' lines · <a href="/walk/'+esc(r.slug)+'" style="color:var(--lime);font-weight:600">walkthrough</a></div></div><span class="pill '+(r.open?'p-open':'p-closed')+'">'+(r.open?'Open':'Closed')+'</span><b class="num" style="white-space:nowrap">'+r.bids+' quote'+(r.bids===1?'':'s')+'</b></div>').join(''):'<p class="sub" style="margin:0">None yet.</p>')+'</div>'+
    '<div class="card"><h2>New quote request</h2><p class="sub">Give it a short link, usually the project address with no spaces.</p>'+
    '<label class="lb" for="nSlug">Link</label><div class="row"><span style="color:var(--fg3);font-size:14px">buildcommonground.io/rfq/</span><input class="f" id="nSlug" placeholder="2560coolidge" style="flex:1;min-width:140px"></div>'+
    '<label class="lb" for="nTitle">Title</label><input class="f" id="nTitle" placeholder="2560 Coolidge · Kitchen remodel">'+
@@ -296,6 +296,7 @@ function render(){
   app.innerHTML='<div class="eyebrow">Quote request</div><h1 style="margin-bottom:12px">'+esc(C.title)+'</h1>'+
    '<div class="row" style="margin-bottom:14px"><span class="pill '+(C.open?'p-open':'p-closed')+'">'+(C.open?'Taking quotes':'Closed')+'</span><span class="bid-meta">'+B.length+' quote'+(B.length===1?'':'s')+' · '+lineCount+' line items</span></div>'+
    '<div class="linkbox"><code id="pubLink">'+esc(URLP)+'</code><button class="btn btn-sm" id="cpy">Copy link</button><a class="btn-ghost btn-sm" href="'+esc(URLP)+'" target="_blank" rel="noopener" style="text-decoration:none">Open</a></div>'+
+   '<div class="row" style="margin:-6px 0 18px"><a class="btn btn-sm" href="/walk/'+esc(C.slug)+'" style="text-decoration:none">Site walkthrough</a><a class="btn-ghost btn-sm" href="/proposal/'+esc(C.slug)+'" target="_blank" rel="noopener" style="text-decoration:none">Client proposal</a></div>'+
    '<div class="tabs" role="tablist"><button class="tab" data-t="bids">Quotes ('+B.length+')</button><button class="tab" data-t="lines">Line items</button><button class="tab" data-t="settings">Settings</button></div>'+
    '<div id="pane"></div>'+
    '<div class="savebar" id="savebar"><span>Unsaved changes</span><div class="row"><button class="btn-ghost btn-sm" id="discard">Discard</button><button class="btn btn-sm" id="saveCfg">Save to platform</button></div></div>';

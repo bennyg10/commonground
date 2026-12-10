@@ -5,7 +5,11 @@
 //   POST /api/rfq {action:'submit'}   → public: save a sub's quote + email the GC
 //   GET  /api/rfq?action=admin-list | admin-get&slug=…
 //   POST /api/rfq {action:'create'|'save-config'|'update-bid'|'delete-bid'}
-// Storage: cg:rfq:<slug> (config JSON), cg:rfqs (set of slugs), cg:rfqbids:<slug> (hash id → bid JSON).
+//   GET  /walk/<slug>                 → site walkthrough capture (platform admin): rooms, photos, notes, measurements
+//   GET  /proposal/<slug>             → client proposal (api/_pages/proposal-<slug>.html) with walkthrough photos
+// Storage: cg:rfq:<slug> (config JSON), cg:rfqs (set of slugs), cg:rfqbids:<slug> (hash id → bid JSON),
+//          cg:walk:<slug> (walkthrough JSON), cg:wph:<slug>:<photoId>:thumb|full (base64 JPEG),
+//          cg:propresp:<slug> (list of homeowner approve / discuss responses).
 import fs from 'node:fs';
 import path from 'node:path';
 import {
@@ -134,6 +138,37 @@ async function emailBid(req, cfg, bid) {
   });
 }
 
+// ── site walkthrough ──
+const WALK_MAX_ITEMS = 1500, PHOTO_MAX_B64 = 1400000, THUMB_MAX_B64 = 160000;
+const B64_RE = /^[A-Za-z0-9+/=]+$/;
+const blankWalk = (slug) => ({ slug, areas: [], items: [], createdAt: nowIso(), updatedAt: nowIso() });
+async function loadWalk(slug) { return (await getJSON(`cg:walk:${slug}`)) || blankWalk(slug); }
+async function saveWalk(w) { w.updatedAt = nowIso(); await setJSON(`cg:walk:${w.slug}`, w); await redis(['SADD', 'cg:walks', w.slug]); return w; }
+function cleanItem(it, prev) {
+  const o = Object.assign({}, prev || {});
+  if (typeof it.area === 'string') o.area = clean(it.area, 40);
+  if (typeof it.div === 'string') o.div = clean(it.div, 40);
+  if (typeof it.caption === 'string') o.caption = clean(it.caption, 300);
+  if (typeof it.text === 'string') o.text = clean(it.text, 4000);
+  if (typeof it.label === 'string') o.label = clean(it.label, 200);
+  if (it.qty !== undefined) o.qty = num(it.qty);
+  if (typeof it.unit === 'string') o.unit = clean(it.unit, 20);
+  if (typeof it.inProposal === 'boolean') o.inProposal = it.inProposal;
+  return o;
+}
+const photoUrl = (slug, id, size) => `/api/rfq?action=photo&slug=${encodeURIComponent(slug)}&id=${encodeURIComponent(id)}&size=${size}`;
+async function proposalPhotos(slug) {
+  const w = await getJSON(`cg:walk:${slug}`);
+  if (!w) return {};
+  const areas = Object.fromEntries((w.areas || []).map((a) => [a.id, a.name]));
+  const out = {};
+  for (const it of w.items || []) {
+    if (it.type !== 'photo' || !it.inProposal || !it.div) continue;
+    (out[it.div] = out[it.div] || []).push({ id: it.id, thumb: photoUrl(slug, it.id, 'thumb'), full: photoUrl(slug, it.id, 'full'), caption: it.caption || '', area: areas[it.area] || '' });
+  }
+  return out;
+}
+
 async function requireAdmin(req, res) {
   if (!storageReady()) { res.status(503).json({ error: 'storage_not_configured' }); return null; }
   const u = await currentUser(req);
@@ -154,8 +189,15 @@ export default async function handler(req, res) {
   try {
     // ── pages
     if (req.method === 'GET' && !action) {
-      if (view === 'manage' || view === 'index') {
-        const next = view === 'index' ? '/rfq' : `/rfq/${slug}/manage`;
+      if (view === 'proposal') {
+        if (canonicalRedirect(req, res, `/proposal/${slug}`)) return;
+        let html; try { html = readPage(`proposal-${slug}.html`); } catch (e) { return sendHtml(res, '<h1>Proposal not found</h1>', 404); }
+        await trackUsage();
+        const photos = storageReady() ? await proposalPhotos(slug) : {};
+        return sendHtml(res, inject(html, 'CG_PROP', { slug, photos, respond: storageReady() }));
+      }
+      if (view === 'manage' || view === 'index' || view === 'walk') {
+        const next = view === 'index' ? '/rfq' : view === 'walk' ? `/walk/${slug}` : `/rfq/${slug}/manage`;
         if (canonicalRedirect(req, res, next)) return;
         const loginData = (message, extra) => Object.assign({ project: '', role: '', invite: '', message: message || '', storage: storageReady(), next, adminPage: true }, extra || {});
         if (!storageReady()) return sendHtml(res, inject(readPage('login.html'), 'CG_LOGIN', loginData('The database isn\'t connected yet.')));
@@ -164,7 +206,8 @@ export default async function handler(req, res) {
         const adminExists = !!(await redis(['GET', 'cg:admin:exists']));
         if (!u) return sendHtml(res, inject(readPage('login.html'), 'CG_LOGIN', loginData('', { adminExists })));
         if (!u.admin) return sendHtml(res, inject(readPage('login.html'), 'CG_LOGIN', loginData('Quote requests are managed by the platform admin.', { adminExists, signedIn: publicUser(u) })), 403);
-        if (view === 'manage' && slug) await loadConfig(slug); // seeds a bundled RFQ the first time it's opened
+        if ((view === 'manage' || view === 'walk') && slug) await loadConfig(slug); // seeds a bundled RFQ the first time it's opened
+        if (view === 'walk') return sendHtml(res, inject(readPage('walk.html'), 'CG_WALK', { me: publicUser(u), slug }));
         return sendHtml(res, inject(readPage('rfq-manage.html'), 'CG_RFQM', { me: publicUser(u), slug: view === 'manage' ? slug : '' }));
       }
       if (canonicalRedirect(req, res, `/rfq/${slug}`)) return;
@@ -176,6 +219,41 @@ export default async function handler(req, res) {
     }
 
     if (!storageReady()) return res.status(503).json({ error: 'storage_not_configured' });
+
+    // ── photos: public when shown in the proposal, otherwise platform admin only
+    if (req.method === 'GET' && action === 'photo') {
+      const id = clean(String(q.id || ''), 24), size = q.size === 'full' ? 'full' : 'thumb';
+      const w = await getJSON(`cg:walk:${slug}`);
+      const it = w && (w.items || []).find((x) => x.id === id && x.type === 'photo');
+      if (!it) return res.status(404).json({ error: 'not_found' });
+      if (!it.inProposal) { const u = await currentUser(req); if (!u || !u.admin) return res.status(404).json({ error: 'not_found' }); }
+      const b64 = await redis(['GET', `cg:wph:${slug}:${id}:${size}`]);
+      if (!b64) return res.status(404).json({ error: 'not_found' });
+      res.setHeader('Content-Type', 'image/jpeg');
+      res.setHeader('Cache-Control', it.inProposal ? 'public, max-age=86400' : 'private, max-age=3600');
+      return res.status(200).send(Buffer.from(b64, 'base64'));
+    }
+
+    // ── public: homeowner approves or asks to discuss the proposal
+    if (req.method === 'POST' && action === 'proposal-respond') {
+      if (await rateLimited(`cg:rl:prop:${ip(req)}`, 10, 3600)) return res.status(429).json({ ok: false, error: 'Too many messages from this connection. Try again later.' });
+      try { readPage(`proposal-${slug}.html`); } catch (e) { return res.status(404).json({ ok: false, error: 'Proposal not found' }); }
+      const mode = b.mode === 'approve' ? 'approve' : 'discuss';
+      const r = { mode, name: clean(b.name, 120) || 'Homeowner', note: clean(b.note, 3000), at: nowIso(), ip: ip(req) };
+      await redis(['LPUSH', `cg:propresp:${slug}`, JSON.stringify(r)]);
+      const cfg = await getJSON(`cg:rfq:${slug}`);
+      const title = (cfg && cfg.title ? cfg.title.split('·')[0].trim() : slug);
+      let emailed = false;
+      if (emailReady()) {
+        const body = `<p style="margin:0 0 10px;font-size:16px;font-weight:700;color:#E8EAE6">${escHtml(r.name)} ${mode === 'approve' ? 'approved the proposal' : 'would like to discuss the proposal'}.</p>${r.note ? `<p style="margin:0;font-size:14px;color:#E8EAE6;background:#1e1d24;border:1px solid #2a2930;border-radius:8px;padding:10px 12px;white-space:pre-wrap">${escHtml(r.note)}</p>` : ''}`;
+        const m = await sendEmail({ to: (cfg && cfg.notify && cfg.notify.length) ? cfg.notify : DEFAULT_NOTIFY,
+          subject: `${title} · ${mode === 'approve' ? 'Proposal approved' : 'Homeowner wants to discuss'} · ${r.name}`.slice(0, 150),
+          html: emailLayout(`Proposal · ${title}`, body, { label: 'Open the proposal', url: `${siteOrigin(req)}/proposal/${slug}` }),
+          text: `${r.name} ${mode === 'approve' ? 'approved' : 'wants to discuss'} the ${title} proposal.${r.note ? '\n\n' + r.note : ''}` }).catch(() => null);
+        emailed = !!(m && m.ok);
+      }
+      return res.status(200).json({ ok: true, emailed });
+    }
 
     // ── public: submit a quote
     if (req.method === 'POST' && action === 'submit') {
@@ -255,7 +333,88 @@ export default async function handler(req, res) {
       if (!cfg) return res.status(404).json({ error: 'not_found' });
       return res.status(200).json({ ok: true, config: cfg, bids: await listBids(slug), url: `${siteOrigin(req)}/rfq/${slug}` });
     }
+    if (req.method === 'GET' && action === 'walk-get') {
+      const cfg = await loadConfig(slug);
+      const w = await loadWalk(slug);
+      const resp = ((await redis(['LRANGE', `cg:propresp:${slug}`, '0', '19'])) || []).map((x) => { try { return JSON.parse(x); } catch (e) { return null; } }).filter(Boolean);
+      let hasProposal = true; try { readPage(`proposal-${slug}.html`); } catch (e) { hasProposal = false; }
+      return res.status(200).json({ ok: true, walk: w, divs: cfg ? cfg.divs : [], rfq: !!cfg, title: cfg ? cfg.title : slug, hasProposal, responses: resp });
+    }
     if (req.method !== 'POST') return res.status(405).json({ error: 'method_not_allowed' });
+
+    if (action === 'walk-area') {
+      const w = await loadWalk(slug), op = clean(b.op, 10), id = clean(String(b.id || ''), 40);
+      if (op === 'add') { const name = clean(b.name, 80); if (!name) return res.status(400).json({ error: 'Name the area.' }); if (w.areas.length >= 120) return res.status(400).json({ error: 'Too many areas.' }); w.areas.push({ id: 'a' + token(4), name }); }
+      else if (op === 'rename') { const a = w.areas.find((x) => x.id === id); if (a) a.name = clean(b.name, 80) || a.name; }
+      else if (op === 'delete') {
+        const gone = w.items.filter((x) => x.area === id && x.type === 'photo');
+        for (const g of gone) { await redis(['DEL', `cg:wph:${slug}:${g.id}:thumb`]); await redis(['DEL', `cg:wph:${slug}:${g.id}:full`]); }
+        w.areas = w.areas.filter((x) => x.id !== id); w.items = w.items.filter((x) => x.area !== id);
+      }
+      await saveWalk(w);
+      return res.status(200).json({ ok: true, walk: w });
+    }
+    if (action === 'walk-item') {
+      const w = await loadWalk(slug), it = b.item || {};
+      const id = clean(String(it.id || ''), 24);
+      let cur = id ? w.items.find((x) => x.id === id) : null;
+      if (cur) Object.assign(cur, cleanItem(it, cur), { editedAt: nowIso() });
+      else {
+        const type = it.type === 'measure' ? 'measure' : 'note';
+        if (w.items.length >= WALK_MAX_ITEMS) return res.status(400).json({ error: 'This walkthrough is full.' });
+        cur = Object.assign({ id: 'i' + token(5), type, at: nowIso(), by: me.name || me.identifier }, cleanItem(it));
+        if (!cur.area || !w.areas.some((a) => a.id === cur.area)) return res.status(400).json({ error: 'Pick a room or area first.' });
+        w.items.push(cur);
+      }
+      await saveWalk(w);
+      return res.status(200).json({ ok: true, item: cur });
+    }
+    if (action === 'walk-photo') {
+      const full = String(b.full || ''), thumb = String(b.thumb || '');
+      if (!full || !B64_RE.test(full) || full.length > PHOTO_MAX_B64) return res.status(400).json({ error: 'Photo is too large or unreadable.' });
+      if (!thumb || !B64_RE.test(thumb) || thumb.length > THUMB_MAX_B64) return res.status(400).json({ error: 'Thumbnail is too large or unreadable.' });
+      const w = await loadWalk(slug);
+      if (w.items.length >= WALK_MAX_ITEMS) return res.status(400).json({ error: 'This walkthrough is full.' });
+      const area = clean(String(b.area || ''), 40);
+      if (!w.areas.some((a) => a.id === area)) return res.status(400).json({ error: 'Pick a room or area first.' });
+      const id = 'p' + token(6);
+      await redis(['SET', `cg:wph:${slug}:${id}:full`, full]);
+      await redis(['SET', `cg:wph:${slug}:${id}:thumb`, thumb]);
+      const item = Object.assign({ id, type: 'photo', at: nowIso(), by: me.name || me.identifier, inProposal: true,
+        photo: { w: Math.round(num(b.w, 20000)), h: Math.round(num(b.h, 20000)), bytes: Math.round(full.length * 0.75) } },
+        cleanItem({ area, div: String(b.div || ''), caption: String(b.caption || '') }));
+      w.items.push(item);
+      await saveWalk(w);
+      return res.status(200).json({ ok: true, item });
+    }
+    if (action === 'walk-delete-item') {
+      const w = await loadWalk(slug), id = clean(String(b.id || ''), 24);
+      const it = w.items.find((x) => x.id === id);
+      if (!it) return res.status(404).json({ error: 'not_found' });
+      if (it.type === 'photo') { await redis(['DEL', `cg:wph:${slug}:${id}:thumb`]); await redis(['DEL', `cg:wph:${slug}:${id}:full`]); }
+      w.items = w.items.filter((x) => x.id !== id);
+      await saveWalk(w);
+      return res.status(200).json({ ok: true });
+    }
+    if (action === 'walk-to-rfq') {
+      // measurements tagged to a section become (or update) quote-request line items
+      const cfg = await loadConfig(slug);
+      if (!cfg) return res.status(404).json({ error: 'Create the quote request for this project first.' });
+      const w = await loadWalk(slug);
+      const areas = Object.fromEntries(w.areas.map((a) => [a.id, a.name]));
+      let added = 0, updated = 0;
+      for (const it of w.items) {
+        if (it.type !== 'measure' || !it.div || !cfg.divs.some((d) => d.id === it.div) || !(it.qty > 0)) continue;
+        const desc = (it.label || 'Measured item') + (areas[it.area] ? ' — ' + areas[it.area] : '');
+        const line = it.lineId && cfg.lines.find((l) => l.id === it.lineId);
+        if (line) { Object.assign(line, { desc, qty: it.qty, unit: it.unit || line.unit, div: it.div }); updated++; }
+        else { const lid = 'w' + token(5); cfg.lines.push({ id: lid, div: it.div, desc, qty: it.qty, unit: it.unit || 'sf', rate: 0 }); it.lineId = lid; added++; }
+      }
+      const saved = sanitizeConfig(slug, Object.assign({}, cfg, { createdAt: cfg.createdAt }));
+      await setJSON(`cg:rfq:${slug}`, saved);
+      await saveWalk(w);
+      return res.status(200).json({ ok: true, added, updated });
+    }
 
     if (action === 'create') {
       if (!SLUG_RE.test(slug)) return res.status(400).json({ error: 'Use lowercase letters, numbers and dashes for the link (e.g. 2560coolidge).' });

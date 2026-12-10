@@ -1,0 +1,365 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Site walkthrough · Common Ground</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#111210">
+<link rel="icon" href="/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=DM+Sans:wght@400;500;600;700&display=swap">
+<style>
+/* VOICE: a field tool, calm and fast. IDEA: a site clipboard — rooms down the left, the camera always one tap away.
+   PICTURE: the capture bar. COLOUR/TYPE: Common Ground dark + lime, Bungee + DM Sans. LAYOUT: one column on phones. */
+:root{--bg:#111210;--s1:#181A17;--s2:#1E211C;--s3:#252822;--border:#2A2D27;--border2:#333630;--fg:#EDECEA;--fg2:#9E9C96;--fg3:#6A6864;
+  --lime:#C8D46A;--lime-dk:#8FA020;--lime-bg:rgba(200,212,106,.1);--ok:#4CAF80;--warn:#D9A757;--del:#D06A6A;
+  --font-brand:'Bungee',sans-serif;--font:'DM Sans',system-ui,sans-serif;color-scheme:dark}
+*{box-sizing:border-box;margin:0;padding:0;min-width:0}
+html,body{background:var(--bg);color:var(--fg);font:15px/1.5 var(--font);overflow-x:hidden}
+button{font-family:var(--font);cursor:pointer;border:none;background:none;color:inherit}
+input,select,textarea{font-family:var(--font);font-size:16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.topbar{position:sticky;top:0;z-index:50;background:rgba(17,18,16,.92);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:12px;height:56px;padding:0 max(16px,env(safe-area-inset-left,0px))}
+.brand{font-family:var(--font-brand);font-size:14px;letter-spacing:.04em}.brand span{color:var(--lime)}
+.sp{flex:1}
+.top-links{display:flex;gap:14px;font-size:13px}.top-links a{color:var(--fg2);text-decoration:none}.top-links a:hover{color:var(--lime)}
+.wrap{max-width:880px;margin:0 auto;padding:22px max(16px,env(safe-area-inset-left,0px)) 140px}
+.eyebrow{font-size:11px;font-weight:700;color:var(--fg3);text-transform:uppercase;letter-spacing:.1em}
+h1{font-family:var(--font-brand);font-size:clamp(22px,5vw,30px);letter-spacing:.02em;line-height:1.15;margin:4px 0 6px}
+h1 span{color:var(--lime)}
+.stats{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 16px}
+.stat{background:var(--s2);border:1px solid var(--border);border-radius:20px;padding:5px 12px;font-size:12px;color:var(--fg2)}
+.stat b{color:var(--fg)}
+.seg{display:flex;background:var(--s2);border:1px solid var(--border);border-radius:12px;padding:4px;margin-bottom:16px}
+.seg button{flex:1;padding:10px;border-radius:9px;font-size:14px;font-weight:600;color:var(--fg3);min-height:44px}
+.seg button.on{background:var(--s3);color:var(--lime)}
+.card{background:var(--s2);border:1px solid var(--border);border-radius:14px;padding:16px;margin-bottom:12px}
+.area-row{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:14px 16px;border-radius:14px;background:var(--s2);border:1px solid var(--border);margin-bottom:8px;min-height:60px}
+.area-row:hover{border-color:var(--border2)}
+.area-row.on{border-color:var(--lime-dk)}
+.area-name{flex:1;font-weight:700;font-size:15px}
+.area-counts{font-size:12px;color:var(--fg3);white-space:nowrap}
+.area-thumbs{display:flex;gap:4px}
+.area-thumbs img{width:34px;height:34px;object-fit:cover;border-radius:6px;border:1px solid var(--border2)}
+.btn{background:var(--lime);color:var(--bg);font-weight:700;border-radius:12px;padding:12px 18px;font-size:14px;min-height:44px}
+.btn:hover{background:#dde87a}
+.btn-ghost{border:1px solid var(--border2);color:var(--fg2);border-radius:12px;padding:11px 16px;font-size:14px;font-weight:600;min-height:44px}
+.btn-ghost:hover{border-color:var(--lime);color:var(--lime)}
+.btn-del{color:var(--del);font-size:13px;font-weight:600;padding:8px 10px;border-radius:8px}
+.btn-del:hover{background:rgba(176,64,64,.12)}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.f{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--border2);background:var(--s3);color:var(--fg);outline:none}
+.f:focus{border-color:var(--lime)}
+textarea.f{resize:vertical;min-height:70px;line-height:1.45}
+.lbl{display:block;font-size:11px;font-weight:700;color:var(--fg3);text-transform:uppercase;letter-spacing:.07em;margin:0 0 4px}
+.area-head{display:flex;align-items:center;gap:10px;margin:4px 0 12px}
+.area-title{flex:1;font-family:var(--font-brand);font-size:18px;letter-spacing:.03em;background:transparent;border:1px solid transparent;border-radius:8px;padding:4px 6px;color:var(--fg);outline:none}
+.area-title:focus{border-color:var(--lime);background:var(--s3)}
+.back{color:var(--fg2);font-size:14px;font-weight:600;padding:8px 4px;min-height:44px;display:inline-flex;align-items:center;gap:6px}
+.back:hover{color:var(--lime)}
+.tagbar{display:flex;align-items:center;gap:10px;background:var(--s3);border:1px solid var(--border2);border-radius:12px;padding:10px 12px;margin-bottom:12px}
+.tagbar span{font-size:12px;color:var(--fg2);white-space:nowrap}
+.tagbar select{flex:1}
+.item{background:var(--s2);border:1px solid var(--border);border-radius:14px;padding:12px;margin-bottom:10px}
+.item-top{display:flex;gap:12px;align-items:flex-start}
+.item-photo{width:120px;aspect-ratio:4/3;border-radius:10px;overflow:hidden;flex-shrink:0;background:var(--s3);border:1px solid var(--border2);cursor:zoom-in;padding:0}
+.item-photo img{width:100%;height:100%;object-fit:cover;display:block}
+.item-body{flex:1;display:grid;gap:8px}
+.item-kind{font-size:11px;font-weight:700;color:var(--fg3);text-transform:uppercase;letter-spacing:.08em;display:flex;align-items:center;gap:6px}
+.item-kind svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:1.8}
+.grid3{display:grid;grid-template-columns:minmax(0,1fr) 90px 130px;gap:8px}
+.toggle{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--fg2);cursor:pointer}
+.toggle input{width:20px;height:20px;accent-color:#C8D46A}
+.item-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:6px;font-size:11px;color:var(--fg3)}
+.saved{color:var(--ok)}
+.capture{position:fixed;left:0;right:0;bottom:0;z-index:60;background:rgba(17,18,16,.96);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--border2);padding:10px max(14px,env(safe-area-inset-left,0px)) max(12px,env(safe-area-inset-bottom,0px))}
+.capture-in{max-width:880px;margin:0 auto;display:grid;grid-template-columns:2fr 1fr 1fr;gap:8px}
+.cap{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border-radius:14px;min-height:62px;font-size:13px;font-weight:700;background:var(--s3);border:1px solid var(--border2);color:var(--fg)}
+.cap svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8}
+.cap.main{background:var(--lime);color:var(--bg);border-color:var(--lime)}
+.cap-ctx{max-width:880px;margin:0 auto 8px;font-size:12px;color:var(--fg2);display:flex;justify-content:space-between;gap:8px}
+.cap-ctx b{color:var(--fg)}
+.queue{color:var(--warn)}
+.sheet{position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.7);display:none;align-items:flex-end;justify-content:center}
+.sheet.open{display:flex}
+.sheet-in{background:var(--s2);border:1px solid var(--border2);border-radius:18px 18px 0 0;width:100%;max-width:640px;max-height:86vh;overflow:auto;padding:18px max(16px,env(safe-area-inset-left,0px)) max(20px,env(safe-area-inset-bottom,0px))}
+.sheet-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.sheet-title{font-family:var(--font-brand);font-size:17px;letter-spacing:.03em}
+.x{width:44px;height:44px;border-radius:50%;background:var(--s3);color:var(--fg2);font-size:22px;line-height:1}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.chip{padding:9px 14px;border-radius:20px;font-size:13px;font-weight:600;border:1px solid var(--border2);color:var(--fg2);min-height:40px}
+.chip:hover{border-color:var(--lime);color:var(--lime)}
+.chip.used{opacity:.45}
+.grp{font-size:11px;font-weight:700;color:var(--fg3);text-transform:uppercase;letter-spacing:.08em;margin:4px 0 8px}
+.sec{margin-bottom:22px}
+.sec-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:10px;border-bottom:1px solid var(--border);padding-bottom:8px}
+.sec-name{font-family:var(--font-brand);font-size:15px;letter-spacing:.03em}
+.sec-meta{font-size:12px;color:var(--fg3)}
+.pgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:10px}
+.pgrid button{aspect-ratio:4/3;border-radius:10px;overflow:hidden;background:var(--s3);border:1px solid var(--border2);padding:0;position:relative;cursor:zoom-in}
+.pgrid img{width:100%;height:100%;object-fit:cover;display:block}
+.pgrid .off{position:absolute;left:6px;top:6px;font-size:10px;font-weight:700;background:rgba(17,18,16,.8);color:var(--fg2);border-radius:20px;padding:2px 7px}
+.lst{font-size:14px;color:var(--fg2);line-height:1.6;padding:6px 0;border-top:1px dashed var(--border)}
+.lst b{color:var(--fg);font-weight:600}
+.lst small{color:var(--fg3);font-size:12px}
+.empty{text-align:center;color:var(--fg2);padding:28px 12px;font-size:14px;line-height:1.7}
+.lb{position:fixed;inset:0;z-index:300;background:rgba(0,0,0,.94);display:none;flex-direction:column}
+.lb.open{display:flex}
+.lb-top{display:flex;justify-content:flex-end;padding:max(12px,env(safe-area-inset-top,0px)) 14px 8px}
+.lb-stage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:0 10px}
+.lb-stage img{max-width:100%;max-height:100%;object-fit:contain;border-radius:8px}
+.lb-cap{padding:12px 16px max(18px,env(safe-area-inset-bottom,0px));text-align:center;font-size:14px;color:#fff}
+.toast{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);background:var(--s3);border:1px solid var(--border2);padding:10px 16px;border-radius:20px;font-size:13px;z-index:400;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw;text-align:center}
+.toast.show{opacity:1}
+@media (max-width:600px){
+  .grid3{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .grid3>:first-child{grid-column:1/3}
+  .item-top{flex-direction:column}
+  .item-photo{width:100%}
+  .item-body{width:100%}
+  .pgrid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .top-links a.hide-sm{display:none}
+}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div class="brand">Common<span>Ground</span></div>
+  <div class="sp"></div>
+  <div class="top-links" id="topLinks"></div>
+</div>
+<div class="wrap">
+  <div class="eyebrow">Site walkthrough</div>
+  <h1 id="title">Loading…</h1>
+  <div class="stats" id="stats"></div>
+  <div class="seg" role="tablist"><button data-v="rooms" class="on">By room</button><button data-v="sections">By section</button></div>
+  <div id="view"></div>
+</div>
+
+<div class="capture" id="capture" hidden>
+  <div class="cap-ctx"><span>Capturing in <b id="capArea"></b> · <b id="capDiv"></b></span><span class="queue" id="queue"></span></div>
+  <div class="capture-in">
+    <button class="cap main" id="capPhoto"><svg viewBox="0 0 24 24"><path d="M4 7h3l2-3h6l2 3h3v13H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Photo</button>
+    <button class="cap" id="capNote"><svg viewBox="0 0 24 24"><path d="M5 4h14v16H5z"/><path d="M8 9h8M8 13h8M8 17h5"/></svg>Note</button>
+    <button class="cap" id="capMeasure"><svg viewBox="0 0 24 24"><path d="M3 17l14-14 4 4L7 21z"/><path d="M7 13l2 2M10 10l2 2M13 7l2 2"/></svg>Measure</button>
+  </div>
+  <input type="file" id="fileIn" accept="image/*" multiple hidden>
+</div>
+
+<div class="sheet" id="areaSheet" role="dialog" aria-modal="true" aria-labelledby="asTitle">
+  <div class="sheet-in">
+    <div class="sheet-head"><div class="sheet-title" id="asTitle">Add a room or area</div><button class="x" data-close="areaSheet" aria-label="Close">×</button></div>
+    <div id="presets"></div>
+    <label class="lbl" for="customArea">Or name your own</label>
+    <div class="row"><input class="f" id="customArea" placeholder="e.g. Guest casita" style="flex:1"><button class="btn" id="addCustom">Add</button></div>
+  </div>
+</div>
+
+<div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="Photo">
+  <div class="lb-top"><button class="x" id="lbX" aria-label="Close photo">×</button></div>
+  <div class="lb-stage"><img id="lbImg" alt=""></div>
+  <div class="lb-cap" id="lbCap"></div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const UNITS=[
+ ['General',[['LS','LS — lump sum'],['ALLOW','ALLOW — allowance'],['EA','EA — each'],['PR','PR — pair'],['SET','SET — set'],['LOT','LOT — lot'],['VISIT','VISIT — site visit'],['TRIP','TRIP — trip'],['LOAD','LOAD — truck load'],['TEST','TEST — test / sample']]],
+ ['Labor & equipment',[['HR','HR — hour'],['MH','MH — man-hour'],['DAY','DAY — day'],['WK','WK — week'],['MO','MO — month'],['CREW-DAY','CREW-DAY — crew day']]],
+ ['Length',[['lf','LF — linear foot'],['ft','FT — foot'],['in','IN — inch'],['VLF','VLF — vertical linear foot']]],
+ ['Area',[['sf','SF — square foot'],['sy','SY — square yard'],['SQ','SQ — roofing square (100 sf)'],['MSF','MSF — 1,000 sq ft'],['ACRE','ACRE — acre'],['SFCA','SFCA — sq ft of contact area (formwork)']]],
+ ['Volume',[['cy','CY — cubic yard'],['cf','CF — cubic foot'],['gal','GAL — gallon'],['qt','QT — quart']]],
+ ['Weight',[['lb','LB — pound'],['TON','TON — ton'],['CWT','CWT — hundredweight']]],
+ ['Lumber & sheet goods',[['BF','BF — board foot'],['MBF','MBF — 1,000 board feet'],['SHT','SHT — sheet'],['STK','STK — stick'],['PC','PC — piece']]],
+ ['Packaged material',[['BAG','BAG — bag'],['BOX','BOX — box'],['CTN','CTN — carton'],['BNDL','BNDL — bundle'],['ROLL','ROLL — roll'],['PAIL','PAIL — pail / bucket'],['TUBE','TUBE — tube / cartridge'],['PLT','PLT — pallet'],['M','M — 1,000 pieces (brick, block)']]],
+ ['Openings, stairs & fixtures',[['OPNG','OPNG — opening (door / window)'],['LEAF','LEAF — door leaf'],['step','STEP — stair tread'],['RISER','RISER — stair riser'],['FLT','FLT — stair flight'],['FIXT','FIXT — plumbing / light fixture'],['DEV','DEV — device (outlet, switch)'],['CKT','CKT — electrical circuit'],['DROP','DROP — low-voltage drop'],['TON-HVAC','TON — HVAC cooling ton'],['ZONE','ZONE — HVAC / irrigation zone'],['HEAD','HEAD — sprinkler / irrigation head']]],
+ ['Landscape',[['FLAT','FLAT — flat'],['1-GAL','1 GAL — container'],['5-GAL','5 GAL — container'],['15-GAL','15 GAL — container'],['24BOX','24" BOX — tree'],['36BOX','36" BOX — tree'],['ROLL-SOD','ROLL — sod roll']]],
+ ['Permits & fees',[['PERMIT','PERMIT — permit'],['FEE','FEE — fee'],['INSP','INSP — inspection']]]
+];
+const UNIT_CODES=new Set(UNITS.flatMap(g=>g[1].map(u=>u[0])));
+function unitOptions(cur){
+  let h=UNITS.map(([g,us])=>'<optgroup label="'+g+'">'+us.map(([c,l])=>'<option value="'+c+'"'+(c===cur?' selected':'')+'>'+l+'</option>').join('')+'</optgroup>').join('');
+  if(cur&&!UNIT_CODES.has(cur))h='<option value="'+String(cur).replace(/"/g,'&quot;')+'" selected>'+String(cur).replace(/</g,'&lt;')+' — custom</option>'+h;
+  return h+'<option value="__other">Other… (type your own)</option>';
+}
+
+const M=window.CG_WALK||{};
+const SLUG=M.slug;
+const $=id=>document.getElementById(id);
+const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let tt;function toast(t){const e=$('toast');e.textContent=t;e.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('show'),2600);}
+const ICON={photo:'<svg viewBox="0 0 24 24"><path d="M4 7h3l2-3h6l2 3h3v13H4z"/><circle cx="12" cy="13" r="3.5"/></svg>',note:'<svg viewBox="0 0 24 24"><path d="M5 4h14v16H5z"/><path d="M8 9h8M8 13h8M8 17h5"/></svg>',measure:'<svg viewBox="0 0 24 24"><path d="M3 17l14-14 4 4L7 21z"/></svg>'};
+const PRESETS=[
+ ['Exterior',['Front elevation','Rear elevation','Left side','Right side','Roof','Garage','Driveway','Entry & porch','Courtyard','Terraces & decks','Landscape','Fencing & gates','Pool & spa']],
+ ['Interior',['Entry','Living room','Dining room','Kitchen','Family room','Great room','Primary bedroom','Primary bath','Bedroom 2','Bedroom 3','Bedroom 4','Bathroom','Powder room','Laundry','Hallways','Stairs','Office','Closets']],
+ ['Systems & hidden',['Attic','Crawlspace','Basement','HVAC equipment','Ductwork','Electrical panel','Water heater','Plumbing']]
+];
+async function api(method,body,qs){
+  const r=await fetch('/api/rfq'+(qs||''),method==='GET'?{credentials:'same-origin'}:{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  const j=await r.json().catch(()=>({}));
+  if(r.status===401){location.reload();throw new Error('Signed out');}
+  if(!r.ok||j.ok===false)throw new Error(j.error||('Error '+r.status));
+  return j;
+}
+let W={areas:[],items:[]},DIVS=[],INFO={},view='rooms',cur=null,lastDiv={};
+try{lastDiv=JSON.parse(localStorage.getItem('cg_walk_div_'+SLUG)||'{}');}catch(e){}
+const divName=id=>(DIVS.find(d=>d.id===id)||{}).name||'Unassigned';
+const thumbUrl=id=>'/api/rfq?action=photo&slug='+encodeURIComponent(SLUG)+'&id='+encodeURIComponent(id)+'&size=thumb';
+const fullUrl=id=>'/api/rfq?action=photo&slug='+encodeURIComponent(SLUG)+'&id='+encodeURIComponent(id)+'&size=full';
+function divOptions(sel){return '<option value="">Unassigned</option>'+DIVS.map(d=>'<option value="'+esc(d.id)+'"'+(d.id===sel?' selected':'')+'>'+esc(d.name)+'</option>').join('');}
+
+async function load(){
+  const j=await api('GET',null,'?action=walk-get&slug='+encodeURIComponent(SLUG));
+  W=j.walk;DIVS=j.divs;INFO=j;
+  $('title').innerHTML=esc((j.title||SLUG).split('·')[0].trim())+' <span>walkthrough.</span>';
+  $('topLinks').innerHTML=(j.rfq?'<a href="/rfq/'+esc(SLUG)+'/manage">Quotes</a>':'')+(j.hasProposal?'<a href="/proposal/'+esc(SLUG)+'" target="_blank" rel="noopener">Proposal</a>':'')+'<a class="hide-sm" href="/rfq">All projects</a>';
+  render();
+}
+function stats(){
+  const c=t=>W.items.filter(i=>i.type===t).length;
+  $('stats').innerHTML='<span class="stat"><b>'+W.areas.length+'</b> areas</span><span class="stat"><b>'+c('photo')+'</b> photos</span><span class="stat"><b>'+c('note')+'</b> notes</span><span class="stat"><b>'+c('measure')+'</b> measurements</span>';
+}
+function render(){
+  stats();
+  document.querySelectorAll('.seg button').forEach(b=>b.classList.toggle('on',b.dataset.v===view));
+  $('capture').hidden=!(view==='rooms'&&cur);
+  if(view==='sections')return renderSections();
+  if(cur&&W.areas.some(a=>a.id===cur))return renderArea();
+  cur=null;$('capture').hidden=true;
+  const v=$('view');
+  v.innerHTML=(W.areas.length?W.areas.map(a=>{
+    const its=W.items.filter(i=>i.area===a.id), ph=its.filter(i=>i.type==='photo');
+    return '<button class="area-row" data-area="'+esc(a.id)+'"><span class="area-name">'+esc(a.name)+'</span><span class="area-thumbs">'+ph.slice(-3).map(p=>'<img src="'+thumbUrl(p.id)+'" alt="" loading="lazy">').join('')+'</span><span class="area-counts">'+ph.length+' photos · '+(its.length-ph.length)+' notes</span></button>';
+  }).join(''):'<div class="card empty">Start by adding the first room or area you\'re standing in.<br>Photos, notes and measurements are captured inside each one.</div>')+
+  '<button class="btn" id="addArea" style="width:100%;margin-top:6px">+ Add room or area</button>';
+  $('addArea').onclick=openAreas;
+  v.querySelectorAll('[data-area]').forEach(b=>b.onclick=()=>{cur=b.dataset.area;render();window.scrollTo({top:0});});
+}
+function itemHtml(it){
+  const area=(W.areas.find(a=>a.id===it.area)||{}).name||'';
+  const foot='<div class="item-foot"><span>'+esc(new Date(it.at).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))+(it.lineId?' · on quote request':'')+'</span><span class="saved" data-st="'+esc(it.id)+'"></span><button class="btn-del" data-del="'+esc(it.id)+'">Delete</button></div>';
+  if(it.type==='photo')return '<div class="item" data-id="'+esc(it.id)+'"><div class="item-top"><button class="item-photo" data-zoom="'+esc(it.id)+'" aria-label="Enlarge photo"><img src="'+thumbUrl(it.id)+'" alt="'+esc(it.caption)+'" loading="lazy"></button><div class="item-body">'+
+    '<div class="item-kind">'+ICON.photo+'Photo · '+esc(area)+'</div><input class="f" data-k="caption" value="'+esc(it.caption)+'" placeholder="What does this show? (homeowner sees this)">'+
+    '<select class="f" data-k="div" aria-label="Section">'+divOptions(it.div)+'</select>'+
+    '<label class="toggle"><input type="checkbox" data-k="inProposal"'+(it.inProposal?' checked':'')+'> Show in the proposal</label></div></div>'+foot+'</div>';
+  if(it.type==='note')return '<div class="item" data-id="'+esc(it.id)+'"><div class="item-kind" style="margin-bottom:8px">'+ICON.note+'Note · '+esc(area)+'</div><div class="item-body"><textarea class="f" data-k="text" placeholder="Type or tap the mic on your keyboard to dictate">'+esc(it.text)+'</textarea><select class="f" data-k="div" aria-label="Section">'+divOptions(it.div)+'</select></div>'+foot+'</div>';
+  return '<div class="item" data-id="'+esc(it.id)+'"><div class="item-kind" style="margin-bottom:8px">'+ICON.measure+'Measurement · '+esc(area)+'</div><div class="item-body"><div class="grid3"><input class="f" data-k="label" value="'+esc(it.label)+'" placeholder="What (e.g. Oak floor, Exterior wall)"><input class="f" data-k="qty" value="'+esc(it.qty||'')+'" placeholder="Qty" inputmode="decimal"><select class="f" data-k="unit" aria-label="Unit">'+unitOptions(it.unit||'sf')+'</select></div><select class="f" data-k="div" aria-label="Section">'+divOptions(it.div)+'</select></div>'+foot+'</div>';
+}
+function renderArea(){
+  const a=W.areas.find(x=>x.id===cur), its=W.items.filter(i=>i.area===cur).slice().reverse();
+  const d=lastDiv[cur]||'';
+  $('capArea').textContent=a.name;$('capDiv').textContent=divName(d);
+  $('view').innerHTML='<button class="back" id="back">‹ All areas</button><div class="area-head"><input class="area-title" id="areaName" value="'+esc(a.name)+'" aria-label="Area name"><button class="btn-del" id="delArea">Delete area</button></div>'+
+   '<div class="tagbar"><span>New captures go to</span><select class="f" id="tagDiv" aria-label="Section for new captures">'+divOptions(d)+'</select></div>'+
+   (its.length?its.map(itemHtml).join(''):'<div class="card empty">Nothing captured in '+esc(a.name)+' yet.<br>Use the buttons below: take photos, jot a note, or log a measurement.</div>');
+  $('back').onclick=()=>{cur=null;render();};
+  $('tagDiv').onchange=e=>{lastDiv[cur]=e.target.value;try{localStorage.setItem('cg_walk_div_'+SLUG,JSON.stringify(lastDiv));}catch(er){}$('capDiv').textContent=divName(e.target.value);};
+  let rn;$('areaName').oninput=e=>{a.name=e.target.value;clearTimeout(rn);rn=setTimeout(()=>api('POST',{action:'walk-area',slug:SLUG,op:'rename',id:a.id,name:a.name}).catch(er=>toast(er.message)),600);$('capArea').textContent=a.name;};
+  armDel($('delArea'),'Tap again: deletes '+its.length+' items',async()=>{const j=await api('POST',{action:'walk-area',slug:SLUG,op:'delete',id:a.id});W=j.walk;cur=null;render();toast('Area deleted');});
+  wireItems($('view'));
+}
+function armDel(btn,label,fn){let armed=false,t;btn.onclick=async()=>{if(!armed){armed=true;const o=btn.textContent;btn.textContent=label;t=setTimeout(()=>{armed=false;btn.textContent=o;},3000);return;}clearTimeout(t);try{await fn();}catch(e){toast(e.message);}};}
+const timers={};
+function wireItems(root){
+  root.querySelectorAll('.item').forEach(el=>{
+    const id=el.dataset.id, it=W.items.find(x=>x.id===id);
+    const push=()=>{clearTimeout(timers[id]);const st=el.querySelector('[data-st]');st.textContent='Saving…';st.style.color='var(--fg3)';
+      timers[id]=setTimeout(async()=>{try{await api('POST',{action:'walk-item',slug:SLUG,item:Object.assign({id},pick(it))});st.textContent='Saved';st.style.color='';}catch(e){st.textContent='Not saved — retrying';setTimeout(push,4000);}},500);};
+    el.querySelectorAll('[data-k]').forEach(inp=>{
+      const k=inp.dataset.k, ev=inp.type==='checkbox'||inp.tagName==='SELECT'?'change':'input';
+      inp.addEventListener(ev,()=>{
+        if(k==='unit'&&inp.value==='__other'){const x=document.createElement('input');x.className='f';x.dataset.k='unit';x.placeholder='Type unit';inp.replaceWith(x);x.focus();x.addEventListener('input',()=>{it.unit=x.value;push();});return;}
+        it[k]=inp.type==='checkbox'?inp.checked:inp.value;push();if(view==='sections'&&k==='div')renderSections();
+      });
+    });
+    const z=el.querySelector('[data-zoom]');if(z)z.onclick=()=>zoom(id);
+    armDel(el.querySelector('[data-del]'),'Tap again to delete',async()=>{await api('POST',{action:'walk-delete-item',slug:SLUG,id});W.items=W.items.filter(x=>x.id!==id);render();toast('Deleted');});
+  });
+}
+const pick=it=>{const o={};['div','caption','text','label','qty','unit','inProposal'].forEach(k=>{if(it[k]!==undefined)o[k]=it[k];});return o;};
+
+/* sections view: everything organized for the proposal and the quote request */
+function renderSections(){
+  $('capture').hidden=true;
+  const groups=[...DIVS.map(d=>({id:d.id,name:d.name})),{id:'',name:'Unassigned'}];
+  const areaName=id=>(W.areas.find(a=>a.id===id)||{}).name||'';
+  const meas=W.items.filter(i=>i.type==='measure'&&i.div&&+i.qty>0);
+  $('view').innerHTML='<div class="card"><div class="row" style="justify-content:space-between"><div><b>Turn this walkthrough into a proposal</b><div style="font-size:13px;color:var(--fg2);margin-top:2px">Photos tagged to a section and marked "Show in the proposal" appear in that section for the homeowner. Measurements become quote-request line items.</div></div>'+
+   '<div class="row"><button class="btn" id="toRfq"'+(INFO.rfq&&meas.length?'':' disabled style="opacity:.5"')+'>Send '+meas.length+' measurement'+(meas.length===1?'':'s')+' to quote request</button>'+(INFO.hasProposal?'<a class="btn-ghost" href="/proposal/'+esc(SLUG)+'#invest" target="_blank" rel="noopener" style="text-decoration:none;display:inline-flex;align-items:center">Preview proposal</a>':'')+'</div></div></div>'+
+   (INFO.responses&&INFO.responses.length?'<div class="card"><b>Homeowner responses</b>'+INFO.responses.map(r=>'<div class="lst"><b>'+esc(r.name)+'</b> '+(r.mode==='approve'?'approved':'asked to discuss')+' <small>'+esc(new Date(r.at).toLocaleString('en-US'))+'</small>'+(r.note?'<br>'+esc(r.note):'')+'</div>').join('')+'</div>':'')+
+   groups.map(g=>{
+    const its=W.items.filter(i=>(i.div||'')===g.id);
+    if(!its.length&&g.id==='')return '';
+    const ph=its.filter(i=>i.type==='photo'), nt=its.filter(i=>i.type==='note'), ms=its.filter(i=>i.type==='measure');
+    return '<div class="sec"><div class="sec-head"><span class="sec-name">'+esc(g.name)+'</span><span class="sec-meta">'+ph.length+' photos · '+nt.length+' notes · '+ms.length+' measurements</span></div>'+
+      (ph.length?'<div class="pgrid">'+ph.map(p=>'<button data-zoom="'+esc(p.id)+'" aria-label="Enlarge photo"><img src="'+thumbUrl(p.id)+'" alt="'+esc(p.caption)+'" loading="lazy">'+(p.inProposal?'':'<span class="off">Hidden</span>')+'</button>').join('')+'</div>':'')+
+      ms.map(m=>'<div class="lst"><b>'+esc(m.label||'Measurement')+'</b> · '+esc(m.qty||'—')+' '+esc(m.unit||'')+' <small>'+esc(areaName(m.area))+(m.lineId?' · on quote request':'')+'</small></div>').join('')+
+      nt.map(n=>'<div class="lst">'+esc(n.text||'(empty note)')+' <small>'+esc(areaName(n.area))+'</small></div>').join('')+
+      (its.length?'':'<div class="lst"><small>Nothing tagged here yet.</small></div>')+'</div>';
+   }).join('');
+  $('view').querySelectorAll('[data-zoom]').forEach(b=>b.onclick=()=>zoom(b.dataset.zoom));
+  const tr=$('toRfq');if(tr&&!tr.disabled)tr.onclick=async()=>{tr.disabled=true;try{const j=await api('POST',{action:'walk-to-rfq',slug:SLUG});toast(j.added+' added, '+j.updated+' updated on the quote request');await load();}catch(e){toast(e.message);tr.disabled=false;}};
+}
+
+/* areas sheet (closes only with ×) */
+function openAreas(){
+  const used=new Set(W.areas.map(a=>a.name.toLowerCase()));
+  $('presets').innerHTML=PRESETS.map(([g,list])=>'<div class="grp">'+g+'</div><div class="chips">'+list.map(n=>'<button class="chip'+(used.has(n.toLowerCase())?' used':'')+'" data-n="'+esc(n)+'">'+esc(n)+'</button>').join('')+'</div>').join('');
+  $('areaSheet').classList.add('open');
+}
+async function addArea(name){
+  name=name.trim();if(!name)return;
+  try{const j=await api('POST',{action:'walk-area',slug:SLUG,op:'add',name});W=j.walk;cur=W.areas[W.areas.length-1].id;$('areaSheet').classList.remove('open');$('customArea').value='';view='rooms';render();window.scrollTo({top:0});}
+  catch(e){toast(e.message);}
+}
+$('presets').addEventListener('click',e=>{const c=e.target.closest('.chip');if(c)addArea(c.dataset.n);});
+$('addCustom').onclick=()=>addArea($('customArea').value);
+$('customArea').addEventListener('keydown',e=>{if(e.key==='Enter')addArea($('customArea').value);});
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>$(b.dataset.close).classList.remove('open'));
+
+/* capture: notes + measurements */
+async function addItem(type){
+  try{const j=await api('POST',{action:'walk-item',slug:SLUG,item:{type,area:cur,div:lastDiv[cur]||'',unit:type==='measure'?'sf':undefined}});W.items.push(j.item);render();
+    const el=document.querySelector('.item[data-id="'+j.item.id+'"] [data-k="'+(type==='note'?'text':'label')+'"]');if(el){el.focus();el.scrollIntoView({block:'center'});}}
+  catch(e){toast(e.message);}
+}
+$('capNote').onclick=()=>addItem('note');
+$('capMeasure').onclick=()=>addItem('measure');
+
+/* capture: photos — resized on the phone before upload */
+$('capPhoto').onclick=()=>$('fileIn').click();
+const Q=[];let busy=false;
+$('fileIn').onchange=e=>{const fs=[...e.target.files];e.target.value='';fs.forEach(f=>Q.push({f,area:cur,div:lastDiv[cur]||''}));pump();};
+function loadImg(file){return new Promise((res,rej)=>{const u=URL.createObjectURL(file);const im=new Image();im.onload=()=>{res(im);};im.onerror=()=>rej(new Error('Could not read that photo'));im.src=u;});}
+function jpeg(im,max,q){const s=Math.min(1,max/Math.max(im.naturalWidth,im.naturalHeight));const c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*s);c.height=Math.round(im.naturalHeight*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);return {b64:c.toDataURL('image/jpeg',q).split(',')[1],w:c.width,h:c.height};}
+async function pump(){
+  if(busy)return;busy=true;
+  while(Q.length){
+    $('queue').textContent='Uploading '+Q.length+' photo'+(Q.length===1?'':'s')+'…';
+    const job=Q[0];
+    try{
+      const im=await loadImg(job.f);
+      let full=jpeg(im,1600,.72);if(full.b64.length>1300000)full=jpeg(im,1280,.65);
+      const th=jpeg(im,480,.7);
+      const j=await api('POST',{action:'walk-photo',slug:SLUG,area:job.area,div:job.div,caption:'',full:full.b64,thumb:th.b64,w:full.w,h:full.h});
+      W.items.push(j.item);Q.shift();
+      if(view==='rooms'&&cur===job.area)render();else stats();
+    }catch(err){$('queue').textContent='Upload paused: '+err.message+'. Retrying…';await new Promise(r=>setTimeout(r,4000));}
+  }
+  $('queue').textContent='';busy=false;
+}
+addEventListener('beforeunload',e=>{if(Q.length){e.preventDefault();e.returnValue='';}});
+
+/* zoom */
+function zoom(id){const it=W.items.find(x=>x.id===id);$('lbImg').src=fullUrl(id);$('lbCap').textContent=(it&&it.caption)||'';$('lb').classList.add('open');}
+$('lbX').onclick=()=>{$('lb').classList.remove('open');$('lbImg').src='';};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('lb').classList.contains('open'))$('lbX').click();});
+
+document.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{view=b.dataset.v;render();});
+load().catch(e=>{$('view').innerHTML='<div class="card empty">'+esc(e.message)+'</div>';});
+}
+</script>
+</body>
+</html>
