@@ -142,7 +142,27 @@ async function emailBid(req, cfg, bid) {
 const WALK_MAX_ITEMS = 1500, PHOTO_MAX_B64 = 1400000, THUMB_MAX_B64 = 160000;
 const B64_RE = /^[A-Za-z0-9+/=]+$/;
 const blankWalk = (slug) => ({ slug, areas: [], items: [], createdAt: nowIso(), updatedAt: nowIso() });
-async function loadWalk(slug) { return (await getJSON(`cg:walk:${slug}`)) || blankWalk(slug); }
+// A bundled walk-seed-<slug>.json (typed-up site notes) is merged in once: areas matched by name, items appended.
+async function loadWalk(slug) {
+  const w = (await getJSON(`cg:walk:${slug}`)) || blankWalk(slug);
+  if (w.seeded) return w;
+  let seed = null;
+  try { seed = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'api', '_pages', `walk-seed-${slug}.json`), 'utf8')); } catch (e) { return w; }
+  const ids = {};
+  for (const a of seed.areas || []) {
+    const name = clean(a.name, 80); if (!name) continue;
+    let ex = w.areas.find((x) => x.name.toLowerCase() === name.toLowerCase());
+    if (!ex) { ex = { id: 'a' + token(4), name }; w.areas.push(ex); }
+    ids[a.key] = ex.id;
+  }
+  for (const it of seed.items || []) {
+    if (!ids[it.area]) continue;
+    w.items.push(Object.assign({ id: 'i' + token(5), type: it.type === 'measure' ? 'measure' : 'note', at: nowIso(), by: clean(seed.by, 80) || 'Site notes' },
+      cleanItem({ area: ids[it.area], div: String(it.div || ''), text: it.text, label: it.label, qty: it.qty, unit: it.unit })));
+  }
+  w.seeded = true;
+  return saveWalk(w);
+}
 async function saveWalk(w) { w.updatedAt = nowIso(); await setJSON(`cg:walk:${w.slug}`, w); await redis(['SADD', 'cg:walks', w.slug]); return w; }
 function cleanItem(it, prev) {
   const o = Object.assign({}, prev || {});

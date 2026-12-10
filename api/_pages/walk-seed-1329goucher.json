@@ -1,0 +1,389 @@
+{
+ "by": "Site notes (Ben)",
+ "areas": [
+  {
+   "key": "entry",
+   "name": "Entrance deck"
+  },
+  {
+   "key": "bdeck",
+   "name": "Bottom deck"
+  },
+  {
+   "key": "office",
+   "name": "Top office"
+  },
+  {
+   "key": "living",
+   "name": "Living room"
+  },
+  {
+   "key": "kitchen",
+   "name": "Kitchen"
+  },
+  {
+   "key": "stairs2",
+   "name": "Stairs (2nd level)"
+  },
+  {
+   "key": "middle",
+   "name": "Middle floor"
+  },
+  {
+   "key": "midse",
+   "name": "Middle southeast corner room"
+  },
+  {
+   "key": "primary",
+   "name": "Primary bedroom (middle floor)"
+  },
+  {
+   "key": "planter",
+   "name": "Outside planter box"
+  },
+  {
+   "key": "stairs1",
+   "name": "Stairs (middle to bottom floor)"
+  },
+  {
+   "key": "botse",
+   "name": "Bottom southeast corner room"
+  },
+  {
+   "key": "botopen",
+   "name": "Bottom floor open area"
+  },
+  {
+   "key": "west",
+   "name": "West side wall"
+  },
+  {
+   "key": "whole",
+   "name": "Whole house"
+  }
+ ],
+ "items": [
+  {
+   "area": "entry",
+   "type": "measure",
+   "div": "cc",
+   "label": "Entrance deck concrete 21 \u00d7 15",
+   "qty": 315,
+   "unit": "sf"
+  },
+  {
+   "area": "entry",
+   "type": "measure",
+   "div": "cc",
+   "label": "Entrance deck concrete 4 \u00d7 8",
+   "qty": 32,
+   "unit": "sf"
+  },
+  {
+   "area": "entry",
+   "type": "measure",
+   "div": "cc",
+   "label": "Entrance deck concrete 7 \u00d7 7",
+   "qty": 49,
+   "unit": "sf"
+  },
+  {
+   "area": "entry",
+   "type": "measure",
+   "div": "cc",
+   "label": "Entrance deck concrete 4 \u00d7 7",
+   "qty": 28,
+   "unit": "sf"
+  },
+  {
+   "area": "bdeck",
+   "type": "measure",
+   "div": "cc",
+   "label": "Bottom deck concrete 12 \u00d7 40",
+   "qty": 480,
+   "unit": "sf"
+  },
+  {
+   "area": "west",
+   "type": "measure",
+   "div": "ex",
+   "label": "West side wall (rough) 50 \u00d7 50",
+   "qty": 2500,
+   "unit": "sf"
+  },
+  {
+   "area": "west",
+   "type": "note",
+   "div": "ex",
+   "text": "Rough measurement, roughly 50 \u00d7 50."
+  },
+  {
+   "area": "planter",
+   "type": "note",
+   "div": "",
+   "text": "Extra touch: refresh the outside planter box."
+  },
+  {
+   "area": "office",
+   "type": "measure",
+   "div": "dw",
+   "label": "Drywall patch 3.5 \u00d7 8.75",
+   "qty": 30.63,
+   "unit": "sf"
+  },
+  {
+   "area": "office",
+   "type": "note",
+   "div": "dw",
+   "text": "Recommendation: just patch."
+  },
+  {
+   "area": "living",
+   "type": "measure",
+   "div": "fl",
+   "label": "Floor 30 \u00d7 17",
+   "qty": 510,
+   "unit": "sf"
+  },
+  {
+   "area": "living",
+   "type": "measure",
+   "div": "dw",
+   "label": "Wall 4 \u00d7 20",
+   "qty": 80,
+   "unit": "sf"
+  },
+  {
+   "area": "living",
+   "type": "note",
+   "div": "dw",
+   "text": "Wall: recommendation is just patch."
+  },
+  {
+   "area": "kitchen",
+   "type": "measure",
+   "div": "cc",
+   "label": "Kitchen deck 9 \u00d7 15",
+   "qty": 135,
+   "unit": "sf"
+  },
+  {
+   "area": "kitchen",
+   "type": "measure",
+   "div": "dw",
+   "label": "Drywall 2 \u00d7 3",
+   "qty": 6,
+   "unit": "sf"
+  },
+  {
+   "area": "kitchen",
+   "type": "note",
+   "div": "dw",
+   "text": "Drywall: recommendation is replace."
+  },
+  {
+   "area": "stairs2",
+   "type": "note",
+   "div": "fl",
+   "text": "Add trim on the north side edge, where the drywall meets the wood."
+  },
+  {
+   "area": "stairs2",
+   "type": "note",
+   "div": "fl",
+   "text": "Treads appear to be white oak / ash color."
+  },
+  {
+   "area": "stairs2",
+   "type": "measure",
+   "div": "fl",
+   "label": "Stair treads",
+   "qty": 13,
+   "unit": "step"
+  },
+  {
+   "area": "stairs2",
+   "type": "measure",
+   "div": "fl",
+   "label": "Trim at north edge",
+   "qty": 9,
+   "unit": "lf"
+  },
+  {
+   "area": "middle",
+   "type": "measure",
+   "div": "dw",
+   "label": "Wall replacement 9 \u00d7 8",
+   "qty": 72,
+   "unit": "sf"
+  },
+  {
+   "area": "middle",
+   "type": "note",
+   "div": "dw",
+   "text": "Recommendation: replace this wall."
+  },
+  {
+   "area": "middle",
+   "type": "measure",
+   "div": "fl",
+   "label": "Floor 5 \u00d7 5",
+   "qty": 25,
+   "unit": "sf"
+  },
+  {
+   "area": "middle",
+   "type": "measure",
+   "div": "fl",
+   "label": "Floor 20 \u00d7 10",
+   "qty": 200,
+   "unit": "sf"
+  },
+  {
+   "area": "midse",
+   "type": "note",
+   "div": "ip",
+   "text": "Fleetwood is replacing the corner window, so we will not touch it. Otherwise this room just needs paint and cleaning."
+  },
+  {
+   "area": "midse",
+   "type": "measure",
+   "div": "fl",
+   "label": "Floor 3 \u00d7 20",
+   "qty": 60,
+   "unit": "sf"
+  },
+  {
+   "area": "midse",
+   "type": "measure",
+   "div": "fl",
+   "label": "Floor 9 \u00d7 11",
+   "qty": 99,
+   "unit": "sf"
+  },
+  {
+   "area": "primary",
+   "type": "note",
+   "div": "dw",
+   "text": "Recommendation: replace this wall. Second recommendation: replace the south section as well."
+  },
+  {
+   "area": "primary",
+   "type": "measure",
+   "div": "dw",
+   "label": "Wall replacement 9 \u00d7 8",
+   "qty": 72,
+   "unit": "sf"
+  },
+  {
+   "area": "primary",
+   "type": "measure",
+   "div": "dw",
+   "label": "Wall pieces (2) 2 \u00d7 4",
+   "qty": 16,
+   "unit": "sf"
+  },
+  {
+   "area": "primary",
+   "type": "measure",
+   "div": "dw",
+   "label": "South section 9 \u00d7 6 (2nd recommendation)",
+   "qty": 54,
+   "unit": "sf"
+  },
+  {
+   "area": "primary",
+   "type": "measure",
+   "div": "dw",
+   "label": "South section 2 \u00d7 18 (2nd recommendation)",
+   "qty": 36,
+   "unit": "sf"
+  },
+  {
+   "area": "stairs1",
+   "type": "measure",
+   "div": "fl",
+   "label": "Stairs 14 \u00d7 3",
+   "qty": 42,
+   "unit": "sf"
+  },
+  {
+   "area": "botse",
+   "type": "measure",
+   "div": "dw",
+   "label": "Wall replacement 8 \u00d7 8",
+   "qty": 64,
+   "unit": "sf"
+  },
+  {
+   "area": "botse",
+   "type": "note",
+   "div": "dw",
+   "text": "Recommendation: replace this wall."
+  },
+  {
+   "area": "botopen",
+   "type": "note",
+   "div": "",
+   "text": "Need to think about this wood panel."
+  },
+  {
+   "area": "botopen",
+   "type": "note",
+   "div": "gc",
+   "text": "Take this mount off and give it to the homeowner."
+  },
+  {
+   "area": "botopen",
+   "type": "measure",
+   "div": "dw",
+   "label": "Patch replacement 8 \u00d7 6",
+   "qty": 48,
+   "unit": "sf"
+  },
+  {
+   "area": "botopen",
+   "type": "note",
+   "div": "dw",
+   "text": "Recommendation: replace this patch."
+  },
+  {
+   "area": "botopen",
+   "type": "note",
+   "div": "dw",
+   "text": "Recommendation: just patch this little bit."
+  },
+  {
+   "area": "whole",
+   "type": "measure",
+   "div": "sa",
+   "label": "Sonos speakers, 8 in.",
+   "qty": 17,
+   "unit": "EA"
+  },
+  {
+   "area": "whole",
+   "type": "note",
+   "div": "sa",
+   "text": "HVAC: full check."
+  },
+  {
+   "area": "whole",
+   "type": "note",
+   "div": "sa",
+   "text": "Check the whole plumbing system."
+  },
+  {
+   "area": "whole",
+   "type": "note",
+   "div": "sa",
+   "text": "Full electrical audit: check every outlet."
+  },
+  {
+   "area": "whole",
+   "type": "note",
+   "div": "sa",
+   "text": "Full irrigation audit."
+  }
+ ]
+}

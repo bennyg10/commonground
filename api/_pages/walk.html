@@ -247,9 +247,11 @@ function itemHtml(it){
   if(it.type==='note')return '<div class="item" data-id="'+esc(it.id)+'"><div class="item-kind" style="margin-bottom:8px">'+ICON.note+'Note · '+esc(area)+'</div><div class="item-body"><textarea class="f" data-k="text" placeholder="Type or tap the mic on your keyboard to dictate">'+esc(it.text)+'</textarea><select class="f" data-k="div" aria-label="Section">'+divOptions(it.div)+'</select></div>'+foot+'</div>';
   return '<div class="item" data-id="'+esc(it.id)+'"><div class="item-kind" style="margin-bottom:8px">'+ICON.measure+'Measurement · '+esc(area)+'</div><div class="item-body"><div class="grid3"><input class="f" data-k="label" value="'+esc(it.label)+'" placeholder="What (e.g. Oak floor, Exterior wall)"><input class="f" data-k="qty" value="'+esc(it.qty||'')+'" placeholder="Qty" inputmode="decimal"><select class="f" data-k="unit" aria-label="Unit">'+unitOptions(it.unit||'sf')+'</select></div><select class="f" data-k="div" aria-label="Section">'+divOptions(it.div)+'</select></div>'+foot+'</div>';
 }
+function roomDiv(area){const c={};W.items.filter(i=>i.area===area&&i.div).forEach(i=>c[i.div]=(c[i.div]||0)+1);return Object.keys(c).sort((a,b)=>c[b]-c[a])[0]||'';}
+function fitTA(t){t.style.height='auto';t.style.height=(t.scrollHeight+2)+'px';}
 function renderArea(){
   const a=W.areas.find(x=>x.id===cur), its=W.items.filter(i=>i.area===cur).slice().reverse();
-  const d=lastDiv[cur]||'';
+  const d=lastDiv[cur]||roomDiv(cur);
   $('capArea').textContent=a.name;$('capDiv').textContent=divName(d);
   $('view').innerHTML='<button class="back" id="back">‹ All areas</button><div class="area-head"><input class="area-title" id="areaName" value="'+esc(a.name)+'" aria-label="Area name"><button class="btn-del" id="delArea">Delete area</button></div>'+
    '<div class="tagbar"><span>New captures go to</span><select class="f" id="tagDiv" aria-label="Section for new captures">'+divOptions(d)+'</select></div>'+
@@ -259,6 +261,7 @@ function renderArea(){
   let rn;$('areaName').oninput=e=>{a.name=e.target.value;clearTimeout(rn);rn=setTimeout(()=>api('POST',{action:'walk-area',slug:SLUG,op:'rename',id:a.id,name:a.name}).catch(er=>toast(er.message)),600);$('capArea').textContent=a.name;};
   armDel($('delArea'),'Tap again: deletes '+its.length+' items',async()=>{const j=await api('POST',{action:'walk-area',slug:SLUG,op:'delete',id:a.id});W=j.walk;cur=null;render();toast('Area deleted');});
   wireItems($('view'));
+  $('view').querySelectorAll('textarea').forEach(t=>{fitTA(t);t.addEventListener('input',()=>fitTA(t));});
 }
 function armDel(btn,label,fn){let armed=false,t;btn.onclick=async()=>{if(!armed){armed=true;const o=btn.textContent;btn.textContent=label;t=setTimeout(()=>{armed=false;btn.textContent=o;},3000);return;}clearTimeout(t);try{await fn();}catch(e){toast(e.message);}};}
 const timers={};
@@ -321,7 +324,7 @@ document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>$(b.dataset.c
 
 /* capture: notes + measurements */
 async function addItem(type){
-  try{const j=await api('POST',{action:'walk-item',slug:SLUG,item:{type,area:cur,div:lastDiv[cur]||'',unit:type==='measure'?'sf':undefined}});W.items.push(j.item);render();
+  try{const j=await api('POST',{action:'walk-item',slug:SLUG,item:{type,area:cur,div:lastDiv[cur]||roomDiv(cur),unit:type==='measure'?'sf':undefined}});W.items.push(j.item);render();
     const el=document.querySelector('.item[data-id="'+j.item.id+'"] [data-k="'+(type==='note'?'text':'label')+'"]');if(el){el.focus();el.scrollIntoView({block:'center'});}}
   catch(e){toast(e.message);}
 }
@@ -331,7 +334,7 @@ $('capMeasure').onclick=()=>addItem('measure');
 /* capture: photos — resized on the phone before upload */
 $('capPhoto').onclick=()=>$('fileIn').click();
 const Q=[];let busy=false;
-$('fileIn').onchange=e=>{const fs=[...e.target.files];e.target.value='';fs.forEach(f=>Q.push({f,area:cur,div:lastDiv[cur]||''}));pump();};
+$('fileIn').onchange=e=>{const fs=[...e.target.files];e.target.value='';fs.forEach(f=>Q.push({f,area:cur,div:lastDiv[cur]||roomDiv(cur)}));pump();};
 function loadImg(file){return new Promise((res,rej)=>{const u=URL.createObjectURL(file);const im=new Image();im.onload=()=>{res(im);};im.onerror=()=>rej(new Error('Could not read that photo'));im.src=u;});}
 function jpeg(im,max,q){const s=Math.min(1,max/Math.max(im.naturalWidth,im.naturalHeight));const c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*s);c.height=Math.round(im.naturalHeight*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);return {b64:c.toDataURL('image/jpeg',q).split(',')[1],w:c.width,h:c.height};}
 async function pump(){
