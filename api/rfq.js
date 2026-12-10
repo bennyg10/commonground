@@ -54,6 +54,7 @@ function sanitizeConfig(slug, c) {
   const divIds = new Set(divs.map((d) => d.id));
   const lines = (Array.isArray(c.lines) ? c.lines : []).slice(0, 400).filter((l) => divIds.has(String(l.div))).map((l) => ({
     id: clean(String(l.id || ''), 40) || 'l' + token(5), div: String(l.div), desc: clean(l.desc, 300),
+    desc_es: clean(l.desc_es, 300) || undefined,
     qty: num(l.qty), unit: clean(l.unit, 20) || 'LS', rate: num(l.rate),
   }));
   const notify = (Array.isArray(c.notify) ? c.notify : String(c.notify || '').split(/[,\s]+/))
@@ -99,6 +100,7 @@ function publicConfig(c) {
     divs: c.divs,
     lines: c.lines.map((l) => {
       const o = { id: l.id, div: l.div, desc: l.desc, qty: l.qty, unit: l.unit };
+      if (l.desc_es) o.desc_es = l.desc_es;
       if (c.showBudget) o.rate = l.rate;
       return o;
     }),
@@ -159,9 +161,13 @@ const blankWalk = (slug) => ({ slug, areas: [], items: [], createdAt: nowIso(), 
 // A bundled walk-seed-<slug>.json (typed-up site notes) is merged in once: areas matched by name, items appended.
 async function loadWalk(slug) {
   const w = (await getJSON(`cg:walk:${slug}`)) || blankWalk(slug);
-  if (w.seeded) return w;
   let seed = null;
   try { seed = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'api', '_pages', `walk-seed-${slug}.json`), 'utf8')); } catch (e) { return w; }
+  const rev = Math.round(num(seed.seedRev, 1000)) || 1;
+  if (w.seeded && (w.seedRev || 1) >= rev) return w;
+  // a newer seed replaces the earlier seed's items that nobody has touched; edited items, photos and field notes stay
+  const fromSeed = (i) => i.seed || (!w.seedRev && i.by === (clean(seed.by, 80) || 'Site notes'));   // rev-1 items predate the marker
+  if (w.seeded) w.items = w.items.filter((i) => !(fromSeed(i) && !i.editedAt && i.type !== 'photo'));
   const ids = {};
   for (const a of seed.areas || []) {
     const name = clean(a.name, 80); if (!name) continue;
@@ -169,14 +175,17 @@ async function loadWalk(slug) {
     if (!ex) { ex = { id: 'a' + token(4), name }; w.areas.push(ex); }
     ids[a.key] = ex.id;
   }
+  const kept = new Set(w.items.filter(fromSeed).map((i) => (i.lineId || '') + '|' + (i.label || i.text || '')));
   for (const it of seed.items || []) {
     if (!ids[it.area]) continue;
-    w.items.push(Object.assign({ id: 'i' + token(5), type: it.type === 'measure' ? 'measure' : 'note', at: nowIso(), by: clean(seed.by, 80) || 'Site notes' },
+    const o = Object.assign({ id: 'i' + token(5), type: it.type === 'measure' ? 'measure' : 'note', at: nowIso(), by: clean(seed.by, 80) || 'Site notes', seed: rev },
       cleanItem({ area: ids[it.area], div: String(it.div || ''), text: it.text, label: it.label, qty: it.qty, unit: it.unit }),
       // a seed measurement can point at a seeded quote line, so "send to quote" fills that line instead of adding a duplicate
-      it.lineId ? { lineId: clean(String(it.lineId), 40) } : {}));
+      it.lineId ? { lineId: clean(String(it.lineId), 40) } : {});
+    if (kept.has((o.lineId || '') + '|' + (o.label || o.text || ''))) continue;   // an edited copy of this exact item is already there
+    w.items.push(o);
   }
-  w.seeded = true;
+  w.seeded = true; w.seedRev = rev;
   return saveWalk(w);
 }
 async function saveWalk(w) { w.updatedAt = nowIso(); await setJSON(`cg:walk:${w.slug}`, w); await redis(['SADD', 'cg:walks', w.slug]); return w; }
@@ -433,6 +442,29 @@ export default async function handler(req, res) {
       }
       await saveWalk(w);
       return res.status(200).json({ ok: true, walk: w });
+    }
+    if (action === 'walk-batch') {
+      // talk-through notes: many points at once; areas given by name are matched or created
+      const w = await loadWalk(slug), list = Array.isArray(b.items) ? b.items.slice(0, 200) : [];
+      if (w.items.length + list.length > WALK_MAX_ITEMS) return res.status(400).json({ error: 'This walkthrough is full.' });
+      const byName = (n) => w.areas.find((a) => a.name.toLowerCase() === n.toLowerCase());
+      const out = [];
+      for (const it of list) {
+        let area = clean(String(it.area || ''), 40);
+        if (!w.areas.some((a) => a.id === area)) {
+          const name = clean(it.areaName, 80); if (!name) continue;
+          let a = byName(name);
+          if (!a) { if (w.areas.length >= 120) continue; a = { id: 'a' + token(4), name }; w.areas.push(a); }
+          area = a.id;
+        }
+        const type = it.type === 'measure' ? 'measure' : 'note';
+        const cur = Object.assign({ id: 'i' + token(5), type, at: nowIso(), by: me.name || me.identifier, via: 'voice' },
+          cleanItem({ area, div: String(it.div || ''), text: type === 'note' ? String(it.text || '') : undefined, label: type === 'measure' ? String(it.text || '') : undefined, qty: type === 'measure' ? it.qty : undefined, unit: type === 'measure' ? String(it.unit || 'sf') : undefined }));
+        if (!(cur.text || cur.label)) continue;
+        w.items.push(cur); out.push(cur);
+      }
+      await saveWalk(w);
+      return res.status(200).json({ ok: true, saved: out.length, walk: w });
     }
     if (action === 'walk-item') {
       const w = await loadWalk(slug), it = b.item || {};

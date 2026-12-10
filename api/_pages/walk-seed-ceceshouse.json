@@ -1,6 +1,15 @@
 {
+ "seedRev": 2,
  "by": "Bid package (Knibb Design)",
  "areas": [
+  {
+   "key": "whole",
+   "name": "Whole site"
+  },
+  {
+   "key": "prep",
+   "name": "Site prep & grading"
+  },
   {
    "key": "drive",
    "name": "Gate & driveway"
@@ -10,16 +19,8 @@
    "name": "Lower stairs"
   },
   {
-   "key": "land2",
-   "name": "2 ft landing"
-  },
-  {
    "key": "mid",
    "name": "Intermediate stairs"
-  },
-  {
-   "key": "land7",
-   "name": "7 ft landing"
   },
   {
    "key": "cake",
@@ -43,11 +44,7 @@
   },
   {
    "key": "perim",
-   "name": "Perimeter wall"
-  },
-  {
-   "key": "whole",
-   "name": "Whole site"
+   "name": "Perimeter wall & fence"
   }
  ],
  "items": [
@@ -55,7 +52,7 @@
    "area": "whole",
    "type": "note",
    "div": "",
-   "text": "Sean Knibb (Knibb Design) bid package, Sep 29 2026: hardscape only. Regular concrete, sand finish, bullnose edges, no integral color."
+   "text": "Bid package from Knibb Design (Sean Knibb), Sep 29 2026. Hardscape only. Regular concrete, sand finish, bullnose edges, no integral color."
   },
   {
    "area": "whole",
@@ -67,7 +64,7 @@
    "area": "whole",
    "type": "note",
    "div": "",
-   "text": "Measurements at 0 are still to take on site. Fill them in, then tap “Send sizes to the quote request” to update those quote lines."
+   "text": "Sizes at 0 are still to measure. Fill them in, then tap “Send sizes to the quote request” to update those quote lines."
   },
   {
    "area": "whole",
@@ -76,16 +73,22 @@
    "text": "Gate location is for coordination only; gate fabrication is not in this scope."
   },
   {
+   "area": "prep",
+   "type": "note",
+   "div": "pg",
+   "text": "Grade and prep every hardscape area, forms and layout, haul off spoils."
+  },
+  {
    "area": "drive",
    "type": "note",
    "div": "dr",
-   "text": "24 ft from the gate to the first stair riser."
+   "text": "24 ft from the gate to the first stair riser. Measure the width."
   },
   {
    "area": "drive",
    "type": "measure",
    "div": "dr",
-   "label": "Concrete driveway (24 ft × width)",
+   "label": "Driveway slab · 24 ft long × width (measure width)",
    "qty": 0,
    "unit": "sf",
    "lineId": "dr1"
@@ -94,49 +97,76 @@
    "area": "lower",
    "type": "note",
    "div": "ls",
-   "text": "Three stairs up from the driveway, lengths across 6 ft, 9 ft, 8 ft. Curbs on both sides. Confirm treads and risers."
+   "text": "Three stairs up from the driveway. Curbs on both sides. Confirm treads and risers. Then a 2 ft flat landing."
   },
   {
    "area": "lower",
    "type": "measure",
    "div": "ls",
-   "label": "Lower stairs (6, 9 and 8 ft long)",
-   "qty": 3,
-   "unit": "step",
+   "label": "Stair 1 · 6 ft long",
+   "qty": 6,
+   "unit": "lf",
    "lineId": "ls1"
   },
   {
-   "area": "land2",
+   "area": "lower",
    "type": "measure",
    "div": "ls",
-   "label": "2 ft landing between stair groups",
+   "label": "Stair 2 · 9 ft long",
+   "qty": 9,
+   "unit": "lf",
+   "lineId": "ls2"
+  },
+  {
+   "area": "lower",
+   "type": "measure",
+   "div": "ls",
+   "label": "Stair 3 · 8 ft long",
+   "qty": 8,
+   "unit": "lf",
+   "lineId": "ls3"
+  },
+  {
+   "area": "lower",
+   "type": "measure",
+   "div": "ls",
+   "label": "Landing · 2 ft deep × width (measure width)",
    "qty": 0,
    "unit": "sf",
-   "lineId": "ls2"
+   "lineId": "ls4"
   },
   {
    "area": "mid",
    "type": "note",
    "div": "is",
-   "text": "Two connected / floating stairs, 7 ft long each, 16 in treads, two 7 in risers total."
+   "text": "Two connected / floating stairs, 16 in treads, two 7 in risers total. Then a 7 ft flat or gently sloping landing."
   },
   {
    "area": "mid",
    "type": "measure",
    "div": "is",
-   "label": "Floating stairs, 7 ft long, 16 in tread",
-   "qty": 2,
-   "unit": "step",
+   "label": "Floating stair 1 · 7 ft long, 16 in tread, 7 in riser",
+   "qty": 7,
+   "unit": "lf",
    "lineId": "is1"
   },
   {
-   "area": "land7",
+   "area": "mid",
    "type": "measure",
    "div": "is",
-   "label": "7 ft landing up to the wedding-cake stairs",
+   "label": "Floating stair 2 · 7 ft long, 16 in tread, 7 in riser",
+   "qty": 7,
+   "unit": "lf",
+   "lineId": "is2"
+  },
+  {
+   "area": "mid",
+   "type": "measure",
+   "div": "is",
+   "label": "Landing · 7 ft, flat or gently sloping × width (measure width)",
    "qty": 0,
    "unit": "sf",
-   "lineId": "is2"
+   "lineId": "is3"
   },
   {
    "area": "cake",
@@ -148,7 +178,7 @@
    "area": "cake",
    "type": "measure",
    "div": "wc",
-   "label": "Wedding-cake stairs, 16 in tread / 7 in riser",
+   "label": "Wedding-cake stairs · 16 in tread, 7 in riser (count treads)",
    "qty": 0,
    "unit": "step",
    "lineId": "wc1"
@@ -157,7 +187,16 @@
    "area": "float",
    "type": "note",
    "div": "fs",
-   "text": "Single floating stair from the house toward the upper level, about 6 ft, 16 in tread, flush at the top side. Confirm attachment and elevations."
+   "text": "Single floating stair from the house toward the upper level, flush at the top side. Confirm attachment, support and elevations."
+  },
+  {
+   "area": "float",
+   "type": "measure",
+   "div": "fs",
+   "label": "Floating stair at the house · ~6 ft long, 16 in tread",
+   "qty": 6,
+   "unit": "lf",
+   "lineId": "fs1"
   },
   {
    "area": "wall",
@@ -169,13 +208,13 @@
    "area": "wall",
    "type": "note",
    "div": "wl",
-   "text": "Curbs flank the front stair, ~12 in tall; left return ties into the wall left of the driveway. Confirm both curb transitions."
+   "text": "Curbs flank the front stair, ~12 in tall; the left return ties into the wall left of the driveway. Confirm both curb transitions."
   },
   {
    "area": "wall",
    "type": "measure",
    "div": "wl",
-   "label": "Driveway wall",
+   "label": "Driveway wall · level, dies in, steps up, continues (measure)",
    "qty": 0,
    "unit": "lf",
    "lineId": "wl1"
@@ -184,10 +223,19 @@
    "area": "wall",
    "type": "measure",
    "div": "wl",
-   "label": "Stair curbs, ~12 in tall (both sides)",
+   "label": "Stair curb, left · ~12 in tall, returns into the wall",
    "qty": 0,
    "unit": "lf",
    "lineId": "wl2"
+  },
+  {
+   "area": "wall",
+   "type": "measure",
+   "div": "wl",
+   "label": "Stair curb, right · ~12 in tall",
+   "qty": 0,
+   "unit": "lf",
+   "lineId": "wl3"
   },
   {
    "area": "shower",
@@ -205,13 +253,13 @@
    "area": "shower",
    "type": "note",
    "div": "sh",
-   "text": "Stone: granite (verbal) vs flagstone (photo title) — confirm with Sean."
+   "text": "Stone: granite (verbal) vs flagstone (photo title). Confirm with Sean."
   },
   {
    "area": "shower",
    "type": "measure",
    "div": "bb",
-   "label": "Breeze-block wall, 4 in × 6 ft tall",
+   "label": "Breeze-block wall · 4 in thick × 6 ft tall (measure length)",
    "qty": 0,
    "unit": "lf",
    "lineId": "bb1"
@@ -220,7 +268,7 @@
    "area": "shower",
    "type": "measure",
    "div": "sh",
-   "label": "Gravel surround at the shower",
+   "label": "Gravel surround (measure)",
    "qty": 0,
    "unit": "sf",
    "lineId": "sh4"
@@ -229,16 +277,25 @@
    "area": "path",
    "type": "note",
    "div": "gp",
-   "text": "Small gravel path from the bottom of the stairs to the shower, continuing into the backyard."
+   "text": "Small gravel path from the bottom of the stairs to the shower, continuing into the backyard. State gravel depth, base and edging."
   },
   {
    "area": "path",
    "type": "measure",
    "div": "gp",
-   "label": "Gravel path",
+   "label": "Gravel path · stairs to shower to backyard (measure)",
    "qty": 0,
    "unit": "sf",
    "lineId": "gp1"
+  },
+  {
+   "area": "path",
+   "type": "measure",
+   "div": "gp",
+   "label": "Path edging (measure)",
+   "qty": 0,
+   "unit": "lf",
+   "lineId": "gp2"
   },
   {
    "area": "perim",
@@ -250,7 +307,7 @@
    "area": "perim",
    "type": "measure",
    "div": "cf",
-   "label": "Chain-link on perimeter wall",
+   "label": "Chain-link on the perimeter wall (measure)",
    "qty": 0,
    "unit": "lf",
    "lineId": "cf1"

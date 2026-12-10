@@ -109,6 +109,54 @@ textarea.note{width:100%;min-height:200px;border:1px solid var(--line2);border-r
 .lb-foot button{color:#EDE6DA;text-decoration:underline;text-underline-offset:3px}
 .toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:10px 16px;border-radius:20px;font-size:14px;z-index:400;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw;text-align:center}
 .toast.show{opacity:1}
+/* talk it through (voice notes) */
+.coach{border:1px solid var(--line2);border-radius:16px;background:var(--paper);padding:18px 18px 14px;margin-bottom:18px}
+.coach h3{font-size:17px;margin-bottom:10px}
+.coach ol{list-style:none;counter-reset:c;display:grid;gap:10px}
+.coach li{counter-increment:c;display:flex;gap:10px;font-size:15px;line-height:1.5;color:var(--ink2)}
+.coach li:before{content:counter(c);flex:0 0 22px;height:22px;border-radius:50%;border:1px solid var(--line2);font-size:12px;font-weight:700;color:var(--brown);display:flex;align-items:center;justify-content:center;margin-top:1px}
+.coach li b{color:var(--ink)}
+.coach .ex{margin-top:12px;padding:12px 14px;border-radius:12px;background:var(--sand);font-size:14px;line-height:1.6;color:var(--ink2)}
+.coach .ex i{font-style:normal;font-weight:700;color:var(--brown)}
+.coach .es{font-size:13px;color:var(--ink3);margin-top:8px}
+.coach-go{margin-top:12px}
+.talk-sec{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0 12px;border-bottom:1px solid var(--line)}
+.talk-sec span{font-size:13px;color:var(--ink3)}
+.talk-sec b{font-size:18px}
+.talk-sec select{max-width:55%;padding:8px 10px;border:1px solid var(--line2);border-radius:10px;background:var(--paper);font-size:14px}
+.pts{margin-top:6px}
+.pt-area{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--brown);margin:18px 0 4px}
+.pt{display:flex;gap:10px;padding:10px 0;border-bottom:1px dashed var(--line);font-size:16px;line-height:1.5}
+.pt:before{content:"";flex:0 0 6px;height:6px;border-radius:50%;background:var(--brown);margin-top:10px}
+.pt .tx{flex:1}
+.pt .sz{font-size:13px;font-weight:700;color:var(--moss);white-space:nowrap}
+.hint{display:block;font-size:12px;color:var(--clay);margin-top:2px}
+.live{min-height:52px;padding:12px 0;font-size:16px;color:var(--ink3);font-style:italic}
+.live b{font-style:normal;color:var(--ink2);font-weight:500}
+.mic-row{display:flex;align-items:center;gap:12px}
+.mic{flex:0 0 64px;height:64px;border-radius:50%;background:var(--brown);color:#FBF8F2;display:flex;align-items:center;justify-content:center}
+.mic svg{width:26px;height:26px;stroke:currentColor;fill:none;stroke-width:2}
+.mic.on{background:var(--clay);box-shadow:0 0 0 6px rgba(160,84,62,.14);animation:mp 1.6s ease-in-out infinite}
+@keyframes mp{50%{box-shadow:0 0 0 12px rgba(160,84,62,.06)}}
+.mic-row .btn{flex:1;min-height:56px;font-size:16px}
+.mic-state{font-size:13px;color:var(--ink3);text-align:center;margin-top:8px}
+.lang2{display:flex;border:1px solid var(--line2);border-radius:18px;padding:2px;background:var(--paper)}
+.lang2 button{height:30px;min-width:40px;border-radius:14px;font-size:12px;font-weight:700;color:var(--ink3)}
+.lang2 button.on{background:var(--brown);color:var(--paper)}
+.typebox{width:100%;min-height:220px;border:1px solid var(--line2);border-radius:14px;background:var(--paper);padding:16px;font-size:17px;line-height:1.6;outline:none;margin-top:12px}
+.org-sum{font-size:14px;color:var(--ink2);margin:6px 0 4px}
+.org-tip{font-size:13px;color:var(--ink3);margin-bottom:8px}
+.og{margin-top:22px}
+.og-h{display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--line2);padding-bottom:8px}
+.og-h select{flex:1;font-weight:700;font-size:16px;border:none;background:transparent;padding:4px 0}
+.ob{padding:12px 0;border-bottom:1px solid var(--line)}
+.ob textarea{width:100%;border:1px solid transparent;background:transparent;font-size:16px;line-height:1.55;resize:none;outline:none;padding:6px 8px;margin:-6px -8px;border-radius:8px}
+.ob textarea:focus{border-color:var(--line2);background:var(--paper)}
+.ob-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px;font-size:13px;color:var(--ink3)}
+.ob-meta select,.ob-meta input{padding:6px 8px;border:1px solid var(--line2);border-radius:9px;background:var(--paper);font-size:13px}
+.ob-meta input{width:74px}
+.ob-meta .x{margin-left:auto;color:var(--ink3);font-size:13px;min-height:32px}
+.ob-meta .x:hover{color:var(--clay)}
 @media (max-width:480px){.media,.pgrid{grid-template-columns:repeat(3,minmax(0,1fr))}.room-thumbs{display:none}}
 </style>
 </head>
@@ -174,6 +222,43 @@ textarea.note{width:100%;min-height:200px;border:1px solid var(--line2);border-r
   <div class="lb-stage"><img id="lbImg" alt=""></div>
   <div class="lb-foot"><button id="lbVis"></button><button id="lbDel">Delete photo</button></div>
 </div>
+<div class="panel" id="pTalk" role="dialog" aria-modal="true" aria-label="Talk it through">
+  <div class="panel-top"><button class="icon-btn" id="talkX" aria-label="Close">×</button><div class="panel-title">Talk it through</div><div class="lang2" id="talkLang"><button data-l="en-US" class="on">EN</button><button data-l="es-MX">ES</button></div></div>
+  <div class="panel-body"><div class="panel-in">
+    <div class="coach" id="coach">
+      <h3>Talk like a list</h3>
+      <ol>
+        <li><span>Start each area with <b>“section”</b> and its name, then pause. <b>“Section lower stairs.”</b></span></li>
+        <li><span><b>One point at a time</b>: what you see, then what needs to happen.</span></li>
+        <li><span><b>Sizes in feet, length by width</b>: “24 by 14.” Count things: “3 stairs.” One size per point.</span></li>
+        <li><span>Say <b>“next”</b> and pause when a point is done. That’s your bullet.</span></li>
+      </ol>
+      <div class="ex">“<i>Section</i> lower stairs.” … “Stair one, 6 feet long. <i>Next.</i>” … “Curb on the left, about 12 inches, returns into the wall. <i>Next.</i>”</div>
+      <p class="es">En español: di <b>“sección”</b> para cambiar de área y <b>“siguiente”</b> para cerrar cada punto.</p>
+      <button class="btn2 coach-go" id="coachGo">Got it</button>
+    </div>
+    <div class="talk-sec"><div><span>Section</span><br><b id="talkSecName">Say “section …”</b></div><select id="talkSecPick" aria-label="Section"></select></div>
+    <div class="pts" id="talkPts"></div>
+    <div class="live" id="talkLive"></div>
+    <textarea class="typebox" id="talkType" hidden placeholder="Tap the mic on your keyboard and talk.&#10;Say “section …” to start an area and “next” after each point."></textarea>
+  </div></div>
+  <div class="panel-foot"><div class="panel-in">
+    <div class="mic-row"><button class="mic" id="micBtn" aria-label="Start talking"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><button class="btn" id="talkOrg">Organize</button></div>
+    <div class="mic-state" id="micState">Tap the mic and start with “section …”</div>
+  </div></div>
+</div>
+
+<div class="panel" id="pOrg" role="dialog" aria-modal="true" aria-label="Organize your points">
+  <div class="panel-top"><button class="icon-btn" id="orgBack" aria-label="Back to talking">‹</button><div class="panel-title">Organize</div><span style="width:44px"></span></div>
+  <div class="panel-body"><div class="panel-in">
+    <div class="q" style="margin-bottom:4px">Check each point, then save.</div>
+    <p class="org-sum" id="orgSum"></p>
+    <p class="org-tip" id="orgTip"></p>
+    <div id="orgList"></div>
+  </div></div>
+  <div class="panel-foot"><div class="panel-in"><button class="btn" id="orgSave">Save</button></div></div>
+</div>
+
 <div class="toast" id="toast" role="status"></div>
 
 <script>
@@ -230,13 +315,14 @@ function renderHome(){
   const c=k=>W.items.filter(i=>i.type===k).length;
   const notes=c('note')+c('measure');
   $('home').innerHTML='<div class="eyebrow">Walkthrough</div><h1>'+esc(t)+'</h1><p class="sub">'+W.areas.length+' rooms · '+notes+' notes · '+c('photo')+' photos</p>'+
-   '<div style="margin-top:26px"><button class="btn" id="addNote"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Add note</button></div>'+
+   '<div style="margin-top:26px;display:grid;gap:10px"><button class="btn" id="addNote"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Add note</button><button class="btn2" id="talkIt"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>Talk it through'+(TK.pts.length?' · '+TK.pts.length+' unsaved':'')+'</button></div>'+
    (view==='rooms'?'<div class="list">'+(W.areas.length?W.areas.map(a=>{
       const its=W.items.filter(i=>i.area===a.id),ph=its.filter(i=>i.type==='photo'),nt=its.length-ph.length;
       return '<button class="room" data-room="'+esc(a.id)+'"><span class="room-name">'+esc(a.name)+'</span><span class="room-thumbs">'+ph.slice(-3).map(p=>'<img src="'+thumb(p.id)+'" alt="" loading="lazy">').join('')+'</span><span class="room-meta">'+nt+' note'+(nt===1?'':'s')+(ph.length?' · '+ph.length+' photo'+(ph.length===1?'':'s'):'')+'</span>'+CHEV+'</button>';
     }).join(''):'<p class="empty">Tap Add note, pick the room you\'re standing in, and write what you see.</p>')+'</div>':renderSections())+
    '<div class="foot-links"><button class="link" id="toggleView">'+(view==='rooms'?'Organize by section':'Back to rooms')+'</button>'+(INFO.hasProposal?'<a class="link" href="/proposal/'+esc(SLUG)+'" target="_blank" rel="noopener">Client proposal</a>':'')+(INFO.rfq?'<a class="link" href="/rfq/'+esc(SLUG)+'/manage">Quotes</a>':'')+'</div>';
   $('addNote').onclick=()=>pickRoom();
+  $('talkIt').onclick=()=>openTalk();
   $('toggleView').onclick=()=>{view=view==='rooms'?'sections':'rooms';renderHome();};
   $('home').querySelectorAll('[data-room]').forEach(b=>b.onclick=()=>openRoom(b.dataset.room));
   const tr=$('toRfq');if(tr)tr.onclick=async()=>{tr.disabled=true;try{const j=await api('POST',{action:'walk-to-rfq',slug:SLUG});toast(j.added+' added and '+j.updated+' updated on the quote request');await load();}catch(e){toast(e.message);tr.disabled=false;}};
@@ -363,6 +449,197 @@ $('lbX').onclick=()=>{$('lb').classList.remove('open');$('lbImg').src='';};
 $('lbVis').onclick=async()=>{const it=W.items.find(x=>x.id===zid);if(!it)return;it.inProposal=!it.inProposal;try{await api('POST',{action:'walk-item',slug:SLUG,item:{id:zid,inProposal:it.inProposal}});$('lbVis').textContent=it.inProposal?'Hide from proposal':'Show in proposal';toast(it.inProposal?'Shown in proposal':'Hidden from proposal');}catch(e){toast(e.message);}};
 armDel($('lbDel'),'Tap again to delete',async()=>{await api('POST',{action:'walk-delete-item',slug:SLUG,id:zid});W.items=W.items.filter(x=>x.id!==zid);$('lbX').click();if(openPanel==='pView')openRoom(room);else renderHome();});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('lb').classList.contains('open'))$('lbX').click();});
+
+
+/* ── talk it through: spoken notes → bullets → organized walkthrough items ──
+   Cues: "section <name>" (pause) switches area; "next" (pause) closes a point. Spanish: "sección" / "siguiente".
+   Speech runs on the phone's own recognizer (Web Speech API); where that's missing, the keyboard mic fills a text box
+   and the same cues are parsed when you tap Organize. Nothing is saved until Save on the Organize screen. */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+const TKEY='cg_talk_'+SLUG;
+let TK={pts:[],cur:'',buf:'',lang:'en-US'},rec=null,recOn=false,interim='';
+try{const s=JSON.parse(localStorage.getItem(TKEY)||'null');if(s&&Array.isArray(s.pts))TK=Object.assign(TK,s);}catch(e){}
+const tSave=()=>{try{localStorage.setItem(TKEY,JSON.stringify(TK));}catch(e){}};
+const STOP=new Set(['the','and','for','with','from','to','of','a','an','at','on','in','up','area','section','room','de','la','el','los','las','y','del']);
+// Spanish words a crew might use for an area, mapped to the English area/section names
+const ES_W={regadera:'shower',ducha:'shower',escalera:'stair',escalon:'stair',escalone:'stair',entrada:'driveway',cochera:'driveway',muro:'wall',pared:'wall',guarnicion:'curb',camino:'path',sendero:'path',grava:'gravel',cerca:'fence',malla:'chain',reja:'gate',piedra:'stone',banqueta:'curb',patio:'backyard',descanso:'landing'};
+const toks=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9 ]+/g,' ').split(/\s+/).filter(w=>w.length>2&&!STOP.has(w)).map(w=>w.replace(/(ies)$/,'y').replace(/s$/,'')).map(w=>ES_W[w]||w);
+const overlap=(a,b)=>{const B=new Set(toks(b));return toks(a).filter(w=>B.has(w)).length;};
+const NUMW={zero:0,one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12,thirteen:13,fourteen:14,fifteen:15,sixteen:16,seventeen:17,eighteen:18,nineteen:19,twenty:20,thirty:30,forty:40,fifty:50,sixty:60,seventy:70,eighty:80,ninety:90,
+  uno:1,una:1,dos:2,tres:3,cuatro:4,cinco:5,seis:6,siete:7,ocho:8,nueve:9,diez:10,doce:12,quince:15,veinte:20,treinta:30,cuarenta:40,cincuenta:50};
+function words2num(s){return s.replace(/\b(twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)[\s-](one|two|three|four|five|six|seven|eight|nine)\b/gi,(m,a,b)=>NUMW[a.toLowerCase()]+NUMW[b.toLowerCase()]).replace(/\b[a-záéíóú]+\b/gi,w=>NUMW[w.toLowerCase()]!=null?String(NUMW[w.toLowerCase()]):w);}
+// best existing area for a spoken name, or the spoken name itself (new area)
+function matchArea(name){
+  let best=null,score=0;W.areas.forEach(a=>{const s=overlap(name,a.name);if(s>score){score=s;best=a;}});
+  return best?best.name:name.replace(/\s+/g,' ').trim().replace(/^./,c=>c.toUpperCase());
+}
+// a size from what was said: "24 by 14" → 336 sf, "6 feet long" → 6 lf, "3 stairs" → 3 step
+function parseSize(text){
+  const t=words2num(text.toLowerCase()).replace(/(\d),(\d{3})/g,'$1$2');
+  const ft='(?:feet|foot|ft|\'|pies|pie)?';
+  let m=t.match(new RegExp('(\\d+(?:\\.\\d+)?)\\s*'+ft+'\\s*(?:by|x|×|times|por)\\s*(\\d+(?:\\.\\d+)?)'));
+  if(m)return {qty:Math.round(+m[1]*+m[2]*100)/100,unit:'sf'};
+  if((m=t.match(/(\d+(?:\.\d+)?)\s*(?:square feet|sq\.? ?ft|sf|pies cuadrados)/)))return {qty:+m[1],unit:'sf'};
+  if((m=t.match(/(\d+(?:\.\d+)?)\s*(?:linear feet|lineal feet|lf|pies lineales)/)))return {qty:+m[1],unit:'lf'};
+  if((m=t.match(/(\d+)\s*(?:stairs|steps|treads|risers|escalones|escalon)/)))return {qty:+m[1],unit:'step'};
+  // a distance ("1 foot from the vent") places something; it isn't a size to price
+  const lens=[...t.matchAll(/(\d+(?:\.\d+)?)\s*(?:feet|foot|ft|pies|pie)\b(?!\s*(?:from|away|off|back|tall|high|thick|de distancia|desde|de la|del|de alto))/g)];
+  if(lens.length===1)return {qty:+lens[0][1],unit:'lf'};
+  if(lens.length>1)return {multi:true};
+  return null;
+}
+const areaDivId=name=>{const a=W.areas.find(x=>x.name===name);return a?roomDiv(a.id):'';};
+function guessDiv(text,areaName){
+  const ad=areaDivId(areaName);
+  let best='',score=0,ties=[];DIVS.forEach(d=>{const s=overlap(text,d.name);if(s>score){score=s;best=d.id;ties=[d.id];}else if(s&&s===score)ties.push(d.id);});
+  if(best)return ties.includes(ad)?ad:best;   // a tie goes to the section this area usually uses
+  if(ad)return ad;
+  DIVS.forEach(d=>{const s=overlap(areaName,d.name);if(s>score){score=s;best=d.id;}});
+  return best;
+}
+// coaching: what would make this point easier to use
+function hintsFor(p){
+  const h=[];
+  if(!p.area)h.push('Say “section …” first so this lands in the right place');
+  if(p.text.split(/\s+/).length>30)h.push('Long point. Say “next” sooner and split it up');
+  if(p.multi)h.push('Several sizes here. One size per point works best');
+  return h;
+}
+function addPoint(text){
+  text=text.replace(/\s+/g,' ').replace(/^[\s,.;:–-]+|[\s,;:–-]+$/g,'').trim();
+  if(!text)return;
+  text=text.charAt(0).toUpperCase()+text.slice(1);
+  const sz=parseSize(text)||{};
+  const p={id:'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),text,area:TK.cur,div:guessDiv(text,TK.cur),qty:sz.qty||'',unit:sz.unit||'sf',multi:!!sz.multi};
+  TK.pts.push(p);
+}
+const SEC_RE=/^\s*(?:new\s+|nueva\s+)?(?:section|area|room|secci[oó]n|[aá]rea)\s+(.+)$/i;
+const CUE_RE=/\b(?:next(?:\s+point)?|new point|siguiente)\b(?=\s*(?:[.!?,;:]|$))[.!?,;:]?/i;
+// one recognizer result (a pause-bounded phrase) or one typed line
+function feed(chunk){
+  chunk=String(chunk||'').trim();if(!chunk)return;
+  const sec=chunk.match(SEC_RE);
+  if(sec){
+    if(TK.buf.trim()){addPoint(TK.buf);TK.buf='';}
+    // the name runs to the first pause mark, number, or 4 words; anything after it is the first point
+    const rest=sec[1];let cut=rest.search(/[.!?,;:]/);if(cut<0)cut=rest.length;
+    const words=rest.slice(0,cut).trim().split(/\s+/);let take=0;
+    while(take<words.length&&take<4&&!/\d/.test(words2num(words[take]))&&!/^(next|siguiente)$/i.test(words[take]))take++;
+    const name=words.slice(0,take).join(' ');
+    if(name)TK.cur=matchArea(name);
+    const after=(words.slice(take).join(' ')+(cut<rest.length?' '+rest.slice(cut+1):'')).trim();
+    if(after&&!/^(next|siguiente)[.!?,;:]?$/i.test(after))feed(after);
+    return;
+  }
+  const m=chunk.match(CUE_RE);
+  if(m){
+    TK.buf+=' '+chunk.slice(0,m.index);addPoint(TK.buf);TK.buf='';
+    feed(chunk.slice(m.index+m[0].length));
+    return;
+  }
+  TK.buf+=' '+chunk;
+}
+function renderTalk(){
+  $('talkSecName').textContent=TK.cur||'Say “section …”';
+  $('talkSecPick').innerHTML='<option value="">Change…</option>'+W.areas.map(a=>'<option value="'+esc(a.name)+'">'+esc(a.name)+'</option>').join('');
+  let last=null;
+  $('talkPts').innerHTML=TK.pts.map(p=>{
+    const head=p.area!==last?'<div class="pt-area">'+esc(p.area||'No section yet')+'</div>':'';last=p.area;
+    const hs=hintsFor(p);
+    return head+'<div class="pt"><div class="tx">'+esc(p.text)+hs.map(h=>'<span class="hint">'+esc(h)+'</span>').join('')+'</div>'+(p.qty?'<span class="sz">'+esc(p.qty)+' '+esc(unitShort(p.unit))+'</span>':'')+'</div>';
+  }).join('');
+  const pend=(TK.buf+' '+interim).trim();
+  $('talkLive').innerHTML=pend?'<b>'+esc(TK.buf.trim())+'</b> '+esc(interim):'';
+  const n=TK.pts.length+(TK.buf.trim()?1:0);
+  $('talkOrg').textContent=n?'Organize '+n+' point'+(n===1?'':'s'):'Organize';
+  $('talkOrg').disabled=!n&&!($('talkType').value.trim());
+  tSave();
+  const body=document.querySelector('#pTalk .panel-body');if(recOn)body.scrollTop=body.scrollHeight;
+}
+const unitShort=u=>({sf:'sq ft',lf:'ft',step:'stairs'}[u]||u);
+function setMic(){
+  $('micBtn').classList.toggle('on',recOn);$('micBtn').setAttribute('aria-label',recOn?'Pause':'Start talking');
+  $('micState').textContent=!SR?'Use the mic on your keyboard, then tap Organize.':recOn?'Listening… say “next” and pause after each point':(TK.pts.length?'Paused. Tap the mic to keep going.':'Tap the mic and start with “section …”');
+}
+function startRec(){
+  rec=new SR();rec.lang=TK.lang;rec.continuous=true;rec.interimResults=true;
+  rec.onresult=e=>{interim='';for(let i=e.resultIndex;i<e.results.length;i++){const r=e.results[i];if(r.isFinal)feed(r[0].transcript);else interim+=r[0].transcript;}renderTalk();};
+  rec.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'){recOn=false;setMic();toast('The microphone is blocked. Allow it for this site, or use your keyboard mic.');useTyping();}};
+  rec.onend=()=>{interim='';if(recOn){try{startRec();}catch(err){recOn=false;setMic();}}else renderTalk();};   // phones stop after a silence; keep going
+  try{rec.start();}catch(e){}
+}
+function useTyping(){$('talkType').hidden=false;$('talkLive').hidden=true;}
+$('micBtn').onclick=()=>{
+  if(!SR){$('talkType').focus();return;}
+  recOn=!recOn;setMic();
+  if(recOn){$('coach').hidden=true;try{localStorage.setItem('cg_talk_coached','1');}catch(e){}startRec();}
+  else{try{rec&&rec.stop();}catch(e){}}
+};
+$('coachGo').onclick=()=>{$('coach').hidden=true;try{localStorage.setItem('cg_talk_coached','1');}catch(e){}};
+$('talkSecPick').onchange=e=>{if(e.target.value){if(TK.buf.trim()){addPoint(TK.buf);TK.buf='';}TK.cur=e.target.value;renderTalk();}};
+$('talkLang').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(!b)return;TK.lang=b.dataset.l;document.querySelectorAll('#talkLang button').forEach(x=>x.classList.toggle('on',x===b));tSave();if(recOn){try{rec.stop();}catch(err){}}});
+$('talkType').addEventListener('input',renderTalk);
+function openTalk(){
+  let coached=false;try{coached=!!localStorage.getItem('cg_talk_coached');}catch(e){}
+  $('coach').hidden=coached&&TK.pts.length>0;
+  if(!SR)useTyping();
+  document.querySelectorAll('#talkLang button').forEach(x=>x.classList.toggle('on',x.dataset.l===TK.lang));
+  show('pTalk');setMic();renderTalk();
+}
+$('talkX').onclick=()=>{recOn=false;try{rec&&rec.stop();}catch(e){}setMic();show(null);renderHome();if(TK.pts.length)toast('Your points are kept on this phone until you save them');};
+
+/* organize */
+function flushTyped(){
+  const t=$('talkType').value;if(!t.trim())return;
+  t.split(/\n+/).forEach(line=>feed(line));$('talkType').value='';
+}
+function openOrg(){
+  recOn=false;try{rec&&rec.stop();}catch(e){}setMic();
+  flushTyped();if(TK.buf.trim()){addPoint(TK.buf);TK.buf='';}
+  if(!TK.pts.length){toast('Nothing to organize yet');return;}
+  show('pOrg');renderOrg();
+}
+function renderOrg(){
+  const names=[...new Set(W.areas.map(a=>a.name).concat(TK.pts.map(p=>p.area).filter(Boolean)))];
+  const groups=[...new Set(TK.pts.map(p=>p.area||''))];
+  const sized=TK.pts.filter(p=>+p.qty>0).length,hinted=TK.pts.filter(p=>hintsFor(p).length).length;
+  $('orgSum').textContent=TK.pts.length+' point'+(TK.pts.length===1?'':'s')+' in '+groups.filter(Boolean).length+' section'+(groups.filter(Boolean).length===1?'':'s')+' · '+sized+' with a size';
+  $('orgTip').textContent=hinted?hinted+' point'+(hinted===1?' could':'s could')+' be clearer next time. The tips under each one show how.':'Clean walkthrough: every point has a section.';
+  const areaOpts=sel=>'<option value="">Pick a section…</option>'+names.map(n=>'<option value="'+esc(n)+'"'+(n===sel?' selected':'')+'>'+esc(n)+(W.areas.some(a=>a.name===n)?'':' (new)')+'</option>').join('');
+  $('orgList').innerHTML=groups.map(g=>'<div class="og"><div class="og-h"><select data-group="'+esc(g)+'" aria-label="Section for these points">'+areaOpts(g)+'</select></div>'+
+    TK.pts.filter(p=>(p.area||'')===g).map(p=>'<div class="ob" data-p="'+esc(p.id)+'"><textarea rows="1" data-k="text" aria-label="Point">'+esc(p.text)+'</textarea>'+
+      hintsFor(p).map(h=>'<span class="hint">'+esc(h)+'</span>').join('')+
+      '<div class="ob-meta"><select data-k="div" aria-label="Quote section">'+divOpts(p.div)+'</select>'+
+      '<input data-k="qty" inputmode="decimal" placeholder="Size" value="'+esc(p.qty)+'" aria-label="Size"><select data-k="unit" aria-label="Unit">'+['sf','lf','step','EA','LS'].map(u=>'<option value="'+u+'"'+(u===p.unit?' selected':'')+'>'+esc(unitShort(u))+'</option>').join('')+'</select>'+
+      '<button class="x" data-del="'+esc(p.id)+'">Remove</button></div></div>').join('')+'</div>').join('');
+  $('orgList').querySelectorAll('textarea').forEach(fit);
+  const n=TK.pts.length;$('orgSave').textContent='Save '+n+' note'+(n===1?'':'s');
+}
+$('orgList').addEventListener('input',e=>{
+  const t=e.target,box=t.closest('[data-p]');if(!box)return;const p=TK.pts.find(x=>x.id===box.dataset.p);if(!p)return;
+  p[t.dataset.k]=t.value;if(t.tagName==='TEXTAREA')fit(t);tSave();
+});
+$('orgList').addEventListener('change',e=>{
+  const t=e.target;
+  if(t.dataset.group!=null){const g=t.dataset.group;TK.pts.forEach(p=>{if((p.area||'')===g)p.area=t.value;});tSave();renderOrg();return;}
+  const box=t.closest('[data-p]');if(!box)return;const p=TK.pts.find(x=>x.id===box.dataset.p);if(p){p[t.dataset.k]=t.value;tSave();}
+});
+$('orgList').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(!b)return;TK.pts=TK.pts.filter(p=>p.id!==b.dataset.del);tSave();if(!TK.pts.length){show('pTalk');renderTalk();return;}renderOrg();});
+$('orgBack').onclick=()=>{show('pTalk');renderTalk();};
+$('talkOrg').onclick=openOrg;
+$('orgSave').onclick=async()=>{
+  const miss=TK.pts.filter(p=>!p.area);
+  if(miss.length){toast('Pick a section for '+miss.length+' point'+(miss.length===1?'':'s'));return;}
+  const b=$('orgSave');b.disabled=true;b.textContent='Saving…';
+  try{
+    const items=TK.pts.map(p=>{const a=W.areas.find(x=>x.name===p.area);const q=+p.qty||0;
+      return {type:q>0?'measure':'note',area:a?a.id:'',areaName:p.area,div:p.div||'',text:p.text,qty:q,unit:p.unit||'sf'};});
+    const j=await api('POST',{action:'walk-batch',slug:SLUG,items});
+    W=j.walk;TK={pts:[],cur:TK.cur,buf:'',lang:TK.lang};tSave();
+    show(null);renderHome();toast(j.saved+' note'+(j.saved===1?'':'s')+' saved to the walkthrough');
+  }catch(e){toast(e.message);}
+  b.disabled=false;b.textContent='Save';
+};
 
 $('topLink').href=SLUG?'/rfq/'+encodeURIComponent(SLUG)+'/manage':'/rfq';$('topLink').textContent='Quotes';
 load().catch(e=>{$('home').innerHTML='<p class="empty">'+esc(e.message)+'</p>';});

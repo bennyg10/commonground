@@ -416,10 +416,13 @@ function show(id){
 }
 function backToTrades(){const was=cur&&document.getElementById('pTrade').classList.contains('open');save();show(null);paint(null);renderBoard();if(was){const n=$('savedNote');n.classList.add('on');clearTimeout(n._t);n._t=setTimeout(()=>n.classList.remove('on'),1600);}}
 window.addEventListener('popstate',()=>{save();paint(null);renderBoard();});
+// a trade with several measured pieces labels every line (Stair 1 · 6 ft, Stair 2 · 9 ft…); a single-line trade keeps the clean look
+function lineLabel(w){const b=BY[w.id];return (LANG==='es'&&b&&b.desc_es&&w.desc===b.desc)?b.desc_es:w.desc;}
 function priceRow(w,first){
   const i=W.indexOf(w), unit=w.unit||'sf';
+  if(first&&W.filter(x=>x.div===w.div).length>1)first=false;
   const opts=QUICK.map(([c,l])=>'<option value="'+c+'"'+(c===unit?' selected':'')+'>'+T(l)+'</option>').join('')+(QUICK.some(q=>q[0]===unit)?'':'<option value="'+esc(unit)+'" selected>'+esc(unitLabel(unit))+'</option>')+'<option value="__more">'+T('More units…')+'</option>';
-  return '<div class="prow" data-row="'+i+'">'+(first?'':'<input class="f prow-desc" data-i="'+i+'" data-k="desc" value="'+esc(w.desc)+'" placeholder="'+esc(T('What this price is for (e.g. per-room option)'))+'">')+
+  return '<div class="prow" data-row="'+i+'">'+(first?'':'<input class="f prow-desc" data-i="'+i+'" data-k="desc" value="'+esc(lineLabel(w))+'" placeholder="'+esc(T('What this price is for (e.g. per-room option)'))+'">')+
     '<div class="calc"><div class="price"><input data-i="'+i+'" data-k="price" value="'+esc(w.price||'')+'" inputmode="decimal" placeholder="0" aria-label="Price"></div>'+
     '<span class="calc-x">'+T('per')+'</span><select class="f calc-unit" data-i="'+i+'" data-k="unit" aria-label="Unit">'+opts+'</select>'+
     '<span class="calc-x">×</span><input class="f calc-qty" data-i="'+i+'" data-k="qty" value="'+esc(w.qty||'')+'" inputmode="decimal" placeholder="'+T('Qty')+'" aria-label="Quantity">'+
