@@ -1,0 +1,340 @@
+{
+ "seedRev": 1,
+ "title": "Cece's House · Hardscape",
+ "eyebrow": "Hardscape · Pacific Palisades",
+ "eyebrow_es": "Obra exterior · Pacific Palisades",
+ "intro": "Tap a trade. Add your details, price it, save. Then the next one.",
+ "scopeNote": "Hardscape only: driveway, front entry stairs, walls and curbs, outdoor shower, gravel path and chain-link. Finish is regular concrete with a sand finish and bullnose edges. Design direction from Sean Knibb. Where a quantity says 0, measure it on site and enter yours. Shower stone, fixture and breeze block are allowances until Sean's references arrive.",
+ "scopeNote_es": "Solo obra exterior: entrada de autos, escaleras de la entrada, muros y guarniciones, regadera exterior, camino de grava y malla ciclónica. Acabado: concreto normal con acabado de arena y orillas redondeadas. Diseño de Sean Knibb. Donde la cantidad dice 0, mídelo en sitio y pon tu cantidad. La piedra, la regadera y el block calado son asignaciones hasta que lleguen las referencias de Sean.",
+ "open": true,
+ "showBudget": false,
+ "houseSf": 0,
+ "notify": [
+  "bmgordon10@gmail.com"
+ ],
+ "divs": [
+  {
+   "id": "pg",
+   "name": "Site prep, grading & disposal",
+   "name_es": "Preparación del sitio, nivelación y retiro",
+   "ref": [
+    "Prep and grade for the driveway, stairs, landings, walls, shower and gravel path",
+    "Haul off and dispose of spoils",
+    "Include equipment and delivery"
+   ],
+   "ref_es": [
+    "Preparar y nivelar para la entrada de autos, escaleras, descansos, muros, regadera y camino de grava",
+    "Retirar y desechar el material sobrante",
+    "Incluir equipo y entrega"
+   ]
+  },
+  {
+   "id": "dr",
+   "name": "Concrete driveway",
+   "name_es": "Entrada de autos de concreto",
+   "ref": [
+    "24 ft from the gate to the first stair riser",
+    "Width: measure on site",
+    "Finish: regular concrete, sand finish, bullnose edges (no integral color)"
+   ],
+   "ref_es": [
+    "24 pies desde la reja hasta el primer peralte de la escalera",
+    "Ancho: medir en sitio",
+    "Acabado: concreto normal, acabado de arena, orillas redondeadas (bullnose), sin color integral"
+   ]
+  },
+  {
+   "id": "ls",
+   "name": "Lower stairs · 3 exterior",
+   "name_es": "Escalera de abajo · 3 escalones exteriores",
+   "ref": [
+    "Three stairs up from the driveway, lengths across: 6 ft, 9 ft, 8 ft",
+    "Curbs on both sides (priced under Driveway wall & stair curbs)",
+    "Then a 2 ft flat landing before the next stairs",
+    "Treads and risers: confirm on site",
+    "Sand finish, bullnose edges"
+   ],
+   "ref_es": [
+    "Tres escalones subiendo desde la entrada de autos, largo: 6 pies, 9 pies, 8 pies",
+    "Guarniciones a los dos lados (se cotizan en Muro de la entrada y guarniciones)",
+    "Luego un descanso plano de 2 pies antes de la siguiente escalera",
+    "Huellas y peraltes: confirmar en sitio",
+    "Acabado de arena, orillas redondeadas"
+   ]
+  },
+  {
+   "id": "is",
+   "name": "Intermediate stairs · 2 floating",
+   "name_es": "Escalera intermedia · 2 escalones flotantes",
+   "ref": [
+    "Two connected / floating exterior stairs, each 7 ft long",
+    "16 in treads, two 7 in risers total",
+    "Then a 7 ft flat or gently sloping landing up to the wedding-cake stairs",
+    "Sand finish, bullnose edges"
+   ],
+   "ref_es": [
+    "Dos escalones exteriores flotantes / conectados, cada uno de 7 pies de largo",
+    "Huellas de 16 pulg, dos peraltes de 7 pulg en total",
+    "Luego un descanso de 7 pies plano o con poca pendiente hasta la escalera de pastel",
+    "Acabado de arena, orillas redondeadas"
+   ]
+  },
+  {
+   "id": "wc",
+   "name": "Wedding-cake entry stairs",
+   "name_es": "Escalera de entrada tipo pastel",
+   "ref": [
+    "Layered stairs up to the front door",
+    "16 in treads, 7 in risers",
+    "Overall lengths, finished elevations and number of risers: confirm on site",
+    "Sand finish, bullnose edges"
+   ],
+   "ref_es": [
+    "Escalones escalonados hasta la puerta principal",
+    "Huellas de 16 pulg, peraltes de 7 pulg",
+    "Largo total, niveles terminados y número de peraltes: confirmar en sitio",
+    "Acabado de arena, orillas redondeadas"
+   ]
+  },
+  {
+   "id": "fs",
+   "name": "House-attached floating stair",
+   "name_es": "Escalón flotante pegado a la casa",
+   "ref": [
+    "Single stair from the house to the upper level, about 6 ft long",
+    "16 in tread, flush at the top side",
+    "Attachment, support and elevations: confirm on site"
+   ],
+   "ref_es": [
+    "Un escalón de la casa al nivel de arriba, de unos 6 pies de largo",
+    "Huella de 16 pulg, al ras en el lado de arriba",
+    "Fijación, soporte y niveles: confirmar en sitio"
+   ]
+  },
+  {
+   "id": "wl",
+   "name": "Driveway wall & stair curbs",
+   "name_es": "Muro de la entrada y guarniciones de la escalera",
+   "ref": [
+    "Wall ties into the second wall in from the boundary gate",
+    "Runs level and dies in, then steps up and continues straight",
+    "Curbs flank the front stair, about 12 in tall; left return ties into the wall left of the driveway",
+    "Wall lengths, heights and both curb transitions: confirm on site"
+   ],
+   "ref_es": [
+    "El muro se une al segundo muro desde la reja del límite",
+    "Corre a nivel y remata, luego sube un escalón y sigue derecho",
+    "Guarniciones a los lados de la escalera, de unas 12 pulg de alto; el regreso izquierdo se une al muro a la izquierda de la entrada",
+    "Largo y alto de los muros y las dos transiciones de guarnición: confirmar en sitio"
+   ]
+  },
+  {
+   "id": "bb",
+   "name": "Breeze-block shower wall",
+   "name_es": "Muro de block calado para la regadera",
+   "ref": [
+    "4 in thick, 6 ft tall",
+    "Wall length and block pattern: to be selected (Sean's block reference to follow)",
+    "Include footing / support"
+   ],
+   "ref_es": [
+    "4 pulg de grueso, 6 pies de alto",
+    "Largo del muro y diseño del block: por definir (Sean manda la referencia del block)",
+    "Incluir cimiento / soporte"
+   ]
+  },
+  {
+   "id": "sh",
+   "name": "Outdoor shower · plumbing, fixture & stone",
+   "name_es": "Regadera exterior · plomería, regadera y piedra",
+   "ref": [
+    "Move the shower to 1 ft from the vent, per the marked location",
+    "Shower centered on a stone standing pad, gravel around the stone",
+    "Stone: granite (verbal) or flagstone (photo title) — carry an allowance until Sean's reference",
+    "Fixture: carry an allowance until Sean's reference",
+    "Verify the existing drainage connection; confirm extent of any concrete base"
+   ],
+   "ref_es": [
+    "Mover la regadera a 1 pie de la rejilla de ventilación, según la marca en sitio",
+    "Regadera centrada sobre una piedra para pararse, con grava alrededor",
+    "Piedra: granito (verbal) o laja (según la foto) — poner una asignación hasta la referencia de Sean",
+    "Regadera: poner una asignación hasta la referencia de Sean",
+    "Verificar la conexión de drenaje existente; confirmar el tamaño de la base de concreto si hace falta"
+   ]
+  },
+  {
+   "id": "gp",
+   "name": "Gravel path to shower & backyard",
+   "name_es": "Camino de grava a la regadera y al patio",
+   "ref": [
+    "Small gravel path from the bottom of the stairs to the shower, continuing into the backyard",
+    "Measure width and length on site",
+    "State gravel depth, base prep and edging"
+   ],
+   "ref_es": [
+    "Camino chico de grava desde el pie de la escalera hasta la regadera y hacia el patio",
+    "Medir ancho y largo en sitio",
+    "Indicar profundidad de la grava, preparación de la base y orilla"
+   ]
+  },
+  {
+   "id": "cf",
+   "name": "Perimeter chain-link fence",
+   "name_es": "Cerca de malla ciclónica perimetral",
+   "ref": [
+    "Chain-link on top of the perimeter wall",
+    "Measure length; confirm height, finish and supports"
+   ],
+   "ref_es": [
+    "Malla ciclónica sobre el muro perimetral",
+    "Medir el largo; confirmar altura, acabado y soportes"
+   ]
+  }
+ ],
+ "lines": [
+  {
+   "id": "pg1",
+   "div": "pg",
+   "desc": "Site prep, grading & disposal",
+   "qty": 1,
+   "unit": "LS",
+   "rate": 0
+  },
+  {
+   "id": "dr1",
+   "div": "dr",
+   "desc": "Concrete driveway (24 ft × width to measure)",
+   "qty": 0,
+   "unit": "sf",
+   "rate": 0
+  },
+  {
+   "id": "ls1",
+   "div": "ls",
+   "desc": "Lower stairs (6, 9 and 8 ft long)",
+   "qty": 3,
+   "unit": "step",
+   "rate": 0
+  },
+  {
+   "id": "ls2",
+   "div": "ls",
+   "desc": "2 ft landing between stair groups",
+   "qty": 0,
+   "unit": "sf",
+   "rate": 0
+  },
+  {
+   "id": "is1",
+   "div": "is",
+   "desc": "Floating stairs, 7 ft long, 16 in tread",
+   "qty": 2,
+   "unit": "step",
+   "rate": 0
+  },
+  {
+   "id": "is2",
+   "div": "is",
+   "desc": "7 ft landing up to the wedding-cake stairs",
+   "qty": 0,
+   "unit": "sf",
+   "rate": 0
+  },
+  {
+   "id": "wc1",
+   "div": "wc",
+   "desc": "Wedding-cake stairs, 16 in tread / 7 in riser",
+   "qty": 0,
+   "unit": "step",
+   "rate": 0
+  },
+  {
+   "id": "fs1",
+   "div": "fs",
+   "desc": "Floating stair at the house (~6 ft)",
+   "qty": 1,
+   "unit": "EA",
+   "rate": 0
+  },
+  {
+   "id": "wl1",
+   "div": "wl",
+   "desc": "Driveway wall",
+   "qty": 0,
+   "unit": "lf",
+   "rate": 0
+  },
+  {
+   "id": "wl2",
+   "div": "wl",
+   "desc": "Stair curbs, ~12 in tall (both sides)",
+   "qty": 0,
+   "unit": "lf",
+   "rate": 0
+  },
+  {
+   "id": "bb1",
+   "div": "bb",
+   "desc": "Breeze-block wall, 4 in × 6 ft tall",
+   "qty": 0,
+   "unit": "lf",
+   "rate": 0
+  },
+  {
+   "id": "bb2",
+   "div": "bb",
+   "desc": "Footing / support",
+   "qty": 1,
+   "unit": "LS",
+   "rate": 0
+  },
+  {
+   "id": "sh1",
+   "div": "sh",
+   "desc": "Shower plumbing & connections",
+   "qty": 1,
+   "unit": "LS",
+   "rate": 0
+  },
+  {
+   "id": "sh2",
+   "div": "sh",
+   "desc": "Shower fixture (allowance)",
+   "qty": 1,
+   "unit": "ALLOW",
+   "rate": 0
+  },
+  {
+   "id": "sh3",
+   "div": "sh",
+   "desc": "Stone standing pad (allowance)",
+   "qty": 1,
+   "unit": "ALLOW",
+   "rate": 0
+  },
+  {
+   "id": "sh4",
+   "div": "sh",
+   "desc": "Gravel surround",
+   "qty": 0,
+   "unit": "sf",
+   "rate": 0
+  },
+  {
+   "id": "gp1",
+   "div": "gp",
+   "desc": "Gravel path",
+   "qty": 0,
+   "unit": "sf",
+   "rate": 0
+  },
+  {
+   "id": "cf1",
+   "div": "cf",
+   "desc": "Chain-link on perimeter wall",
+   "qty": 0,
+   "unit": "lf",
+   "rate": 0
+  }
+ ]
+}

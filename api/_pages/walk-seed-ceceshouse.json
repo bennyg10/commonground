@@ -1,0 +1,259 @@
+{
+ "by": "Bid package (Knibb Design)",
+ "areas": [
+  {
+   "key": "drive",
+   "name": "Gate & driveway"
+  },
+  {
+   "key": "lower",
+   "name": "Lower stairs"
+  },
+  {
+   "key": "land2",
+   "name": "2 ft landing"
+  },
+  {
+   "key": "mid",
+   "name": "Intermediate stairs"
+  },
+  {
+   "key": "land7",
+   "name": "7 ft landing"
+  },
+  {
+   "key": "cake",
+   "name": "Wedding-cake stairs (front door)"
+  },
+  {
+   "key": "float",
+   "name": "House stair to upper level"
+  },
+  {
+   "key": "wall",
+   "name": "Driveway wall & curbs"
+  },
+  {
+   "key": "shower",
+   "name": "Outdoor shower"
+  },
+  {
+   "key": "path",
+   "name": "Gravel path"
+  },
+  {
+   "key": "perim",
+   "name": "Perimeter wall"
+  },
+  {
+   "key": "whole",
+   "name": "Whole site"
+  }
+ ],
+ "items": [
+  {
+   "area": "whole",
+   "type": "note",
+   "div": "",
+   "text": "Sean Knibb (Knibb Design) bid package, Sep 29 2026: hardscape only. Regular concrete, sand finish, bullnose edges, no integral color."
+  },
+  {
+   "area": "whole",
+   "type": "note",
+   "div": "",
+   "text": "Still to come from Sean: breeze-block reference and shower / stone reference. Allowances carried until then."
+  },
+  {
+   "area": "whole",
+   "type": "note",
+   "div": "",
+   "text": "Measurements at 0 are still to take on site. Fill them in, then tap “Send sizes to the quote request” to update those quote lines."
+  },
+  {
+   "area": "whole",
+   "type": "note",
+   "div": "",
+   "text": "Gate location is for coordination only; gate fabrication is not in this scope."
+  },
+  {
+   "area": "drive",
+   "type": "note",
+   "div": "dr",
+   "text": "24 ft from the gate to the first stair riser."
+  },
+  {
+   "area": "drive",
+   "type": "measure",
+   "div": "dr",
+   "label": "Concrete driveway (24 ft × width)",
+   "qty": 0,
+   "unit": "sf",
+   "lineId": "dr1"
+  },
+  {
+   "area": "lower",
+   "type": "note",
+   "div": "ls",
+   "text": "Three stairs up from the driveway, lengths across 6 ft, 9 ft, 8 ft. Curbs on both sides. Confirm treads and risers."
+  },
+  {
+   "area": "lower",
+   "type": "measure",
+   "div": "ls",
+   "label": "Lower stairs (6, 9 and 8 ft long)",
+   "qty": 3,
+   "unit": "step",
+   "lineId": "ls1"
+  },
+  {
+   "area": "land2",
+   "type": "measure",
+   "div": "ls",
+   "label": "2 ft landing between stair groups",
+   "qty": 0,
+   "unit": "sf",
+   "lineId": "ls2"
+  },
+  {
+   "area": "mid",
+   "type": "note",
+   "div": "is",
+   "text": "Two connected / floating stairs, 7 ft long each, 16 in treads, two 7 in risers total."
+  },
+  {
+   "area": "mid",
+   "type": "measure",
+   "div": "is",
+   "label": "Floating stairs, 7 ft long, 16 in tread",
+   "qty": 2,
+   "unit": "step",
+   "lineId": "is1"
+  },
+  {
+   "area": "land7",
+   "type": "measure",
+   "div": "is",
+   "label": "7 ft landing up to the wedding-cake stairs",
+   "qty": 0,
+   "unit": "sf",
+   "lineId": "is2"
+  },
+  {
+   "area": "cake",
+   "type": "note",
+   "div": "wc",
+   "text": "Layered wedding-cake stairs to the front door. 16 in treads, 7 in risers. Confirm overall lengths, finished elevations and riser count."
+  },
+  {
+   "area": "cake",
+   "type": "measure",
+   "div": "wc",
+   "label": "Wedding-cake stairs, 16 in tread / 7 in riser",
+   "qty": 0,
+   "unit": "step",
+   "lineId": "wc1"
+  },
+  {
+   "area": "float",
+   "type": "note",
+   "div": "fs",
+   "text": "Single floating stair from the house toward the upper level, about 6 ft, 16 in tread, flush at the top side. Confirm attachment and elevations."
+  },
+  {
+   "area": "wall",
+   "type": "note",
+   "div": "wl",
+   "text": "Wall ties into the second wall in from the boundary gate. Runs level and dies in, then steps up and continues straight."
+  },
+  {
+   "area": "wall",
+   "type": "note",
+   "div": "wl",
+   "text": "Curbs flank the front stair, ~12 in tall; left return ties into the wall left of the driveway. Confirm both curb transitions."
+  },
+  {
+   "area": "wall",
+   "type": "measure",
+   "div": "wl",
+   "label": "Driveway wall",
+   "qty": 0,
+   "unit": "lf",
+   "lineId": "wl1"
+  },
+  {
+   "area": "wall",
+   "type": "measure",
+   "div": "wl",
+   "label": "Stair curbs, ~12 in tall (both sides)",
+   "qty": 0,
+   "unit": "lf",
+   "lineId": "wl2"
+  },
+  {
+   "area": "shower",
+   "type": "note",
+   "div": "sh",
+   "text": "Move the shower to 1 ft from the vent, per the marked location. Stone standing pad centered under the shower, gravel around it. Verify the existing drain connection."
+  },
+  {
+   "area": "shower",
+   "type": "note",
+   "div": "bb",
+   "text": "Breeze-block wall 4 in thick × 6 ft tall. Length and block pattern to confirm."
+  },
+  {
+   "area": "shower",
+   "type": "note",
+   "div": "sh",
+   "text": "Stone: granite (verbal) vs flagstone (photo title) — confirm with Sean."
+  },
+  {
+   "area": "shower",
+   "type": "measure",
+   "div": "bb",
+   "label": "Breeze-block wall, 4 in × 6 ft tall",
+   "qty": 0,
+   "unit": "lf",
+   "lineId": "bb1"
+  },
+  {
+   "area": "shower",
+   "type": "measure",
+   "div": "sh",
+   "label": "Gravel surround at the shower",
+   "qty": 0,
+   "unit": "sf",
+   "lineId": "sh4"
+  },
+  {
+   "area": "path",
+   "type": "note",
+   "div": "gp",
+   "text": "Small gravel path from the bottom of the stairs to the shower, continuing into the backyard."
+  },
+  {
+   "area": "path",
+   "type": "measure",
+   "div": "gp",
+   "label": "Gravel path",
+   "qty": 0,
+   "unit": "sf",
+   "lineId": "gp1"
+  },
+  {
+   "area": "perim",
+   "type": "note",
+   "div": "cf",
+   "text": "Chain-link on the perimeter wall. Confirm height, finish and supports."
+  },
+  {
+   "area": "perim",
+   "type": "measure",
+   "div": "cf",
+   "label": "Chain-link on perimeter wall",
+   "qty": 0,
+   "unit": "lf",
+   "lineId": "cf1"
+  }
+ ]
+}

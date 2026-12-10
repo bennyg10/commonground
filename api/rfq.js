@@ -70,6 +70,7 @@ function sanitizeConfig(slug, c) {
     showBudget: c.showBudget !== false,
     notify: notify.length ? notify : DEFAULT_NOTIFY.slice(),
     divs, lines,
+    houseSf: Math.round(num(c.houseSf, 1e6)),
     seedRev: Math.round(num(c.seedRev, 1000)) || 1,
     createdAt: c.createdAt || nowIso(),
     updatedAt: nowIso(),
@@ -93,6 +94,8 @@ async function loadConfig(slug) {
 function publicConfig(c) {
   return {
     slug: c.slug, rev: c.updatedAt, title: c.title, eyebrow: c.eyebrow, intro: c.intro, scopeNote: c.scopeNote, eyebrow_es: c.eyebrow_es, scopeNote_es: c.scopeNote_es, open: c.open, showBudget: c.showBudget,
+    // "Use house size" helper on the quote page; 0 hides it. Goucher predates the setting.
+    houseSf: c.houseSf || (c.slug === '1329goucher' ? 3400 : 0),
     divs: c.divs,
     lines: c.lines.map((l) => {
       const o = { id: l.id, div: l.div, desc: l.desc, qty: l.qty, unit: l.unit };
@@ -169,7 +172,9 @@ async function loadWalk(slug) {
   for (const it of seed.items || []) {
     if (!ids[it.area]) continue;
     w.items.push(Object.assign({ id: 'i' + token(5), type: it.type === 'measure' ? 'measure' : 'note', at: nowIso(), by: clean(seed.by, 80) || 'Site notes' },
-      cleanItem({ area: ids[it.area], div: String(it.div || ''), text: it.text, label: it.label, qty: it.qty, unit: it.unit })));
+      cleanItem({ area: ids[it.area], div: String(it.div || ''), text: it.text, label: it.label, qty: it.qty, unit: it.unit }),
+      // a seed measurement can point at a seeded quote line, so "send to quote" fills that line instead of adding a duplicate
+      it.lineId ? { lineId: clean(String(it.lineId), 40) } : {}));
   }
   w.seeded = true;
   return saveWalk(w);

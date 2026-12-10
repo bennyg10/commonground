@@ -1,0 +1,676 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Cece's House · Proposal · Common Ground</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=DM+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap">
+<style>
+:root{
+  --bg:#F4EFE7;--s1:#EFE8DD;--s2:#FBF8F2;--s3:#F1EBE1;
+  --border:#E6DDCF;--border2:#D8CCBA;
+  --fg:#2E2924;--fg2:#6A6054;--fg3:#9C9183;
+  --lime:#6D604F;--lime-dk:#4F4538;--lime-bg:rgba(109,96,79,.07);
+  --ok:#5E7048;--ok-bg:rgba(94,112,72,.09);
+  --warn:#9C7236;--warn-bg:rgba(156,114,54,.09);
+  --del:#A0543E;--del-bg:rgba(160,84,62,.08);
+  --info:#5D707B;--info-bg:rgba(93,112,123,.08);
+  --font-brand:'Bungee',sans-serif;--font:'DM Sans',system-ui,sans-serif;
+  --radius:14px;--shadow:0 1px 2px rgba(46,41,36,.04);--shadow-lg:0 10px 30px rgba(46,41,36,.10);
+  color-scheme:light;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{font-family:var(--font);background:var(--bg);color:var(--fg);font-size:15px;line-height:1.6}
+button{font-family:var(--font);cursor:pointer;border:none;background:none;color:inherit}
+a{color:inherit}
+
+.topbar{position:sticky;top:0;z-index:50;background:rgba(244,239,231,.92);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 max(20px,env(safe-area-inset-left,0px));height:56px;gap:12px}
+.topbar-brand{font-family:var(--font-brand);font-size:15px;letter-spacing:.04em}
+.topbar-brand span{color:var(--lime)}
+.topbar-spacer{flex:1}
+.topbar-status{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--warn);background:var(--warn-bg);border:1px solid rgba(156,114,54,.25);padding:4px 10px;border-radius:20px}
+
+.hero{padding:52px max(24px,env(safe-area-inset-left,0px)) 40px;max-width:680px;margin:0 auto;position:relative}
+.hero::before{content:'';position:absolute;top:0;left:0;right:0;height:400px;background:none;pointer-events:none}
+.hero-eyebrow{display:inline-flex;align-items:center;gap:8px;background:var(--lime-bg);color:var(--lime);border:1px solid rgba(109,96,79,.2);padding:5px 14px;border-radius:20px;font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;margin-bottom:24px;position:relative}
+.hero-greeting{font-family:var(--font-brand);font-size:clamp(28px,5.5vw,44px);line-height:1.15;margin-bottom:18px;position:relative;text-wrap:balance;letter-spacing:.02em}
+.hero-greeting .name{color:var(--lime)}
+.hero-intro{font-size:16px;color:var(--fg2);line-height:1.75;max-width:560px;position:relative}
+.hero-intro strong{color:var(--fg);font-weight:600}
+
+.tabs-wrap{position:sticky;top:56px;z-index:40;background:rgba(251,248,242,.94);border-top:1px solid var(--border);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom:1px solid var(--border)}
+.tabs{display:flex;max-width:680px;margin:0 auto;padding:0 max(20px,env(safe-area-inset-left,0px));overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab-btn{padding:17px 14px 15px;font-size:15px;font-weight:500;color:var(--fg2);border-bottom:2px solid transparent;transition:color .2s,border-color .2s;white-space:nowrap;flex:1;text-align:center;letter-spacing:.01em;display:inline-flex;align-items:baseline;justify-content:center;gap:8px}
+.tab-num{font-family:var(--font-brand);font-size:11px;color:var(--fg3);letter-spacing:.06em;transition:color .2s}
+.tab-btn:hover{color:var(--fg)}
+.tab-btn:focus-visible{outline:2px solid var(--lime);outline-offset:-4px;border-radius:6px}
+.tab-btn.active{color:var(--fg);border-bottom-color:var(--lime);font-weight:600}
+.tab-btn.active .tab-num{color:var(--lime)}
+@media (max-width:520px){.tab-btn{font-size:14px;padding:15px 8px 13px;gap:6px}.tab-num{font-size:10px}}
+
+.content-wrap{max-width:680px;margin:0 auto;padding:32px max(20px,env(safe-area-inset-left,0px)) 96px}
+.tab-panel{display:none}
+.tab-panel.active{display:block}
+
+.section-eyebrow{font-size:11px;font-weight:700;color:var(--fg3);text-transform:uppercase;letter-spacing:.1em;margin-bottom:6px}
+.section-title{font-family:var(--font-brand);font-size:22px;margin-bottom:6px;letter-spacing:.03em}
+.section-sub{font-size:14px;color:var(--fg2);margin-bottom:22px;line-height:1.65}
+.spacer{height:28px}
+
+.address-block{margin-bottom:18px}
+.address-line1{font-family:var(--font-brand);font-size:18px;letter-spacing:.03em}
+.address-line2{font-size:13px;color:var(--fg2);margin-top:2px}
+
+.home-facts-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+.fact-tile{background:var(--s2);border:1px solid var(--border);border-radius:var(--radius);padding:16px 14px}
+.fact-label{font-size:10px;font-weight:700;color:var(--fg3);text-transform:uppercase;letter-spacing:.08em;margin-bottom:6px}
+.fact-value{font-size:18px;font-weight:700;font-variant-numeric:tabular-nums}
+.fact-sub{font-size:11px;color:var(--fg3);margin-top:3px}
+.fact-note{font-size:12px;color:var(--fg3);margin-bottom:24px}
+
+.approach-card{background:var(--s2);border:1px solid rgba(109,96,79,.15);border-radius:16px;padding:26px;margin-bottom:24px;position:relative;overflow:hidden}
+.approach-card::before{content:'';position:absolute;right:-40px;top:-40px;width:220px;height:220px;border-radius:50%;background:none}
+.approach-eyebrow{font-size:11px;font-weight:700;color:var(--lime);text-transform:uppercase;letter-spacing:.1em;margin-bottom:10px;position:relative}
+.approach-title{font-family:var(--font-brand);font-size:20px;letter-spacing:.03em;margin-bottom:6px;position:relative}
+.approach-sub{font-size:14px;color:var(--fg2);margin-bottom:20px;position:relative;line-height:1.6}
+.approach-pillars{display:flex;flex-direction:column;gap:12px;position:relative}
+.pillar{display:flex;align-items:flex-start;gap:12px;background:rgba(109,96,79,.035);border-radius:10px;padding:13px 14px;border:1px solid rgba(109,96,79,.035)}
+.pillar-icon{width:28px;height:28px;flex-shrink:0;margin-top:1px;border-radius:6px;background:rgba(109,96,79,.12);border:1px solid rgba(109,96,79,.2);display:flex;align-items:center;justify-content:center}
+.pillar-icon svg{width:14px;height:14px;stroke:var(--lime);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.pillar-name{font-size:13px;font-weight:700;margin-bottom:2px}
+.pillar-desc{font-size:12px;color:var(--fg2);line-height:1.5}
+
+.scope-list{display:flex;flex-direction:column;gap:10px;margin-bottom:24px}
+.scope-item{background:var(--s2);border:1px solid var(--border);border-radius:var(--radius);padding:16px 18px;cursor:pointer;transition:border-color .15s}
+.scope-item:hover{border-color:var(--border2)}
+.scope-item.open{border-color:var(--lime-dk)}
+.scope-top{display:flex;align-items:flex-start;gap:14px}
+.scope-num{width:36px;height:36px;border-radius:9px;flex-shrink:0;display:flex;align-items:center;justify-content:center;background:var(--s3);border:1px solid var(--border2);font-family:var(--font-brand);font-size:13px;color:var(--fg2)}
+.scope-text{flex:1;min-width:0}
+.scope-name{font-size:14px;font-weight:600;margin-bottom:3px}
+.scope-desc{font-size:13px;color:var(--fg2);line-height:1.55}
+.scope-tags{display:flex;flex-direction:column;gap:5px;align-items:flex-end;flex-shrink:0}
+.tag{font-size:11px;font-weight:700;padding:3px 10px;border-radius:20px;white-space:nowrap}
+.tag-ok{background:var(--ok-bg);color:var(--ok);border:1px solid rgba(94,112,72,.25)}
+.tag-warn{background:var(--warn-bg);color:var(--warn);border:1px solid rgba(156,114,54,.25)}
+.tag-del{background:var(--del-bg);color:#A0543E;border:1px solid rgba(160,84,62,.25)}
+.tag-info{background:var(--info-bg);color:var(--info);border:1px solid rgba(93,112,123,.25)}
+.tag-lime{background:var(--lime-bg);color:var(--lime);border:1px solid rgba(109,96,79,.25)}
+.scope-detail{display:none;margin-top:12px;padding-top:12px;border-top:1px solid var(--border2)}
+.scope-item.open .scope-detail{display:block}
+.scope-detail li{font-size:13px;color:var(--fg2);line-height:1.55;list-style:none;padding:3px 0 3px 18px;position:relative}
+.scope-detail li::before{content:'•';color:var(--lime);position:absolute;left:4px}
+.expand-hint{font-size:11px;color:var(--fg3);margin-top:8px}
+
+.legend{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+
+.filter-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.filter-btn{padding:6px 14px;border-radius:20px;font-size:12px;font-weight:600;border:1px solid var(--border2);color:var(--fg3);transition:.15s}
+.filter-btn:hover{border-color:var(--lime);color:var(--lime)}
+.filter-btn.active{background:var(--lime);color:var(--bg);border-color:var(--lime)}
+
+.product-list{display:flex;flex-direction:column;gap:8px;margin-bottom:20px}
+.product-row{display:flex;align-items:flex-start;gap:12px;padding:13px 14px;background:var(--s2);border:1px solid var(--border);border-radius:10px}
+.product-body{flex:1;min-width:0}
+.product-name{font-size:14px;font-weight:600;line-height:1.3}
+.product-detail{font-size:12px;color:var(--fg2);margin-top:3px;line-height:1.45}
+.product-chips{display:flex;gap:5px;flex-wrap:wrap;margin-top:7px}
+.product-chips .tag{font-size:10px;padding:2px 8px}
+.product-meta{flex-shrink:0;text-align:right}
+.product-price{font-size:14px;font-weight:700;color:var(--lime);white-space:nowrap;font-variant-numeric:tabular-nums}
+.product-price.tbd{color:var(--fg3);font-weight:500;font-size:12px}
+.product-basis{font-size:11px;color:var(--fg3);margin-top:2px;white-space:nowrap}
+
+.total-card{background:var(--s2);border:1px solid rgba(109,96,79,.25);border-radius:16px;padding:24px;margin:8px 0 14px}
+.total-row{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:7px 0;border-bottom:1px solid rgba(109,96,79,.035);font-size:14px;color:var(--fg2)}
+.total-row:last-of-type{border-bottom:none}
+.total-row strong{color:var(--fg);font-variant-numeric:tabular-nums}
+.total-grand{margin-top:14px;padding-top:16px;border-top:1px solid rgba(109,96,79,.25);display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
+.total-grand-label{font-family:var(--font-brand);font-size:16px;letter-spacing:.03em}
+.total-grand-sub{font-size:12px;color:var(--fg3)}
+.total-grand-val{font-family:var(--font-brand);font-size:clamp(24px,5vw,32px);color:var(--lime);letter-spacing:.02em;line-height:1}
+.fine{font-size:12px;color:var(--fg3);line-height:1.6;margin-bottom:24px}
+
+.notice{background:var(--s3);border:1px solid var(--border2);border-left:3px solid var(--warn);border-radius:var(--radius);padding:14px 16px;font-size:13px;color:var(--fg2);line-height:1.65;margin-bottom:22px}
+.notice strong{color:var(--fg)}
+
+.timeline{position:relative;margin:4px 0 26px;padding-left:22px}
+.timeline::before{content:'';position:absolute;left:6px;top:6px;bottom:6px;width:2px;background:var(--border2)}
+.tl-step{position:relative;margin-bottom:16px}
+.tl-step::before{content:'';position:absolute;left:-21px;top:5px;width:12px;height:12px;border-radius:50%;background:var(--s3);border:2px solid var(--border2)}
+.tl-step.current::before{background:var(--lime);border-color:var(--lime)}
+.tl-when{font-size:11px;font-weight:700;color:var(--fg3);text-transform:uppercase;letter-spacing:.08em}
+.tl-step.current .tl-when{color:var(--lime)}
+.tl-name{font-size:14px;font-weight:700;margin:2px 0}
+.tl-desc{font-size:13px;color:var(--fg2);line-height:1.55}
+
+.pay-table{width:100%;border-collapse:collapse;margin-bottom:12px;font-size:13px}
+.pay-table td{padding:11px 4px;border-bottom:1px solid var(--border);color:var(--fg2);vertical-align:top}
+.pay-table td:first-child{color:var(--fg);font-weight:600;width:44%}
+.pay-table td:last-child{text-align:right;color:var(--lime);font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+
+.term-card{background:var(--s2);border:1px solid var(--border);border-radius:var(--radius);padding:18px;margin-bottom:12px}
+.term-title{font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--fg3);margin-bottom:10px}
+.term-card li{font-size:13px;color:var(--fg2);line-height:1.6;list-style:none;padding:3px 0 3px 18px;position:relative}
+.term-card li::before{content:'–';color:var(--fg3);position:absolute;left:3px}
+.term-card p{font-size:13px;color:var(--fg2);line-height:1.65}
+
+.accept{background:var(--s2);border:1px solid var(--border2);border-top:2px solid var(--lime);border-radius:16px;padding:26px;margin-top:22px;text-align:center}
+.accept-title{font-family:var(--font-brand);font-size:20px;letter-spacing:.03em;margin-bottom:8px}
+.accept-sub{font-size:14px;color:var(--fg2);max-width:420px;margin:0 auto 20px;line-height:1.65}
+.accept-btns{display:flex;gap:10px;max-width:420px;margin:0 auto}
+.btn-primary{flex:2;background:var(--lime);color:var(--bg);padding:13px 18px;border-radius:10px;font-size:15px;font-weight:700;transition:.15s}
+.btn-primary:hover{background:#4F4538}
+.btn-ghost{flex:1;border:1px solid var(--border2);color:var(--fg2);padding:13px 18px;border-radius:10px;font-size:14px;font-weight:600;transition:.15s}
+.btn-ghost:hover{border-color:var(--lime);color:var(--lime)}
+.accept-fine{font-size:11px;color:var(--fg3);margin-top:12px;line-height:1.5}
+.accepted{display:none;padding:8px 0}
+.accepted.show{display:block}
+.accepted-title{font-family:var(--font-brand);font-size:20px;color:var(--ok);margin-bottom:6px}
+.accepted-msg{font-size:14px;color:var(--fg2);line-height:1.65}
+
+.overlay{position:fixed;inset:0;background:rgba(46,41,36,.42);z-index:200;display:none;align-items:center;justify-content:center;padding:20px}
+.overlay.open{display:flex}
+.modal{background:var(--s2);border:1px solid var(--border2);border-radius:16px;padding:24px;max-width:440px;width:100%}
+.modal-title{font-family:var(--font-brand);font-size:19px;letter-spacing:.03em;margin-bottom:8px}
+.modal-body{font-size:14px;color:var(--fg2);line-height:1.6;margin-bottom:16px}
+.modal input,.modal textarea{width:100%;padding:11px 13px;border-radius:8px;border:1px solid var(--border2);background:var(--s3);color:var(--fg);font-family:var(--font);font-size:14px;outline:none;margin-bottom:10px}
+.modal input:focus,.modal textarea:focus{border-color:var(--lime)}
+.modal textarea{min-height:90px;resize:vertical}
+.modal-actions{display:flex;gap:10px;margin-top:6px}
+.modal{max-height:92vh;overflow:auto}
+.m-lbl{display:block;font-size:12px;font-weight:600;color:var(--fg2);margin:4px 0 5px}
+.slots{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:12px}
+.slots button{border:1px solid var(--border2);border-radius:10px;padding:9px 4px;font-size:13px;font-weight:600;color:var(--fg2);background:var(--s2);display:flex;flex-direction:column;align-items:center;gap:1px;min-height:52px}
+.slots button small{font-size:11px;font-weight:500;color:var(--fg3)}
+.slots button:hover{border-color:var(--lime)}
+.slots button.on{border-color:var(--lime);background:var(--lime-bg);color:var(--fg)}
+.m-err{font-size:13px;color:var(--del);min-height:0}
+@media (max-width:420px){.slots{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+@media (max-width:520px){
+  .home-facts-grid{grid-template-columns:repeat(2,1fr)}
+  .accept-btns{flex-direction:column}
+  .scope-top{flex-wrap:wrap}
+  .scope-tags{flex-direction:row;width:100%;justify-content:flex-start;padding-left:50px}
+}
+/* investment accordions + photos + CTAs */
+.acc{background:var(--s2);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;transition:border-color .15s}
+.acc.open{border-color:var(--lime-dk)}
+.acc-head{display:flex;align-items:flex-start;gap:14px;width:100%;text-align:left;padding:16px 18px;cursor:pointer}
+.acc-head:focus-visible{outline:2px solid var(--lime);outline-offset:-2px}
+.acc-num{width:36px;height:36px;border-radius:9px;flex-shrink:0;display:flex;align-items:center;justify-content:center;background:var(--s3);border:1px solid var(--border2);font-family:var(--font-brand);font-size:13px;color:var(--fg2)}
+.acc-main{flex:1;min-width:0}
+.acc-name{font-size:15px;font-weight:600;line-height:1.3}
+.acc-desc{font-size:13px;color:var(--fg2);margin-top:3px;line-height:1.5}
+.acc-side{flex-shrink:0;text-align:right;display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.acc-price{font-size:16px;font-weight:700;color:var(--lime);white-space:nowrap;font-variant-numeric:tabular-nums}
+.acc-price.tbd{color:var(--fg3);font-size:12px;font-weight:600}
+.acc-meta{display:flex;align-items:center;gap:8px;margin-top:8px;flex-wrap:wrap}
+.acc-photos-chip{font-size:11px;color:var(--fg2);display:inline-flex;align-items:center;gap:4px}
+.acc-photos-chip svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:1.8}
+.chev{width:18px;height:18px;stroke:var(--fg3);fill:none;stroke-width:2;transition:transform .2s;flex-shrink:0}
+.acc.open .chev{transform:rotate(180deg);stroke:var(--lime)}
+.acc-body{display:none;padding:0 18px 18px 68px}
+.acc.open .acc-body{display:block}
+.acc-body ul{list-style:none;margin:0 0 4px}
+.acc-body li{font-size:13px;color:var(--fg2);line-height:1.55;padding:3px 0 3px 18px;position:relative}
+.acc-body li::before{content:'•';color:var(--lime);position:absolute;left:4px}
+.ph-label{font-size:11px;font-weight:700;color:var(--fg3);text-transform:uppercase;letter-spacing:.08em;margin:14px 0 8px}
+.ph-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.ph{position:relative;aspect-ratio:4/3;border-radius:10px;overflow:hidden;background:var(--s3);border:1px solid var(--border2);padding:0;cursor:zoom-in}
+.ph img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .25s}
+.ph:hover img{transform:scale(1.04)}
+.ph:focus-visible{outline:2px solid var(--lime);outline-offset:2px}
+.ph-more{position:absolute;inset:0;background:rgba(46,41,36,.5);display:flex;align-items:center;justify-content:center;font-family:var(--font-brand);font-size:18px;color:#fff}
+.ph-empty{font-size:12px;color:var(--fg3);border:1px dashed var(--border2);border-radius:10px;padding:14px;text-align:center}
+.cta-next{margin:30px 0 8px;background:var(--s2);border:1px solid var(--border2);border-radius:16px;padding:20px 22px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.cta-next-eyebrow{font-size:11px;font-weight:700;color:var(--fg3);text-transform:uppercase;letter-spacing:.1em}
+.cta-next-title{font-family:var(--font-brand);font-size:17px;letter-spacing:.03em;margin-top:2px}
+.cta-next .btn-primary{flex:0 0 auto;display:inline-flex;align-items:center;gap:8px;padding:13px 20px}
+.cta-next .btn-primary svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2.2}
+.obs-strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:10px}
+.lb{position:fixed;inset:0;z-index:300;background:rgba(0,0,0,.92);display:none;flex-direction:column}
+.lb.open{display:flex}
+.lb-top{display:flex;align-items:center;justify-content:space-between;padding:max(14px,env(safe-area-inset-top,0px)) 16px 10px;color:var(--fg2);font-size:13px}
+.lb-x{width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.08);color:#fff;font-size:22px;line-height:1}
+.lb-stage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;position:relative;padding:0 8px;touch-action:pan-y}
+.lb-stage img{max-width:100%;max-height:100%;object-fit:contain;border-radius:8px;user-select:none}
+.lb-nav{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.1);color:#fff;font-size:22px}
+.lb-prev{left:12px}.lb-next{right:12px}
+.lb-cap{padding:12px 18px max(18px,env(safe-area-inset-bottom,0px));text-align:center;color:#fff;font-size:14px;line-height:1.5}
+.lb-cap small{display:block;color:var(--fg3);font-size:12px;margin-top:2px}
+.sample-note{font-size:11px;color:var(--fg3);margin-top:8px}
+@media (max-width:520px){
+  .acc-body{padding:0 16px 16px 16px}
+  .acc-head{padding:14px 14px;gap:10px}
+  .acc-num{width:30px;height:30px;font-size:11px}
+  .ph-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .obs-strip{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .cta-next .btn-primary{width:100%;justify-content:center}
+  .lb-nav{display:none}
+}
+
+/* ── sandstone zen: Japanese-minimal finish (flat paper, hairlines, quiet tags, brown section marks) ── */
+body{background:var(--bg)}
+.card,.approach-card,.total-card,.scope-item,.acc,.fact-tile,.cta-next,.accept,.term-card,.product-row,.item,.bid,.notice{box-shadow:none!important}
+.approach-card,.total-card{border:1px solid var(--border)!important}
+.approach-card::before,.hero::before,.gc-profile::before{display:none!important}
+.pillar{background:transparent!important;border:none!important;border-top:1px solid var(--border)!important;border-radius:0!important;padding:14px 0!important}
+.pillar-icon{background:transparent!important;border:1px solid var(--border2)!important}
+.tag{background:transparent!important}
+.hero-eyebrow{background:transparent!important;border-color:var(--border2)!important;color:var(--lime)!important}
+.section-eyebrow,.eyebrow,.approach-eyebrow,.cta-next-eyebrow,.ph-label{color:var(--lime)!important}
+.tabs-wrap,.topbar{box-shadow:none}
+.btn-primary,.btn,.cta-btn-large,.cta-submit{color:#FBF8F2!important}
+.total-grand{border-top-color:var(--border2)!important}
+.total-row{border-bottom-color:var(--border)!important}
+::selection{background:rgba(109,96,79,.18)}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-brand">Common<span>Ground</span></div>
+  <div class="topbar-spacer"></div>
+  <div class="topbar-status">Proposal · Dec 2026 · Draft</div>
+</div>
+
+<div class="hero">
+  <div class="hero-eyebrow">Hardscape · Front Entry, Driveway &amp; Outdoor Shower</div>
+  <h1 class="hero-greeting">Welcome back to <span class="name">Cece's House.</span></h1>
+  <p class="hero-intro">This is your proposal for the hardscape Sean Knibb designed: a driveway and a run of concrete stairs from the gate to the front door, plus an outdoor shower and a gravel path. Start with <strong>Your Home</strong>, then open each section of the investment to see the work behind it, and finish with how we keep the price honest as sizes are confirmed.</p>
+</div>
+
+<div class="tabs-wrap">
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="home"><span class="tab-num">01</span>Your Home</button>
+    <button class="tab-btn" data-tab="invest"><span class="tab-num">02</span>Investment</button>
+    <button class="tab-btn" data-tab="terms"><span class="tab-num">03</span>Schedule &amp; Terms</button>
+  </div>
+</div>
+
+<div class="content-wrap">
+
+  <!-- ── YOUR HOME ── -->
+  <div class="tab-panel active" id="tab-home">
+    <div class="address-block"><div class="address-line1">16821 W Sunset Blvd</div><div class="address-line2">Pacific Palisades, CA 90272</div></div>
+
+    <div class="section-eyebrow">Facts &amp; Features</div>
+    <div class="home-facts-grid">
+      <div class="fact-tile"><div class="fact-label">Design</div><div class="fact-value" style="font-size:15px">Sean Knibb</div><div class="fact-sub">Knibb Design</div></div>
+      <div class="fact-tile"><div class="fact-label">Finish</div><div class="fact-value" style="font-size:15px">Sand finish</div><div class="fact-sub">regular concrete · bullnose edges</div></div>
+      <div class="fact-tile"><div class="fact-label">Driveway</div><div class="fact-value">24 ft</div><div class="fact-sub">gate to first riser</div></div>
+      <div class="fact-tile"><div class="fact-label">Stairs</div><div class="fact-value">16 × 7</div><div class="fact-sub">in treads × in risers</div></div>
+      <div class="fact-tile"><div class="fact-label">Shower wall</div><div class="fact-value" style="font-size:15px">Breeze block</div><div class="fact-sub">4 in × 6 ft tall</div></div>
+      <div class="fact-tile"><div class="fact-label">Builder</div><div class="fact-value" style="font-size:15px">Trujillo</div><div class="fact-sub">Construction · Javier Trujillo</div></div>
+    </div>
+    <p class="fact-note">From Knibb Design's bid package (Sep 29, 2026). Every open size is measured on site before the price is final.</p>
+
+    <div class="approach-card">
+      <div class="approach-eyebrow">The Objective</div>
+      <div class="approach-title">One calm path from the gate to the door.</div>
+      <div class="approach-sub">Driveway, landings and stairs read as one continuous concrete sequence, with the same sand finish and soft bullnose edges throughout. The outdoor shower and gravel path carry the same quiet palette around the side of the house.</div>
+      <div class="approach-pillars">
+        <div class="pillar"><div class="pillar-icon"><svg viewBox="0 0 24 24"><path d="M3 20h5v-5h5v-5h5V5h3"/></svg></div><div><div class="pillar-name">Built to Sean's direction</div><div class="pillar-desc">Treads, risers, landings and finish follow the design package. Anything it leaves open is confirmed with Sean before it's poured.</div></div></div>
+        <div class="pillar"><div class="pillar-icon"><svg viewBox="0 0 24 24"><path d="M3 7h18M3 7v10h18V7M7 7v4M11 7v6M15 7v4M19 7v6"/></svg></div><div><div class="pillar-name">Measured, not guessed</div><div class="pillar-desc">Driveway width, wall and fence lengths and stair counts are measured on site, so the price matches what gets built.</div></div></div>
+        <div class="pillar"><div class="pillar-icon"><svg viewBox="0 0 24 24"><path d="M4 4h16v16H4z"/><path d="M4 9h16M9 9v11"/></svg></div><div><div class="pillar-name">Allowances you can see</div><div class="pillar-desc">The shower fixture, stone and breeze block are shown as allowances until Sean's selections arrive, then settled at actual cost.</div></div></div>
+      </div>
+    </div>
+
+    <div class="section-eyebrow">Site Observations</div>
+    <div class="section-title">What we documented</div>
+    <p class="section-sub">Sean marked the layout right on the site. Here's a first look; each section's photos sit with its price.</p>
+    <div class="obs-strip" id="obsStrip"></div>
+    <p class="fact-note" id="obsNote"></p>
+
+    <div class="cta-next">
+      <div><div class="cta-next-eyebrow">Next</div><div class="cta-next-title">See the work and what it costs</div></div>
+      <button class="btn-primary" data-go="invest">View investment breakdown <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+    </div>
+  </div>
+
+  <!-- ── INVESTMENT ── -->
+  <div class="tab-panel" id="tab-invest">
+    <div class="section-eyebrow">Investment Breakdown</div>
+    <div class="section-title">The work and what it costs</div>
+    <p class="section-sub">One contract value, broken out by section. Tap any section to see exactly what's included and the photos from your walkthrough. Prices come from Trujillo Construction's quote on the measured scope.</p>
+    <div class="legend">
+      <span class="tag tag-ok">Fixed price</span>
+      <span class="tag tag-warn">Allowance</span>
+      <span class="tag tag-del">Pricing in progress</span>
+    </div>
+
+    <div class="filter-row" id="filterRow">
+      <button class="filter-btn active" data-f="all">All</button>
+      <button class="filter-btn" data-f="fixed">Fixed</button>
+      <button class="filter-btn" data-f="allow">Allowances</button>
+    </div>
+
+    <div class="scope-list" id="lineList"></div>
+
+    <div class="total-card">
+      <div class="total-row"><span>Fixed-price work</span><strong id="tFixed">—</strong></div>
+      <div class="total-row"><span>Allowances (shower fixture, stone, breeze block)</span><strong id="tAllow">—</strong></div>
+      <div class="total-row"><span>Gate fabrication</span><strong>Not included</strong></div>
+      <div class="total-grand">
+        <div><div class="total-grand-label">Contract Value</div><div class="total-grand-sub">All sections · labor, materials, delivery and disposal</div></div>
+        <div class="total-grand-val" id="tGrand">—</div>
+      </div>
+    </div>
+    <p class="fine">Allowances are billed at actual cost: any unused amount comes back to you, and overages need your written approval first. Conditions found below grade, like rock or a drain line that needs rerouting, are priced by change order only after you approve.</p>
+
+    <div class="cta-next">
+      <div><div class="cta-next-eyebrow">Next</div><div class="cta-next-title">Timing, payments and terms</div></div>
+      <button class="btn-primary" data-go="terms">View schedule &amp; terms <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+    </div>
+  </div>
+
+  <!-- ── SCHEDULE & TERMS ── -->
+  <div class="tab-panel" id="tab-terms">
+    <div class="section-eyebrow">Project Schedule</div>
+    <div class="section-title">Set with the quote</div>
+    <p class="section-sub">Trujillo Construction confirms the start date and duration with the price. Work runs in this order.</p>
+    <div class="timeline">
+      <div class="tl-step current"><div class="tl-when">Now</div><div class="tl-name">Measure &amp; quote</div><div class="tl-desc">Open sizes measured on site; Sean's breeze-block and shower references in.</div></div>
+      <div class="tl-step"><div class="tl-when">Step 2</div><div class="tl-name">Site prep &amp; grading</div><div class="tl-desc">Grading, forms and haul-off.</div></div>
+      <div class="tl-step"><div class="tl-when">Step 3</div><div class="tl-name">Driveway, stairs &amp; landings</div><div class="tl-desc">Driveway, lower and floating stairs, landings, wedding-cake stairs, house stair.</div></div>
+      <div class="tl-step"><div class="tl-when">Step 4</div><div class="tl-name">Walls &amp; shower</div><div class="tl-desc">Driveway wall and curbs, breeze-block wall, shower plumbing, stone and gravel.</div></div>
+      <div class="tl-step"><div class="tl-when">Step 5</div><div class="tl-name">Path, fence &amp; walkthrough</div><div class="tl-desc">Gravel path, chain-link, final walk and punch list.</div></div>
+    </div>
+
+    <div class="section-eyebrow">Payment Schedule</div>
+    <div class="section-title">Pay as work is done</div>
+    <p class="section-sub">Payments track completed milestones, so you never pay far ahead of the work.</p>
+    <table class="pay-table" id="payTable">
+      <tr><td>Down payment at signing</td><td>California limit: $1,000 or 10%, whichever is less</td><td data-pct="0">Up to $1,000</td></tr>
+      <tr><td>Site prep &amp; forms complete</td><td>Grading done, forms set for the first pour</td><td data-pct=".25">25%</td></tr>
+      <tr><td>Driveway &amp; stairs poured</td><td>Driveway, stairs and landings complete</td><td data-pct=".35">35%</td></tr>
+      <tr><td>Walls &amp; shower complete</td><td>Walls, curbs, shower, stone and gravel</td><td data-pct=".25">25%</td></tr>
+      <tr><td>Final walkthrough</td><td>Path, fence and punch list complete</td><td data-pct=".15">15%</td></tr>
+    </table>
+    <p class="fine" id="payFine">Milestones are 25 / 35 / 25 / 15% of the contract value, less the down payment. Dollar amounts fill in once the quote is final. Change-order work is billed with the next milestone.</p>
+
+    <div class="term-card">
+      <div class="term-title">Allowances</div>
+      <ul>
+        <li>Shower fixture, per Sean's reference</li>
+        <li>Shower stone (granite or flagstone), per Sean's reference</li>
+        <li>Breeze block and pattern, per Sean's reference</li>
+      </ul>
+    </div>
+    <div class="term-card">
+      <div class="term-title">Unforeseen conditions</div>
+      <p>Grading can turn up rock, old footings or utility and drain lines. If it does, we stop, document it with photos, and price it as a change order. No added work goes ahead without your written approval.</p>
+    </div>
+    <div class="term-card">
+      <div class="term-title">Not included</div>
+      <p>Gate fabrication. The gate location is shown for coordination only.</p>
+    </div>
+
+    <div class="accept" id="acceptBox">
+      <div id="acceptForm">
+        <div class="accept-title">Ready to move forward?</div>
+        <div class="accept-sub" id="acceptSub">Approving this proposal authorizes the project to begin upon receiving the down payment. Have questions? Let's discuss and walk through them together.</div>
+        <div class="accept-btns">
+          <button class="btn-primary" id="approveBtn" onclick="openModal('approve')">Approve Proposal</button>
+          <button class="btn-ghost" onclick="openModal('call')">Schedule Call</button>
+        </div>
+        <div class="accept-fine">A formal contract for signature follows your approval. Prefer email? Write to commonground.helpme@gmail.com</div>
+      </div>
+      <div class="accepted" id="acceptedState">
+        <div class="accepted-title">Approved</div>
+        <div class="accepted-msg" id="acceptedMsg">Thank you. Send the email that just opened to confirm (or write to commonground.helpme@gmail.com), and we'll follow up within 24 hours.</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div class="overlay" id="modal">
+  <div class="modal">
+    <div class="modal-title" id="mTitle"></div>
+    <div class="modal-body" id="mBody"></div>
+    <label class="m-lbl" for="mName">Your name</label><input id="mName" autocomplete="name">
+    <div id="callFields" hidden>
+      <label class="m-lbl" for="mPhone">Mobile number</label><input id="mPhone" type="tel" autocomplete="tel" inputmode="tel" placeholder="(310) 555-0123">
+      <label class="m-lbl" for="mDay">Best day</label><input id="mDay" type="date">
+      <div class="m-lbl">Best time</div>
+      <div class="slots" id="mSlots"><button type="button" data-slot="Morning · 8–11">Morning<small>8–11</small></button><button type="button" data-slot="Midday · 11–2">Midday<small>11–2</small></button><button type="button" data-slot="Afternoon · 2–5">Afternoon<small>2–5</small></button><button type="button" data-slot="Evening · 5–7">Evening<small>5–7</small></button></div>
+    </div>
+    <label class="m-lbl" for="mNote" id="mNoteLbl">Anything you'd like to cover (optional)</label><textarea id="mNote"></textarea>
+    <div class="m-err" id="mErr" role="alert"></div>
+    <div class="modal-actions">
+      <button class="btn-ghost" onclick="closeModal()">Back</button>
+      <button class="btn-primary" id="mGo"></button>
+    </div>
+  </div>
+</div>
+
+<div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="Photo viewer">
+  <div class="lb-top"><span id="lbCount"></span><button class="lb-x" id="lbX" aria-label="Close photos">×</button></div>
+  <div class="lb-stage" id="lbStage"><button class="lb-nav lb-prev" id="lbPrev" aria-label="Previous photo">‹</button><img id="lbImg" alt=""><button class="lb-nav lb-next" id="lbNext" aria-label="Next photo">›</button></div>
+  <div class="lb-cap" id="lbCap"></div>
+</div>
+
+<script>
+const CONTACT='commonground.helpme@gmail.com';
+
+/* Sections follow Knibb Design's bid return schedule. price stays null until Trujillo Construction's quote is in;
+   then set each price and the totals, payment amounts and Approve button switch on. */
+const DEFAULT_DIVS=[
+ {id:'pg',n:'01',name:'Site Prep, Grading & Disposal',desc:'Grading for the driveway, stairs, walls, shower and path, with haul-off.',status:'fixed',price:null,
+  items:['Grade and prepare every hardscape area','Forms and layout','Haul-off and disposal of spoils','Equipment and delivery']},
+ {id:'dr',n:'02',name:'Concrete Driveway',desc:'24 ft from the gate to the first stair riser, width measured on site.',status:'fixed',price:null,
+  items:['Regular concrete, sand finish, bullnose edges','24 ft from the gate to the first riser','Width measured on site']},
+ {id:'ls',n:'03',name:'Lower Stairs',desc:'Three stairs up from the driveway, then a 2 ft landing.',status:'fixed',price:null,
+  items:['Three stairs, 6, 9 and 8 ft long','Curbs on both sides','2 ft flat landing','Treads and risers confirmed on site']},
+ {id:'is',n:'04',name:'Intermediate Floating Stairs',desc:'Two connected floating stairs, then a 7 ft landing.',status:'fixed',price:null,
+  items:['Two stairs, 7 ft long each','16 in treads, two 7 in risers','7 ft flat or gently sloping landing']},
+ {id:'wc',n:'05',name:'Wedding-Cake Entry Stairs',desc:'Layered stairs up to the front door.',status:'fixed',price:null,
+  items:['16 in treads, 7 in risers','Overall lengths, finished elevations and riser count confirmed on site','Sand finish, bullnose edges']},
+ {id:'fs',n:'06',name:'House-Attached Floating Stair',desc:'A single stair from the house toward the upper level.',status:'fixed',price:null,
+  items:['About 6 ft long, 16 in tread','Flush at the top side','Attachment and support confirmed before it\'s poured']},
+ {id:'wl',n:'07',name:'Driveway Wall & Stair Curbs',desc:'Wall tying into the second wall from the gate, with curbs along the front stair.',status:'fixed',price:null,
+  items:['Runs level and dies in, then steps up and continues straight','Curbs about 12 in tall on both sides of the front stair','Left return ties into the wall left of the driveway']},
+ {id:'bb',n:'08',name:'Breeze-Block Shower Wall',desc:'A 4 in × 6 ft tall breeze-block wall at the outdoor shower.',status:'allow',price:null,
+  items:['Footing and support','Block and pattern per Sean\'s reference (allowance)','Length confirmed on site']},
+ {id:'sh',n:'09',name:'Outdoor Shower',desc:'Shower moved to 1 ft from the vent, on a stone pad with gravel around it.',status:'allow',price:null,
+  items:['Plumbing and connections; existing drain verified','Fixture per Sean\'s reference (allowance)','Stone standing pad, granite or flagstone (allowance)','Gravel surround']},
+ {id:'gp',n:'10',name:'Gravel Path',desc:'From the bottom of the stairs to the shower and into the backyard.',status:'fixed',price:null,
+  items:['Width and length measured on site','Compacted base, gravel and edging as stated in the quote']},
+ {id:'cf',n:'11',name:'Perimeter Chain-Link',desc:'Chain-link fence on the perimeter wall.',status:'fixed',price:null,
+  items:['Length measured on site','Height, finish and supports confirmed']}
+];
+// annotated site photos from the bid package; walkthrough photos for a section replace these
+const PKG_PHOTOS={
+ dr:[{thumb:'/assets/cece-01-site-layout.jpg',full:'/assets/cece-01-site-layout.jpg',caption:'Site layout, marked by Sean Knibb'}],
+ ls:[{thumb:'/assets/cece-02-stairs-to-front-door.jpg',full:'/assets/cece-02-stairs-to-front-door.jpg',caption:'Stairs toward the front door'}],
+ wc:[{thumb:'/assets/cece-03-wedding-cake-stairs.jpg',full:'/assets/cece-03-wedding-cake-stairs.jpg',caption:'Wedding-cake stairs at the front door'}],
+ sh:[{thumb:'/assets/cece-04-outdoor-shower.jpg',full:'/assets/cece-04-outdoor-shower.jpg',caption:'Shower location, stone and gravel'}]
+};
+
+const P=window.CG_PROP||null;           // injected by the platform: {slug, divs?, photos:{divId:[{thumb,full,caption,area}]}, respond:true}
+const DIVS=(P&&P.divs)||DEFAULT_DIVS;
+const SAMPLE=false;                          // stand-alone demo: draw labelled sample frames
+const ST={fixed:['tag-ok','Fixed price'],allow:['tag-warn','Allowance'],verify:['tag-del','Pending verification']};
+const INS={fire:['tag-info','Fire-related'],pre:['tag-lime','Pre-existing'],elective:['tag-lime','Elective']};
+const $=id=>document.getElementById(id);
+const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=v=>'$'+Math.round(v).toLocaleString('en-US');
+const CAM='<svg viewBox="0 0 24 24"><path d="M4 7h3l2-3h6l2 3h3v13H4z"/><circle cx="12" cy="13" r="3.5"/></svg>';
+
+/* sample frames for the stand-alone demo only */
+function sampleSrc(label,hue){
+  const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="hsl('+hue+',14%,30%)"/><stop offset="1" stop-color="hsl('+hue+',10%,14%)"/></linearGradient></defs><rect width="800" height="600" fill="url(#g)"/><path d="M0 470 L230 300 L380 410 L560 250 L800 430 L800 600 L0 600Z" fill="hsl('+hue+',10%,10%)" opacity=".7"/><circle cx="640" cy="150" r="56" fill="hsl('+hue+',30%,60%)" opacity=".35"/><text x="40" y="70" font-family="sans-serif" font-size="30" fill="#EDECEA" opacity=".9">'+label.replace(/&/g,'&amp;')+'</text><text x="40" y="108" font-family="sans-serif" font-size="20" fill="#E8DCC8">SAMPLE · walkthrough photo</text></svg>';
+  return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
+}
+const SAMPLE_PHOTOS={
+  dw:[['Lower bedroom · smoke staining at ceiling line',30],['Hall · drywall behind return grille',35],['Primary bath · soot at exhaust fan',40]],
+  ip:[['Great room · walls under copper vault',45],['Stair wall · ash tracking',50]],
+  fl:[['Living · oak floor finish dulled by ash',28],['Stair treads · worn finish',32],['Dining · oak at slider threshold',36],['Kitchen · toe-kick soot',26]],
+  ex:[['South elevation · stucco staining',20],['Copper vault · ash deposits',24],['Rear terrace · sliding wall tracks',18],['Entry · stucco + trim',22],['West side · window seals',16],['Garage · fascia',14],['Roof edge · gutter ash',12]],
+  sa:[['HVAC return · filter loading',200],['Electrical panel',210]],
+  cl:[['Kitchen · cabinet tops',60],['Primary closet · soft goods',70]]
+};
+const PHOTOS=Object.assign({},PKG_PHOTOS,(P&&P.photos)||{});
+const photosFor=id=>PHOTOS[id]||[];
+const PRICED=DIVS.every(d=>typeof d.price==='number');
+
+/* tabs + CTAs */
+function goTab(id,scroll){
+  document.querySelectorAll('.tab-panel').forEach(p=>p.classList.toggle('active',p.id==='tab-'+id));
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.toggle('active',b.dataset.tab===id));
+  if(scroll!==false){
+    // land at the top of the new page, just under the sticky header + tabs
+    const top=document.querySelector('.topbar'),tabs=document.querySelector('.tabs-wrap'),cw=document.querySelector('.content-wrap');
+    const y=cw.getBoundingClientRect().top+window.scrollY-((top?top.offsetHeight:0)+tabs.offsetHeight);
+    window.scrollTo({top:Math.max(0,y),behavior:'smooth'});
+  }
+  if(location.hash!=='#'+id)history.replaceState(null,'','#'+id);
+}
+document.querySelectorAll('.tab-btn').forEach(b=>b.onclick=()=>goTab(b.dataset.tab));
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>goTab(b.dataset.go));
+
+/* site observations strip on Your Home */
+function renderObs(){
+  const all=DIVS.flatMap(d=>photosFor(d.id).map((p,i)=>({p,d,i})));
+  const show=all.slice(0,4);
+  $('obsStrip').innerHTML=show.map(({p,d,i})=>'<button class="ph" data-div="'+esc(d.id)+'" data-i="'+i+'" aria-label="Open photo: '+esc(p.caption)+'"><img src="'+esc(p.thumb)+'" alt="'+esc(p.caption)+'" loading="lazy"></button>').join('');
+  $('obsStrip').hidden=!show.length;
+  const secs=DIVS.filter(d=>photosFor(d.id).length).length;
+  $('obsNote').textContent=all.length?all.length+' annotated photos across '+secs+' sections.'+(SAMPLE?' Sample frames shown in this preview; your walkthrough photos replace them.':''):'Site photos will appear here and with each section of the investment.';
+}
+
+/* investment accordions */
+let filter='all';
+function photoGrid(d){
+  const ps=photosFor(d.id);
+  if(!ps.length)return '<div class="ph-label">Photos</div><div class="ph-empty">Site photos for this section will appear here.</div>';
+  const max=6, vis=ps.slice(0,max);
+  return '<div class="ph-label">Site photos · '+ps.length+'</div><div class="ph-grid">'+vis.map((p,i)=>'<button class="ph" data-div="'+esc(d.id)+'" data-i="'+i+'" aria-label="Open photo: '+esc(p.caption)+'"><img src="'+esc(p.thumb)+'" alt="'+esc(p.caption)+'" loading="lazy">'+(i===max-1&&ps.length>max?'<span class="ph-more">+'+(ps.length-max+1)+'</span>':'')+'</button>').join('')+'</div>';
+}
+function renderLines(){
+  const show=DIVS.filter(l=>filter==='all'||(filter==='fixed'&&l.status==='fixed')||(filter==='allow'&&l.status==='allow')||(filter==='fire'&&l.ins==='fire')||(filter==='elective'&&l.ins==='elective'));
+  const open=new Set([...document.querySelectorAll('.acc.open')].map(e=>e.dataset.id));
+  $('lineList').innerHTML=show.length?show.map(d=>{
+    const n=photosFor(d.id).length;
+    const price=d.status==='verify'?'<div class="acc-price tbd">By change order</div>':typeof d.price!=='number'?'<div class="acc-price tbd">Pricing in progress</div>':'<div class="acc-price">'+money(d.price)+'</div>';
+    return '<div class="acc'+(open.has(d.id)?' open':'')+'" data-id="'+esc(d.id)+'"><div class="acc-head" role="button" tabindex="0" aria-expanded="'+open.has(d.id)+'">'+
+      '<div class="acc-num">'+esc(d.n)+'</div><div class="acc-main"><div class="acc-name">'+esc(d.name)+'</div><div class="acc-desc">'+esc(d.desc)+'</div>'+
+      '<div class="acc-meta"><span class="tag '+ST[d.status][0]+'">'+ST[d.status][1]+'</span>'+(d.ins&&INS[d.ins]?'<span class="tag '+INS[d.ins][0]+'">'+INS[d.ins][1]+'</span>':'')+''+(n?'<span class="acc-photos-chip">'+CAM+n+' photo'+(n===1?'':'s')+'</span>':'')+'</div></div>'+
+      '<div class="acc-side">'+price+'<svg class="chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></div></div>'+
+      '<div class="acc-body"><div class="ph-label" style="margin-top:0">What\'s included</div><ul>'+d.items.map(i=>'<li>'+esc(i)+'</li>').join('')+'</ul>'+(d.status==='verify'?'':photoGrid(d))+'</div></div>';
+  }).join(''):'<div class="notice">Nothing in this category on this project.</div>';
+  const sum=st=>DIVS.filter(l=>l.status===st).reduce((s,l)=>s+(l.price||0),0);
+  $('tFixed').textContent=PRICED?money(sum('fixed')):'In progress';
+  $('tAllow').textContent=PRICED?money(sum('allow')):'In progress';
+  $('tGrand').textContent=PRICED?money(sum('fixed')+sum('allow')):'Pending';
+}
+$('lineList').addEventListener('click',e=>{
+  if(e.target.closest('.ph'))return;
+  const h=e.target.closest('.acc-head');if(!h)return;
+  const acc=h.parentElement;acc.classList.toggle('open');h.setAttribute('aria-expanded',acc.classList.contains('open'));
+});
+$('lineList').addEventListener('keydown',e=>{const h=e.target.closest('.acc-head');if(h&&(e.key==='Enter'||e.key===' ')){e.preventDefault();h.click();}});
+$('filterRow').addEventListener('click',e=>{
+  const b=e.target.closest('.filter-btn');if(!b)return;
+  document.querySelectorAll('.filter-btn').forEach(x=>x.classList.remove('active'));
+  b.classList.add('active');filter=b.dataset.f;renderLines();
+});
+
+/* photo viewer */
+let LB=[],LI=0,lastFocus=null;
+function openLB(divId,i){
+  LB=photosFor(divId).map(p=>Object.assign({sec:(DIVS.find(d=>d.id===divId)||{}).name||''},p));LI=i;lastFocus=document.activeElement;
+  $('lb').classList.add('open');document.body.style.overflow='hidden';showLB();$('lbX').focus();
+}
+function showLB(){
+  const p=LB[LI];if(!p)return;
+  $('lbImg').src=p.full||p.thumb;$('lbImg').alt=p.caption||'';
+  $('lbCount').textContent=(LI+1)+' / '+LB.length;
+  $('lbCap').innerHTML=esc(p.caption||'')+'<small>'+esc(p.sec)+(p.area?' · '+esc(p.area):'')+(SAMPLE?' · sample frame':'')+'</small>';
+  $('lbPrev').style.visibility=LB.length>1?'visible':'hidden';$('lbNext').style.visibility=LB.length>1?'visible':'hidden';
+}
+function step(d){if(LB.length<2)return;LI=(LI+d+LB.length)%LB.length;showLB();}
+function closeLB(){$('lb').classList.remove('open');document.body.style.overflow='';if(lastFocus)lastFocus.focus();}
+document.addEventListener('click',e=>{const t=e.target.closest('.ph');if(t){openLB(t.dataset.div,+t.dataset.i);}});
+$('lbX').onclick=closeLB;$('lbPrev').onclick=()=>step(-1);$('lbNext').onclick=()=>step(1);
+document.addEventListener('keydown',e=>{if(!$('lb').classList.contains('open'))return;if(e.key==='Escape')closeLB();else if(e.key==='ArrowRight')step(1);else if(e.key==='ArrowLeft')step(-1);});
+let tx=null;$('lbStage').addEventListener('touchstart',e=>{tx=e.touches[0].clientX;},{passive:true});
+$('lbStage').addEventListener('touchend',e=>{if(tx==null)return;const dx=e.changedTouches[0].clientX-tx;if(Math.abs(dx)>40)step(dx<0?1:-1);tx=null;});
+
+/* approve / discuss */
+const SLUG=(P&&P.slug)||'ceceshouse';
+const TOTAL=DIVS.filter(d=>d.status!=='verify').reduce((s,d)=>s+(d.price||0),0);
+// until the quote is in: no dollar amounts, and the homeowner can only schedule a call
+if(PRICED){
+  $('acceptSub').textContent='Approving the '+money(TOTAL)+' proposal authorizes the project to begin upon receiving the down payment. Have questions? Let\'s discuss and walk through them together.';
+  document.querySelectorAll('#payTable [data-pct]').forEach(td=>{const p=+td.dataset.pct;td.textContent=p?money(TOTAL*p):money(Math.min(1000,TOTAL*.1));});
+  $('payFine').textContent='Milestones are 25 / 35 / 25 / 15% of the '+money(TOTAL)+' contract value, less the down payment. Change-order work is billed with the next milestone.';
+}else{
+  $('approveBtn').remove();
+  document.querySelector('.accept-title').textContent='Pricing is being finalized';
+  $('acceptSub').textContent='Trujillo Construction is measuring and pricing the work now. Once the numbers are in, you can approve right here. Want to walk through the design or timing first? Let\'s talk.';
+}
+let mode='approve',slot='';
+function openModal(m){
+  mode=m;slot='';$('mErr').textContent='';
+  const call=m==='call';
+  $('callFields').hidden=!call;
+  document.querySelectorAll('#mSlots button').forEach(x=>x.classList.remove('on'));
+  if(call){const t=new Date();t.setDate(t.getDate()+1);const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');$('mDay').min=iso(new Date());if(!$('mDay').value)$('mDay').value=iso(t);}
+  $('mTitle').textContent=call?'Schedule a call':'Approve this proposal?';
+  $('mBody').textContent=call
+    ?'Pick a day and time that suits you. You\'ll get a text to confirm.'
+    :'This approves the '+money(TOTAL)+' proposal. The project begins once the down payment is received, and a formal contract follows.';
+  $('mNoteLbl').textContent=call?'What would you like to cover? (optional)':'Anything you\'d like us to know (optional)';
+  $('mGo').textContent=call?'Request call →':'Approve →';$('mGo').disabled=false;
+  $('modal').classList.add('open');setTimeout(()=>$('mName').focus(),50);
+}
+document.getElementById('mSlots').addEventListener('click',e=>{const b=e.target.closest('[data-slot]');if(!b)return;slot=b.dataset.slot;document.querySelectorAll('#mSlots button').forEach(x=>x.classList.toggle('on',x===b));});
+function closeModal(){$('modal').classList.remove('open');}
+function showApproved(name,ts){$('acceptForm').style.display='none';$('acceptedState').classList.add('show');document.querySelector('.accepted-title').textContent='Approved';$('acceptedMsg').textContent='Approved by '+name+' on '+new Date(ts).toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'})+'. We\'ll be in touch about the down payment and the contract.';}
+function showCall(name,day,when){const d=day?new Date(day+'T12:00:00').toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'}):'';
+  $('acceptedState').classList.add('show');document.querySelector('.accepted-title').textContent='Call requested';
+  $('acceptedMsg').textContent='Thanks, '+name+'. We\'ll text you to confirm '+(d?d:'a time')+(when?', '+when.split(' · ')[0].toLowerCase():'')+'.';
+  $('acceptForm').style.display='';$('acceptForm').querySelector('.accept-btns').style.display='flex';}
+$('mGo').onclick=async()=>{
+  const name=$('mName').value.trim(), note=$('mNote').value.trim();
+  const phone=$('mPhone').value.trim(), day=$('mDay').value;
+  $('mErr').textContent='';
+  if(!name){$('mErr').textContent='Add your name.';$('mName').focus();return;}
+  if(mode==='call'){
+    if(phone.replace(/\D/g,'').length<10){$('mErr').textContent='Add a mobile number so we can text you.';$('mPhone').focus();return;}
+    if(!day){$('mErr').textContent='Pick a day.';$('mDay').focus();return;}
+    if(!slot){$('mErr').textContent='Pick a time of day.';return;}
+  }
+  if(P&&P.respond){
+    $('mGo').disabled=true;$('mGo').textContent='Sending…';
+    try{
+      const r=await fetch('/api/rfq',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'proposal-respond',slug:SLUG,mode,name,note,phone,day,slot})});
+      const j=await r.json().catch(()=>({}));if(!r.ok||!j.ok)throw new Error(j.error||'Could not send');
+      closeModal();
+      if(mode==='approve'){showApproved(name,Date.now());try{localStorage.setItem('cg_prop_ok_'+SLUG,JSON.stringify({name,ts:Date.now()}));}catch(e){}}
+      else showCall(name,day,slot);
+    }catch(err){$('mGo').disabled=false;$('mGo').textContent='Try again';$('mErr').textContent=err.message+'. You can also write to '+CONTACT+'.';}
+    return;
+  }
+  const subj=mode==='approve'?"Cece's House · Proposal approved":"Cece's House · Call requested";
+  const body=mode==='approve'?name+' approved the '+money(TOTAL)+' proposal for Cece\'s House, 16821 W Sunset Blvd.'+(note?'\n\nNote: '+note:''):name+' would like a call about the Cece\'s House proposal.\n\nMobile: '+phone+'\nDay: '+day+'\nTime: '+slot+(note?'\n\nTo cover: '+note:'');
+  window.location.href='mailto:'+CONTACT+'?subject='+encodeURIComponent(subj)+'&body='+encodeURIComponent(body);
+  closeModal();
+  if(mode==='approve'){showApproved(name,Date.now());try{localStorage.setItem('cg_prop_ok_'+SLUG,JSON.stringify({name,ts:Date.now()}));}catch(e){}}
+  else showCall(name,day,slot);
+};
+
+renderObs();renderLines();
+const h=location.hash.slice(1);if(['home','invest','terms'].includes(h))goTab(h,false);
+try{const a=JSON.parse(localStorage.getItem('cg_prop_ok_'+SLUG)||'null');if(a)showApproved(a.name,a.ts);}catch(e){}
+</script>
+</body>
+</html>

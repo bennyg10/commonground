@@ -44,6 +44,8 @@ export const BUILTIN = {
               classification: 'residential', scope: 'remodel', page: 'coolidge.html', builtin: true },
   tramonto: { id: 'tramonto', path: 'tramonto', name: 'Tramonto', title: 'Tramonto', address: 'Tramonto, AZ',
               classification: 'residential', scope: 'landscape', page: 'tramonto.html', builtin: true },
+  ceceshouse: { id: 'ceceshouse', path: 'ceceshouse', name: "Cece's House", title: "Cece's House", address: '16821 W Sunset Blvd, Pacific Palisades, CA 90272',
+                classification: 'residential', scope: 'hardscape', page: 'ceceshouse.html', builtin: true },
 };
 export const PROJECTS = Object.keys(BUILTIN);        // built-ins only; use listProjects() for everything
 export const PROJECT_NAMES = Object.fromEntries(Object.values(BUILTIN).map((p) => [p.id, p.name]));

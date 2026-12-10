@@ -1,0 +1,142 @@
+{
+  "seedRev": 1,
+  "projectName": "Cece's House",
+  "address": "16821 W Sunset Blvd, Pacific Palisades, CA 90272",
+  "kind": "Hardscape",
+  "concept": "Front entry, driveway & outdoor shower",
+  "homeowner": { "name": "" },
+  "designer": { "name": "Sean Knibb", "company": "Knibb Design" },
+  "gc": { "name": "Javier Trujillo", "company": "Trujillo Construction" },
+  "links": { "rfq": "/rfq/ceceshouse", "walk": "/walk/ceceshouse", "proposal": "/proposal/ceceshouse" },
+  "status": { "label": "Bidding", "chip": "Bid package received Sep 29" },
+  "phases": [
+    { "id": "pkg", "name": "Bid package", "desc": "Design direction and annotated site photos from Knibb Design", "duration": "Sep 29", "state": "done" },
+    { "id": "quote", "name": "Site measure & quote", "desc": "Measure on site, Trujillo Construction prices the quote request", "duration": "", "state": "now" },
+    { "id": "approve", "name": "Proposal & approval", "desc": "Client proposal, approval and deposit", "duration": "", "state": "next" },
+    { "id": "prep", "name": "Site prep & grading", "desc": "Grading, forms, disposal", "duration": "", "state": "next" },
+    { "id": "pour", "name": "Driveway, stairs & landings", "desc": "Driveway, lower and floating stairs, landings, wedding-cake stairs", "duration": "", "state": "next" },
+    { "id": "walls", "name": "Walls & curbs", "desc": "Driveway wall, stair curbs, breeze-block shower wall", "duration": "", "state": "next" },
+    { "id": "shower", "name": "Shower, path & fence", "desc": "Shower plumbing, stone and gravel, gravel path, chain-link", "duration": "", "state": "next" },
+    { "id": "final", "name": "Final walkthrough", "desc": "Client walk and punch list", "duration": "", "state": "next" }
+  ],
+  "updates": [
+    {
+      "id": "u2",
+      "date": "Dec 10, 2026",
+      "title": "Project set up, quote request ready",
+      "phase": "Site measure & quote",
+      "by": "Common Ground",
+      "summary": "The bid package is now a quote request for Trujillo Construction, line by line, in English and Spanish. Sizes still to measure on site are set up in the walkthrough, so they drop straight into the quote.",
+      "points": [
+        "Quote request: 11 items, from site prep to chain-link",
+        "Walkthrough: 12 areas with Sean's notes and the sizes to measure",
+        "Shower stone, fixture and breeze block carried as allowances until Sean's references arrive"
+      ],
+      "photos": []
+    },
+    {
+      "id": "u1",
+      "date": "Sep 29, 2026",
+      "title": "Bid package from Knibb Design",
+      "phase": "Bid package",
+      "by": "Knibb Design",
+      "summary": "Sean Knibb marked up the site for the front entry, driveway and outdoor shower. The finish is regular concrete with a sand finish and bullnose edges. Photos are for reference and not to scale.",
+      "points": [
+        "Gate to front door: 24 ft driveway, three lower stairs, 2 ft landing, two floating stairs, 7 ft landing, wedding-cake stairs",
+        "Driveway wall and 12 in stair curbs",
+        "Outdoor shower 1 ft from the vent, breeze-block wall 4 in × 6 ft, stone pad with gravel",
+        "Gravel path to the shower and backyard; chain-link on the perimeter wall"
+      ],
+      "photos": [
+        { "src": "/assets/cece-01-site-layout.jpg", "caption": "Site layout: driveway, lower and intermediate stairs, wall return, gate" },
+        { "src": "/assets/cece-02-stairs-to-front-door.jpg", "caption": "View uphill: lower, intermediate and wedding-cake stairs" },
+        { "src": "/assets/cece-03-wedding-cake-stairs.jpg", "caption": "Wedding-cake stairs at the front door, 16 in treads" },
+        { "src": "/assets/cece-04-outdoor-shower.jpg", "caption": "Outdoor shower: breeze-block wall, stone pad, gravel" }
+      ]
+    }
+  ],
+  "nextUp": [
+    "Measure on site: driveway width, walls, curbs, path, fence and stair counts",
+    "Trujillo Construction prices the quote request",
+    "Sean sends the breeze-block and shower / stone references",
+    "Client proposal for approval"
+  ],
+  "categories": [
+    { "id": "prep", "label": "Site prep", "groups": [
+      { "label": "Preparation", "items": [
+        { "name": "Hardscape preparation, grading & disposal", "spec": "Labor, equipment, delivery and haul-off" }
+      ]}
+    ]},
+    { "id": "concrete", "label": "Driveway & stairs", "groups": [
+      { "label": "Concrete · sand finish, bullnose edges", "items": [
+        { "name": "Concrete driveway", "spec": "24 ft from gate to first riser · width to measure" },
+        { "name": "Lower stairs (3)", "spec": "6, 9 and 8 ft long · curbs both sides · treads and risers to confirm", "desc": "Followed by a 2 ft flat landing." },
+        { "name": "Intermediate floating stairs (2)", "spec": "7 ft long · 16 in treads · two 7 in risers", "desc": "Followed by a 7 ft flat or gently sloping landing." },
+        { "name": "Wedding-cake entry stairs", "spec": "16 in treads · 7 in risers · lengths, elevations and riser count to confirm" },
+        { "name": "House-attached floating stair", "spec": "About 6 ft · 16 in tread · flush at the top side", "desc": "Attachment and support to confirm." }
+      ]}
+    ]},
+    { "id": "walls", "label": "Walls & curbs", "groups": [
+      { "label": "Walls", "items": [
+        { "name": "Driveway wall & stair curbs", "spec": "Ties into the second wall from the gate · curbs ~12 in tall", "desc": "Runs level and dies in, then steps up and continues straight." }
+      ]}
+    ]},
+    { "id": "shower", "label": "Outdoor shower", "groups": [
+      { "label": "Shower", "items": [
+        { "name": "Breeze-block shower wall & support", "spec": "4 in thick × 6 ft tall · length and block to confirm" },
+        { "name": "Plumbing, fixture, stone & gravel", "spec": "1 ft from the vent · stone pad with gravel surround", "desc": "Fixture and stone carried as allowances until Sean's reference. Verify the existing drain." }
+      ]}
+    ]},
+    { "id": "site", "label": "Path & fence", "groups": [
+      { "label": "Site", "items": [
+        { "name": "Gravel path to shower & backyard", "spec": "Width and length to measure · depth, base and edging stated in the quote" },
+        { "name": "Perimeter chain-link & supports", "spec": "On the perimeter wall · length, height and finish to confirm" }
+      ]}
+    ]}
+  ],
+  "excluded": ["Gate fabrication (location shown for coordination only)"],
+  "design": {
+    "title": "Front entry sequence",
+    "subtitle": "Knibb Design · Hardscape bid package · Sep 29, 2026",
+    "hero": "/assets/cece-01-site-layout.jpg",
+    "highlights": ["Regular concrete", "Sand finish", "Bullnose edges", "16 in treads · 7 in risers", "Breeze-block shower wall"],
+    "note": "Site photos are annotated by Sean Knibb for pricing. They're not to scale; the written dimensions govern.",
+    "views": [
+      { "src": "/assets/cece-02-stairs-to-front-door.jpg", "caption": "Stairs toward the front door" },
+      { "src": "/assets/cece-03-wedding-cake-stairs.jpg", "caption": "Wedding-cake entry stairs" },
+      { "src": "/assets/cece-04-outdoor-shower.jpg", "caption": "Outdoor shower location" },
+      { "src": "/assets/cece-01-site-layout.jpg", "caption": "Site layout overview" }
+    ],
+    "sequence": [
+      ["Gate", "Start of the driveway", ""],
+      ["Driveway", "Gate to first stair riser · width to measure", "24 ft"],
+      ["Lower stairs", "6, 9 and 8 ft long, curbs both sides", "3"],
+      ["Landing", "Flat", "2 ft"],
+      ["Intermediate stairs", "Floating, 7 ft long, 16 in treads, 7 in risers", "2"],
+      ["Landing", "Flat or gently sloping", "7 ft"],
+      ["Wedding-cake stairs", "Up to the front door, 16 in treads, 7 in risers", "TBD"]
+    ],
+    "elements": [
+      ["House-attached floating stair", "From the house toward the upper level, 16 in tread, flush at top", "~6 ft"],
+      ["Driveway wall", "Ties into the second wall from the boundary gate; level, dies in, steps up, continues straight", "TBD"],
+      ["Stair curbs", "Both sides of the front stair; left return ties into the wall left of the driveway", "~12 in"],
+      ["Breeze-block wall", "At the outdoor shower", "4 in × 6 ft"],
+      ["Shower", "1 ft from the vent, centered on a stone pad with gravel around", "1"],
+      ["Gravel path", "Bottom of the stairs to the shower, into the backyard", "TBD"],
+      ["Chain-link", "On the perimeter wall", "TBD"]
+    ],
+    "pending": [
+      ["Breeze-block reference", "Block and pattern for the shower wall"],
+      ["Shower & stone reference", "Fixture, and granite (verbal) vs flagstone (photo title)"]
+    ],
+    "confirm": [
+      ["Driveway width", "Only the 24 ft length is given."],
+      ["Wall and fence dimensions", "Driveway wall lengths and heights, both curb transitions, chain-link length, height and finish."],
+      ["Lower-stair treads and risers", "Lengths are 6, 9 and 8 ft; rise and run to confirm."],
+      ["Wedding-cake stairs", "Overall lengths, finished elevations and riser count."],
+      ["Floating stairs", "Finished grades and how the floating and house-attached stairs are supported."],
+      ["Shower", "Wall length, block, fixture, stone, and the extent of any concrete base. Verify the drain."],
+      ["Gravel path", "Width and length; gravel depth, base and edging."]
+    ]
+  }
+}

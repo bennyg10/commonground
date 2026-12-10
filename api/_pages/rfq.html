@@ -259,7 +259,7 @@ const ES={
  'warrTip':'Si la dejas en blanco, no aparece ninguna garantía en la propuesta al cliente. Si agregas una, se muestra como sello de tu trabajo.',
  'Remove this trade':'Quitar este trabajo','Save & next':'Guardar y siguiente','Save & review':'Guardar y revisar',
  'What this price is for (e.g. per-room option)':'Para qué es este precio (ej. opción por cuarto)','per':'por','Qty':'Cant.',
- 'Use house size (3,400 sq ft)':'Usar tamaño de la casa (3,400 pies²)','Remove':'Quitar','More units…':'Más unidades…',
+ 'Use house size':'Usar tamaño de la casa','sq ft':'pies²','Remove':'Quitar','More units…':'Más unidades…',
  'Other… (type your own)':'Otra… (escribe la tuya)','Type unit':'Escribe la unidad','custom':'personalizada',
  'SF':'Pie²','Room':'Cuarto','Lump sum':'Precio global','LF':'Pie lineal','Each':'Cada uno',
  'No trades priced yet. Go back and tap a trade.':'Todavía no hay trabajos con precio. Regresa y toca un trabajo.',
@@ -286,6 +286,7 @@ const ES={
  'System type':'Tipo de sistema','Furnace + AC (split)':'Calentador + aire (split)','Heat pump':'Bomba de calor','Ductless mini-split':'Mini-split sin ductos',
  'Ductwork':'Ductos','Replace all':'Reemplazar todos','Clean & reuse existing':'Limpiar y reusar los existentes','Efficiency':'Eficiencia','Zones':'Zonas',
  'Permit & HERS testing':'Permiso y prueba HERS','Thermostats':'Termostatos','Remove & haul old equipment':'Retirar y desechar el equipo viejo','MERV-13 filtration':'Filtración MERV-13',
+ 'Haul-off & disposal':'Retiro y desecho','Compaction':'Compactación','Compact to 90%':'Compactar al 90%','Compact to 95%':'Compactar al 95%','Native, as is':'Suelo natural, como está','Equipment':'Equipo','Delivery':'Entrega','Survey / layout':'Trazo / topografía','Erosion control':'Control de erosión','Construction':'Construcción','Poured concrete':'Concreto colado','CMU, finished':'Block de concreto, con acabado','Breeze block':'Block calado','Footing':'Cimiento','Sand finish to match':'Acabado de arena igual','Smooth plaster':'Aplanado liso','Exposed block':'Block aparente','Grout':'Relleno (grout)','Fully grouted':'Relleno completo','Bond beams only':'Solo dalas','Sand finish':'Acabado de arena','Edges':'Orillas','Bullnose':'Redondeada (bullnose)','Square':'Recta','Support':'Soporte','On grade':'Sobre el terreno','Footings / piers':'Zapatas / pilas','Cantilevered (engineer)':'En voladizo (con ingeniero)','Control joints':'Juntas de control','Saw-cut':'Cortadas con disco','Tooled':'Hechas con herramienta','Water':'Agua','Hot + cold':'Caliente y fría','Cold only':'Solo fría','Drain':'Drenaje','Tie into existing':'Conectar al existente','Gravel / dry well':'Grava / pozo de absorción','Verify on site':'Verificar en sitio','Stone':'Piedra','Granite':'Granito','Flagstone':'Laja','Fixture':'Regadera','Valve & supply lines':'Válvula y líneas de agua','Gravel':'Grava','Concrete base':'Base de concreto','Gravel depth':'Profundidad de grava','2 in':'2 pulg','3 in':'3 pulg','Base':'Base','Compacted class II base':'Base clase II compactada','Compacted native soil':'Suelo natural compactado','Edging':'Orilla','Steel':'Acero','Concrete':'Concreto','None':'Ninguna','Weed fabric':'Malla antihierba','Height':'Altura','4 ft':'4 pies','5 ft':'5 pies','6 ft':'6 pies','Galvanized':'Galvanizada','Black vinyl-coated':'Vinil negro','Posts':'Postes','Core-drilled into wall':'Perforados en el muro','Surface-mount brackets':'Con placas sobre el muro','Set in concrete':'Ahogados en concreto',
  'Landscape':'Jardinería','Permits & fees':'Permisos y cuotas','Request for Quote':'Solicitud de cotización'
 };
 const UNIT_ES={LS:'suma global',ALLOW:'asignación',EA:'cada uno',ROOM:'cuarto',PR:'par',SET:'juego',LOT:'lote',VISIT:'visita a la obra',TRIP:'viaje',LOAD:'carga de camión',TEST:'prueba / muestra',
@@ -324,9 +325,22 @@ const IC={
  general:'<path d="M4 18h16"/><path d="M6 18a6 6 0 0 1 12 0"/><path d="M12 8V5M9 9l-1-2M15 9l1-2"/>',
  window:'<rect x="4" y="3" width="16" height="18" rx="1"/><path d="M12 3v18M4 12h16"/>',
  hvac:'<path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9"/><path d="M10 4.5l2 1.5 2-1.5M10 19.5l2-1.5 2 1.5"/>',
+ stairs:'<path d="M3 20h5v-5h5v-5h5V5h3"/><path d="M3 20h18"/>',
+ wall:'<rect x="3" y="6" width="18" height="12" rx="1"/><path d="M3 12h18M9 6v6M15 6v6M6 12v6M12 12v6M18 12v6"/>',
+ grading:'<path d="M3 18h18"/><path d="M4 18l5-7 4 4 3-3 4 6"/><circle cx="17" cy="6" r="2"/>',
+ shower:'<path d="M6 21V6a3 3 0 0 1 3-3h3a3 3 0 0 1 3 3v1"/><path d="M12 7h6"/><path d="M13 11v1M15 11v2M17 11v1M14 15v1M16 15v1"/>',
+ path:'<path d="M8 21c0-4 8-5 8-9s-6-4-6-9"/><circle cx="6" cy="8" r=".6"/><circle cx="18" cy="17" r=".6"/><circle cx="5" cy="15" r=".6"/>',
+ fence:'<path d="M4 4v17M12 4v17M20 4v17M4 4l16 16M20 4L4 20M4 12l8-8 8 8-8 8z"/>',
  other:'<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M12 8v8M8 12h8"/>'
 };
 const TRADES=[
+ [/grading|site prep|excavat|disposal|demolition/i,'grading','+ Add another price',[{k:'Haul-off & disposal',o:['Included','Not included']},{k:'Compaction',o:['Compact to 90%','Compact to 95%','Native, as is']},{k:'Included',m:1,o:['Equipment','Delivery','Survey / layout','Erosion control']}]],
+ [/\bwall\b|curb|breeze|block/i,'wall','+ Add another price',[{k:'Construction',o:['Poured concrete','CMU, finished','Breeze block']},{k:'Footing',o:['Included','Not included']},{k:'Finish',o:['Sand finish to match','Smooth plaster','Exposed block']},{k:'Grout',o:['Fully grouted','Bond beams only']}]],
+ [/^(?!.*(wood|floor|refinish)).*\b(stairs?|steps?)\b/i,'stairs','+ Add another price',[{k:'Finish',o:['Sand finish','Broom','Smooth trowel']},{k:'Edges',o:['Bullnose','Square']},{k:'Reinforcement',o:['Rebar','Wire mesh']},{k:'Support',o:['On grade','Footings / piers','Cantilevered (engineer)']}]],
+ [/driveway/i,'concrete','+ Add another price',[{k:'Thickness',o:['4 in','5 in','6 in']},{k:'Reinforcement',o:['Rebar','Wire mesh','Fiber']},{k:'Finish',o:['Sand finish','Broom','Smooth trowel']},{k:'Edges',o:['Bullnose','Square']},{k:'Control joints',o:['Saw-cut','Tooled']}]],
+ [/gravel|path|\bdg\b|decomposed/i,'path','+ Add another price',[{k:'Gravel depth',o:['2 in','3 in','4 in']},{k:'Base',o:['Compacted class II base','Compacted native soil']},{k:'Edging',o:['Steel','Concrete','None']},{k:'Weed fabric',o:['Included','Not included']}]],
+ [/shower/i,'shower','+ Add another price',[{k:'Water',o:['Hot + cold','Cold only']},{k:'Drain',o:['Tie into existing','Gravel / dry well','Verify on site']},{k:'Stone',o:['Granite','Flagstone']},{k:'Included',m:1,o:['Fixture','Valve & supply lines','Stone','Gravel','Concrete base']}]],
+ [/fence|chain/i,'fence','+ Add another price',[{k:'Height',o:['4 ft','5 ft','6 ft']},{k:'Finish',o:['Galvanized','Black vinyl-coated']},{k:'Posts',o:['Core-drilled into wall','Surface-mount brackets','Set in concrete']}]],
  [/hvac|heating|furnace|air.?condition|mini.?split/i,'hvac','+ Add another price',[{k:'System type',o:['Furnace + AC (split)','Heat pump','Ductless mini-split']},{k:'Ductwork',o:['Replace all','Clean & reuse existing']},{k:'Efficiency',o:['14–15 SEER2','16–17 SEER2','18+ SEER2']},{k:'Zones',o:['1','2','3']},{k:'Included',m:1,o:['Permit & HERS testing','Thermostats','Remove & haul old equipment','MERV-13 filtration']}]],
  [/window|glass/i,'window','+ Add another price',[{k:'Sides',o:['Inside & out','Outside only']},{k:'Included',m:1,o:['Screens','Tracks & sills','Frames']},{k:'Smoke/ash film removal',o:['Included','Not included']}]],
  [/exterior|stucco|siding|facade/i,'exterior','+ Add another price',[{k:'Coats',o:['1','2']},{k:'Paint system',o:['Elastomeric','100% acrylic']},{k:'Stucco repair',o:['Included','Not needed']}]],
@@ -339,7 +353,8 @@ const TRADES=[
  [/general|condition/i,'general','+ Add another price',[{k:'Crew on site',o:['1–2','3–4','5+']}]]
 ];
 const tradeFor=name=>{for(const [re,ic,add,specs] of TRADES)if(re.test(name||''))return {ic,add,specs};return {ic:'other',add:'+ Add another price',specs:[]};};
-const HOUSE_SF=3400;
+const HOUSE_SF=+(R.houseSf||0);
+const houseLabel=()=>T('Use house size')+' ('+HOUSE_SF.toLocaleString('en-US')+' '+T('sq ft')+')';
 const QUICK=[['sf','SF'],['ROOM','Room'],['LS','Lump sum'],['lf','LF'],['EA','Each']];
 const svg=(k,cls)=>'<svg class="'+(cls||'')+'" viewBox="0 0 24 24">'+(IC[k]||IC.other)+'</svg>';
 
@@ -409,7 +424,7 @@ function priceRow(w,first){
     '<span class="calc-x">'+T('per')+'</span><select class="f calc-unit" data-i="'+i+'" data-k="unit" aria-label="Unit">'+opts+'</select>'+
     '<span class="calc-x">×</span><input class="f calc-qty" data-i="'+i+'" data-k="qty" value="'+esc(w.qty||'')+'" inputmode="decimal" placeholder="'+T('Qty')+'" aria-label="Quantity">'+
     '<span class="calc-x">=</span><b class="calc-tot" data-ext="'+i+'">$0</b></div>'+
-    '<div class="calc-help">'+(unit==='sf'?'<button type="button" data-house="'+i+'">'+T('Use house size (3,400 sq ft)')+'</button>':'')+(first?'':'<button type="button" data-del="'+i+'">'+T('Remove')+'</button>')+'</div></div>';
+    '<div class="calc-help">'+(unit==='sf'&&HOUSE_SF>0?'<button type="button" data-house="'+i+'">'+houseLabel()+'</button>':'')+(first?'':'<button type="button" data-del="'+i+'">'+T('Remove')+'</button>')+'</div></div>';
 }
 function openTrade(id,focusName,refOpen){
   cur=id;const ts=trades(),d=ts.find(x=>x.id===id),t=tradeFor(d.name),idx=ts.indexOf(d);

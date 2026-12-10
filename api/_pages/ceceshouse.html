@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Cece's House — Common Ground</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#F4EFE7">
+<link rel="icon" href="/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --lime:#6D604F;--sage:#9C9183;--ink:#2E2924;--parch:#FBF8F2;
+  --d1:#F4EFE7;--d2:#F1EBE1;--d3:#FBF8F2;--d5:#E6DDCF;
+  --l10:rgba(109,96,79,.08);--l20:rgba(109,96,79,.22);
+  --w04:rgba(46,41,36,.05);--w08:#E6DDCF;--w15:#D8CCBA;
+  --w30:rgba(46,41,36,.30);--w50:#9C9183;--w70:#6A6054;
+  --amb:#B8892A;--am15:rgba(212,170,64,.18);
+  --ok:#5E7048;--ok15:rgba(94,112,72,.10);
+  --r:12px;--sm:8px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--d1);color:var(--ink);font-family:"DM Sans",sans-serif;font-size:14px;line-height:1.6;-webkit-text-size-adjust:100%}
+body{min-height:100vh;background:var(--d1)}
+button{font-family:inherit;cursor:pointer;border:0;background:none;color:inherit}
+a{color:inherit}
+.bungee{font-family:"Bungee",sans-serif;font-weight:400;letter-spacing:0}
+
+/* top bar */
+.top{position:sticky;top:0;z-index:20;background:rgba(244,239,231,.94);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--w08)}
+.top-in{max-width:1040px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;gap:12px}
+.mark{display:flex;align-items:center;gap:8px;text-decoration:none}
+.mark b{width:28px;height:28px;border-radius:7px;background:var(--lime);color:var(--parch);display:flex;align-items:center;justify-content:center;font-family:"Bungee",sans-serif;font-size:11px;font-weight:400}
+.mark span{font-family:"Bungee",sans-serif;font-size:13px;color:var(--lime)}
+.top-sp{flex:1}
+.role-pill{font-size:11px;font-weight:600;padding:5px 10px;border-radius:999px;background:var(--l10);color:var(--lime);text-transform:capitalize}
+.top-link{font-size:12px;color:var(--w70);text-decoration:none;font-weight:500}
+
+.wrap{max-width:1040px;margin:0 auto;padding:22px 20px 60px}
+
+/* hero */
+.hero{background:var(--d3);border:1px solid var(--w08);border-radius:var(--r);padding:22px;margin-bottom:16px}
+.eyebrow{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.12em;color:var(--sage)}
+.hero h1{font-family:"Bungee",sans-serif;font-weight:400;font-size:28px;line-height:1.15;margin:6px 0 4px;color:var(--ink)}
+.hero-addr{font-size:13px;color:var(--w70)}
+.hero-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:600;padding:5px 10px;border-radius:999px;background:var(--d2);border:1px solid var(--w08);color:var(--w70)}
+.chip.ok{background:var(--ok15);border-color:transparent;color:var(--ok)}
+.chip.now{background:var(--am15);border-color:transparent;color:var(--amb)}
+.dot{width:7px;height:7px;border-radius:50%;background:currentColor}
+.dot.pulse{animation:pulse 1.8s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+
+/* tabs */
+.tabs{display:flex;gap:4px;background:var(--d5);padding:4px;border-radius:10px;margin-bottom:18px;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:1;min-width:max-content;padding:9px 14px;border-radius:7px;font-size:13px;font-weight:600;color:var(--w70);white-space:nowrap}
+.tab.on{background:var(--d3);color:var(--ink);box-shadow:0 1px 2px rgba(46,41,36,.06)}
+.screen{display:none}.screen.on{display:block}
+
+/* cards */
+.card{background:var(--d3);border:1px solid var(--w08);border-radius:var(--r);margin-bottom:16px;overflow:hidden}
+.card-hd{padding:16px 18px 0}
+.card-title{font-family:"Bungee",sans-serif;font-weight:400;font-size:15px;color:var(--ink);margin-top:3px}
+.card-bd{padding:14px 18px 18px}
+.muted{color:var(--w50)}
+.small{font-size:12px}
+
+/* two-column progress layout */
+.grid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px;align-items:start}
+.grid > div{min-width:0}
+
+/* phase stepper */
+.steps{display:flex;flex-direction:column}
+.step{display:flex;gap:12px;position:relative;padding-bottom:14px}
+.step:last-child{padding-bottom:0}
+.step-rail{display:flex;flex-direction:column;align-items:center;width:18px;flex-shrink:0}
+.step-dot{width:18px;height:18px;border-radius:50%;border:2px solid var(--w15);background:var(--d3);display:flex;align-items:center;justify-content:center;font-size:10px;color:var(--parch);flex-shrink:0}
+.step-line{flex:1;width:2px;background:var(--w15);margin-top:3px}
+.step:last-child .step-line{display:none}
+.step.done .step-dot{background:var(--lime);border-color:var(--lime)}
+.step.done .step-line{background:var(--lime)}
+.step.now .step-dot{border-color:var(--amb);background:var(--amb);box-shadow:0 0 0 4px var(--am15)}
+.step-name{font-size:13px;font-weight:600;line-height:18px}
+.step.next .step-name{color:var(--w50)}
+.step-desc{font-size:11px;color:var(--w50)}
+.step-tag{font-size:10px;font-weight:700;color:var(--amb);text-transform:uppercase;letter-spacing:.08em;margin-left:6px}
+
+/* update */
+.upd-meta{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:11px;color:var(--w50);margin-bottom:8px}
+.upd-sum{font-size:14px;line-height:1.65;color:var(--w70);margin-bottom:12px}
+.upd-pts{list-style:none;margin-bottom:14px}
+.upd-pts li{position:relative;padding-left:18px;font-size:13px;margin-bottom:6px}
+.upd-pts li:before{content:"";position:absolute;left:2px;top:7px;width:7px;height:7px;border-radius:2px;background:var(--lime)}
+.photos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.photo{position:relative;border-radius:var(--sm);overflow:hidden;background:var(--d5);aspect-ratio:3/4;padding:0}
+.photo img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .25s}
+.photo:hover img{transform:scale(1.03)}
+.photo.lead{grid-column:span 2;grid-row:span 2;aspect-ratio:auto}
+.photo-more{position:absolute;inset:0;background:rgba(42,37,24,.55);color:#fff;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:700}
+
+/* lists */
+.next-list{list-style:none;counter-reset:n}
+.next-list li{counter-increment:n;display:flex;gap:10px;font-size:13px;padding:8px 0;border-top:1px solid var(--w08)}
+.next-list li:first-child{border-top:0;padding-top:0}
+.next-list li:before{content:counter(n);flex-shrink:0;width:20px;height:20px;border-radius:6px;background:var(--l10);color:var(--lime);font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.kv{display:flex;justify-content:space-between;gap:12px;font-size:13px;padding:8px 0;border-top:1px solid var(--w08)}
+.kv:first-child{border-top:0;padding-top:0}
+.kv span:last-child{font-weight:600;text-align:right}
+
+/* scope */
+.sum-row{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:16px}
+.stat{flex:1;min-width:150px;background:var(--d3);border:1px solid var(--w08);border-radius:var(--r);padding:14px 16px}
+.stat-val{font-family:"Bungee",sans-serif;font-size:20px;color:var(--lime);margin-top:4px;line-height:1.2}
+.stat-note{font-size:11px;color:var(--w50);margin-top:2px}
+.cat-hd{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 18px;width:100%;text-align:left}
+.cat-sub{font-size:13px;font-weight:700;color:var(--lime);font-variant-numeric:tabular-nums;white-space:nowrap}
+.chev{font-size:12px;color:var(--w50);transition:transform .2s;margin-left:8px}
+.cat.open .chev{transform:rotate(180deg)}
+.cat-bd{display:none;padding:0 18px 14px;border-top:1px solid var(--w08)}
+.cat.open .cat-bd{display:block}
+.grp{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--sage);margin:14px 0 4px}
+.line{display:flex;gap:12px;justify-content:space-between;padding:9px 0;border-top:1px solid var(--w04)}
+.grp + .line{border-top:0}
+.line-name{font-size:13px;font-weight:500}
+.line-spec{font-size:11px;color:var(--w50)}
+.line-desc{font-size:11px;color:var(--w50);margin-top:2px;line-height:1.5}
+.line-price{font-size:13px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ph2{opacity:.6}
+.ph2 .line-price{font-weight:500;font-size:11px}
+.note{font-size:11px;color:var(--w50);line-height:1.55;margin-top:10px}
+
+/* payments */
+.pay{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--w08)}
+.pay:first-child{border-top:0;padding-top:0}
+.pay-pct{width:44px;height:44px;flex-shrink:0;border-radius:10px;background:var(--d2);border:1px solid var(--w08);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:var(--w70)}
+.pay-main{flex:1;min-width:0}
+.pay-name{font-size:13px;font-weight:600}
+.pay-when{font-size:11px;color:var(--w50)}
+.pay-amt{font-size:13px;font-weight:700;font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+.bar{height:8px;border-radius:4px;background:var(--d5);overflow:hidden;margin:10px 0 6px}
+.bar i{display:block;height:100%;background:var(--lime);border-radius:4px}
+.paid-ic{background:var(--ok15);border-color:transparent;color:var(--ok);font-size:16px}
+
+/* timeline tab */
+.tl .step{padding-bottom:20px}
+.tl .step-name{font-size:14px}
+.tl .step-desc{font-size:12px}
+
+.links{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.links a{font-size:12px;font-weight:600;text-decoration:none;padding:7px 12px;border-radius:999px;border:1px solid var(--w15);color:var(--lime);background:var(--d3)}
+.links a.pri{background:var(--lime);border-color:var(--lime);color:var(--parch)}
+.pend{font-size:11px;font-weight:600;color:var(--w50);white-space:nowrap;border:1px solid var(--w08);border-radius:999px;padding:2px 9px;align-self:flex-start}
+.empty{font-size:13px;color:var(--w70);line-height:1.6}
+.seq{counter-reset:s}
+.seq .d-row{counter-increment:s}
+.seq .d-name:before{content:counter(s) "  ";color:var(--sage);font-weight:500}
+
+/* lightbox */
+.lb{position:fixed;inset:0;z-index:100;background:rgba(20,18,12,.94);display:none;flex-direction:column;align-items:center;justify-content:center;padding:56px 12px 24px}
+.lb.on{display:flex}
+.lb img{max-width:100%;max-height:calc(100vh - 140px);border-radius:8px;object-fit:contain}
+.lb-cap{color:rgba(245,240,232,.85);font-size:13px;margin-top:12px;text-align:center}
+.lb-x{position:absolute;top:12px;right:14px;width:40px;height:40px;border-radius:50%;background:rgba(245,240,232,.12);color:#F5F0E8;font-size:22px;line-height:40px}
+.lb-nav{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;background:rgba(245,240,232,.12);color:#F5F0E8;font-size:22px}
+.lb-prev{left:12px}.lb-next{right:12px}
+.lb-count{position:absolute;top:22px;left:18px;color:rgba(245,240,232,.6);font-size:12px}
+
+/* design book */
+.d-hero{position:relative;padding:0}
+.d-hero img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block;cursor:zoom-in}
+.d-hero-body{padding:18px}
+.d-title{font-family:"Bungee",sans-serif;font-weight:400;font-size:22px;line-height:1.2;color:var(--ink);margin:4px 0 2px}
+.d-tag{font-size:15px;color:var(--w70);margin-top:6px}
+.d-hl{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.d-hl span{font-size:11px;font-weight:600;padding:5px 10px;border-radius:999px;border:1px solid var(--l20);color:var(--lime);background:var(--l10)}
+.d-views{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.d-view{padding:0;border-radius:var(--sm);overflow:hidden;background:var(--d5);text-align:left}
+.d-view img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block}
+.d-view span{display:block;font-size:11px;color:var(--w50);padding:6px 2px 0;background:var(--d3)}
+.d-strip{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.d-strip::-webkit-scrollbar{display:none}
+.d-strip .photo{flex:0 0 112px}
+.d-row{display:flex;gap:12px;justify-content:space-between;align-items:flex-start;padding:10px 0;border-top:1px solid var(--w04)}
+.d-row:first-child{border-top:0;padding-top:0}
+.d-name{font-size:13px;font-weight:600}
+.d-bot{font-size:11px;font-style:italic;color:var(--sage)}
+.d-sub{font-size:11px;color:var(--w50)}
+.d-qty{text-align:right;white-space:nowrap;font-size:12px;font-weight:700;font-variant-numeric:tabular-nums}
+.d-qty small{display:block;font-weight:500;color:var(--w50);font-size:11px}
+.d-total{display:flex;justify-content:space-between;font-size:13px;font-weight:700;border-top:1px solid var(--w30);padding-top:10px;margin-top:4px}
+.d-ctl{display:flex;gap:10px;padding:10px 0;border-top:1px solid var(--w04)}
+.d-ctl:first-child{border-top:0;padding-top:0}
+.d-ctl b{flex-shrink:0;width:22px;height:22px;border-radius:6px;background:var(--l10);color:var(--lime);font-size:11px;display:flex;align-items:center;justify-content:center}
+@media(max-width:720px){
+  .body{grid-template-columns:1fr}
+  .d-title{font-size:18px}
+
+  .wrap{padding:14px 14px 48px}
+  .top-in{padding:10px 14px}
+  .hero{padding:18px}
+  .hero h1{font-size:22px}
+  .grid{grid-template-columns:1fr}
+  .tab{padding:8px 4px;font-size:12px;min-width:0}
+  .stat{min-width:calc(50% - 5px)}
+  .stat-val{font-size:16px}
+  .top-link{display:none}
+}
+</style>
+</head>
+<body>
+
+<header class="top"><div class="top-in">
+  <a class="mark" href="/dashboard"><b>CG</b><span>Common Ground</span></a>
+  <div class="top-sp"></div>
+  <a class="top-link" href="/dashboard">Dashboard</a>
+  <span class="role-pill" id="role-pill">Homeowner</span>
+</div></header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <div class="eyebrow" id="hero-eyebrow">Hardscape</div>
+    <h1 id="hero-title">Cece's House</h1>
+    <div class="hero-addr" id="hero-addr"></div>
+    <div class="hero-row" id="hero-chips"></div>
+    <div class="links" id="hero-links"></div>
+  </section>
+
+  <nav class="tabs" id="tabs">
+    <button class="tab on" data-tab="progress">Progress</button>
+    <button class="tab" data-tab="design">Design</button>
+    <button class="tab" data-tab="scope">Scope</button>
+    <button class="tab" data-tab="payments" data-money="1">Payments</button>
+    <button class="tab" data-tab="timeline">Timeline</button>
+  </nav>
+
+  <!-- PROGRESS -->
+  <section class="screen on" id="sc-progress">
+    <div class="grid">
+      <div id="updates"></div>
+      <div>
+        <div class="card"><div class="card-hd"><div class="eyebrow">Where we are</div><div class="card-title">Phases</div></div>
+          <div class="card-bd"><div class="steps" id="mini-steps"></div></div></div>
+        <div class="card"><div class="card-hd"><div class="eyebrow">Coming up</div><div class="card-title">Next steps</div></div>
+          <div class="card-bd"><ol class="next-list" id="next-list"></ol></div></div>
+        <div class="card"><div class="card-hd"><div class="eyebrow">On the project</div><div class="card-title">Team</div></div>
+          <div class="card-bd" id="team"></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- DESIGN -->
+  <section class="screen" id="sc-design"><div id="design"></div></section>
+
+  <!-- SCOPE -->
+  <section class="screen" id="sc-scope">
+    <div class="sum-row" id="scope-stats"></div>
+    <div id="scope-cats"></div>
+    <div class="card"><div class="card-hd"><div class="eyebrow">Not in this scope</div><div class="card-title">Exclusions</div></div>
+      <div class="card-bd" id="excluded"></div></div>
+  </section>
+
+  <!-- PAYMENTS -->
+  <section class="screen" id="sc-payments">
+    <div class="card"><div class="card-hd"><div class="eyebrow">Payments</div><div class="card-title">Set at approval</div></div>
+      <div class="card-bd"><p class="empty" id="pay-empty"></p></div></div>
+  </section>
+
+  <!-- TIMELINE -->
+  <section class="screen" id="sc-timeline">
+    <div class="card"><div class="card-hd"><div class="eyebrow">Estimated</div><div class="card-title">Project timeline</div></div>
+      <div class="card-bd"><div class="steps tl" id="tl-steps"></div></div></div>
+  </section>
+
+</main>
+
+<div class="lb" id="lb">
+  <span class="lb-count" id="lb-count"></span>
+  <button class="lb-x" onclick="lbClose()" aria-label="Close">×</button>
+  <button class="lb-nav lb-prev" onclick="lbStep(-1)" aria-label="Previous">‹</button>
+  <img id="lb-img" alt="">
+  <div class="lb-cap" id="lb-cap"></div>
+  <button class="lb-nav lb-next" onclick="lbStep(1)" aria-label="Next">›</button>
+</div>
+
+<script>
+(function(){
+var S = window.SEED || {};
+var SESS = window.CG_SESSION || null;
+var role = (SESS && SESS.role) || 'client';
+var MONEY = role === 'client' || role === 'gc';          // trades and designers never see pricing
+var ROLE_LABEL = {client:'Homeowner', gc:'GC', trade:'Trade', sub:'Trade', designer:'Designer'};
+
+function $(id){return document.getElementById(id);}
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+function fmt(n){return '$'+Math.round(n).toLocaleString('en-US');}
+
+$('role-pill').textContent = ROLE_LABEL[role] || 'Member';
+
+// ── totals: nothing is priced until the quote comes back; then items carry price × qty
+var total = 0, priced = 0, catTotals = {};
+(S.categories||[]).forEach(function(c){
+  var t = 0;
+  c.groups.forEach(function(g){ g.items.forEach(function(it){ if(it.price){ t += it.price*(it.qty||1); priced++; } }); });
+  catTotals[c.id] = t; total += t;
+});
+
+// ── hero
+$('hero-title').textContent = S.projectName || 'Project';
+$('hero-addr').textContent = S.address || '';
+$('hero-eyebrow').textContent = [S.kind, S.gc && S.gc.company].filter(Boolean).join(' · ');
+var cur = (S.phases||[]).filter(function(p){return p.state==='now';})[0];
+$('hero-chips').innerHTML = '<span class="chip now"><span class="dot pulse"></span>'+esc((S.status&&S.status.label)||'Underway')+(cur?' · '+esc(cur.name):'')+'</span>'
+  + (S.status && S.status.chip ? '<span class="chip">'+esc(S.status.chip)+'</span>' : '');
+var L = S.links || {}, isAdmin = !!(SESS && SESS.admin);
+var links = [];
+if(role==='gc' && L.rfq) links.push('<a class="pri" href="'+esc(L.rfq)+'" target="_blank" rel="noopener">Price the quote request →</a>');
+if(isAdmin && L.walk) links.push('<a href="'+esc(L.walk)+'" target="_blank" rel="noopener">Site walkthrough</a>');
+if(isAdmin && L.rfq) links.push('<a href="'+esc(L.rfq)+'/manage" target="_blank" rel="noopener">Quotes received</a>');
+if(MONEY && L.proposal && priced) links.push('<a href="'+esc(L.proposal)+'" target="_blank" rel="noopener">Proposal</a>');
+if(links.length) $('hero-links').innerHTML = links.join(''); else $('hero-links').remove();
+
+// ── tabs
+document.querySelectorAll('.tab').forEach(function(b){
+  b.addEventListener('click', function(){ showTab(b.getAttribute('data-tab')); });
+});
+if(!MONEY){ var pt=document.querySelector('[data-money]'); if(pt) pt.remove(); var ps=$('sc-payments'); if(ps) ps.remove(); }
+function showTab(t){
+  if(!$('sc-'+t)) t='progress';
+  document.querySelectorAll('.tab').forEach(function(b){b.classList.toggle('on', b.getAttribute('data-tab')===t);});
+  document.querySelectorAll('.screen').forEach(function(s){s.classList.toggle('on', s.id==='sc-'+t);});
+  try{ history.replaceState(null,'','#'+t); }catch(e){}
+}
+
+// ── phases (mini + full timeline)
+function stepsHTML(full){
+  return (S.phases||[]).map(function(p){
+    var ic = p.state==='done' ? '✓' : '';
+    var sub = full ? [p.desc, p.duration].filter(Boolean).join(' · ') : (p.duration || p.desc);
+    return '<div class="step '+p.state+'"><div class="step-rail"><div class="step-dot">'+ic+'</div><div class="step-line"></div></div>'
+      + '<div><div class="step-name">'+esc(p.name)+(p.state==='now'?'<span class="step-tag">Now</span>':'')+'</div>'
+      + '<div class="step-desc">'+esc(sub)+'</div></div></div>';
+  }).join('');
+}
+$('mini-steps').innerHTML = stepsHTML(false);
+$('tl-steps').innerHTML = stepsHTML(true);
+
+// ── updates + photos
+var ALL = [];
+$('updates').innerHTML = (S.updates||[]).map(function(u,ui){
+  var start = ALL.length;
+  (u.photos||[]).forEach(function(p){ALL.push(p);});
+  var ph = u.photos || [], show = ph.slice(0,6);
+  var grid = show.map(function(p,i){
+    var more = (i===show.length-1 && ph.length>show.length) ? '<span class="photo-more">+'+(ph.length-show.length)+'</span>' : '';
+    return '<button class="photo'+(i===0?' lead':'')+'" onclick="lbOpen('+(start+i)+')" aria-label="'+esc(p.caption)+'"><img src="'+esc(p.src)+'" alt="'+esc(p.caption)+'" loading="'+(i<3?'eager':'lazy')+'">'+more+'</button>';
+  }).join('');
+  return '<div class="card"><div class="card-hd"><div class="eyebrow">'+(ui===0?'Latest update':'Update')+'</div><div class="card-title">'+esc(u.title)+'</div></div>'
+    + '<div class="card-bd"><div class="upd-meta"><span>'+esc(u.date)+'</span><span>'+esc(u.phase)+'</span><span>'+esc(u.by)+'</span></div>'
+    + '<p class="upd-sum">'+esc(u.summary)+'</p>'
+    + (u.points && u.points.length ? '<ul class="upd-pts">'+u.points.map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ul>' : '')
+    + (ph.length ? '<div class="photos">'+grid+'</div><div class="note">'+ph.length+' photos · tap to view</div>' : '')
+    + '</div></div>';
+}).join('');
+$('next-list').innerHTML = (S.nextUp||[]).map(function(x){return '<li>'+esc(x)+'</li>';}).join('');
+function kv(k,v){ return v ? '<div class="kv"><span class="muted">'+esc(k)+'</span><span>'+esc(v)+'</span></div>' : ''; }
+$('team').innerHTML = kv('Homeowner', S.homeowner && S.homeowner.name)
+  + kv('Design', S.designer && [S.designer.name, S.designer.company].filter(Boolean).join(', '))
+  + kv('Contractor', S.gc && S.gc.company) + kv('Lead', S.gc && S.gc.name);
+
+// ── scope
+var count = (S.categories||[]).reduce(function(a,c){return a+c.groups.reduce(function(b,g){return b+g.items.length;},0);},0);
+$('scope-stats').innerHTML = (MONEY && priced
+    ? '<div class="stat"><div class="eyebrow">Quoted scope</div><div class="stat-val">'+fmt(total)+'</div><div class="stat-note">'+priced+' of '+count+' items priced</div></div>'
+    : '<div class="stat"><div class="eyebrow">Scope</div><div class="stat-val" style="font-size:15px">'+esc(S.concept)+'</div><div class="stat-note">'+count+' items · hardscape only</div></div>')
+  + (MONEY && !priced ? '<div class="stat"><div class="eyebrow">Pricing</div><div class="stat-val" style="font-size:15px">Awaiting quote</div><div class="stat-note">From '+esc(S.gc&&S.gc.company)+'</div></div>' : '');
+$('scope-cats').innerHTML = (S.categories||[]).map(function(c,ci){
+  var n = c.groups.reduce(function(a,g){return a+g.items.length;},0);
+  var body = c.groups.map(function(g){
+    return '<div class="grp">'+esc(g.label)+'</div>' + g.items.map(function(it){
+      var price = MONEY ? (it.price ? '<div class="line-price">'+fmt(it.price*(it.qty||1))+'</div>' : '<div class="pend">Pending quote</div>') : '';
+      return '<div class="line"><div><div class="line-name">'+esc(it.name)+'</div>'
+        + (it.spec?'<div class="line-spec">'+esc(it.spec)+'</div>':'')
+        + (it.desc?'<div class="line-desc">'+esc(it.desc)+'</div>':'')
+        + '</div>'+price+'</div>';
+    }).join('');
+  }).join('');
+  var sub = MONEY && catTotals[c.id] ? '<span class="cat-sub">'+fmt(catTotals[c.id])+'</span>' : '';
+  return '<div class="card cat'+(ci===0?' open':'')+'"><button class="cat-hd" onclick="this.parentNode.classList.toggle(\'open\')">'
+    + '<div><div class="card-title" style="margin:0">'+esc(c.label)+'</div><div class="small muted">'+n+' item'+(n>1?'s':'')+'</div></div>'
+    + '<div style="display:flex;align-items:center">'+sub+'<span class="chev">▾</span></div></button>'
+    + '<div class="cat-bd">'+body+'</div></div>';
+}).join('');
+$('excluded').innerHTML = (S.excluded||[]).map(function(x){ return '<div class="kv"><span>'+esc(x)+'</span><span></span></div>'; }).join('') || '<div class="small muted">None listed.</div>';
+
+// ── payments
+if(MONEY && $('pay-empty')) $('pay-empty').textContent = 'The payment schedule is set when the proposal is approved. Nothing has been paid or is due yet.';
+
+// ── design (Sean Knibb's bid package)
+(function(){
+  var D = S.design; if(!D){ var t=document.querySelector('[data-tab="design"]'); if(t) t.remove(); $('sc-design').remove(); return; }
+  function reg(p){ ALL.push(p); return ALL.length-1; }
+  function card(eyebrow,title,body,opts){
+    opts=opts||{};
+    if(opts.fold) return '<div class="card cat'+(opts.open?' open':'')+'"><button class="cat-hd" onclick="this.parentNode.classList.toggle(\'open\')"><div><div class="eyebrow">'+eyebrow+'</div><div class="card-title">'+title+'</div></div><span class="chev">▾</span></button><div class="cat-bd" style="padding-top:14px">'+body+'</div></div>';
+    return '<div class="card"><div class="card-hd"><div class="eyebrow">'+eyebrow+'</div><div class="card-title">'+title+'</div></div><div class="card-bd">'+body+'</div></div>';
+  }
+  function rows(list){ return list.map(function(r){ return '<div class="d-row"><div><div class="d-name">'+esc(r[0])+'</div><div class="d-sub">'+esc(r[1])+'</div></div>'+(r[2]?'<div class="d-qty">'+esc(r[2])+'</div>':'')+'</div>'; }).join(''); }
+  var h = '';
+  var hi = reg({src:D.hero, caption:D.title});
+  h += '<div class="card d-hero"><img src="'+esc(D.hero)+'" alt="'+esc(D.title)+'" onclick="lbOpen('+hi+')"><div class="d-hero-body">'
+     + '<div class="eyebrow">Design direction</div><div class="d-title">'+esc(D.title)+'</div><div class="small muted">'+esc(D.subtitle)+'</div>'
+     + '<div class="d-hl">'+(D.highlights||[]).map(function(x){return '<span>'+esc(x)+'</span>';}).join('')+'</div>'
+     + '<div class="note">'+esc(D.note)+'</div></div></div>';
+  h += card('Annotated site photos','Sean\'s mark-ups','<div class="d-views">'+(D.views||[]).map(function(v){var i=reg(v);return '<button class="d-view" onclick="lbOpen('+i+')"><img src="'+esc(v.src)+'" alt="'+esc(v.caption)+'" loading="lazy"><span>'+esc(v.caption)+'</span></button>';}).join('')+'</div>');
+  h += card('Gate to front door','Entry sequence','<div class="seq">'+rows(D.sequence||[])+'</div>', {fold:true, open:true});
+  h += card('Also in scope','Walls, shower, path & fence', rows(D.elements||[]), {fold:true});
+  if((D.pending||[]).length) h += card('Coming from Sean','Pending selections', rows(D.pending) + '<div class="note">Priced as allowances until the references arrive.</div>', {fold:true});
+  h += card('Before the price is final','To confirm on site', (D.confirm||[]).map(function(r,i){
+        return '<div class="d-ctl"><b>'+(i+1)+'</b><div><div class="d-name">'+esc(r[0])+'</div><div class="d-sub" style="font-size:12px;line-height:1.5">'+esc(r[1])+'</div></div></div>';
+      }).join(''), {fold:true});
+  $('design').innerHTML = h;
+})();
+
+// ── lightbox
+var lbI = 0;
+window.lbOpen = function(i){ lbI=i; lbShow(); $('lb').classList.add('on'); document.body.style.overflow='hidden'; };
+window.lbClose = function(){ $('lb').classList.remove('on'); document.body.style.overflow=''; };
+window.lbStep = function(d){ lbI=(lbI+d+ALL.length)%ALL.length; lbShow(); };
+function lbShow(){ var p=ALL[lbI]; if(!p) return; $('lb-img').src=p.src; $('lb-cap').textContent=p.caption; $('lb-count').textContent=(lbI+1)+' / '+ALL.length; }
+document.addEventListener('keydown', function(e){
+  if(!$('lb').classList.contains('on')) return;
+  if(e.key==='Escape') lbClose(); if(e.key==='ArrowRight') lbStep(1); if(e.key==='ArrowLeft') lbStep(-1);
+});
+var tx=null;
+$('lb').addEventListener('touchstart',function(e){tx=e.touches[0].clientX;},{passive:true});
+$('lb').addEventListener('touchend',function(e){ if(tx==null) return; var dx=e.changedTouches[0].clientX-tx; if(Math.abs(dx)>40) lbStep(dx<0?1:-1); tx=null; });
+
+showTab((location.hash||'#progress').slice(1));
+window.addEventListener('hashchange', function(){ showTab((location.hash||'#progress').slice(1)); });
+})();
+</script>
+</body>
+</html>
