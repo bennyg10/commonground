@@ -143,6 +143,21 @@ select.f{appearance:auto}
 .f{width:100%;padding:9px 10px;border-radius:8px;border:1px solid var(--border2);background:var(--s3);color:var(--fg);font-family:var(--font);font-size:14px;outline:none;font-variant-numeric:tabular-nums}
 .f.n{text-align:right}.f:focus{border-color:var(--lime)}
 textarea.f{min-height:80px;resize:vertical;line-height:1.5}
+.sec-card{padding:16px 18px}
+.sec-row{display:flex;align-items:center;gap:10px}
+.sec-n{font-size:12px;font-weight:700;color:var(--fg3);font-variant-numeric:tabular-nums}
+.sec-name{font-weight:700;font-size:16px;flex:1;min-width:0}
+.sec-tot{font-size:15px;white-space:nowrap}
+.sec-desc{margin:8px 0 6px;font-size:13px}
+.ord{display:flex;flex-direction:column;gap:2px}
+.ord button{width:26px;height:20px;border-radius:6px;border:1px solid var(--border2);font-size:11px;line-height:1;color:var(--fg2);background:var(--s2)}
+.ord button:disabled{opacity:.3;cursor:default}
+.it-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--border)}
+.it-main{flex:1;min-width:0}
+.it-name{font-size:14px}
+.it-amt{white-space:nowrap;font-size:14px;min-width:70px;text-align:right}
+.it-move{width:auto;max-width:150px;font-size:12px;padding:6px 8px}
+@media (max-width:560px){.it-row{flex-wrap:wrap}.it-move{max-width:none;width:auto;flex:0 0 calc(100% - 36px);margin-left:36px}.sec-card{padding:14px}.sec-name{font-size:15px}}
 label.lb{display:block;font-size:12px;font-weight:600;color:var(--fg2);margin:12px 0 5px}
 .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .toggle{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--fg);margin-top:12px;cursor:pointer}
@@ -299,13 +314,13 @@ async function index(){
 }
 
 /* ───────── one RFQ ───────── */
-let C=null,B=[],URLP='',tab='bids',dirty=false;
+let C=null,B=[],URLP='',tab='bids',dirty=false,LAYOUT=null;
 async function load(){
   const j=await api('GET',null,'?action=admin-get&slug='+encodeURIComponent(M.slug));
-  C=j.config;B=j.bids;URLP=j.url;render();
+  C=j.config;B=j.bids;URLP=j.url;LAYOUT=j.layout||null;LS=null;render();
 }
 function setDirty(v){dirty=v;const s=$('savebar');if(s)s.classList.toggle('show',v);}
-addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue='';}});
+addEventListener('beforeunload',e=>{if(dirty||lsDirty){e.preventDefault();e.returnValue='';}});
 
 function render(){
   const lineCount=C.lines.length;
@@ -313,14 +328,14 @@ function render(){
    '<div class="row" style="margin-bottom:14px"><span class="pill '+(C.open?'p-open':'p-closed')+'">'+(C.open?'Taking quotes':'Closed')+'</span><span class="bid-meta">'+B.length+' quote'+(B.length===1?'':'s')+' · '+lineCount+' line items</span></div>'+
    '<div class="linkbox"><code id="pubLink">'+esc(URLP)+'</code><button class="btn btn-sm" id="cpy">Copy link</button><a class="btn-ghost btn-sm" href="'+esc(URLP)+'" target="_blank" rel="noopener" style="text-decoration:none">Open</a></div>'+
    '<div class="row" style="margin:-6px 0 18px"><a class="btn btn-sm" href="/walk/'+esc(C.slug)+'" style="text-decoration:none">Site walkthrough</a><a class="btn-ghost btn-sm" href="/proposal/'+esc(C.slug)+'" target="_blank" rel="noopener" style="text-decoration:none">Client proposal</a></div>'+
-   '<div class="tabs" role="tablist"><button class="tab" data-t="bids">Quotes ('+B.length+')</button><button class="tab" data-t="lines">Line items</button><button class="tab" data-t="settings">Settings</button></div>'+
+   '<div class="tabs" role="tablist"><button class="tab" data-t="bids">Quotes ('+B.length+')</button><button class="tab" data-t="sections">Client sections</button><button class="tab" data-t="lines">Line items</button><button class="tab" data-t="settings">Settings</button></div>'+
    '<div id="pane"></div>'+
    '<div class="savebar" id="savebar"><span>Unsaved changes</span><div class="row"><button class="btn-ghost btn-sm" id="discard">Discard</button><button class="btn btn-sm" id="saveCfg">Save to platform</button></div></div>';
   $('cpy').onclick=async()=>{try{await navigator.clipboard.writeText(URLP);toast('Link copied');}catch(e){toast('Copy blocked. Select the link and copy it.');}};
   document.querySelectorAll('.tab').forEach(t=>{t.classList.toggle('on',t.dataset.t===tab);t.onclick=()=>{tab=t.dataset.t;render();};});
   $('discard').onclick=()=>{setDirty(false);load();};
   $('saveCfg').onclick=saveCfg;
-  if(tab==='bids')renderBids();else if(tab==='lines')renderLines();else renderSettings();
+  if(tab==='bids')renderBids();else if(tab==='sections')renderSecTab();else if(tab==='lines')renderLines();else renderSettings();
   setDirty(dirty);
 }
 async function saveCfg(){
@@ -384,6 +399,95 @@ function wireBid(el){
     catch(err){toast(err.message);e.target.disabled=false;}
   };
   el.querySelector('[data-del]').onclick=e=>twice(e.target,'del'+id,'Tap again to delete',async()=>{try{await api('POST',{action:'delete-bid',slug:C.slug,id});B=B.filter(x=>x.id!==id);toast('Quote deleted');render();}catch(err){toast(err.message);}});
+}
+
+
+/* client sections: group a received quote into the sections the client sees */
+let LS=null,lsDirty=false;
+const sid=()=>'s'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+function lsInit(){
+  if(LS)return;
+  const saved=LAYOUT&&LAYOUT.sections?JSON.parse(JSON.stringify(LAYOUT)):null;
+  const pick=(saved&&B.some(b=>b.id===saved.bidId)&&saved.bidId)||(B.find(b=>b.status==='awarded')||B[0]||{}).id||'';
+  LS=saved&&saved.bidId===pick?saved:{bidId:pick,sections:[]};
+}
+const lsBid=()=>B.find(b=>b.id===LS.bidId);
+const lsLine=id=>((lsBid()||{}).lines||[]).find(l=>l.id===id);
+const lsRate=l=>num(((lsBid()||{}).prices||{})[l.id]);
+const lsAmt=l=>{const r=lsRate(l);return r&&l.qty>0?r*l.qty:0;};
+const lsSecTot=sec=>sec.items.reduce((s,it)=>{const l=lsLine(it.lineId);return s+(l?lsAmt(l):0);},0);
+function lsMark(){lsDirty=true;const m=$('lsState');if(m)m.textContent='Unsaved changes';}
+// client-facing default name: drop the bidder instructions ("(measure width)", "× width", "(count treads)")
+const clientName=d=>String(d||'').replace(/\s*\((?:measure|count|medir|contar)[^)]*\)/gi,'').replace(/\s*×\s*width\b/gi,'').replace(/\s+/g,' ').trim();
+function lsTrades(){
+  const b=lsBid();if(!b)return;
+  const divs=C.divs.concat(b.customDivs||[]);
+  LS.sections=divs.map(d=>({id:sid(),name:d.name,desc:'',items:(b.lines||[]).filter(l=>l.div===d.id).map(l=>({lineId:l.id,name:clientName(l.desc)}))})).filter(s=>s.items.length);
+  lsMark();renderSecTab();
+}
+function renderSecTab(){
+  const pane=$('pane');
+  if(!B.length){pane.innerHTML='<div class="card empty">No quotes yet. Once a quote comes in, group its lines here into the sections your client sees.</div>';return;}
+  lsInit();
+  const b=lsBid();
+  const used=new Set(LS.sections.flatMap(s=>s.items.map(i=>i.lineId)));
+  const loose=(b.lines||[]).filter(l=>!used.has(l.id));
+  const moveOpts=(cur)=>'<option value="">Move to…</option>'+LS.sections.map(s=>s.id===cur?'':'<option value="'+esc(s.id)+'">'+esc(s.name||'Untitled section')+'</option>').join('')+(cur?'<option value="__out">Take out of sections</option>':'')+'<option value="__new">New section</option>';
+  const meta=l=>{const r=lsRate(l);return (l.qty>0?(+l.qty).toLocaleString('en-US')+' '+esc(l.unit):'qty TBD')+(r?' · '+usd2(r)+' / '+esc(l.unit):' · not priced');};
+  const total=LS.sections.reduce((s,x)=>s+lsSecTot(x),0);
+  const loosePriced=loose.filter(l=>lsAmt(l)>0).length;
+  pane.innerHTML='<div class="card"><h2>Client sections</h2><p class="sub">Group the quote into the sections your client sees. Name each section, put them in order, and name each line under it. Prices come straight from the quote.</p>'+
+   '<label class="lb" for="lsBid">Build from</label><select class="f" id="lsBid">'+B.map(x=>'<option value="'+esc(x.id)+'"'+(x.id===LS.bidId?' selected':'')+'>'+esc(x.company)+' · '+usd(x.total)+(x.status==='awarded'?' · awarded':'')+'</option>').join('')+'</select>'+
+   (LS.sections.length?'':'<div class="row" style="margin-top:14px"><button class="btn btn-sm" id="lsTrades">Start with one section per trade</button><span class="bid-meta">or add your own below</span></div>')+'</div>'+
+   LS.sections.map((s,si)=>'<div class="card sec-card" data-s="'+esc(s.id)+'">'+
+     '<div class="sec-row"><span class="ord"><button data-up aria-label="Move section up"'+(si?'':' disabled')+'>↑</button><button data-dn aria-label="Move section down"'+(si<LS.sections.length-1?'':' disabled')+'>↓</button></span>'+
+     '<span class="sec-n">'+String(si+1).padStart(2,'0')+'</span><input class="f sec-name" data-k="name" value="'+esc(s.name)+'" placeholder="Section name (e.g. Driveway & steps)" aria-label="Section name">'+
+     '<b class="num sec-tot">'+usd(lsSecTot(s))+'</b></div>'+
+     '<input class="f sec-desc" data-k="desc" value="'+esc(s.desc)+'" placeholder="One line for the client (optional)" aria-label="Section description">'+
+     (s.items.length?s.items.map((it,ii)=>{const l=lsLine(it.lineId);if(!l)return '';return '<div class="it-row" data-i="'+ii+'"><span class="ord"><button data-iup aria-label="Move line up"'+(ii?'':' disabled')+'>↑</button><button data-idn aria-label="Move line down"'+(ii<s.items.length-1?'':' disabled')+'>↓</button></span>'+
+       '<div class="it-main"><input class="f it-name" data-ik="name" value="'+esc(it.name)+'" placeholder="'+esc(l.desc)+'" aria-label="Line name the client sees"><div class="bid-meta">'+meta(l)+(it.name&&it.name!==l.desc?' · quote: “'+esc(l.desc)+'”':'')+'</div></div>'+
+       '<b class="num it-amt">'+(lsAmt(l)?usd(lsAmt(l)):'—')+'</b><select class="f it-move" data-move aria-label="Move this line">'+moveOpts(s.id)+'</select></div>';}).join(''):'<p class="bid-meta" style="padding:10px 0">No lines yet. Move lines here from another section or from “Not in a section”.</p>')+
+     '<div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn-danger btn-sm" data-sdel>Remove section</button></div></div>').join('')+
+   '<button class="add-line" id="lsNew" style="margin:0 0 18px">+ New section</button>'+
+   (loose.length?'<div class="card"><h2 style="font-size:15px">Not in a section</h2><p class="sub">These lines won\'t show on the proposal until you add them to a section.</p>'+
+     loose.map(l=>'<div class="it-row" data-loose="'+esc(l.id)+'"><div class="it-main"><div>'+esc(l.desc)+'</div><div class="bid-meta">'+meta(l)+'</div></div><b class="num it-amt">'+(lsAmt(l)?usd(lsAmt(l)):'—')+'</b><select class="f it-move" data-add aria-label="Add to a section">'+moveOpts('').replace('Move to…','Add to…')+'</select></div>').join('')+'</div>':'')+
+   '<div class="card"><div class="row" style="justify-content:space-between"><span class="bid-meta">'+LS.sections.length+' section'+(LS.sections.length===1?'':'s')+(loosePriced?' · <span style="color:#9C7236">'+loosePriced+' priced line'+(loosePriced===1?'':'s')+' not in a section</span>':'')+'</span><b class="num" style="font-size:18px">'+usd(total)+'</b></div>'+
+   '<div class="row" style="margin-top:14px;justify-content:space-between"><a class="btn-ghost btn-sm" href="/proposal/'+esc(C.slug)+'" target="_blank" rel="noopener" style="text-decoration:none">Preview proposal</a><span class="row"><span class="bid-meta" id="lsState">'+(lsDirty?'Unsaved changes':(LAYOUT&&LAYOUT.updatedAt?'Saved '+esc(when(LAYOUT.updatedAt)):''))+'</span><button class="btn btn-sm" id="lsSave">Save sections</button></span></div></div>';
+  wireSecTab();
+}
+function wireSecTab(){
+  const pane=$('pane');
+  $('lsBid').onchange=e=>{if(LS.sections.length&&!confirm('Switch quotes? Your sections stay, and lines that aren\'t in the other quote drop out.'))return e.target.value=LS.bidId;LS.bidId=e.target.value;const ids=new Set((lsBid().lines||[]).map(l=>l.id));LS.sections.forEach(s=>s.items=s.items.filter(i=>ids.has(i.lineId)));lsMark();renderSecTab();};
+  const tr=$('lsTrades');if(tr)tr.onclick=lsTrades;
+  $('lsNew').onclick=()=>{LS.sections.push({id:sid(),name:'',desc:'',items:[]});lsMark();renderSecTab();const ins=pane.querySelectorAll('.sec-name');ins[ins.length-1].focus();};
+  $('lsSave').onclick=async e=>{e.target.disabled=true;e.target.textContent='Saving…';
+    try{const j=await api('POST',{action:'layout-save',slug:C.slug,layout:LS});LAYOUT=j.layout;LS=JSON.parse(JSON.stringify(j.layout));lsDirty=false;toast('Sections saved. The proposal is updated.');renderSecTab();}
+    catch(err){toast(err.message);e.target.disabled=false;e.target.textContent='Save sections';}};
+  const secOf=el=>LS.sections.find(s=>s.id===el.closest('[data-s]').dataset.s);
+  const swap=(a,i,j)=>{[a[i],a[j]]=[a[j],a[i]];};
+  const takeTo=(item,target)=>{
+    if(target==='__out'||!target)return;
+    let dest=LS.sections.find(s=>s.id===target);
+    if(target==='__new'){dest={id:sid(),name:'',desc:'',items:[]};LS.sections.push(dest);}
+    dest.items.push(item);
+  };
+  pane.querySelectorAll('.sec-card').forEach(card=>{
+    const s=secOf(card),si=LS.sections.indexOf(s);
+    card.querySelector('[data-up]').onclick=()=>{swap(LS.sections,si,si-1);lsMark();renderSecTab();};
+    card.querySelector('[data-dn]').onclick=()=>{swap(LS.sections,si,si+1);lsMark();renderSecTab();};
+    card.querySelectorAll('[data-k]').forEach(inp=>inp.oninput=()=>{s[inp.dataset.k]=inp.value;lsMark();});
+    card.querySelector('[data-sdel]').onclick=e=>twice(e.target,'sd'+s.id,s.items.length?'Tap again: its lines go to “Not in a section”':'Tap again to remove',()=>{LS.sections=LS.sections.filter(x=>x!==s);lsMark();renderSecTab();});
+    card.querySelectorAll('.it-row').forEach(row=>{
+      const ii=+row.dataset.i,it=s.items[ii];
+      row.querySelector('[data-iup]').onclick=()=>{swap(s.items,ii,ii-1);lsMark();renderSecTab();};
+      row.querySelector('[data-idn]').onclick=()=>{swap(s.items,ii,ii+1);lsMark();renderSecTab();};
+      row.querySelector('[data-ik]').oninput=e=>{it.name=e.target.value;lsMark();};
+      row.querySelector('[data-move]').onchange=e=>{const t=e.target.value;s.items.splice(ii,1);takeTo(it,t);lsMark();renderSecTab();};
+    });
+  });
+  pane.querySelectorAll('[data-loose]').forEach(row=>{
+    row.querySelector('[data-add]').onchange=e=>{const l=lsLine(row.dataset.loose);takeTo({lineId:l.id,name:clientName(l.desc)},e.target.value);lsMark();renderSecTab();};
+  });
 }
 
 /* line items */

@@ -9,7 +9,8 @@
 //   GET  /proposal/<slug>             → client proposal (api/_pages/proposal-<slug>.html) with walkthrough photos
 // Storage: cg:rfq:<slug> (config JSON), cg:rfqs (set of slugs), cg:rfqbids:<slug> (hash id → bid JSON),
 //          cg:walk:<slug> (walkthrough JSON), cg:wph:<slug>:<photoId>:thumb|full (base64 JPEG),
-//          cg:propresp:<slug> (list of homeowner approve / discuss responses).
+//          cg:propresp:<slug> (list of homeowner approve / discuss responses),
+//          cg:proplayout:<slug> (client sections: a quote's lines grouped, named and ordered for the proposal).
 import fs from 'node:fs';
 import path from 'node:path';
 import {
@@ -118,6 +119,38 @@ function bidTotal(bid) {
   let t = 0;
   for (const l of bid.lines || []) { const p = num((bid.prices || {})[l.id]); if (p && l.qty > 0) t += p * l.qty; }
   return Math.round(t * 100) / 100;
+}
+
+// ── client sections: the GC groups a received quote's lines into named, ordered sections for the client proposal
+// cg:proplayout:<slug> = { bidId, sections:[{ id, name, desc, items:[{ lineId, name }] }], updatedAt }
+function sanitizeLayout(l) {
+  l = l || {};
+  const seen = new Set();
+  const sections = (Array.isArray(l.sections) ? l.sections : []).slice(0, 40).map((sec) => ({
+    id: clean(String(sec.id || ''), 24) || 's' + token(4),
+    name: clean(sec.name, 120) || 'Section',
+    desc: clean(sec.desc, 400),
+    items: (Array.isArray(sec.items) ? sec.items : []).slice(0, 120).map((it) => ({ lineId: clean(String(it.lineId || ''), 40), name: clean(it.name, 200) }))
+      .filter((it) => it.lineId && !seen.has(it.lineId) && seen.add(it.lineId)),
+  }));
+  return { bidId: clean(String(l.bidId || ''), 20), sections, updatedAt: nowIso() };
+}
+// priced sections for the proposal page; amounts always come from the quote as it stands now
+async function proposalSections(slug) {
+  const layout = await getJSON(`cg:proplayout:${slug}`);
+  if (!layout || !layout.bidId || !(layout.sections || []).length) return null;
+  const raw = await redis(['HGET', `cg:rfqbids:${slug}`, layout.bidId]);
+  if (!raw) return null;
+  const bid = JSON.parse(raw), byId = Object.fromEntries((bid.lines || []).map((x) => [x.id, x]));
+  return layout.sections.map((sec) => ({
+    id: sec.id, name: sec.name, desc: sec.desc,
+    items: sec.items.map((it) => {
+      const l = byId[it.lineId]; if (!l) return null;
+      const rate = num((bid.prices || {})[l.id]);
+      return { name: it.name || l.desc, qty: l.qty, unit: l.unit, rate, amount: rate && l.qty > 0 ? Math.round(rate * l.qty * 100) / 100 : 0,
+        allow: /^allow/i.test(l.unit || '') || /allowance/i.test(it.name || l.desc || ''), div: l.div };
+    }).filter(Boolean),
+  })).filter((sec) => sec.items.length);
 }
 
 async function emailBid(req, cfg, bid) {
@@ -246,7 +279,8 @@ export default async function handler(req, res) {
         let html; try { html = readPage(`proposal-${slug}.html`); } catch (e) { return sendHtml(res, '<h1>Proposal not found</h1>', 404); }
         await trackUsage();
         const photos = storageReady() ? await proposalPhotos(slug) : {};
-        return sendHtml(res, inject(html, 'CG_PROP', { slug, photos, respond: storageReady() }));
+        const sections = storageReady() ? await proposalSections(slug).catch(() => null) : null;
+        return sendHtml(res, inject(html, 'CG_PROP', { slug, photos, sections, respond: storageReady() }));
       }
       if (view === 'manage' || view === 'index' || view === 'walk') {
         const next = view === 'index' ? '/rfq' : view === 'walk' ? `/walk/${slug}` : `/rfq/${slug}/manage`;
@@ -420,7 +454,13 @@ export default async function handler(req, res) {
     if (req.method === 'GET' && action === 'admin-get') {
       const cfg = await loadConfig(slug);
       if (!cfg) return res.status(404).json({ error: 'not_found' });
-      return res.status(200).json({ ok: true, config: cfg, bids: await listBids(slug), url: `${siteOrigin(req)}/rfq/${slug}` });
+      return res.status(200).json({ ok: true, config: cfg, bids: await listBids(slug), layout: await getJSON(`cg:proplayout:${slug}`), url: `${siteOrigin(req)}/rfq/${slug}` });
+    }
+    if (req.method === 'POST' && action === 'layout-save') {
+      if (!(await loadConfig(slug))) return res.status(404).json({ error: 'not_found' });
+      const layout = sanitizeLayout(b.layout);
+      await setJSON(`cg:proplayout:${slug}`, layout);
+      return res.status(200).json({ ok: true, layout });
     }
     if (req.method === 'GET' && action === 'walk-get') {
       const cfg = await loadConfig(slug);

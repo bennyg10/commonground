@@ -218,6 +218,13 @@ a{color:inherit}
 .acc-body{display:none;padding:0 18px 18px 68px}
 .acc.open .acc-body{display:block}
 .acc-body ul{list-style:none;margin:0 0 4px}
+.sub-lines{margin:0 0 6px}
+.sub-line{display:flex;justify-content:space-between;align-items:baseline;gap:14px;padding:9px 0;border-bottom:1px solid var(--border)}
+.sub-line:last-child{border-bottom:none}
+.sub-name{font-size:14px;color:var(--fg);line-height:1.45}
+.sub-meta{font-size:12px;color:var(--fg3);margin-top:1px}
+.sub-amt{font-size:14px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--fg)}
+.sub-amt.tbd{font-weight:500;color:var(--fg3);font-size:12px}
 .acc-body li{font-size:13px;color:var(--fg2);line-height:1.55;padding:3px 0 3px 18px;position:relative}
 .acc-body li::before{content:'•';color:var(--lime);position:absolute;left:4px}
 .ph-label{font-size:11px;font-weight:700;color:var(--fg3);text-transform:uppercase;letter-spacing:.08em;margin:14px 0 8px}
@@ -495,7 +502,13 @@ const PKG_PHOTOS={
 };
 
 const P=window.CG_PROP||null;           // injected by the platform: {slug, divs?, photos:{divId:[{thumb,full,caption,area}]}, respond:true}
-const DIVS=(P&&P.divs)||DEFAULT_DIVS;
+// the GC's client sections (set in the quote console), priced from the selected quote; otherwise the default scope list
+const SECTIONED=!!(P&&Array.isArray(P.sections)&&P.sections.length);
+const UNIT_TXT={sf:'sq ft',lf:'ft',step:'stairs',LS:'lump sum',ALLOW:'allowance',EA:'each'};
+const DIVS=SECTIONED?P.sections.map((s,i)=>({id:s.id,n:String(i+1).padStart(2,'0'),name:s.name,desc:s.desc||'',
+  status:s.items.every(x=>x.allow)?'allow':'fixed',hasAllow:s.items.some(x=>x.allow),
+  price:s.items.reduce((a,x)=>a+(x.amount||0),0),lines:s.items,tradeDivs:[...new Set(s.items.map(x=>x.div))],items:[]}))
+  :((P&&P.divs)||DEFAULT_DIVS);
 const SAMPLE=false;                          // stand-alone demo: draw labelled sample frames
 const ST={fixed:['tag-ok','Fixed price'],allow:['tag-warn','Allowance'],verify:['tag-del','Pending verification']};
 const INS={fire:['tag-info','Fire-related'],pre:['tag-lime','Pre-existing'],elective:['tag-lime','Elective']};
@@ -518,8 +531,9 @@ const SAMPLE_PHOTOS={
   cl:[['Kitchen · cabinet tops',60],['Primary closet · soft goods',70]]
 };
 const PHOTOS=Object.assign({},PKG_PHOTOS,(P&&P.photos)||{});
-const photosFor=id=>PHOTOS[id]||[];
-const PRICED=DIVS.every(d=>typeof d.price==='number');
+const photosFor=id=>{const d=DIVS.find(x=>x.id===id);return d&&d.tradeDivs?[].concat(...d.tradeDivs.map(t=>PHOTOS[t]||[])):(PHOTOS[id]||[]);};
+// approve only once every line the client sees has a price (a line still to measure keeps it in "pricing in progress")
+const PRICED=SECTIONED?DIVS.every(d=>d.lines.every(x=>x.amount>0)):DIVS.every(d=>typeof d.price==='number');
 
 /* tabs + CTAs */
 function goTab(id,scroll){
@@ -554,19 +568,26 @@ function photoGrid(d){
   const max=6, vis=ps.slice(0,max);
   return '<div class="ph-label">Site photos · '+ps.length+'</div><div class="ph-grid">'+vis.map((p,i)=>'<button class="ph" data-div="'+esc(d.id)+'" data-i="'+i+'" aria-label="Open photo: '+esc(p.caption)+'"><img src="'+esc(p.thumb)+'" alt="'+esc(p.caption)+'" loading="lazy">'+(i===max-1&&ps.length>max?'<span class="ph-more">+'+(ps.length-max+1)+'</span>':'')+'</button>').join('')+'</div>';
 }
+function subLines(d){
+  return '<div class="sub-lines">'+d.lines.map(x=>{
+    const q=x.qty>0&&!/^(LS|ALLOW)$/i.test(x.unit)?(+x.qty).toLocaleString('en-US')+' '+(UNIT_TXT[x.unit]||x.unit):'';
+    return '<div class="sub-line"><div><div class="sub-name">'+esc(x.name)+'</div>'+(q||x.allow?'<div class="sub-meta">'+[q,x.allow?'Allowance':''].filter(Boolean).join(' · ')+'</div>':'')+'</div>'+
+      (x.amount?'<div class="sub-amt">'+money(x.amount)+'</div>':'<div class="sub-amt tbd">To be priced</div>')+'</div>';
+  }).join('')+'</div>';
+}
 function renderLines(){
-  const show=DIVS.filter(l=>filter==='all'||(filter==='fixed'&&l.status==='fixed')||(filter==='allow'&&l.status==='allow')||(filter==='fire'&&l.ins==='fire')||(filter==='elective'&&l.ins==='elective'));
+  const show=DIVS.filter(l=>filter==='all'||(filter==='fixed'&&l.status==='fixed')||(filter==='allow'&&(l.status==='allow'||l.hasAllow))||(filter==='fire'&&l.ins==='fire')||(filter==='elective'&&l.ins==='elective'));
   const open=new Set([...document.querySelectorAll('.acc.open')].map(e=>e.dataset.id));
   $('lineList').innerHTML=show.length?show.map(d=>{
     const n=photosFor(d.id).length;
-    const price=d.status==='verify'?'<div class="acc-price tbd">By change order</div>':typeof d.price!=='number'?'<div class="acc-price tbd">Pricing in progress</div>':'<div class="acc-price">'+money(d.price)+'</div>';
+    const price=d.status==='verify'?'<div class="acc-price tbd">By change order</div>':(typeof d.price!=='number'||(d.lines&&!d.price))?'<div class="acc-price tbd">Pricing in progress</div>':'<div class="acc-price">'+money(d.price)+'</div>';
     return '<div class="acc'+(open.has(d.id)?' open':'')+'" data-id="'+esc(d.id)+'"><div class="acc-head" role="button" tabindex="0" aria-expanded="'+open.has(d.id)+'">'+
       '<div class="acc-num">'+esc(d.n)+'</div><div class="acc-main"><div class="acc-name">'+esc(d.name)+'</div><div class="acc-desc">'+esc(d.desc)+'</div>'+
-      '<div class="acc-meta"><span class="tag '+ST[d.status][0]+'">'+ST[d.status][1]+'</span>'+(d.ins&&INS[d.ins]?'<span class="tag '+INS[d.ins][0]+'">'+INS[d.ins][1]+'</span>':'')+''+(n?'<span class="acc-photos-chip">'+CAM+n+' photo'+(n===1?'':'s')+'</span>':'')+'</div></div>'+
+      '<div class="acc-meta"><span class="tag '+ST[d.status][0]+'">'+ST[d.status][1]+'</span>'+(d.hasAllow&&d.status!=='allow'?'<span class="tag tag-warn">Includes allowance</span>':'')+(d.ins&&INS[d.ins]?'<span class="tag '+INS[d.ins][0]+'">'+INS[d.ins][1]+'</span>':'')+''+(n?'<span class="acc-photos-chip">'+CAM+n+' photo'+(n===1?'':'s')+'</span>':'')+'</div></div>'+
       '<div class="acc-side">'+price+'<svg class="chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></div></div>'+
-      '<div class="acc-body"><div class="ph-label" style="margin-top:0">What\'s included</div><ul>'+d.items.map(i=>'<li>'+esc(i)+'</li>').join('')+'</ul>'+(d.status==='verify'?'':photoGrid(d))+'</div></div>';
+      '<div class="acc-body"><div class="ph-label" style="margin-top:0">What\'s included</div>'+(d.lines?subLines(d):'<ul>'+d.items.map(i=>'<li>'+esc(i)+'</li>').join('')+'</ul>')+(d.status==='verify'?'':photoGrid(d))+'</div></div>';
   }).join(''):'<div class="notice">Nothing in this category on this project.</div>';
-  const sum=st=>DIVS.filter(l=>l.status===st).reduce((s,l)=>s+(l.price||0),0);
+  const sum=st=>SECTIONED?DIVS.reduce((s,d)=>s+d.lines.filter(x=>(st==='allow')===!!x.allow).reduce((a,x)=>a+(x.amount||0),0),0):DIVS.filter(l=>l.status===st).reduce((s,l)=>s+(l.price||0),0);
   $('tFixed').textContent=PRICED?money(sum('fixed')):'In progress';
   $('tAllow').textContent=PRICED?money(sum('allow')):'In progress';
   $('tGrand').textContent=PRICED?money(sum('fixed')+sum('allow')):'Pending';
