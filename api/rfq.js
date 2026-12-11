@@ -161,6 +161,26 @@ async function proposalSections(slug) {
   })).filter((sec) => sec.items.length);
 }
 
+// what the bidder changed from our listed lines and starting prices
+function bidChanges(cfg, bid) {
+  const out = [], P = bid.prices || {};
+  for (const l of bid.lines || []) {
+    const p = num(P[l.id]), oq = l.orig ? l.orig.qty : l.qty;
+    if (l.custom) { out.push({ kind: 'added', desc: l.desc, after: p ? `${money(p)} / ${l.unit}${l.qty > 0 ? ' × ' + l.qty : ''}` : 'no price', delta: p * (l.qty > 0 ? l.qty : 0) }); continue; }
+    if (l.removed) { out.push({ kind: 'removed', desc: l.desc, before: l.pre ? `${money(l.pre)} / ${l.unit}${l.qty > 0 ? ' × ' + l.qty : ''}` : '', delta: -(l.pre || 0) * (l.qty > 0 ? l.qty : 0) }); continue; }
+    const bits = [];
+    if (l.pre && p && Math.abs(p - l.pre) >= 0.005) bits.push(`price ${money(l.pre)} → ${money(p)} / ${l.unit}`);
+    if (l.pre && !p) bits.push(`price ${money(l.pre)} → not priced`);
+    if (l.orig && l.orig.qty !== l.qty) bits.push(`size ${l.orig.qty || 'TBD'} → ${l.qty || 'TBD'} ${l.unit}`);
+    if (l.orig && l.orig.unit !== l.unit) bits.push(`unit ${l.orig.unit} → ${l.unit}`);
+    if (l.orig && l.orig.desc !== l.desc) bits.push(`wording was “${l.orig.desc}”`);
+    if (bits.length) out.push({ kind: 'changed', desc: l.desc, after: bits.join(' · '), delta: (p || 0) * (l.qty > 0 ? l.qty : 0) - (l.pre || 0) * (oq > 0 ? oq : 0) });
+  }
+  const priced = new Set(bid.divs || []);
+  for (const d of cfg.divs) if (!priced.has(d.id) && cfg.lines.some((x) => x.div === d.id && x.pre)) out.push({ kind: 'skipped', desc: d.name, after: 'not included in his quote' });
+  return out;
+}
+
 async function emailBid(req, cfg, bid) {
   if (!emailReady()) return { skipped: true };
   const rows = (bid.lines || []).filter((l) => num(bid.prices[l.id]) > 0).map((l) => {
@@ -177,6 +197,14 @@ async function emailBid(req, cfg, bid) {
     <p style="margin:0 0 8px;font-size:16px;font-weight:700;color:#E8EAE6">${escHtml(bid.company)}${bid.lang === 'es' ? ' <span style="font-size:12px;font-weight:600;color:#9BA5A3">· filled out in Spanish</span>' : ''}</p>
     ${line('Contact', bid.contact)}${line('Email', bid.email)}${line('Phone', bid.phone)}${line('CSLB #', bid.license)}${line('Earliest start', bid.start)}
     ${line('Bidding', divNames)}
+    ${(() => {
+      if (!cfg.lines.some((x) => x.pre)) return '';
+      const ch = bidChanges(cfg, bid);
+      if (!ch.length) return '<p style="margin:14px 0 0;font-size:14px;color:#D5DC99;font-weight:700">No changes: he accepted every starting price and size.</p>';
+      const tag = { changed: 'Changed', added: 'Added', removed: 'Removed', skipped: 'Not quoted' };
+      return `<p style="margin:16px 0 6px;font-size:12px;font-weight:700;color:#D9A757;text-transform:uppercase;letter-spacing:.06em">What he changed · ${ch.length}</p>` +
+        ch.map((c) => `<p style="margin:0 0 6px;font-size:13px;color:#E8EAE6"><strong>${tag[c.kind]}:</strong> ${escHtml(c.desc)}${c.after ? ' — ' + escHtml(c.after) : c.before ? ' — was ' + escHtml(c.before) : ''}${c.delta ? ` <span style="color:#9BA5A3">(${c.delta > 0 ? '+' : '−'}${escHtml(money(Math.abs(c.delta)))})</span>` : ''}</p>`).join('');
+    })()}
     <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin:14px 0">${rows || '<tr><td style="color:#9BA5A3;font-size:13px">No line prices entered.</td></tr>'}</table>
     <p style="margin:0 0 4px;font-size:13px;color:#9BA5A3">Total on measured lines: <strong style="color:#D5DC99;font-size:18px">${escHtml(money(bid.total))}</strong></p>
     ${Object.entries(bid.specs || {}).map(([k, o]) => `<p style="margin:14px 0 4px;font-size:12px;font-weight:700;color:#9BA5A3;text-transform:uppercase;letter-spacing:.06em">${escHtml((cfg.divs.concat(bid.customDivs || []).find((d) => d.id === k) || {}).name || 'Trade')} · specs</p><p style="margin:0;font-size:13px;color:#E8EAE6">${Object.entries(o).map(([sk, sv]) => escHtml(sk) + ': ' + escHtml(Array.isArray(sv) ? sv.join(', ') : sv)).join(' · ')}</p>`).join('')}
@@ -184,6 +212,7 @@ async function emailBid(req, cfg, bid) {
     ${Object.entries(bid.details || {}).map(([k, t]) => `<p style="margin:14px 0 4px;font-size:12px;font-weight:700;color:#9BA5A3;text-transform:uppercase;letter-spacing:.06em">${escHtml((cfg.divs.concat(bid.customDivs || []).find((d) => d.id === k) || {}).name || 'Section')} · their approach</p><p style="margin:0;font-size:13px;color:#E8EAE6;white-space:pre-wrap">${escHtml(t)}</p>`).join('')}
     ${bid.notes ? `<p style="margin:14px 0 0;font-size:13px;color:#E8EAE6;background:#1e1d24;border:1px solid #2a2930;border-radius:8px;padding:10px 12px">${escHtml(bid.notes)}</p>` : ''}`;
   const text = [`New quote: ${bid.company} · ${cfg.title}`, `Contact: ${bid.contact} ${bid.email} ${bid.phone}`, `Total (measured lines): ${money(bid.total)}`,
+    ...(cfg.lines.some((x) => x.pre) ? ['', 'What he changed:', ...(bidChanges(cfg, bid).map((c) => `* ${c.kind}: ${c.desc}${c.after ? ' — ' + c.after : ''}`)), ''] : []),
     ...(bid.lines || []).filter((l) => num(bid.prices[l.id]) > 0).map((l) => `- ${l.desc}: ${money(bid.prices[l.id])}/${l.unit}${l.qty > 0 ? ' x ' + l.qty + ' = ' + money(num(bid.prices[l.id]) * l.qty) : ''}`),
     bid.notes ? `\nNotes: ${bid.notes}` : '', `\nOpen on the platform: ${siteOrigin(req)}/rfq/${cfg.slug}/manage`].join('\n');
   return sendEmail({
@@ -389,6 +418,7 @@ export default async function handler(req, res) {
             seen.add(base.id);
             const l = { id: base.id, div: base.div, desc: clean(it.desc, 300) || base.desc, qty: num(it.qty), unit: clean(it.unit, 20) || base.unit, rate: base.rate };
             if (l.desc !== base.desc || l.qty !== base.qty || l.unit !== base.unit) l.orig = { desc: base.desc, qty: base.qty, unit: base.unit };
+            if (base.pre) l.pre = base.pre;   // our starting price at the time, so his changes stay visible later
             lines.push(l); if (price > 0) prices[l.id] = price;
           } else if (it.custom) {
             const div = divs.includes(String(it.div)) ? String(it.div) : idMap[String(it.div)];
@@ -399,7 +429,7 @@ export default async function handler(req, res) {
           }
         }
         // listed lines the page didn't send still belong to the sections they picked
-        for (const l of cfg.lines) if (divs.includes(l.div) && !seen.has(l.id)) lines.push({ id: l.id, div: l.div, desc: l.desc, qty: l.qty, unit: l.unit, rate: l.rate });
+        for (const l of cfg.lines) if (divs.includes(l.div) && !seen.has(l.id)) lines.push(Object.assign({ id: l.id, div: l.div, desc: l.desc, qty: l.qty, unit: l.unit, rate: l.rate, removed: true }, l.pre ? { pre: l.pre } : {}));
       } else {
         for (const l of cfg.lines.filter((x) => divs.includes(x.div))) {
           lines.push({ id: l.id, div: l.div, desc: l.desc, qty: l.qty, unit: l.unit, rate: l.rate });
@@ -592,6 +622,35 @@ export default async function handler(req, res) {
       const cfg = sanitizeConfig(slug, Object.assign({}, b.config || {}, { createdAt: prev.createdAt }));
       await setJSON(`cg:rfq:${slug}`, cfg); await redis(['SADD', 'cg:rfqs', slug]);
       return res.status(200).json({ ok: true, config: cfg });
+    }
+    if (action === 'adopt-bid') {
+      // his version becomes the quote page's starting prices, sizes and wording; his added lines join the list; his removed lines come off
+      const cfg = await loadConfig(slug); if (!cfg) return res.status(404).json({ error: 'not_found' });
+      const raw = await redis(['HGET', `cg:rfqbids:${slug}`, clean(String(b.id || ''), 20)]);
+      if (!raw) return res.status(404).json({ error: 'not_found' });
+      const bid = JSON.parse(raw), P = bid.prices || {};
+      const removed = new Set((bid.lines || []).filter((l) => l.removed).map((l) => l.id));
+      cfg.lines = cfg.lines.filter((l) => !removed.has(l.id));
+      for (const l of bid.lines || []) {
+        const p = num(P[l.id]);
+        if (l.custom) {
+          let div = l.div;
+          if (!cfg.divs.some((d) => d.id === div)) {
+            const cd = (bid.customDivs || []).find((d) => d.id === div); if (!cd) continue;
+            if (!cfg.divs.some((d) => d.id === cd.id)) cfg.divs.push({ id: cd.id, name: cd.name, ref: [] });
+          }
+          if (!cfg.lines.some((x) => x.id === l.id)) cfg.lines.push({ id: l.id, div, desc: l.desc, qty: l.qty, unit: l.unit, rate: 0, pre: p || undefined });
+          continue;
+        }
+        const base = cfg.lines.find((x) => x.id === l.id); if (!base || l.removed) continue;
+        if (base.desc !== l.desc) { base.desc = l.desc; delete base.desc_es; }
+        base.qty = l.qty; base.unit = l.unit; if (p) base.pre = p;
+      }
+      const saved = sanitizeConfig(slug, Object.assign({}, cfg));
+      await setJSON(`cg:rfq:${slug}`, saved);
+      const all = await listBids(slug), me2 = all.find((x) => x.id === bid.id);
+      if (me2) { me2.adoptedAt = nowIso(); await redis(['HSET', `cg:rfqbids:${slug}`, me2.id, JSON.stringify(me2)]); }
+      return res.status(200).json({ ok: true, config: saved, bid: me2 || bid });
     }
     if (action === 'update-bid' || action === 'delete-bid') {
       const id = clean(String(b.id || ''), 20);

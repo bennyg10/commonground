@@ -158,6 +158,16 @@ textarea.f{min-height:80px;resize:vertical;line-height:1.5}
 .it-amt{white-space:nowrap;font-size:14px;min-width:70px;text-align:right}
 .it-move{width:auto;max-width:150px;font-size:12px;padding:6px 8px}
 @media (max-width:560px){.it-row{flex-wrap:wrap}.it-move{max-width:none;width:auto;flex:0 0 calc(100% - 36px);margin-left:36px}.sec-card{padding:14px}.sec-name{font-size:15px}}
+.chg{border:1px solid rgba(156,114,54,.35);background:var(--warn-bg);border-radius:12px;padding:12px 14px;margin:0 0 14px}
+.chg-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+.chg-h b{font-size:14px}
+.chg-row{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:baseline;padding:6px 0;border-top:1px solid rgba(156,114,54,.18);font-size:13px}
+.chg-k{font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:2px 7px;border-radius:10px;white-space:nowrap}
+.k-changed{background:rgba(156,114,54,.15);color:#7A5626}.k-added{background:var(--ok-bg);color:var(--ok)}.k-removed,.k-skipped{background:rgba(160,84,62,.12);color:#A0543E}
+.chg-d{color:var(--fg2)}.chg-d b{color:var(--fg);font-weight:600}
+.chg-v{font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
+.chg-ok{font-size:13px;color:var(--ok);font-weight:600;margin:0 0 12px}
+.bl.edited{background:var(--warn-bg);border-radius:8px}
 label.lb{display:block;font-size:12px;font-weight:600;color:var(--fg2);margin:12px 0 5px}
 .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .toggle{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--fg);margin-top:12px;cursor:pointer}
@@ -362,6 +372,33 @@ function renderBids(){
   pane.querySelectorAll('.bid-top').forEach(t=>t.onclick=e=>{if(e.target.closest('select'))return;t.parentElement.classList.toggle('open');});
   pane.querySelectorAll('.bid').forEach(wireBid);
 }
+function changesOf(b){
+  const out=[],P=b.prices||{};
+  (b.lines||[]).forEach(l=>{
+    const p=num(P[l.id]),oq=l.orig?l.orig.qty:l.qty,q=v=>v>0?(+v).toLocaleString('en-US'):'TBD';
+    if(l.custom){out.push({k:'added',d:l.desc,v:p?usd2(p)+' / '+l.unit+(l.qty>0?' × '+q(l.qty):''):'no price',delta:p*(l.qty>0?l.qty:0)});return;}
+    if(l.removed){out.push({k:'removed',d:l.desc,v:l.pre?'was '+usd2(l.pre)+' / '+l.unit:'',delta:-(l.pre||0)*(l.qty>0?l.qty:0)});return;}
+    const bits=[];
+    if(l.pre&&p&&Math.abs(p-l.pre)>=.005)bits.push('price <b>'+usd2(l.pre)+' → '+usd2(p)+'</b> / '+esc(l.unit));
+    if(l.pre&&!p)bits.push('price '+usd2(l.pre)+' → <b>not priced</b>');
+    if(l.orig&&l.orig.qty!==l.qty)bits.push('size <b>'+q(l.orig.qty)+' → '+q(l.qty)+'</b> '+esc(l.unit));
+    if(l.orig&&l.orig.unit!==l.unit)bits.push('unit <b>'+esc(l.orig.unit)+' → '+esc(l.unit)+'</b>');
+    if(l.orig&&l.orig.desc!==l.desc)bits.push('wording was “'+esc(l.orig.desc)+'”');
+    if(bits.length)out.push({k:'changed',d:l.desc,html:bits.join(' · '),delta:(p||0)*(l.qty>0?l.qty:0)-(l.pre||0)*(oq>0?oq:0)});
+  });
+  C.divs.forEach(d=>{if(!(b.divs||[]).includes(d.id)&&C.lines.some(x=>x.div===d.id&&x.pre))out.push({k:'skipped',d:d.name,v:'not in his quote'});});
+  return out;
+}
+function changesBlock(b){
+  if(!(b.lines||[]).some(l=>l.pre||l.custom||l.orig||l.removed))return '';
+  const ch=changesOf(b);
+  const startTot=(b.lines||[]).filter(l=>!l.custom).reduce((s,l)=>{const q=l.orig?l.orig.qty:l.qty;return s+(l.pre||0)*(q>0?q:0);},0);
+  const K={changed:'Changed',added:'Added',removed:'Removed',skipped:'Not quoted'};
+  const adopt='<div class="row" style="justify-content:flex-end;margin-top:10px">'+(b.adoptedAt?'<span class="bid-meta">Made the starting numbers '+esc(when(b.adoptedAt))+'</span>':'')+'<button class="btn btn-sm" data-adopt>Use his numbers as the new starting prices</button></div>';
+  if(!ch.length)return '<p class="chg-ok">✓ No changes: he kept every starting price and size.</p>'+adopt.replace('<div class="row" style="justify-content:flex-end;margin-top:10px">','<div class="row" style="justify-content:flex-end;margin:-4px 0 12px">');
+  return '<div class="chg"><div class="chg-h"><b>What he changed · '+ch.length+'</b><span class="bid-meta">Starting total for the trades he quoted '+usd(startTot)+' → his '+usd(b.total)+' ('+(b.total>=startTot?'+':'−')+usd(Math.abs(b.total-startTot))+')</span></div>'+
+    ch.map(c=>'<div class="chg-row"><span class="chg-k k-'+c.k+'">'+K[c.k]+'</span><div class="chg-d"><b>'+esc(c.d)+'</b><br>'+(c.html||esc(c.v||''))+'</div><span class="chg-v">'+(c.delta?(c.delta>0?'+':'−')+usd(Math.abs(c.delta)):'')+'</span></div>').join('')+adopt+'</div>';
+}
 function bidCard(b){
   const priced=Object.keys(b.prices||{}).length, of=(b.lines||[]).length;
   const divNames=C.divs.concat(b.customDivs||[]).filter(d=>(b.divs||[]).includes(d.id)).map(d=>d.name).join(', ')||'—';
@@ -371,11 +408,13 @@ function bidCard(b){
    '<div class="bid-cov">'+esc(divNames)+' · priced '+priced+' of '+of+' lines · '+esc(when(b.submittedAt))+(b.edited?' · edited':'')+'</div>'+
    (added||chg?'<div class="bid-cov" style="color:#9C7236">'+[added?added+' line'+(added===1?'':'s')+' added by bidder':'',chg?chg+' line'+(chg===1?'':'s')+' changed from your list':''].filter(Boolean).join(' · ')+'</div>':'')+'</div>'+
    '<div class="bid-tot"><b class="num" data-tot>'+usd(b.total)+'</b><select class="st s-'+esc(b.status)+'" data-k="status" aria-label="Status">'+Object.keys(STAT).map(k=>'<option value="'+k+'"'+(k===b.status?' selected':'')+'>'+STAT[k]+'</option>').join('')+'</select></div></div>'+
-   '<div class="bid-body"><div class="bl bl-h"><span>Line</span><span>Budget rate</span><span>Their rate</span><span>Extended</span></div>'+
+   '<div class="bid-body">'+changesBlock(b)+'<div class="bl bl-h"><span>Line</span><span>'+(C.lines.some(x=>x.pre)?'Starting':'Budget rate')+'</span><span>Their rate</span><span>Extended</span></div>'+
    (b.lines||[]).map(l=>{const p=(b.prices||{})[l.id]||'';const d=p&&l.rate?(+p-l.rate):0;
      const sec=(b.customDivs||[]).find(d=>d.id===l.div);
      const note=l.custom?'<span style="color:#9C7236"> · added by bidder'+(sec?' in “'+esc(sec.name)+'”':'')+'</span>':l.orig?'<span style="color:#9C7236"> · your list: '+(l.orig.qty>0?(+l.orig.qty).toLocaleString('en-US')+' '+esc(l.orig.unit):'qty TBD')+(l.orig.desc!==l.desc?' · “'+esc(l.orig.desc)+'”':'')+'</span>':'';
-     return '<div class="bl"><div class="d">'+esc(l.desc)+'<div class="bid-meta">'+(l.qty>0?l.qty.toLocaleString('en-US')+' '+esc(l.unit):'qty TBD')+note+'</div></div><div class="r">'+(l.rate?usd2(l.rate):'—')+'</div>'+
+     const pch=l.pre&&Math.abs((+p||0)-l.pre)>=.005,ed=l.custom||l.orig||l.removed||pch;
+     const note2=note+(pch?'<span style="color:#9C7236"> · starting price '+usd2(l.pre)+'</span>':'')+(l.removed?'<span style="color:#A0543E"> · removed by bidder</span>':'');
+     return '<div class="bl'+(ed?' edited':'')+'"><div class="d">'+esc(l.desc)+'<div class="bid-meta">'+(l.qty>0?l.qty.toLocaleString('en-US')+' '+esc(l.unit):'qty TBD')+note2+'</div></div><div class="r">'+(l.pre?usd2(l.pre):l.rate?usd2(l.rate):'—')+'</div>'+
      '<div><input class="f n" data-line="'+esc(l.id)+'" value="'+esc(p)+'" placeholder="—" inputmode="decimal" aria-label="Their rate"></div>'+
      '<div class="ext'+(d<0?' under':d>0?' over':'')+'" data-ext="'+esc(l.id)+'">'+(p&&l.qty>0?usd(p*l.qty):p?'rate only':'—')+'</div></div>';}).join('')+
    Object.entries(b.specs||{}).map(([k,o])=>'<label class="lb">'+esc((C.divs.concat(b.customDivs||[]).find(d=>d.id===k)||{}).name||'Trade')+' · specs</label><div style="font-size:14px;color:var(--fg2);line-height:1.6">'+Object.entries(o).map(([sk,sv])=>'<b style="color:var(--fg)">'+esc(sk)+'</b> '+esc(Array.isArray(sv)?sv.join(', '):sv)).join(' · ')+'</div>').join('')+
@@ -398,6 +437,11 @@ function wireBid(el){
     try{const j=await api('POST',{action:'update-bid',slug:C.slug,id,patch:{prices,gcNotes:el.querySelector('[data-k=gcNotes]').value}});Object.assign(b,j.bid);toast('Quote saved');renderBids();}
     catch(err){toast(err.message);e.target.disabled=false;}
   };
+  const ad=el.querySelector('[data-adopt]');
+  if(ad)ad.onclick=e=>twice(e.target,'ad'+id,'Tap again: the quote page restarts from his numbers',async()=>{
+    try{const j=await api('POST',{action:'adopt-bid',slug:C.slug,id});C=j.config;Object.assign(b,j.bid);toast('Done. His numbers are now the starting prices on the quote page.');render();}
+    catch(err){toast(err.message);}
+  });
   el.querySelector('[data-del]').onclick=e=>twice(e.target,'del'+id,'Tap again to delete',async()=>{try{await api('POST',{action:'delete-bid',slug:C.slug,id});B=B.filter(x=>x.id!==id);toast('Quote deleted');render();}catch(err){toast(err.message);}});
 }
 
@@ -492,25 +536,27 @@ function wireSecTab(){
 
 /* line items */
 function liveTotals(){
-  C.divs.forEach(d=>{const e=document.querySelector('[data-dt="'+CSS.escape(d.id)+'"]');if(e)e.textContent=usd(C.lines.filter(l=>l.div===d.id).reduce((s,l)=>s+(l.qty||0)*(l.rate||0),0));});
-  C.lines.forEach((l,i)=>{const e=document.querySelector('[data-lt="'+i+'"]');if(e)e.textContent=(l.qty||0)*(l.rate||0)?usd(l.qty*l.rate):(l.rate?'measure on site':'—');});
-  const t=$('estTot');if(t)t.textContent=usd(C.lines.reduce((s,x)=>s+(x.qty||0)*(x.rate||0),0));
-  const m=$('estMeta');if(m){const need=C.lines.filter(l=>l.rate>0&&!(l.qty>0)).length;m.textContent=C.divs.length+' sections · '+C.lines.length+' lines'+(need?' · '+need+' to measure on site':'');}
+  const RK=C.lines.some(l=>l.pre)?'pre':'rate';
+  C.divs.forEach(d=>{const e=document.querySelector('[data-dt="'+CSS.escape(d.id)+'"]');if(e)e.textContent=usd(C.lines.filter(l=>l.div===d.id).reduce((s,l)=>s+(l.qty||0)*(l[RK]||0),0));});
+  C.lines.forEach((l,i)=>{const e=document.querySelector('[data-lt="'+i+'"]');if(e)e.textContent=(l.qty||0)*(l[RK]||0)?usd(l.qty*l[RK]):(l[RK]?'measure on site':'—');});
+  const t=$('estTot');if(t)t.textContent=usd(C.lines.reduce((s,x)=>s+(x.qty||0)*(x[RK]||0),0));
+  const m=$('estMeta');if(m){const need=C.lines.filter(l=>l[RK]>0&&!(l.qty>0)).length;m.textContent=C.divs.length+' sections · '+C.lines.length+' lines'+(need?' · '+need+' to measure on site':'');}
 }
 function renderLines(){
   const pane=$('pane');
-  const total=C.lines.reduce((s,l)=>s+(l.qty||0)*(l.rate||0),0);
-  pane.innerHTML='<div class="card"><h2>Line items</h2><p class="sub">This is exactly what subs see. Changes go live on the quote page when you save. Leave quantity at 0 for anything to measure on site. Quotes already submitted keep the lines they priced.</p>'+
+  const RK=C.lines.some(l=>l.pre)?'pre':'rate',RL=RK==='pre'?'Starting price':'Budget rate';
+  const total=C.lines.reduce((s,l)=>s+(l.qty||0)*(l[RK]||0),0);
+  pane.innerHTML='<div class="card"><h2>Line items</h2><p class="sub">This is exactly what subs see. Changes go live on the quote page when you save. '+(RK==='pre'?'Starting prices fill the sub\'s price boxes, and they can change any of them; their changes show on their quote. ':'Leave quantity at 0 for anything to measure on site. ')+'Quotes already submitted keep the lines they priced.</p>'+
    '<div id="est">'+C.divs.map(d=>{
      const ls=C.lines.map((l,i)=>({l,i})).filter(x=>x.l.div===d.id);
-     const st=ls.reduce((s,{l})=>s+(l.qty||0)*(l.rate||0),0);
+     const st=ls.reduce((s,{l})=>s+(l.qty||0)*(l[RK]||0),0);
      return '<div class="div-block"><div class="div-head"><input class="div-name" data-div="'+esc(d.id)+'" value="'+esc(d.name)+'" aria-label="Section name"><div class="div-tot num" data-dt="'+esc(d.id)+'">'+usd(st)+'</div><button class="x" data-deldiv="'+esc(d.id)+'" title="Delete division">×</button></div>'+
-      '<div class="ln ln-head"><span>Description</span><span>Qty</span><span>Unit</span><span>Budget rate</span><span>Budget</span><span></span></div>'+
+      '<div class="ln ln-head"><span>Description</span><span>Qty</span><span>Unit</span><span>'+RL+'</span><span>'+(RK==='pre'?'Starting':'Budget')+'</span><span></span></div>'+
       ls.map(({l,i})=>'<div class="ln"><input class="f c-desc" data-i="'+i+'" data-k="desc" value="'+esc(l.desc)+'" placeholder="Describe the work">'+
         '<label class="fw"><span>Qty</span><input class="f n" data-i="'+i+'" data-k="qty" value="'+(l.qty||'')+'" placeholder="0" inputmode="decimal"></label>'+
         '<label class="fw"><span>Unit</span><select class="f" data-i="'+i+'" data-k="unit" aria-label="Unit">'+unitOptions(l.unit)+'</select></label>'+
-        '<label class="fw"><span>Budget rate</span><input class="f n" data-i="'+i+'" data-k="rate" value="'+(l.rate||'')+'" inputmode="decimal"></label>'+
-        '<div class="ln-tot c-tot num" data-lt="'+i+'">'+((l.qty||0)*(l.rate||0)?usd(l.qty*l.rate):'—')+'</div>'+
+        '<label class="fw"><span>'+RL+'</span><input class="f n" data-i="'+i+'" data-k="'+RK+'" value="'+(l[RK]||'')+'" inputmode="decimal"></label>'+
+        '<div class="ln-tot c-tot num" data-lt="'+i+'">'+((l.qty||0)*(l[RK]||0)?usd(l.qty*l[RK]):'—')+'</div>'+
         '<button class="x c-x" data-del="'+i+'" title="Delete line">×</button></div>').join('')+
       '<button class="add-line" data-add="'+esc(d.id)+'">+ Add line</button></div>';
    }).join('')+'</div><button class="add-line" id="addDiv" style="margin-top:14px">+ Add section</button>'+
@@ -525,6 +571,7 @@ function renderLines(){
     const l=C.lines[+t.dataset.i],k=t.dataset.k;
     if(k==='unit'&&t.value==='__other'){const inp=document.createElement('input');inp.className='f';inp.dataset.i=t.dataset.i;inp.dataset.k='unit';inp.placeholder='Type unit';inp.maxLength=20;t.replaceWith(inp);inp.focus();return;}
     l[k]=(k==='desc'||k==='unit')?t.value:num(t.value);
+    if(k==='desc')delete l.desc_es;   // the Spanish wording no longer matches
     liveTotals();
     setDirty(true);
   });
