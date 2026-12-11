@@ -1,14 +1,262 @@
 {
- "seedRev": 2,
+ "seedRev": 3,
  "title": "Cece's House · Hardscape",
  "eyebrow": "Hardscape · Pacific Palisades",
  "eyebrow_es": "Obra exterior · Pacific Palisades",
  "intro": "Tap a trade. Add your details, price it, save. Then the next one.",
- "scopeNote": "Hardscape only: driveway, front entry stairs, walls and curbs, outdoor shower, gravel path and chain-link. Finish is regular concrete with a sand finish and bullnose edges. Design direction from Sean Knibb. Each piece is its own price line. Where a quantity says 0, measure it on site and enter yours. Shower stone, fixture and breeze block are allowances until Sean's references arrive.",
- "scopeNote_es": "Solo obra exterior: entrada de autos, escaleras de la entrada, muros y guarniciones, regadera exterior, camino de grava y malla ciclónica. Acabado: concreto normal con acabado de arena y orillas redondeadas. Diseño de Sean Knibb. Cada pieza tiene su propia línea de precio. Donde la cantidad dice 0, mídelo en sitio y pon tu cantidad. La piedra, la regadera y el block calado son asignaciones hasta que lleguen las referencias de Sean.",
+ "scopeNote": "Hardscape only: driveway, front entry stairs, walls and curbs, outdoor shower, gravel path and chain-link. Finish is regular concrete with a sand finish and bullnose edges. Design direction from Sean Knibb. Each piece is its own price line, and we've filled in starting prices and sizes from our estimate. Change any price or size that doesn't work for you, then save each trade. Shower stone, fixture and breeze block are allowances until Sean's references arrive.",
+ "scopeNote_es": "Solo obra exterior: entrada de autos, escaleras de la entrada, muros y guarniciones, regadera exterior, camino de grava y malla ciclónica. Acabado: concreto normal con acabado de arena y orillas redondeadas. Diseño de Sean Knibb. Cada pieza tiene su propia línea de precio, y ya pusimos precios y medidas iniciales de nuestro estimado. Cambia cualquier precio o medida que no te funcione y guarda cada oficio. La piedra, la regadera y el block calado son asignaciones hasta que lleguen las referencias de Sean.",
  "open": true,
  "showBudget": false,
  "houseSf": 0,
+ "takeoff": [
+  {
+   "t": "Concrete flatwork",
+   "t_es": "Concreto plano",
+   "rows": [
+    {
+     "l": "Driveway slab · 24 × 12 ft",
+     "l_es": "Losa de la entrada · 24 × 12 pies",
+     "v": "288 sq ft",
+     "v_es": "288 pies²"
+    },
+    {
+     "l": "Landing · 2 × 8 ft",
+     "l_es": "Descanso · 2 × 8 pies",
+     "v": "16 sq ft",
+     "v_es": "16 pies²"
+    },
+    {
+     "l": "Landing · 7 × 7 ft",
+     "l_es": "Descanso · 7 × 7 pies",
+     "v": "49 sq ft",
+     "v_es": "49 pies²"
+    }
+   ],
+   "total": {
+    "l": "Total flatwork",
+    "l_es": "Total plano",
+    "v": "353 sq ft flatwork",
+    "v_es": "353 pies² de losa"
+   }
+  },
+  {
+   "t": "Concrete volume",
+   "t_es": "Volumen de concreto",
+   "rows": [
+    {
+     "l": "Driveway (6 in slab)",
+     "l_es": "Entrada (losa de 6 pulg)",
+     "v": "6 CY",
+     "v_es": "6 yd³"
+    },
+    {
+     "l": "Lower stairs",
+     "l_es": "Escalera de abajo",
+     "v": "2 CY",
+     "v_es": "2 yd³"
+    },
+    {
+     "l": "Intermediate stairs",
+     "l_es": "Escalera intermedia",
+     "v": "1 CY",
+     "v_es": "1 yd³"
+    },
+    {
+     "l": "Wedding-cake stairs",
+     "l_es": "Escalones tipo pastel",
+     "v": "5 CY",
+     "v_es": "5 yd³"
+    },
+    {
+     "l": "House stair",
+     "l_es": "Escalón de la casa",
+     "v": "0.5 CY",
+     "v_es": "0.5 yd³"
+    },
+    {
+     "l": "Retaining wall + footing",
+     "l_es": "Muro de contención + cimiento",
+     "v": "4 CY",
+     "v_es": "4 yd³"
+    },
+    {
+     "l": "Stair curbs",
+     "l_es": "Guarniciones",
+     "v": "1 CY",
+     "v_es": "1 yd³"
+    },
+    {
+     "l": "Breeze-block footing",
+     "l_es": "Cimiento del block",
+     "v": "0.75 CY",
+     "v_es": "0.75 yd³"
+    },
+    {
+     "l": "Shower base",
+     "l_es": "Base de la regadera",
+     "v": "0.5 CY",
+     "v_es": "0.5 yd³"
+    },
+    {
+     "l": "Aggregate base under driveway (4 in)",
+     "l_es": "Base de grava bajo la entrada (4 pulg)",
+     "v": "4 CY",
+     "v_es": "4 yd³"
+    }
+   ],
+   "total": {
+    "l": "Total concrete",
+    "l_es": "Total de concreto",
+    "v": "20.75 CY concrete",
+    "v_es": "20.75 yd³ de concreto"
+   }
+  },
+  {
+   "t": "Gravel",
+   "t_es": "Grava",
+   "rows": [
+    {
+     "l": "Area 1 · 22 × 13 ft",
+     "l_es": "Área 1 · 22 × 13 pies",
+     "v": "286 sq ft",
+     "v_es": "286 pies²"
+    },
+    {
+     "l": "Area 2 · 23 × 11 ft",
+     "l_es": "Área 2 · 23 × 11 pies",
+     "v": "253 sq ft",
+     "v_es": "253 pies²"
+    },
+    {
+     "l": "Area 3 · 25 × 23 ft",
+     "l_es": "Área 3 · 25 × 23 pies",
+     "v": "575 sq ft",
+     "v_es": "575 pies²"
+    },
+    {
+     "l": "Area 4 · 14 × 3 ft",
+     "l_es": "Área 4 · 14 × 3 pies",
+     "v": "42 sq ft",
+     "v_es": "42 pies²"
+    },
+    {
+     "l": "Area 5 · 7 × 3 ft",
+     "l_es": "Área 5 · 7 × 3 pies",
+     "v": "21 sq ft",
+     "v_es": "21 pies²"
+    },
+    {
+     "l": "Area 6 · (25 + 23) × 9 ft (verify)",
+     "l_es": "Área 6 · (25 + 23) × 9 pies (verificar)",
+     "v": "432 sq ft",
+     "v_es": "432 pies²"
+    },
+    {
+     "l": "Depth · order with 10% waste",
+     "l_es": "Profundidad · pedido con 10% de desperdicio",
+     "v": "4 in · 22 CY",
+     "v_es": "4 pulg · 22 yd³"
+    },
+    {
+     "l": "Edging",
+     "l_es": "Orilla",
+     "v": "100 ft",
+     "v_es": "100 pies"
+    }
+   ],
+   "total": {
+    "l": "Total gravel",
+    "l_es": "Total de grava",
+    "v": "1,609 sq ft gravel",
+    "v_es": "1,609 pies² de grava"
+   }
+  },
+  {
+   "t": "Stairs",
+   "t_es": "Escaleras",
+   "rows": [
+    {
+     "l": "Lower stairs (3) · 6 + 9 + 8 ft",
+     "l_es": "Escalera de abajo (3) · 6 + 9 + 8 pies",
+     "v": "23 ft",
+     "v_es": "23 pies"
+    },
+    {
+     "l": "Floating stairs (2) · 7 + 7 ft",
+     "l_es": "Escalones flotantes (2) · 7 + 7 pies",
+     "v": "14 ft",
+     "v_es": "14 pies"
+    },
+    {
+     "l": "House stair (1)",
+     "l_es": "Escalón de la casa (1)",
+     "v": "6 ft",
+     "v_es": "6 pies"
+    },
+    {
+     "l": "Wedding-cake stairs",
+     "l_es": "Escalones tipo pastel",
+     "v": "4 tiers",
+     "v_es": "4 niveles"
+    },
+    {
+     "l": "Tread / riser",
+     "l_es": "Huella / peralte",
+     "v": "16 in / 7 in",
+     "v_es": "16 / 7 pulg"
+    }
+   ],
+   "total": {
+    "l": "Total stair length",
+    "l_es": "Largo total de escalón",
+    "v": "43 ft of stairs + 4 tiers",
+    "v_es": "43 pies de escalón + 4 niveles"
+   }
+  },
+  {
+   "t": "Walls & curbs",
+   "t_es": "Muros y guarniciones",
+   "rows": [
+    {
+     "l": "Retaining wall · 2 ft exposed",
+     "l_es": "Muro de contención · 2 pies visibles",
+     "v": "24 ft",
+     "v_es": "24 pies"
+    },
+    {
+     "l": "Stair curbs · 12 in tall (left + right)",
+     "l_es": "Guarniciones · 12 pulg (izq. + der.)",
+     "v": "20 ft",
+     "v_es": "20 pies"
+    },
+    {
+     "l": "Breeze-block wall · 6 ft tall",
+     "l_es": "Muro de block calado · 6 pies de alto",
+     "v": "4 ft · 24 sq ft face",
+     "v_es": "4 pies · 24 pies² de cara"
+    }
+   ],
+   "total": {
+    "l": "Total wall + curb",
+    "l_es": "Total muro + guarnición",
+    "v": "48 ft",
+    "v_es": "48 pies"
+   }
+  },
+  {
+   "t": "Fence",
+   "t_es": "Cerca",
+   "rows": [
+    {
+     "l": "Chain-link on the perimeter wall",
+     "l_es": "Malla sobre el muro perimetral",
+     "v": "100 ft",
+     "v_es": "100 pies"
+    }
+   ]
+  }
+ ],
  "notify": [
   "bmgordon10@gmail.com"
  ],
@@ -20,12 +268,14 @@
    "ref": [
     "Prep and grade for the driveway, stairs, landings, walls, shower and gravel path",
     "Haul off and dispose of spoils",
-    "Include equipment and delivery"
+    "Include equipment and delivery",
+    "Starting price: crew for protection, rough and fine grading, 2 days of equipment, 2 haul-off loads"
    ],
    "ref_es": [
     "Preparar y nivelar para la entrada de autos, escaleras, descansos, muros, regadera y camino de grava",
     "Retirar y desechar el material sobrante",
-    "Incluir equipo y entrega"
+    "Incluir equipo y entrega",
+    "Precio inicial: cuadrilla para protección, nivelación gruesa y fina, 2 días de equipo, 2 viajes de retiro"
    ]
   },
   {
@@ -34,13 +284,15 @@
    "name_es": "Entrada de autos de concreto",
    "ref": [
     "24 ft from the gate to the first stair riser",
-    "Width: measure on site",
-    "Finish: regular concrete, sand finish, bullnose edges (no integral color)"
+    "Width: 12 ft assumed, verify on site",
+    "Finish: regular concrete, sand finish, bullnose edges (no integral color)",
+    "Starting price assumes 12 ft wide, 6 in slab on 4 in base, rebar, pump, sand finish and bullnose"
    ],
    "ref_es": [
     "24 pies desde la reja hasta el primer peralte de la escalera",
-    "Ancho: medir en sitio",
-    "Acabado: concreto normal, acabado de arena, orillas redondeadas (bullnose), sin color integral"
+    "Ancho: 12 pies supuestos, verificar en sitio",
+    "Acabado: concreto normal, acabado de arena, orillas redondeadas (bullnose), sin color integral",
+    "Precio inicial: 12 pies de ancho, losa de 6 pulg sobre base de 4 pulg, varilla, bomba, acabado de arena y orilla redondeada"
    ]
   },
   {
@@ -52,14 +304,16 @@
     "Curbs on both sides (priced under Driveway wall & stair curbs)",
     "Then a 2 ft flat landing before the next stairs",
     "Treads and risers: confirm on site",
-    "Sand finish, bullnose edges"
+    "Sand finish, bullnose edges",
+    "Starting price: about 2 CY concrete, forms and rebar for 23 ft of stairs; landing at the driveway's rate"
    ],
    "ref_es": [
     "Tres escalones subiendo desde la entrada de autos, largo: 6 pies, 9 pies, 8 pies",
     "Guarniciones a los dos lados (se cotizan en Muro de la entrada y guarniciones)",
     "Luego un descanso plano de 2 pies antes de la siguiente escalera",
     "Huellas y peraltes: confirmar en sitio",
-    "Acabado de arena, orillas redondeadas"
+    "Acabado de arena, orillas redondeadas",
+    "Precio inicial: unas 2 yd³ de concreto, cimbra y varilla para 23 pies de escalón; descanso al precio de la entrada"
    ]
   },
   {
@@ -70,13 +324,15 @@
     "Two connected / floating exterior stairs, each 7 ft long",
     "16 in treads, two 7 in risers total",
     "Then a 7 ft flat or gently sloping landing up to the wedding-cake stairs",
-    "Sand finish, bullnose edges"
+    "Sand finish, bullnose edges",
+    "Starting price: about 1 CY concrete, forms, rebar and support prep for 14 ft of stairs; landing at the driveway's rate"
    ],
    "ref_es": [
     "Dos escalones exteriores flotantes / conectados, cada uno de 7 pies de largo",
     "Huellas de 16 pulg, dos peraltes de 7 pulg en total",
     "Luego un descanso de 7 pies plano o con poca pendiente hasta la escalera de pastel",
-    "Acabado de arena, orillas redondeadas"
+    "Acabado de arena, orillas redondeadas",
+    "Precio inicial: 1 yd³ de concreto, cimbra, varilla y soporte para 14 pies de escalón; descanso al precio de la entrada"
    ]
   },
   {
@@ -87,13 +343,15 @@
     "Layered stairs up to the front door",
     "16 in treads, 7 in risers",
     "Overall lengths, finished elevations and number of risers: confirm on site",
-    "Sand finish, bullnose edges"
+    "Sand finish, bullnose edges",
+    "Starting price assumes 4 solid tiers (about 5 CY concrete), custom stepped forms and rebar"
    ],
    "ref_es": [
     "Escalones escalonados hasta la puerta principal",
     "Huellas de 16 pulg, peraltes de 7 pulg",
     "Largo total, niveles terminados y número de peraltes: confirmar en sitio",
-    "Acabado de arena, orillas redondeadas"
+    "Acabado de arena, orillas redondeadas",
+    "Precio inicial: 4 niveles sólidos (unas 5 yd³ de concreto), cimbra escalonada y varilla"
    ]
   },
   {
@@ -103,12 +361,14 @@
    "ref": [
     "Single stair from the house to the upper level, about 6 ft long",
     "16 in tread, flush at the top side",
-    "Attachment, support and elevations: confirm on site"
+    "Attachment, support and elevations: confirm on site",
+    "Starting price: forms and temporary shoring, rebar and connection hardware; connection design not included"
    ],
    "ref_es": [
     "Un escalón de la casa al nivel de arriba, de unos 6 pies de largo",
     "Huella de 16 pulg, al ras en el lado de arriba",
-    "Fijación, soporte y niveles: confirmar en sitio"
+    "Fijación, soporte y niveles: confirmar en sitio",
+    "Precio inicial: cimbra y apuntalamiento, varilla y herrajes de conexión; sin diseño estructural de la conexión"
    ]
   },
   {
@@ -119,13 +379,15 @@
     "Wall ties into the second wall in from the boundary gate",
     "Runs level and dies in, then steps up and continues straight",
     "Curbs flank the front stair, about 12 in tall; left return ties into the wall left of the driveway",
-    "Wall lengths, heights and both curb transitions: confirm on site"
+    "Wall lengths, heights and both curb transitions: confirm on site",
+    "Starting price: retaining wall ~24 ft, 2 ft exposed, 2 × 1 ft footing, drain pipe, rock and fabric; curbs ~20 ft total"
    ],
    "ref_es": [
     "El muro se une al segundo muro desde la reja del límite",
     "Corre a nivel y remata, luego sube un escalón y sigue derecho",
     "Guarniciones a los lados de la escalera, de unas 12 pulg de alto; el regreso izquierdo se une al muro a la izquierda de la entrada",
-    "Largo y alto de los muros y las dos transiciones de guarnición: confirmar en sitio"
+    "Largo y alto de los muros y las dos transiciones de guarnición: confirmar en sitio",
+    "Precio inicial: muro de contención ~24 pies, 2 pies visibles, cimiento de 2 × 1 pie, tubo de drenaje, grava y tela; guarniciones ~20 pies en total"
    ]
   },
   {
@@ -135,12 +397,14 @@
    "ref": [
     "4 in thick, 6 ft tall",
     "Wall length and block pattern: to be selected (Sean's block reference to follow)",
-    "Include footing / support"
+    "Include footing / support",
+    "Starting price assumes 8 × 8 in blocks (about 60), mortar, footing and support hardware"
    ],
    "ref_es": [
     "4 pulg de grueso, 6 pies de alto",
     "Largo del muro y diseño del block: por definir (Sean manda la referencia del block)",
-    "Incluir cimiento / soporte"
+    "Incluir cimiento / soporte",
+    "Precio inicial: block de 8 × 8 pulg (unos 60), mortero, cimiento y herrajes de soporte"
    ]
   },
   {
@@ -152,29 +416,31 @@
     "Shower centered on a stone standing pad, gravel around the stone",
     "Stone: granite (verbal) or flagstone (photo title) — carry an allowance until Sean's reference",
     "Fixture: carry an allowance until Sean's reference",
-    "Verify the existing drainage connection; confirm extent of any concrete base"
+    "Verify the existing drainage connection; confirm extent of any concrete base",
+    "Starting price: supply and drain tie-in, $750 fixture and ~12 sq ft stone allowances. Gravel around the stone is in the gravel tile"
    ],
    "ref_es": [
     "Mover la regadera a 1 pie de la rejilla de ventilación, según la marca en sitio",
     "Regadera centrada sobre una piedra para pararse, con grava alrededor",
     "Piedra: granito (verbal) o laja (según la foto) — poner una asignación hasta la referencia de Sean",
     "Regadera: poner una asignación hasta la referencia de Sean",
-    "Verificar la conexión de drenaje existente; confirmar el tamaño de la base de concreto si hace falta"
+    "Verificar la conexión de drenaje existente; confirmar el tamaño de la base de concreto si hace falta",
+    "Precio inicial: conexión de agua y drenaje, asignaciones de $750 para la regadera y ~12 pies² de piedra. La grava alrededor está en el mosaico de grava"
    ]
   },
   {
    "id": "gp",
-   "name": "Gravel path to shower & backyard",
-   "name_es": "Camino de grava",
+   "name": "Gravel path & areas",
+   "name_es": "Grava · camino y áreas",
    "ref": [
     "Small gravel path from the bottom of the stairs to the shower, continuing into the backyard",
-    "Measure width and length on site",
-    "State gravel depth, base prep and edging"
+    "Six areas, measured: adjust any that look off",
+    "Starting price: gravel 4 in deep (about 22 CY with waste), fabric, delivery, ~100 ft of edging; areas are our measurements"
    ],
    "ref_es": [
     "Camino chico de grava desde el pie de la escalera hasta la regadera y hacia el patio",
-    "Medir ancho y largo en sitio",
-    "Indicar profundidad de la grava, preparación de la base y orilla"
+    "Seis áreas ya medidas: ajusta las que no cuadren",
+    "Precio inicial: grava de 4 pulg (unas 22 yd³ con desperdicio), tela, entrega, ~100 pies de orilla; las áreas son nuestras medidas"
    ]
   },
   {
@@ -183,11 +449,13 @@
    "name_es": "Malla ciclónica perimetral",
    "ref": [
     "Chain-link on top of the perimeter wall",
-    "Measure length; confirm height, finish and supports"
+    "~100 ft assumed; confirm length, height, finish and supports",
+    "Starting price: ~100 ft of chain-link, posts, rails and 10 wall anchors"
    ],
    "ref_es": [
     "Malla ciclónica sobre el muro perimetral",
-    "Medir el largo; confirmar altura, acabado y soportes"
+    "~100 pies supuestos; confirmar largo, altura, acabado y soportes",
+    "Precio inicial: ~100 pies de malla, postes, rieles y 10 anclas al muro"
    ]
   }
  ],
@@ -199,16 +467,18 @@
    "desc_es": "Preparación, nivelación y retiro",
    "qty": 1,
    "unit": "LS",
-   "rate": 0
+   "rate": 0,
+   "pre": 5004.0
   },
   {
    "id": "dr1",
    "div": "dr",
-   "desc": "Driveway slab · 24 ft long × width (measure width)",
-   "desc_es": "Losa de la entrada · 24 pies de largo × ancho (medir)",
-   "qty": 0,
+   "desc": "Driveway slab · 24 × 12 ft (verify width)",
+   "desc_es": "Losa de la entrada · 24 × 12 pies (verificar ancho)",
+   "qty": 288,
    "unit": "sf",
-   "rate": 0
+   "rate": 0,
+   "pre": 20.12
   },
   {
    "id": "ls1",
@@ -217,7 +487,8 @@
    "desc_es": "Escalón 1 · 6 pies de largo",
    "qty": 6,
    "unit": "lf",
-   "rate": 0
+   "rate": 0,
+   "pre": 153.98
   },
   {
    "id": "ls2",
@@ -226,7 +497,8 @@
    "desc_es": "Escalón 2 · 9 pies de largo",
    "qty": 9,
    "unit": "lf",
-   "rate": 0
+   "rate": 0,
+   "pre": 153.98
   },
   {
    "id": "ls3",
@@ -235,16 +507,18 @@
    "desc_es": "Escalón 3 · 8 pies de largo",
    "qty": 8,
    "unit": "lf",
-   "rate": 0
+   "rate": 0,
+   "pre": 153.98
   },
   {
    "id": "ls4",
    "div": "ls",
-   "desc": "Landing · 2 ft deep × width (measure width)",
-   "desc_es": "Descanso · 2 pies × ancho (medir)",
-   "qty": 0,
+   "desc": "Landing · 2 × 8 ft (verify)",
+   "desc_es": "Descanso · 2 × 8 pies (verificar)",
+   "qty": 16,
    "unit": "sf",
-   "rate": 0
+   "rate": 0,
+   "pre": 20.12
   },
   {
    "id": "is1",
@@ -253,7 +527,8 @@
    "desc_es": "Escalón flotante 1 · 7 pies, huella 16 pulg, peralte 7 pulg",
    "qty": 7,
    "unit": "lf",
-   "rate": 0
+   "rate": 0,
+   "pre": 139.32
   },
   {
    "id": "is2",
@@ -262,25 +537,28 @@
    "desc_es": "Escalón flotante 2 · 7 pies, huella 16 pulg, peralte 7 pulg",
    "qty": 7,
    "unit": "lf",
-   "rate": 0
+   "rate": 0,
+   "pre": 139.32
   },
   {
    "id": "is3",
    "div": "is",
-   "desc": "Landing · 7 ft, flat or gently sloping × width (measure width)",
-   "desc_es": "Descanso · 7 pies, plano o poca pendiente × ancho (medir)",
-   "qty": 0,
+   "desc": "Landing · 7 × 7 ft, flat or gently sloping (verify)",
+   "desc_es": "Descanso · 7 × 7 pies, plano o poca pendiente (verificar)",
+   "qty": 49,
    "unit": "sf",
-   "rate": 0
+   "rate": 0,
+   "pre": 20.12
   },
   {
    "id": "wc1",
    "div": "wc",
-   "desc": "Wedding-cake stairs · 16 in tread, 7 in riser (count treads)",
-   "desc_es": "Escalones tipo pastel · huella 16 pulg, peralte 7 pulg (contar)",
-   "qty": 0,
+   "desc": "Wedding-cake stairs · 4 tiers, 16 in tread, 7 in riser (verify count)",
+   "desc_es": "Escalones tipo pastel · 4 niveles, huella 16 pulg, peralte 7 pulg (verificar)",
+   "qty": 4,
    "unit": "step",
-   "rate": 0
+   "rate": 0,
+   "pre": 1916.42
   },
   {
    "id": "fs1",
@@ -289,43 +567,48 @@
    "desc_es": "Escalón flotante en la casa · ~6 pies, huella 16 pulg",
    "qty": 6,
    "unit": "lf",
-   "rate": 0
+   "rate": 0,
+   "pre": 430.79
   },
   {
    "id": "wl1",
    "div": "wl",
-   "desc": "Driveway wall · level, dies in, steps up, continues (measure)",
-   "desc_es": "Muro de la entrada · a nivel, remata, sube y sigue (medir)",
-   "qty": 0,
+   "desc": "Driveway retaining wall · ~24 ft, footing + drain (verify)",
+   "desc_es": "Muro de contención de la entrada · ~24 pies, cimiento + drenaje (verificar)",
+   "qty": 24,
    "unit": "lf",
-   "rate": 0
+   "rate": 0,
+   "pre": 321.24
   },
   {
    "id": "wl2",
    "div": "wl",
-   "desc": "Stair curb, left · ~12 in tall, returns into the wall",
-   "desc_es": "Guarnición izquierda · ~12 pulg, regresa al muro",
-   "qty": 0,
+   "desc": "Stair curb, left · ~10 ft, 12 in tall, returns into the wall",
+   "desc_es": "Guarnición izquierda · ~10 pies, 12 pulg, regresa al muro",
+   "qty": 10,
    "unit": "lf",
-   "rate": 0
+   "rate": 0,
+   "pre": 80.01
   },
   {
    "id": "wl3",
    "div": "wl",
-   "desc": "Stair curb, right · ~12 in tall",
-   "desc_es": "Guarnición derecha · ~12 pulg",
-   "qty": 0,
+   "desc": "Stair curb, right · ~10 ft, 12 in tall",
+   "desc_es": "Guarnición derecha · ~10 pies, 12 pulg",
+   "qty": 10,
    "unit": "lf",
-   "rate": 0
+   "rate": 0,
+   "pre": 80.01
   },
   {
    "id": "bb1",
    "div": "bb",
-   "desc": "Breeze-block wall · 4 in thick × 6 ft tall (measure length)",
-   "desc_es": "Muro de block calado · 4 pulg × 6 pies de alto (medir largo)",
-   "qty": 0,
+   "desc": "Breeze-block wall · ~4 ft long × 6 ft tall, 4 in thick (verify)",
+   "desc_es": "Muro de block calado · ~4 pies × 6 pies de alto, 4 pulg (verificar)",
+   "qty": 4,
    "unit": "lf",
-   "rate": 0
+   "rate": 0,
+   "pre": 653.97
   },
   {
    "id": "bb2",
@@ -334,16 +617,18 @@
    "desc_es": "Cimiento / soporte",
    "qty": 1,
    "unit": "LS",
-   "rate": 0
+   "rate": 0,
+   "pre": 1227.04
   },
   {
    "id": "sh1",
    "div": "sh",
-   "desc": "Shower plumbing & connections (1 ft from the vent)",
-   "desc_es": "Plomería y conexiones (a 1 pie de la rejilla)",
+   "desc": "Shower plumbing, drain & connections (1 ft from the vent)",
+   "desc_es": "Plomería, drenaje y conexiones (a 1 pie de la rejilla)",
    "qty": 1,
    "unit": "LS",
-   "rate": 0
+   "rate": 0,
+   "pre": 1960.65
   },
   {
    "id": "sh2",
@@ -352,52 +637,98 @@
    "desc_es": "Regadera (asignación)",
    "qty": 1,
    "unit": "ALLOW",
-   "rate": 0
+   "rate": 0,
+   "pre": 740.81
   },
   {
    "id": "sh3",
    "div": "sh",
-   "desc": "Stone standing pad (allowance)",
-   "desc_es": "Piedra para pararse (asignación)",
+   "desc": "Stone standing pad + base, ~12 sq ft (allowance)",
+   "desc_es": "Piedra para pararse + base, ~12 pies² (asignación)",
    "qty": 1,
    "unit": "ALLOW",
-   "rate": 0
-  },
-  {
-   "id": "sh4",
-   "div": "sh",
-   "desc": "Gravel surround (measure)",
-   "desc_es": "Grava alrededor (medir)",
-   "qty": 0,
-   "unit": "sf",
-   "rate": 0
+   "rate": 0,
+   "pre": 922.36
   },
   {
    "id": "gp1",
    "div": "gp",
-   "desc": "Gravel path · stairs to shower to backyard (measure)",
-   "desc_es": "Camino de grava · escalera a regadera al patio (medir)",
-   "qty": 0,
+   "desc": "Gravel area 1 · 22 × 13 ft",
+   "desc_es": "Grava, área 1 · 22 × 13 pies",
+   "qty": 286,
    "unit": "sf",
-   "rate": 0
+   "rate": 0,
+   "pre": 3.36
   },
   {
    "id": "gp2",
    "div": "gp",
-   "desc": "Path edging (measure)",
-   "desc_es": "Orilla del camino (medir)",
-   "qty": 0,
+   "desc": "Gravel area 2 · 23 × 11 ft",
+   "desc_es": "Grava, área 2 · 23 × 11 pies",
+   "qty": 253,
+   "unit": "sf",
+   "rate": 0,
+   "pre": 3.36
+  },
+  {
+   "id": "gp3",
+   "div": "gp",
+   "desc": "Gravel area 3 · 25 × 23 ft",
+   "desc_es": "Grava, área 3 · 25 × 23 pies",
+   "qty": 575,
+   "unit": "sf",
+   "rate": 0,
+   "pre": 3.36
+  },
+  {
+   "id": "gp4",
+   "div": "gp",
+   "desc": "Gravel area 4 · 14 × 3 ft",
+   "desc_es": "Grava, área 4 · 14 × 3 pies",
+   "qty": 42,
+   "unit": "sf",
+   "rate": 0,
+   "pre": 3.36
+  },
+  {
+   "id": "gp5",
+   "div": "gp",
+   "desc": "Gravel area 5 · 7 × 3 ft",
+   "desc_es": "Grava, área 5 · 7 × 3 pies",
+   "qty": 21,
+   "unit": "sf",
+   "rate": 0,
+   "pre": 3.36
+  },
+  {
+   "id": "gp6",
+   "div": "gp",
+   "desc": "Gravel area 6 · (25 + 23) × 9 ft (verify)",
+   "desc_es": "Grava, área 6 · (25 + 23) × 9 pies (verificar)",
+   "qty": 432,
+   "unit": "sf",
+   "rate": 0,
+   "pre": 3.36
+  },
+  {
+   "id": "gp7",
+   "div": "gp",
+   "desc": "Path edging · ~100 ft",
+   "desc_es": "Orilla del camino · ~100 pies",
+   "qty": 100,
    "unit": "lf",
-   "rate": 0
+   "rate": 0,
+   "pre": 11.59
   },
   {
    "id": "cf1",
    "div": "cf",
-   "desc": "Chain-link on the perimeter wall (measure)",
-   "desc_es": "Malla ciclónica sobre el muro perimetral (medir)",
-   "qty": 0,
+   "desc": "Chain-link on the perimeter wall · ~100 ft (verify)",
+   "desc_es": "Malla ciclónica sobre el muro perimetral · ~100 pies (verificar)",
+   "qty": 100,
    "unit": "lf",
-   "rate": 0
+   "rate": 0,
+   "pre": 28.93
   }
  ]
 }

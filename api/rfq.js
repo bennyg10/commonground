@@ -56,6 +56,7 @@ function sanitizeConfig(slug, c) {
   const lines = (Array.isArray(c.lines) ? c.lines : []).slice(0, 400).filter((l) => divIds.has(String(l.div))).map((l) => ({
     id: clean(String(l.id || ''), 40) || 'l' + token(5), div: String(l.div), desc: clean(l.desc, 300),
     desc_es: clean(l.desc_es, 300) || undefined,
+    pre: num(l.pre) || undefined,   // starting price shown in the bidder's price box (editable); separate from the hidden budget rate
     qty: num(l.qty), unit: clean(l.unit, 20) || 'LS', rate: num(l.rate),
   }));
   const notify = (Array.isArray(c.notify) ? c.notify : String(c.notify || '').split(/[,\s]+/))
@@ -73,6 +74,11 @@ function sanitizeConfig(slug, c) {
     notify: notify.length ? notify : DEFAULT_NOTIFY.slice(),
     divs, lines,
     houseSf: Math.round(num(c.houseSf, 1e6)),
+    // dimensions & totals card on the quote page: groups of labelled rows plus a total line, EN/ES
+    takeoff: (Array.isArray(c.takeoff) ? c.takeoff : []).slice(0, 12).map((g) => {
+      const row = (r) => ({ l: clean(r && r.l, 120), l_es: clean(r && r.l_es, 120), v: clean(r && r.v, 60), v_es: clean(r && r.v_es, 60) });
+      return { t: clean(g.t, 80), t_es: clean(g.t_es, 80), rows: (Array.isArray(g.rows) ? g.rows : []).slice(0, 20).map(row).filter((r) => r.l), total: g.total ? row(g.total) : null };
+    }).filter((g) => g.t),
     seedRev: Math.round(num(c.seedRev, 1000)) || 1,
     createdAt: c.createdAt || nowIso(),
     updatedAt: nowIso(),
@@ -98,10 +104,12 @@ function publicConfig(c) {
     slug: c.slug, rev: c.updatedAt, title: c.title, eyebrow: c.eyebrow, intro: c.intro, scopeNote: c.scopeNote, eyebrow_es: c.eyebrow_es, scopeNote_es: c.scopeNote_es, open: c.open, showBudget: c.showBudget,
     // "Use house size" helper on the quote page; 0 hides it. Goucher predates the setting.
     houseSf: c.houseSf || (c.slug === '1329goucher' ? 3400 : 0),
+    takeoff: c.takeoff || [],
     divs: c.divs,
     lines: c.lines.map((l) => {
       const o = { id: l.id, div: l.div, desc: l.desc, qty: l.qty, unit: l.unit };
       if (l.desc_es) o.desc_es = l.desc_es;
+      if (l.pre) o.pre = l.pre;
       if (c.showBudget) o.rate = l.rate;
       return o;
     }),

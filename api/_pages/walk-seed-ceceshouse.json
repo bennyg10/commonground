@@ -1,5 +1,5 @@
 {
- "seedRev": 2,
+ "seedRev": 3,
  "by": "Bid package (Knibb Design)",
  "areas": [
   {
@@ -40,7 +40,7 @@
   },
   {
    "key": "path",
-   "name": "Gravel path"
+   "name": "Gravel areas & path"
   },
   {
    "key": "perim",
@@ -64,7 +64,7 @@
    "area": "whole",
    "type": "note",
    "div": "",
-   "text": "Sizes at 0 are still to measure. Fill them in, then tap “Send sizes to the quote request” to update those quote lines."
+   "text": "Sizes marked verify are estimate assumptions. Measure them on site, fix any that are off, then tap “Send sizes to the quote request” to update those quote lines."
   },
   {
    "area": "whole",
@@ -88,8 +88,8 @@
    "area": "drive",
    "type": "measure",
    "div": "dr",
-   "label": "Driveway slab · 24 ft long × width (measure width)",
-   "qty": 0,
+   "label": "Driveway slab · 24 × 12 ft (verify width)",
+   "qty": 288,
    "unit": "sf",
    "lineId": "dr1"
   },
@@ -130,8 +130,8 @@
    "area": "lower",
    "type": "measure",
    "div": "ls",
-   "label": "Landing · 2 ft deep × width (measure width)",
-   "qty": 0,
+   "label": "Landing · 2 × 8 ft (verify)",
+   "qty": 16,
    "unit": "sf",
    "lineId": "ls4"
   },
@@ -163,8 +163,8 @@
    "area": "mid",
    "type": "measure",
    "div": "is",
-   "label": "Landing · 7 ft, flat or gently sloping × width (measure width)",
-   "qty": 0,
+   "label": "Landing · 7 × 7 ft, flat or gently sloping (verify)",
+   "qty": 49,
    "unit": "sf",
    "lineId": "is3"
   },
@@ -178,8 +178,8 @@
    "area": "cake",
    "type": "measure",
    "div": "wc",
-   "label": "Wedding-cake stairs · 16 in tread, 7 in riser (count treads)",
-   "qty": 0,
+   "label": "Wedding-cake stairs · 4 tiers, 16 in tread, 7 in riser (verify count)",
+   "qty": 4,
    "unit": "step",
    "lineId": "wc1"
   },
@@ -214,8 +214,8 @@
    "area": "wall",
    "type": "measure",
    "div": "wl",
-   "label": "Driveway wall · level, dies in, steps up, continues (measure)",
-   "qty": 0,
+   "label": "Driveway retaining wall · ~24 ft, footing + drain (verify)",
+   "qty": 24,
    "unit": "lf",
    "lineId": "wl1"
   },
@@ -223,8 +223,8 @@
    "area": "wall",
    "type": "measure",
    "div": "wl",
-   "label": "Stair curb, left · ~12 in tall, returns into the wall",
-   "qty": 0,
+   "label": "Stair curb, left · ~10 ft, 12 in tall, returns into the wall",
+   "qty": 10,
    "unit": "lf",
    "lineId": "wl2"
   },
@@ -232,8 +232,8 @@
    "area": "wall",
    "type": "measure",
    "div": "wl",
-   "label": "Stair curb, right · ~12 in tall",
-   "qty": 0,
+   "label": "Stair curb, right · ~10 ft, 12 in tall",
+   "qty": 10,
    "unit": "lf",
    "lineId": "wl3"
   },
@@ -259,19 +259,10 @@
    "area": "shower",
    "type": "measure",
    "div": "bb",
-   "label": "Breeze-block wall · 4 in thick × 6 ft tall (measure length)",
-   "qty": 0,
+   "label": "Breeze-block wall · ~4 ft long × 6 ft tall, 4 in thick (verify)",
+   "qty": 4,
    "unit": "lf",
    "lineId": "bb1"
-  },
-  {
-   "area": "shower",
-   "type": "measure",
-   "div": "sh",
-   "label": "Gravel surround (measure)",
-   "qty": 0,
-   "unit": "sf",
-   "lineId": "sh4"
   },
   {
    "area": "path",
@@ -283,8 +274,8 @@
    "area": "path",
    "type": "measure",
    "div": "gp",
-   "label": "Gravel path · stairs to shower to backyard (measure)",
-   "qty": 0,
+   "label": "Gravel area 1 · 22 × 13 ft",
+   "qty": 286,
    "unit": "sf",
    "lineId": "gp1"
   },
@@ -292,10 +283,55 @@
    "area": "path",
    "type": "measure",
    "div": "gp",
-   "label": "Path edging (measure)",
-   "qty": 0,
-   "unit": "lf",
+   "label": "Gravel area 2 · 23 × 11 ft",
+   "qty": 253,
+   "unit": "sf",
    "lineId": "gp2"
+  },
+  {
+   "area": "path",
+   "type": "measure",
+   "div": "gp",
+   "label": "Gravel area 3 · 25 × 23 ft",
+   "qty": 575,
+   "unit": "sf",
+   "lineId": "gp3"
+  },
+  {
+   "area": "path",
+   "type": "measure",
+   "div": "gp",
+   "label": "Gravel area 4 · 14 × 3 ft",
+   "qty": 42,
+   "unit": "sf",
+   "lineId": "gp4"
+  },
+  {
+   "area": "path",
+   "type": "measure",
+   "div": "gp",
+   "label": "Gravel area 5 · 7 × 3 ft",
+   "qty": 21,
+   "unit": "sf",
+   "lineId": "gp5"
+  },
+  {
+   "area": "path",
+   "type": "measure",
+   "div": "gp",
+   "label": "Gravel area 6 · (25 + 23) × 9 ft (verify)",
+   "qty": 432,
+   "unit": "sf",
+   "lineId": "gp6"
+  },
+  {
+   "area": "path",
+   "type": "measure",
+   "div": "gp",
+   "label": "Path edging · ~100 ft",
+   "qty": 100,
+   "unit": "lf",
+   "lineId": "gp7"
   },
   {
    "area": "perim",
@@ -307,8 +343,8 @@
    "area": "perim",
    "type": "measure",
    "div": "cf",
-   "label": "Chain-link on the perimeter wall (measure)",
-   "qty": 0,
+   "label": "Chain-link on the perimeter wall · ~100 ft (verify)",
+   "qty": 100,
    "unit": "lf",
    "lineId": "cf1"
   }

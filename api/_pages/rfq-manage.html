@@ -418,7 +418,7 @@ const lsAmt=l=>{const r=lsRate(l);return r&&l.qty>0?r*l.qty:0;};
 const lsSecTot=sec=>sec.items.reduce((s,it)=>{const l=lsLine(it.lineId);return s+(l?lsAmt(l):0);},0);
 function lsMark(){lsDirty=true;const m=$('lsState');if(m)m.textContent='Unsaved changes';}
 // client-facing default name: drop the bidder instructions ("(measure width)", "× width", "(count treads)")
-const clientName=d=>String(d||'').replace(/\s*\((?:measure|count|medir|contar)[^)]*\)/gi,'').replace(/\s*×\s*width\b/gi,'').replace(/\s+/g,' ').trim();
+const clientName=d=>String(d||'').replace(/\s*\((?:measure|count|verify|medir|contar|verificar)[^)]*\)/gi,'').replace(/\s*×\s*width\b/gi,'').replace(/\s+/g,' ').trim();
 function lsTrades(){
   const b=lsBid();if(!b)return;
   const divs=C.divs.concat(b.customDivs||[]);

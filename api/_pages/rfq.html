@@ -34,6 +34,18 @@ h1{font-family:var(--brand);font-weight:400;font-size:clamp(28px,6vw,40px);line-
 h1 span{color:var(--brown)}
 .lede{font-size:17px;color:var(--ink2);max-width:600px}
 .scope{font-size:14px;color:var(--ink3);margin-top:12px;max-width:640px}
+.takeoff{margin-top:18px;border:1px solid var(--line);border-radius:16px;background:var(--paper);max-width:760px}
+.takeoff>summary{list-style:none;cursor:pointer;padding:14px 18px;display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.takeoff>summary::-webkit-details-marker{display:none}
+.takeoff>summary b{font-size:15px}
+.takeoff>summary span{font-size:12px;color:var(--ink3);text-align:right}
+.tk-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:0 22px;padding:0 18px 14px}
+.tk-g{padding:10px 0;border-top:1px solid var(--line)}
+.tk-t{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--brown,#6D604F);margin-bottom:4px}
+.tk-r{display:flex;justify-content:space-between;gap:12px;font-size:13px;line-height:1.5;padding:2px 0;color:var(--ink2)}
+.tk-r b{font-weight:600;color:var(--ink);white-space:nowrap;font-variant-numeric:tabular-nums}
+.tk-tot{border-top:1px dashed var(--line);margin-top:4px;padding-top:5px}
+.tk-tot span,.tk-tot b{font-weight:700;color:var(--ink)}
 .progress{display:flex;align-items:center;gap:14px;margin:32px 0 14px;font-size:14px;color:var(--ink2)}
 .bar-track{flex:1;height:4px;border-radius:2px;background:var(--line)}
 .bar-fill{height:100%;border-radius:2px;background:var(--moss);transition:width .3s}
@@ -170,6 +182,7 @@ textarea.notes{margin-top:12px;min-height:150px;font-size:16px;line-height:1.7;r
   <h1 data-i18n-html="h1">Quote <span>your trades.</span></h1>
   <p class="lede" data-i18n="lede">Tap a trade. Add your details, price it, save. Then the next one.</p>
   <p class="scope" id="scopeNote"></p>
+  <details class="takeoff" id="takeoff" open hidden></details>
   <div class="progress"><span id="progTxt"></span><div class="bar-track"><div class="bar-fill" id="progBar" style="width:0"></div></div></div>
   <div class="tiles" id="tiles"></div>
 </div>
@@ -251,7 +264,7 @@ const ES={
  'Back to trades':'Volver a los trabajos','Send quote':'Enviar cotización','Sending…':'Enviando…','Saved':'Guardado',
  'Quote request not found':'No encontramos esta solicitud','Check the link you were sent, or ask the GC for a new one.':'Revisa el enlace que te mandaron o pídele uno nuevo al GC.',
  'This quote request is closed':'Esta solicitud ya está cerrada','The GC is no longer taking quotes on this one. Thanks for your interest.':'El GC ya no está recibiendo cotizaciones para este proyecto. Gracias por tu interés.',
- 'Done':'Listo','Saved · not priced yet':'Guardado · sin precio todavía','Tap to price':'Toca para cotizar','Add a trade':'Agregar un trabajo',
+ 'Done':'Listo','Dimensions & totals':'Medidas y totales','Starting price':'Precio inicial','tap to review':'toca para revisar','Saved · not priced yet':'Guardado · sin precio todavía','Tap to price':'Toca para cotizar','Add a trade':'Agregar un trabajo',
  'Anything we missed':'Algo que nos faltó','New trade':'Trabajo nuevo','Name this trade':'Nombre del trabajo','From the walkthrough':'Del recorrido de la obra',
  'Details':'Detalles','One point per line':'Un punto por línea','notesPh':'• Lo que vas a hacer\n• Materiales y marcas\n• Lo que no incluye',
  'Price':'Precio','However you measure it':'Como tú lo midas','+ Add another price':'+ Agregar otro precio','Specs':'Especificaciones','Tap what applies':'Toca lo que aplica',
@@ -370,9 +383,17 @@ function applyHead(){
   $('eyebrow').textContent=(LANG==='es'&&R.eyebrow_es)||R.eyebrow||R.title||'';
   const sn=(LANG==='es'&&R.scopeNote_es)||R.scopeNote;
   if(sn){$('scopeNote').textContent=sn;$('scopeNote').hidden=false;}else $('scopeNote').hidden=true;
+  const tk=R.takeoff||[],L=(o,k)=>(LANG==='es'&&o[k+'_es'])||o[k];
+  if(tk.length){
+    const heads=tk.filter(g=>g.total).slice(0,3).map(g=>L(g.total,'v')).join(' · ');
+    $('takeoff').innerHTML='<summary><b>'+esc(T('Dimensions & totals'))+'</b><span>'+esc(heads)+'</span></summary><div class="tk-grid">'+tk.map(g=>'<div class="tk-g"><div class="tk-t">'+esc(L(g,'t'))+'</div>'+
+      g.rows.map(r=>'<div class="tk-r"><span>'+esc(L(r,'l'))+'</span><b>'+esc(L(r,'v'))+'</b></div>').join('')+
+      (g.total?'<div class="tk-r tk-tot"><span>'+esc(L(g.total,'l'))+'</span><b>'+esc(L(g.total,'v'))+'</b></div>':'')+'</div>').join('')+'</div>';
+    $('takeoff').hidden=false;
+  }
 }
 applyHead();
-let W=BASE.map(l=>({id:l.id,div:l.div,desc:l.desc,qty:l.qty,unit:l.unit,price:''})),CDIVS=[],SPECS={},TIME={},NOTES={},SAVED=[],open={};
+let W=BASE.map(l=>({id:l.id,div:l.div,desc:l.desc,qty:l.qty,unit:l.unit,price:l.pre?String(l.pre):''})),CDIVS=[],SPECS={},TIME={},NOTES={},SAVED=[],open={};
 const FIELDS=['co','nm','em','ph','lic','avail','notes'];
 let seq=0;const nid=p=>p+Date.now().toString(36)+(seq++);
 try{const sv=JSON.parse(localStorage.getItem(KEY)||'null');if(sv&&sv.rev===R.rev){
@@ -386,14 +407,17 @@ const trades=()=>DIVS.map(d=>Object.assign({custom:false},d)).concat(CDIVS.map(d
 const ext=w=>{const p=num(w.price),q=+w.qty||0;return p&&q>0?p*q:0;};
 const tradeTotal=id=>W.filter(w=>w.div===id).reduce((s,w)=>s+ext(w),0);
 const priced=id=>W.some(w=>w.div===id&&num(w.price)>0);
+// a trade we pre-filled with starting prices counts as done only once the bidder opens it and saves it
+const preset=id=>BASE.some(l=>l.div===id&&l.pre);
+const isDoneT=id=>priced(id)&&(!preset(id)||SAVED.includes(id));
 const grand=()=>trades().reduce((s,d)=>s+tradeTotal(d.id),0);
 
 /* ── board ── */
 function renderBoard(){
-  const ts=trades(), done=ts.filter(d=>priced(d.id)).length;
+  const ts=trades(), done=ts.filter(d=>isDoneT(d.id)).length;
   $('tiles').innerHTML=ts.map(d=>{
-    const t=tradeFor(d.name),n=W.filter(w=>w.div===d.id).length,isDone=priced(d.id);
-    return '<button class="tile'+(isDone?' done':'')+'" data-t="'+esc(d.id)+'"><span class="ok">'+CHECK+'</span>'+svg(t.ic,'ic')+'<span class="tile-name">'+esc(dn(d)||T('New trade'))+'</span><span class="tile-meta">'+(isDone?T('Done')+' · '+usd(tradeTotal(d.id)):T(started(d.id)?'Saved · not priced yet':'Tap to price'))+'</span></button>';
+    const t=tradeFor(d.name),n=W.filter(w=>w.div===d.id).length,isDone=isDoneT(d.id);
+    return '<button class="tile'+(isDone?' done':'')+'" data-t="'+esc(d.id)+'"><span class="ok">'+CHECK+'</span>'+svg(t.ic,'ic')+'<span class="tile-name">'+esc(dn(d)||T('New trade'))+'</span><span class="tile-meta">'+(isDone?T('Done')+' · '+usd(tradeTotal(d.id)):priced(d.id)?T('Starting price')+' · '+usd(tradeTotal(d.id))+' · '+T('tap to review'):T(started(d.id)?'Saved · not priced yet':'Tap to price'))+'</span></button>';
   }).join('')+'<button class="tile tile-add" id="addTrade">'+svg('other','ic')+'<span class="tile-name">'+T('Add a trade')+'</span><span class="tile-meta">'+T('Anything we missed')+'</span></button>';
   $('progTxt').textContent=LANG==='es'?done+' de '+ts.length+' trabajos listos':done+' of '+ts.length+' trades done';
   $('progBar').style.width=(ts.length?done/ts.length*100:0)+'%';
