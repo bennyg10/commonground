@@ -149,10 +149,13 @@ textarea{resize:vertical;min-height:60px;font-size:12px;line-height:1.5}
 .ph-up{grid-column:1/-1;margin-top:2px}
 .ph-up-label{font-size:9px;font-weight:600;text-transform:uppercase;letter-spacing:.1em;color:var(--sage);margin-bottom:6px}
 .ph-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.ph-thumb{position:relative;width:64px;height:64px;border-radius:6px;overflow:hidden;border:1px solid var(--border2);background:var(--sand)}
+.ph-row{align-items:flex-start}
+.ph-tile{width:112px;display:flex;flex-direction:column;gap:4px}
+.ph-thumb{position:relative;width:112px;height:112px;border-radius:6px;overflow:hidden;border:1px solid var(--border2);background:var(--sand)}
 .ph-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.ph-tile input.ph-cap{width:100%;font-size:11px;padding:6px 7px;height:auto;border-radius:5px}
 .ph-thumb button{position:absolute;top:2px;right:2px;width:20px;height:20px;border-radius:50%;border:0;background:rgba(46,41,36,.78);color:#fff;font-size:13px;line-height:20px;cursor:pointer;padding:0}
-.ph-add{display:inline-flex;align-items:center;justify-content:center;height:64px;min-width:64px;padding:0 14px;border:1px dashed #A89A85;border-radius:6px;background:#FBF8F2;color:#4F4538;font-size:12px;font-weight:600;cursor:pointer;text-align:center;line-height:1.25}
+.ph-add{display:inline-flex;align-items:center;justify-content:center;height:112px;min-width:112px;padding:0 14px;border:1px dashed #A89A85;border-radius:6px;background:#FBF8F2;color:#4F4538;font-size:12px;font-weight:600;cursor:pointer;text-align:center;line-height:1.25}
 .ph-add:hover{background:#F4EFE7}
 .ph-add input{display:none}
 .ph-add span{text-transform:none;letter-spacing:0;font-size:12px}
@@ -837,7 +840,7 @@ var T = {
     'label-price-4in':'4" pot — Wholesale unit price','label-qty-4in':'4" pot — Qty you have',
     'needed-1':'plant needed',
     'ph-add':'+ Add photos','ph-species':'Photos of this plant (optional)','ph-size':'Photos · {size} (optional)','ph-row':'Photo (optional)',
-    'ph-busy':'Preparing photo…','toast-ph-max':'That’s the photo limit for this bid — remove one to add another','toast-ph-bad':'That file couldn’t be read as a photo',
+    'ph-busy':'Preparing photo…','ph-cap':'Label this photo','toast-ph-max':'That’s the photo limit for this bid — remove one to add another','toast-ph-bad':'That file couldn’t be read as a photo',
     'label-price-48box':'48" Box — Wholesale unit price','label-qty-48box':'48" Box — Qty you have',
     'label-bulk':'Volume discount or notes (optional)',
     'ph-bulk':'e.g. Can substitute a similar variety, 1-week lead time…',
@@ -917,7 +920,7 @@ var T = {
     'label-price-48box':'Caja 48" — Precio unitario al por mayor','label-qty-48box':'Caja 48" — Cantidad disponible',
     'needed-1':'planta necesaria',
     'ph-add':'+ Agregar fotos','ph-species':'Fotos de esta planta (opcional)','ph-size':'Fotos · {size} (opcional)','ph-row':'Foto (opcional)',
-    'ph-busy':'Preparando foto…','toast-ph-max':'Llegó al límite de fotos para esta oferta — quite una para agregar otra','toast-ph-bad':'Ese archivo no se pudo leer como foto',
+    'ph-busy':'Preparando foto…','ph-cap':'Ponga nombre a la foto','toast-ph-max':'Llegó al límite de fotos para esta oferta — quite una para agregar otra','toast-ph-bad':'Ese archivo no se pudo leer como foto',
     'label-price-48box':'Caja 48" — Precio unitario al por mayor','label-qty-48box':'Caja 48" — Cantidad disponible',
     'label-bulk':'Descuento por volumen o notas (opcional)',
     'ph-bulk':'p.ej. Puedo sustituir una variedad similar, 1 semana de entrega…',
@@ -1100,12 +1103,16 @@ function removePhoto(key, i){
 }
 function renderPhotos(box){
   var key = box.getAttribute('data-key'), row = box.querySelector('.ph-row'), add = row.querySelector('.ph-add');
-  row.querySelectorAll('.ph-thumb,.ph-busy').forEach(function(el){ el.remove(); });
+  row.querySelectorAll('.ph-tile,.ph-busy').forEach(function(el){ el.remove(); });
   (PHOTOS[key]||[]).forEach(function(p,i){
-    var t = document.createElement('div'); t.className='ph-thumb';
-    t.innerHTML = '<img alt=""><button type="button" aria-label="Remove">×</button>';
+    var t = document.createElement('div'); t.className='ph-tile';
+    t.innerHTML = '<div class="ph-thumb"><img alt=""><button type="button" aria-label="Remove">×</button></div>'
+                + '<input type="text" class="ph-cap" maxlength="80">';
     t.querySelector('img').src = p.url;
     t.querySelector('button').onclick = function(){ removePhoto(key, i); };
+    var cap = t.querySelector('.ph-cap');
+    cap.placeholder = tr('ph-cap'); cap.value = p.caption || '';
+    cap.oninput = function(){ p.caption = cap.value; };
     row.insertBefore(t, add);
   });
 }
@@ -1122,7 +1129,7 @@ function photoLabel(key){
 }
 function collectPhotos(){
   var out=[];
-  Object.keys(PHOTOS).forEach(function(k){ PHOTOS[k].forEach(function(p){ out.push({key:k,label:photoLabel(k),name:p.name,data:p.data}); }); });
+  Object.keys(PHOTOS).forEach(function(k){ PHOTOS[k].forEach(function(p){ out.push({key:k,label:photoLabel(k),caption:(p.caption||'').trim(),name:p.name,data:p.data}); }); });
   return out;
 }
 function relabelPhotoUploaders(){
@@ -1131,6 +1138,7 @@ function relabelPhotoUploaders(){
   });
   document.querySelectorAll('.material-row .ph-up-label').forEach(function(el){ el.textContent = tr('ph-row'); });
   document.querySelectorAll('.material-row .ph-add span').forEach(function(el){ el.textContent = tr('ph-add'); });
+  document.querySelectorAll('.ph-cap').forEach(function(el){ el.placeholder = tr('ph-cap'); });
 }
 
 /* ── HARDSCAPE ── */

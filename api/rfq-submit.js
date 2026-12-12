@@ -36,13 +36,25 @@ export default async function handler(req, res) {
   const photos = (Array.isArray(body?.photos) ? body.photos : [])
     .filter((ph) => ph && typeof ph.data === 'string' && /^[A-Za-z0-9+/=]+$/.test(ph.data) && ph.data.length <= 600000 && ph.data.startsWith('/9j/'))
     .slice(0, 20)
-    .map((ph) => ({ key: clean(ph.key || '', 40), label: clean(ph.label || 'Photo', 160), data: ph.data }));
+    .map((ph) => ({ key: clean(ph.key || '', 40), label: clean(ph.label || 'Photo', 160), caption: clean(ph.caption || '', 80), data: ph.data }));
+  // order: plants in page order (species photos, then each size), then hardscape items
+  const rank = (k) => k.startsWith('S-') ? parseInt(k.slice(2), 10) * 10 : k.startsWith('L-') ? parseInt(k.slice(2), 10) * 10 + 1 + (k.charCodeAt(k.length - 1) - 97) : 100000;
+  photos.sort((a, b) => rank(a.key) - rank(b.key));
   const photoCount = {};   // label -> n
   const attachments = photos.map((ph, i) => {
     photoCount[ph.label] = (photoCount[ph.label] || 0) + 1;
-    return { filename: `${String(i + 1).padStart(2, '0')}-${slugify(ph.label)}.jpg`, content: ph.data };
+    ph.cid = `ph${i + 1}`;
+    ph.file = `${String(i + 1).padStart(2, '0')}-${slugify(ph.label)}${ph.caption ? '--' + slugify(ph.caption) : ''}.jpg`;
+    return { filename: ph.file, content: ph.data, content_id: ph.cid };
   });
   const photosFor = (prefix) => Object.entries(photoCount).filter(([l]) => l === prefix || l.startsWith(prefix + ' · ')).reduce((a, [, n]) => a + n, 0);
+  // inline gallery: each photo shown with its size and the nursery's label
+  const gallery = (list) => list.length ? `<tr><td colspan="4" style="padding:6px 12px 10px">${list.map((ph) => `
+      <table role="presentation" cellspacing="0" cellpadding="0" style="display:inline-table;width:150px;margin:0 8px 8px 0;vertical-align:top"><tr><td>
+        <img src="cid:${ph.cid}" width="150" style="display:block;width:150px;height:auto;border-radius:6px;border:1px solid #2a2930" alt="${escHtml(ph.caption || ph.label)}">
+        <div style="font-size:11px;color:#E8EAE6;margin-top:4px;line-height:1.35">${escHtml(ph.caption || 'No label')}</div>
+        <div style="font-size:10px;color:#737F73">${escHtml(ph.label.includes(' · ') ? ph.label.split(' · ').slice(1).join(' · ') : 'Plant photo')} · ${escHtml(ph.file)}</div>
+      </td></tr></table>`).join('')}</td></tr>` : '';
 
   if (!nurseryName || !contactName)
     return res.status(400).json({ ok: false, error: 'Nursery name and contact name are required.' });
@@ -66,7 +78,8 @@ export default async function handler(req, res) {
     }).join('');
     const bulkNote = p.bulkNote ? `<tr><td colspan="4" style="padding:4px 12px 8px;font-size:11px;color:#737F73;font-style:italic">${escHtml(p.bulkNote)}</td></tr>` : '';
     const nPh = photosFor(p.name);
-    const phNote = nPh ? `<tr><td colspan="4" style="padding:4px 12px 8px;font-size:11px;color:#D5DC99">📷 ${nPh} photo${nPh > 1 ? 's' : ''} attached</td></tr>` : '';
+    const mine = photos.filter((ph) => ph.label === p.name || ph.label.startsWith(p.name + ' · '));
+    const phNote = nPh ? `<tr><td colspan="4" style="padding:4px 12px 2px;font-size:11px;color:#D5DC99">📷 ${nPh} photo${nPh > 1 ? 's' : ''}</td></tr>${gallery(mine)}` : '';
     return `
       <div style="margin-bottom:16px;background:#1e1d24;border:1px solid #2a2930;border-radius:8px;overflow:hidden">
         <div style="padding:10px 12px;border-bottom:1px solid #2a2930;display:flex;align-items:baseline;gap:8px">
@@ -118,13 +131,14 @@ export default async function handler(req, res) {
     ${plantRows}
 
     ${hardscapeHtml ? `<div style="font-size:10px;text-transform:uppercase;letter-spacing:.1em;color:#737F73;margin:18px 0 10px">Hardscape &amp; materials</div>${hardscapeHtml}` : ''}
+    ${photos.some((ph) => ph.key.startsWith('H-')) ? `<div style="font-size:10px;text-transform:uppercase;letter-spacing:.1em;color:#737F73;margin:14px 0 6px">Hardscape photos</div><table role="presentation" width="100%" cellspacing="0" cellpadding="0">${gallery(photos.filter((ph) => ph.key.startsWith('H-')).map((ph) => ({ ...ph, label: 'x · ' + ph.label })))}</table>` : ''}
 
     <div style="margin-top:18px;padding:12px 16px;background:#1e1d24;border:1px solid #2a2930;border-radius:8px;display:flex;align-items:center;justify-content:space-between">
       <span style="font-size:12px;color:#9BA5A3">Plant total (est.)</span>
       <span style="font-size:18px;font-weight:700;color:#D5DC99">${escHtml(fmt(totalQuoted))}</span>
     </div>
 
-    ${attachments.length ? `<p style="margin:16px 0 0;font-size:13px;color:#D5DC99">📷 ${attachments.length} photo${attachments.length > 1 ? 's' : ''} attached to this email: ${escHtml(Object.entries(photoCount).map(([l, n]) => l + (n > 1 ? ' ×' + n : '')).join(', '))}</p>` : ''}
+    ${attachments.length ? `<p style="margin:16px 0 0;font-size:13px;color:#D5DC99">📷 ${attachments.length} photo${attachments.length > 1 ? 's' : ''} shown above and attached, numbered in plant order: ${escHtml(Object.entries(photoCount).map(([l, n]) => l + (n > 1 ? ' ×' + n : '')).join(', '))}</p>` : ''}
     ${nurseryNotes ? `<div style="margin-top:16px"><div style="font-size:10px;text-transform:uppercase;letter-spacing:.1em;color:#737F73;margin-bottom:6px">Their notes</div><p style="margin:0;font-size:13px;color:#E8EAE6;line-height:1.65;background:#1e1d24;border:1px solid #2a2930;border-radius:8px;padding:12px 14px">${escHtml(nurseryNotes)}</p></div>` : ''}
     ${nurseryPhotos ? `<div style="margin-top:12px"><div style="font-size:10px;text-transform:uppercase;letter-spacing:.1em;color:#737F73;margin-bottom:6px">Photos / product links</div><p style="margin:0;font-size:13px;color:#D5DC99;line-height:1.65;background:#1e1d24;border:1px solid #2a2930;border-radius:8px;padding:12px 14px;word-break:break-all">${escHtml(nurseryPhotos)}</p></div>` : ''}
   `;
@@ -155,7 +169,7 @@ export default async function handler(req, res) {
           ].filter(Boolean).join('\n')).join('\n\n'),
           totalQuoted > 0 ? `\nPlant total (est.): ${fmt(totalQuoted)}` : '',
           nurseryNotes ? `\nTheir notes:\n${nurseryNotes}` : '',
-          attachments.length ? `\nPhotos attached: ${attachments.length}` : '',
+          attachments.length ? `\nPhotos attached (${attachments.length}):\n` + photos.map((ph) => `  ${ph.file}  —  ${ph.label}${ph.caption ? ': ' + ph.caption : ''}`).join('\n') : '',
         ].filter(Boolean).join('\n'),
       });
     } catch (err) {
