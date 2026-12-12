@@ -144,9 +144,6 @@ textarea{resize:vertical;min-height:60px;font-size:12px;line-height:1.5}
 .submit-btn:disabled{opacity:.45;cursor:not-allowed}
 .submit-note{font-size:11px;color:var(--sage-lt);margin-top:10px}
 
-/* ── PROGRESSIVE REVEAL ── */
-#form-below{overflow:hidden;max-height:0;opacity:0;transition:max-height .55s cubic-bezier(.4,0,.2,1),opacity .4s ease}
-#form-below.revealed{max-height:9999px;opacity:1}
 
 /* ── SUCCESS STATE ── */
 .state-submitted{display:none;padding:70px 20px;text-align:center;max-width:520px;margin:0 auto}
@@ -281,7 +278,7 @@ textarea{resize:vertical;min-height:60px;font-size:12px;line-height:1.5}
       </div>
       <div class="field-group">
         <label data-t="label-email">Email</label>
-        <input type="text" id="contact-email" placeholder="email@example.com">
+        <input type="email" id="contact-email" placeholder="email@example.com" autocomplete="email" inputmode="email" required>
       </div>
       <div class="field-group">
         <label data-t="label-phone">Phone</label>
@@ -290,7 +287,7 @@ textarea{resize:vertical;min-height:60px;font-size:12px;line-height:1.5}
     </div>
   </div>
 
-  <!-- EVERYTHING BELOW — hidden until nursery name typed -->
+  <!-- PLANTS + HARDSCAPE + SUBMIT — always visible -->
   <div id="form-below">
 
     <!-- PLANTS -->
@@ -783,7 +780,7 @@ var T = {
     'section-who':'First, tell us who you are',
     'label-nursery':'Nursery / Company Name *',
     'label-contact':'Your Name *',
-    'label-email':'Email',
+    'label-email':'Email *',
     'label-phone':'Phone',
     'ph-nursery':'e.g. Valley Nursery Co.',
     'ph-contact':'Who should we ask for?',
@@ -835,7 +832,8 @@ var T = {
     'submit-note':'Goes straight to Ben. He\'ll review and reach out — usually same day.',
     'success-title':'Bid received — thank you!',
     'success-body':'Your quote is on its way to Ben at Trujillo Construction. He\'ll be in touch shortly — we genuinely appreciate you taking the time, and we\'re excited about working together.',
-    'toast-required':'Please enter your nursery name and your name',
+    'toast-required':'Please enter your nursery name, your name and your email',
+    'toast-email':'Please enter a valid email so we can send you a reply',
     'toast-sending':'Sending…',
     // hardscape row labels
     'mat-label-desc-b':'Type / description','mat-label-size-b':'Size (e.g. 18"–24")','mat-label-wt-b':'Est. weight (lbs)','mat-label-price-b':'Price per unit ($)',
@@ -858,7 +856,7 @@ var T = {
     'section-who':'Primero, díganos quién es usted',
     'label-nursery':'Nombre del Vivero / Empresa *',
     'label-contact':'Su Nombre *',
-    'label-email':'Correo electrónico',
+    'label-email':'Correo electrónico *',
     'label-phone':'Teléfono',
     'ph-nursery':'p.ej. Vivero Valle Verde',
     'ph-contact':'¿A quién debemos preguntar?',
@@ -911,7 +909,8 @@ var T = {
     'submit-note':'Va directo a Ben. Él revisará y se pondrá en contacto — generalmente el mismo día.',
     'success-title':'¡Oferta recibida — gracias!',
     'success-body':'Su cotización está en camino a Ben en Trujillo Construction. Estará en contacto pronto — genuinamente apreciamos que se haya tomado el tiempo, y estamos emocionados de trabajar juntos.',
-    'toast-required':'Por favor ingrese el nombre del vivero y su nombre',
+    'toast-required':'Por favor ingrese el nombre del vivero, su nombre y su correo electrónico',
+    'toast-email':'Por favor ingrese un correo válido para poder responderle',
     'toast-sending':'Enviando…',
     'mat-label-desc-b':'Tipo / descripción','mat-label-size-b':'Tamaño (ej. 18"–24")','mat-label-wt-b':'Peso est. (lbs)','mat-label-price-b':'Precio por unidad ($)',
     'mat-ph-desc-b':'p.ej. Piedra de granito','mat-ph-size-b':'p.ej. 18–24"','mat-ph-wt-b':'p.ej. 150',
@@ -970,24 +969,13 @@ function tr(key) {
 var avails = {0:null,1:null,2:null,3:null};
 var hardscapeRows = {boulders:[],gravel:[],soil:[]};
 var rowCounts = {boulders:0,gravel:0,soil:0};
-// On mobile, skip progressive reveal — show everything immediately
-var revealed = false;
-if (window.innerWidth <= 540) {
-  revealed = true;
-  document.getElementById('form-below').classList.add('revealed');
-}
 
-if (sessionStorage.getItem('rfq-col-001-submitted')) {
+if (sessionStorage.getItem('rfq-tra-001-submitted')) {
   document.getElementById('form-view').style.display = 'none';
   document.getElementById('state-submitted').classList.add('on');
 }
 
-function onNurseryInput(inp) {
-  if (!revealed && inp.value.trim().length > 0) {
-    revealed = true;
-    document.getElementById('form-below').classList.add('revealed');
-  }
-}
+function onNurseryInput(inp) {}
 
 function setAvail(idx, val, btn) {
   avails[idx] = val;
@@ -1088,7 +1076,13 @@ function collectHardscape() {
 async function submitQuote() {
   var nurseryName = document.getElementById('nursery-name').value.trim();
   var contactName = document.getElementById('contact-name').value.trim();
-  if (!nurseryName || !contactName) { showToast(tr('toast-required')); return; }
+  var contactEmail = document.getElementById('contact-email').value.trim();
+  if (!nurseryName || !contactName || !contactEmail) { showToast(tr('toast-required')); return; }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(contactEmail)) {
+    showToast(tr('toast-email'));
+    var ce = document.getElementById('contact-email'); ce.focus(); ce.scrollIntoView({behavior:'smooth', block:'center'});
+    return;
+  }
 
   var btn = document.getElementById('submit-btn');
   btn.disabled = true; btn.textContent = tr('toast-sending');
@@ -1148,7 +1142,7 @@ async function submitQuote() {
     console.log('RFQ payload:', JSON.stringify(payload, null, 2));
   }
 
-  sessionStorage.setItem('rfq-col-001-submitted', '1');
+  sessionStorage.setItem('rfq-tra-001-submitted', '1');
   document.getElementById('form-view').style.display = 'none';
   var s = document.getElementById('state-submitted');
   s.classList.add('on');
