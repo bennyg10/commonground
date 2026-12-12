@@ -88,6 +88,19 @@ async function loadConfig(slug) {
   if (!SLUG_RE.test(slug)) return null;
   let c = await getJSON(`cg:rfq:${slug}`);
   const seed = readSeed(slug);
+  // a seed with a `patch` for the live rev only removes trades and refreshes the page text, keeping every
+  // other line exactly as it is in Redis (console edits, adopted bidder numbers)
+  const pt = seed && seed.patch;
+  if (c && pt && (seed.seedRev || 1) > (c.seedRev || 1) && (c.seedRev || 1) === pt.fromRev) {
+    const drop = new Set((pt.dropDivs || []).map(String));
+    c.divs = c.divs.filter((d) => !drop.has(d.id));
+    c.lines = c.lines.filter((l) => !drop.has(l.div));
+    for (const k of pt.copy || []) if (seed[k] !== undefined) c[k] = seed[k];
+    c.seedRev = seed.seedRev;
+    c = sanitizeConfig(slug, c);
+    await setJSON(`cg:rfq:${slug}`, c);
+    return c;
+  }
   // a bundled seed with a higher seedRev replaces the line items once, keeping the GC's settings
   if (!c || (seed && (seed.seedRev || 1) > (c.seedRev || 1))) {
     if (!seed) return null;
@@ -255,6 +268,9 @@ async function loadWalk(slug) {
     if (kept.has((o.lineId || '') + '|' + (o.label || o.text || ''))) continue;   // an edited copy of this exact item is already there
     w.items.push(o);
   }
+  // sections the seed retired go away once nothing is left in them (anything you added keeps them)
+  const gone = new Set((seed.dropAreas || []).map((n) => String(n).toLowerCase()));
+  if (gone.size) w.areas = w.areas.filter((a) => !gone.has(a.name.toLowerCase()) || w.items.some((i) => i.area === a.id));
   w.seeded = true; w.seedRev = rev;
   return saveWalk(w);
 }

@@ -1,11 +1,22 @@
 {
- "seedRev": 3,
+ "seedRev": 4,
+ "patch": {
+  "fromRev": 3,
+  "dropDivs": [
+   "cf"
+  ],
+  "copy": [
+   "takeoff",
+   "scopeNote",
+   "scopeNote_es"
+  ]
+ },
  "title": "Cece's House · Hardscape",
  "eyebrow": "Hardscape · Pacific Palisades",
  "eyebrow_es": "Obra exterior · Pacific Palisades",
  "intro": "Tap a trade. Add your details, price it, save. Then the next one.",
- "scopeNote": "Hardscape only: driveway, front entry stairs, walls and curbs, outdoor shower, gravel path and chain-link. Finish is regular concrete with a sand finish and bullnose edges. Design direction from Sean Knibb. Each piece is its own price line, and we've filled in starting prices and sizes from our estimate. Change any price or size that doesn't work for you, then save each trade. Shower stone, fixture and breeze block are allowances until Sean's references arrive.",
- "scopeNote_es": "Solo obra exterior: entrada de autos, escaleras de la entrada, muros y guarniciones, regadera exterior, camino de grava y malla ciclónica. Acabado: concreto normal con acabado de arena y orillas redondeadas. Diseño de Sean Knibb. Cada pieza tiene su propia línea de precio, y ya pusimos precios y medidas iniciales de nuestro estimado. Cambia cualquier precio o medida que no te funcione y guarda cada oficio. La piedra, la regadera y el block calado son asignaciones hasta que lleguen las referencias de Sean.",
+ "scopeNote": "Hardscape only: driveway, front entry stairs, walls and curbs, outdoor shower and gravel path. Finish is regular concrete with a sand finish and bullnose edges. Design direction from Sean Knibb. Each piece is its own price line, and we've filled in starting prices and sizes from our estimate. Change any price or size that doesn't work for you, then save each trade. Shower stone, fixture and breeze block are allowances until Sean's references arrive.",
+ "scopeNote_es": "Solo obra exterior: entrada de autos, escaleras de la entrada, muros y guarniciones, regadera exterior y camino de grava. Acabado: concreto normal con acabado de arena y orillas redondeadas. Diseño de Sean Knibb. Cada pieza tiene su propia línea de precio, y ya pusimos precios y medidas iniciales de nuestro estimado. Cambia cualquier precio o medida que no te funcione y guarda cada oficio. La piedra, la regadera y el block calado son asignaciones hasta que lleguen las referencias de Sean.",
  "open": true,
  "showBudget": false,
  "houseSf": 0,
@@ -243,18 +254,6 @@
     "v": "48 ft",
     "v_es": "48 pies"
    }
-  },
-  {
-   "t": "Fence",
-   "t_es": "Cerca",
-   "rows": [
-    {
-     "l": "Chain-link on the perimeter wall",
-     "l_es": "Malla sobre el muro perimetral",
-     "v": "100 ft",
-     "v_es": "100 pies"
-    }
-   ]
   }
  ],
  "notify": [
@@ -441,21 +440,6 @@
     "Camino chico de grava desde el pie de la escalera hasta la regadera y hacia el patio",
     "Seis áreas ya medidas: ajusta las que no cuadren",
     "Precio inicial: grava de 4 pulg (unas 22 yd³ con desperdicio), tela, entrega, ~100 pies de orilla; las áreas son nuestras medidas"
-   ]
-  },
-  {
-   "id": "cf",
-   "name": "Perimeter chain-link fence",
-   "name_es": "Malla ciclónica perimetral",
-   "ref": [
-    "Chain-link on top of the perimeter wall",
-    "~100 ft assumed; confirm length, height, finish and supports",
-    "Starting price: ~100 ft of chain-link, posts, rails and 10 wall anchors"
-   ],
-   "ref_es": [
-    "Malla ciclónica sobre el muro perimetral",
-    "~100 pies supuestos; confirmar largo, altura, acabado y soportes",
-    "Precio inicial: ~100 pies de malla, postes, rieles y 10 anclas al muro"
    ]
   }
  ],
@@ -719,16 +703,6 @@
    "unit": "lf",
    "rate": 0,
    "pre": 11.59
-  },
-  {
-   "id": "cf1",
-   "div": "cf",
-   "desc": "Chain-link on the perimeter wall · ~100 ft (verify)",
-   "desc_es": "Malla ciclónica sobre el muro perimetral · ~100 pies (verificar)",
-   "qty": 100,
-   "unit": "lf",
-   "rate": 0,
-   "pre": 28.93
   }
  ]
 }

@@ -1,5 +1,8 @@
 {
- "seedRev": 3,
+ "seedRev": 4,
+ "dropAreas": [
+  "Perimeter wall & fence"
+ ],
  "by": "Bid package (Knibb Design)",
  "areas": [
   {
@@ -41,10 +44,6 @@
   {
    "key": "path",
    "name": "Gravel areas & path"
-  },
-  {
-   "key": "perim",
-   "name": "Perimeter wall & fence"
   }
  ],
  "items": [
@@ -332,21 +331,6 @@
    "qty": 100,
    "unit": "lf",
    "lineId": "gp7"
-  },
-  {
-   "area": "perim",
-   "type": "note",
-   "div": "cf",
-   "text": "Chain-link on the perimeter wall. Confirm height, finish and supports."
-  },
-  {
-   "area": "perim",
-   "type": "measure",
-   "div": "cf",
-   "label": "Chain-link on the perimeter wall · ~100 ft (verify)",
-   "qty": 100,
-   "unit": "lf",
-   "lineId": "cf1"
   }
  ]
 }
