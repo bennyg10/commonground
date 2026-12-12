@@ -324,7 +324,7 @@ body{background:var(--bg)}
       <div class="approach-sub">Driveway, landings and stairs read as one continuous concrete sequence, with the same sand finish and soft bullnose edges throughout. The outdoor shower and gravel path carry the same quiet palette around the side of the house.</div>
       <div class="approach-pillars">
         <div class="pillar"><div class="pillar-icon"><svg viewBox="0 0 24 24"><path d="M3 20h5v-5h5v-5h5V5h3"/></svg></div><div><div class="pillar-name">Built to Sean's direction</div><div class="pillar-desc">Treads, risers, landings and finish follow the design package. Anything it leaves open is confirmed with Sean before it's poured.</div></div></div>
-        <div class="pillar"><div class="pillar-icon"><svg viewBox="0 0 24 24"><path d="M3 7h18M3 7v10h18V7M7 7v4M11 7v6M15 7v4M19 7v6"/></svg></div><div><div class="pillar-name">Measured, not guessed</div><div class="pillar-desc">Driveway width, wall and fence lengths and stair counts are measured on site, so the price matches what gets built.</div></div></div>
+        <div class="pillar"><div class="pillar-icon"><svg viewBox="0 0 24 24"><path d="M3 7h18M3 7v10h18V7M7 7v4M11 7v6M15 7v4M19 7v6"/></svg></div><div><div class="pillar-name">Measured, not guessed</div><div class="pillar-desc">Driveway width, wall lengths and stair counts are measured on site, so the price matches what gets built.</div></div></div>
         <div class="pillar"><div class="pillar-icon"><svg viewBox="0 0 24 24"><path d="M4 4h16v16H4z"/><path d="M4 9h16M9 9v11"/></svg></div><div><div class="pillar-name">Allowances you can see</div><div class="pillar-desc">The shower fixture, stone and breeze block are shown as allowances until Sean's selections arrive, then settled at actual cost.</div></div></div>
       </div>
     </div>
@@ -387,7 +387,7 @@ body{background:var(--bg)}
       <div class="tl-step"><div class="tl-when">Step 2</div><div class="tl-name">Site prep &amp; grading</div><div class="tl-desc">Grading, forms and haul-off.</div></div>
       <div class="tl-step"><div class="tl-when">Step 3</div><div class="tl-name">Driveway, stairs &amp; landings</div><div class="tl-desc">Driveway, lower and floating stairs, landings, wedding-cake stairs, house stair.</div></div>
       <div class="tl-step"><div class="tl-when">Step 4</div><div class="tl-name">Walls &amp; shower</div><div class="tl-desc">Driveway wall and curbs, breeze-block wall, shower plumbing, stone and gravel.</div></div>
-      <div class="tl-step"><div class="tl-when">Step 5</div><div class="tl-name">Path, fence &amp; walkthrough</div><div class="tl-desc">Gravel path, chain-link, final walk and punch list.</div></div>
+      <div class="tl-step"><div class="tl-when">Step 5</div><div class="tl-name">Path &amp; walkthrough</div><div class="tl-desc">Gravel path, final walk and punch list.</div></div>
     </div>
 
     <div class="section-eyebrow">Payment Schedule</div>
@@ -398,7 +398,7 @@ body{background:var(--bg)}
       <tr><td>Site prep &amp; forms complete</td><td>Grading done, forms set for the first pour</td><td data-pct=".25">25%</td></tr>
       <tr><td>Driveway &amp; stairs poured</td><td>Driveway, stairs and landings complete</td><td data-pct=".35">35%</td></tr>
       <tr><td>Walls &amp; shower complete</td><td>Walls, curbs, shower, stone and gravel</td><td data-pct=".25">25%</td></tr>
-      <tr><td>Final walkthrough</td><td>Path, fence and punch list complete</td><td data-pct=".15">15%</td></tr>
+      <tr><td>Final walkthrough</td><td>Path and punch list complete</td><td data-pct=".15">15%</td></tr>
     </table>
     <p class="fine" id="payFine">Milestones are 25 / 35 / 25 / 15% of the contract value, less the down payment. Dollar amounts fill in once the quote is final. Change-order work is billed with the next milestone.</p>
 
@@ -489,9 +489,7 @@ const DEFAULT_DIVS=[
  {id:'sh',n:'09',name:'Outdoor Shower',desc:'Shower moved to 1 ft from the vent, on a stone pad with gravel around it.',status:'allow',price:null,
   items:['Plumbing and connections; existing drain verified','Fixture per Sean\'s reference (allowance)','Stone standing pad, granite or flagstone (allowance)','Gravel surround']},
  {id:'gp',n:'10',name:'Gravel Path',desc:'From the bottom of the stairs to the shower and into the backyard.',status:'fixed',price:null,
-  items:['Width and length measured on site','Compacted base, gravel and edging as stated in the quote']},
- {id:'cf',n:'11',name:'Perimeter Chain-Link',desc:'Chain-link fence on the perimeter wall.',status:'fixed',price:null,
-  items:['Length measured on site','Height, finish and supports confirmed']}
+  items:['Width and length measured on site','Compacted base, gravel and edging as stated in the quote']}
 ];
 // annotated site photos from the bid package; walkthrough photos for a section replace these
 const PKG_PHOTOS={

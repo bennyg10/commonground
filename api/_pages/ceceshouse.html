@@ -416,7 +416,7 @@ if(MONEY && $('pay-empty')) $('pay-empty').textContent = 'The payment schedule i
      + '<div class="note">'+esc(D.note)+'</div></div></div>';
   h += card('Annotated site photos','Sean\'s mark-ups','<div class="d-views">'+(D.views||[]).map(function(v){var i=reg(v);return '<button class="d-view" onclick="lbOpen('+i+')"><img src="'+esc(v.src)+'" alt="'+esc(v.caption)+'" loading="lazy"><span>'+esc(v.caption)+'</span></button>';}).join('')+'</div>');
   h += card('Gate to front door','Entry sequence','<div class="seq">'+rows(D.sequence||[])+'</div>', {fold:true, open:true});
-  h += card('Also in scope','Walls, shower, path & fence', rows(D.elements||[]), {fold:true});
+  h += card('Also in scope','Walls, shower & path', rows(D.elements||[]), {fold:true});
   if((D.pending||[]).length) h += card('Coming from Sean','Pending selections', rows(D.pending) + '<div class="note">Priced as allowances until the references arrive.</div>', {fold:true});
   h += card('Before the price is final','To confirm on site', (D.confirm||[]).map(function(r,i){
         return '<div class="d-ctl"><b>'+(i+1)+'</b><div><div class="d-name">'+esc(r[0])+'</div><div class="d-sub" style="font-size:12px;line-height:1.5">'+esc(r[1])+'</div></div></div>';
