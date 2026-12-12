@@ -145,6 +145,20 @@ textarea{resize:vertical;min-height:60px;font-size:12px;line-height:1.5}
 .submit-note{font-size:11px;color:var(--sage-lt);margin-top:10px}
 
 
+/* ── PHOTO UPLOADS ── */
+.ph-up{grid-column:1/-1;margin-top:2px}
+.ph-up-label{font-size:9px;font-weight:600;text-transform:uppercase;letter-spacing:.1em;color:var(--sage);margin-bottom:6px}
+.ph-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.ph-thumb{position:relative;width:64px;height:64px;border-radius:6px;overflow:hidden;border:1px solid var(--border2);background:var(--sand)}
+.ph-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.ph-thumb button{position:absolute;top:2px;right:2px;width:20px;height:20px;border-radius:50%;border:0;background:rgba(46,41,36,.78);color:#fff;font-size:13px;line-height:20px;cursor:pointer;padding:0}
+.ph-add{display:inline-flex;align-items:center;justify-content:center;height:64px;min-width:64px;padding:0 14px;border:1px dashed #A89A85;border-radius:6px;background:#FBF8F2;color:#4F4538;font-size:12px;font-weight:600;cursor:pointer;text-align:center;line-height:1.25}
+.ph-add:hover{background:#F4EFE7}
+.ph-add input{display:none}
+.ph-add span{text-transform:none;letter-spacing:0;font-size:12px}
+.ph-busy{font-size:11px;color:var(--sage)}
+.material-row .ph-up{margin-top:4px}
+
 /* ── SUCCESS STATE ── */
 .state-submitted{display:none;padding:70px 20px;text-align:center;max-width:520px;margin:0 auto}
 .state-submitted.on{display:block}
@@ -322,6 +336,7 @@ textarea{resize:vertical;min-height:60px;font-size:12px;line-height:1.5}
           <label data-t="label-qty-48box">48&quot; box — Qty you have</label>
           <input type="number" class="qty-avail" data-line="0a" placeholder="0" min="0">
         </div>
+        <div class="ph-up" data-key="S-0"><div class="ph-up-label" data-t="ph-species">Photos of this plant (optional)</div><div class="ph-row"><label class="ph-add"><input type="file" accept="image/*" multiple onchange="addPhotos(this)"><span data-t="ph-add">+ Add photos</span></label></div></div>
         <div class="field-group full">
           <label data-t="label-bulk">Volume discount or notes (optional)</label>
           <input type="text" class="bulk-note" data-idx="0" data-t-ph="ph-bulk" placeholder="e.g. Can substitute a similar variety, 1-week lead time…">
@@ -364,6 +379,7 @@ textarea{resize:vertical;min-height:60px;font-size:12px;line-height:1.5}
           <label data-t="label-qty-15g">15 gal — Qty you have</label>
           <input type="number" class="qty-avail" data-line="1a" placeholder="0" min="0">
         </div>
+        <div class="ph-up" data-key="L-1a" data-size="15 gal"><div class="ph-up-label">Photos · 15 gal (optional)</div><div class="ph-row"><label class="ph-add"><input type="file" accept="image/*" multiple onchange="addPhotos(this)"><span data-t="ph-add">+ Add photos</span></label></div></div>
         <div class="field-group">
           <label data-t="label-price-5g">5 gal — Wholesale unit price</label>
           <input type="number" class="unit-price" data-line="1b" placeholder="$0.00" min="0" step="0.01" oninput="calcSub(1)">
@@ -372,6 +388,8 @@ textarea{resize:vertical;min-height:60px;font-size:12px;line-height:1.5}
           <label data-t="label-qty-5g">5 gal — Qty you have</label>
           <input type="number" class="qty-avail" data-line="1b" placeholder="0" min="0">
         </div>
+        <div class="ph-up" data-key="L-1b" data-size="5 gal"><div class="ph-up-label">Photos · 5 gal (optional)</div><div class="ph-row"><label class="ph-add"><input type="file" accept="image/*" multiple onchange="addPhotos(this)"><span data-t="ph-add">+ Add photos</span></label></div></div>
+        <div class="ph-up" data-key="S-1"><div class="ph-up-label" data-t="ph-species">Photos of this plant (optional)</div><div class="ph-row"><label class="ph-add"><input type="file" accept="image/*" multiple onchange="addPhotos(this)"><span data-t="ph-add">+ Add photos</span></label></div></div>
         <div class="field-group full">
           <label data-t="label-bulk">Volume discount or notes (optional)</label>
           <input type="text" class="bulk-note" data-idx="1" data-t-ph="ph-bulk" placeholder="e.g. Can substitute a similar variety, 1-week lead time…">
@@ -414,6 +432,7 @@ textarea{resize:vertical;min-height:60px;font-size:12px;line-height:1.5}
           <label data-t="label-qty-5g">5 gal — Qty you have</label>
           <input type="number" class="qty-avail" data-line="2a" placeholder="0" min="0">
         </div>
+        <div class="ph-up" data-key="S-2"><div class="ph-up-label" data-t="ph-species">Photos of this plant (optional)</div><div class="ph-row"><label class="ph-add"><input type="file" accept="image/*" multiple onchange="addPhotos(this)"><span data-t="ph-add">+ Add photos</span></label></div></div>
         <div class="field-group full">
           <label data-t="label-bulk">Volume discount or notes (optional)</label>
           <input type="text" class="bulk-note" data-idx="2" data-t-ph="ph-bulk" placeholder="e.g. Can substitute a similar variety, 1-week lead time…">
@@ -456,6 +475,7 @@ textarea{resize:vertical;min-height:60px;font-size:12px;line-height:1.5}
           <label data-t="label-qty-1g">1 gal — Qty you have</label>
           <input type="number" class="qty-avail" data-line="3a" placeholder="0" min="0">
         </div>
+        <div class="ph-up" data-key="S-3"><div class="ph-up-label" data-t="ph-species">Photos of this plant (optional)</div><div class="ph-row"><label class="ph-add"><input type="file" accept="image/*" multiple onchange="addPhotos(this)"><span data-t="ph-add">+ Add photos</span></label></div></div>
         <div class="field-group full">
           <label data-t="label-bulk">Volume discount or notes (optional)</label>
           <input type="text" class="bulk-note" data-idx="3" data-t-ph="ph-bulk" placeholder="e.g. Can substitute a similar variety, 1-week lead time…">
@@ -498,6 +518,7 @@ textarea{resize:vertical;min-height:60px;font-size:12px;line-height:1.5}
           <label data-t="label-qty-5g">5 gal — Qty you have</label>
           <input type="number" class="qty-avail" data-line="4a" placeholder="0" min="0">
         </div>
+        <div class="ph-up" data-key="S-4"><div class="ph-up-label" data-t="ph-species">Photos of this plant (optional)</div><div class="ph-row"><label class="ph-add"><input type="file" accept="image/*" multiple onchange="addPhotos(this)"><span data-t="ph-add">+ Add photos</span></label></div></div>
         <div class="field-group full">
           <label data-t="label-bulk">Volume discount or notes (optional)</label>
           <input type="text" class="bulk-note" data-idx="4" data-t-ph="ph-bulk" placeholder="e.g. Can substitute a similar variety, 1-week lead time…">
@@ -540,6 +561,7 @@ textarea{resize:vertical;min-height:60px;font-size:12px;line-height:1.5}
           <label data-t="label-qty-5g">5 gal — Qty you have</label>
           <input type="number" class="qty-avail" data-line="5a" placeholder="0" min="0">
         </div>
+        <div class="ph-up" data-key="S-5"><div class="ph-up-label" data-t="ph-species">Photos of this plant (optional)</div><div class="ph-row"><label class="ph-add"><input type="file" accept="image/*" multiple onchange="addPhotos(this)"><span data-t="ph-add">+ Add photos</span></label></div></div>
         <div class="field-group full">
           <label data-t="label-bulk">Volume discount or notes (optional)</label>
           <input type="text" class="bulk-note" data-idx="5" data-t-ph="ph-bulk" placeholder="e.g. Can substitute a similar variety, 1-week lead time…">
@@ -582,6 +604,7 @@ textarea{resize:vertical;min-height:60px;font-size:12px;line-height:1.5}
           <label data-t="label-qty-1g">1 gal — Qty you have</label>
           <input type="number" class="qty-avail" data-line="6a" placeholder="0" min="0">
         </div>
+        <div class="ph-up" data-key="S-6"><div class="ph-up-label" data-t="ph-species">Photos of this plant (optional)</div><div class="ph-row"><label class="ph-add"><input type="file" accept="image/*" multiple onchange="addPhotos(this)"><span data-t="ph-add">+ Add photos</span></label></div></div>
         <div class="field-group full">
           <label data-t="label-bulk">Volume discount or notes (optional)</label>
           <input type="text" class="bulk-note" data-idx="6" data-t-ph="ph-bulk" placeholder="e.g. Can substitute a similar variety, 1-week lead time…">
@@ -624,6 +647,7 @@ textarea{resize:vertical;min-height:60px;font-size:12px;line-height:1.5}
           <label data-t="label-qty-4in">4&quot; pot — Qty you have</label>
           <input type="number" class="qty-avail" data-line="7a" placeholder="0" min="0">
         </div>
+        <div class="ph-up" data-key="S-7"><div class="ph-up-label" data-t="ph-species">Photos of this plant (optional)</div><div class="ph-row"><label class="ph-add"><input type="file" accept="image/*" multiple onchange="addPhotos(this)"><span data-t="ph-add">+ Add photos</span></label></div></div>
         <div class="field-group full">
           <label data-t="label-bulk">Volume discount or notes (optional)</label>
           <input type="text" class="bulk-note" data-idx="7" data-t-ph="ph-bulk" placeholder="e.g. Can substitute a similar variety, 1-week lead time…">
@@ -666,6 +690,7 @@ textarea{resize:vertical;min-height:60px;font-size:12px;line-height:1.5}
           <label data-t="label-qty-5g">5 gal — Qty you have</label>
           <input type="number" class="qty-avail" data-line="8a" placeholder="0" min="0">
         </div>
+        <div class="ph-up" data-key="S-8"><div class="ph-up-label" data-t="ph-species">Photos of this plant (optional)</div><div class="ph-row"><label class="ph-add"><input type="file" accept="image/*" multiple onchange="addPhotos(this)"><span data-t="ph-add">+ Add photos</span></label></div></div>
         <div class="field-group full">
           <label data-t="label-bulk">Volume discount or notes (optional)</label>
           <input type="text" class="bulk-note" data-idx="8" data-t-ph="ph-bulk" placeholder="e.g. Can substitute a similar variety, 1-week lead time…">
@@ -811,6 +836,8 @@ var T = {
     'label-price-15g':'15 Gal — Wholesale unit price','label-qty-15g':'15 Gal — Qty you have',
     'label-price-4in':'4" pot — Wholesale unit price','label-qty-4in':'4" pot — Qty you have',
     'needed-1':'plant needed',
+    'ph-add':'+ Add photos','ph-species':'Photos of this plant (optional)','ph-size':'Photos · {size} (optional)','ph-row':'Photo (optional)',
+    'ph-busy':'Preparing photo…','toast-ph-max':'That’s the photo limit for this bid — remove one to add another','toast-ph-bad':'That file couldn’t be read as a photo',
     'label-price-48box':'48" Box — Wholesale unit price','label-qty-48box':'48" Box — Qty you have',
     'label-bulk':'Volume discount or notes (optional)',
     'ph-bulk':'e.g. Can substitute a similar variety, 1-week lead time…',
@@ -843,6 +870,7 @@ var T = {
     'success-body':'Your quote is on its way to Ben at Trujillo Construction. He\'ll be in touch shortly — we genuinely appreciate you taking the time, and we\'re excited about working together.',
     'toast-required':'Please enter your nursery name, your name and your email',
     'toast-email':'Please enter a valid email so we can send you a reply',
+    'toast-failed':'Your bid didn’t send — please check your connection and tap Submit again. Nothing you entered was lost.',
     'toast-sending':'Sending…',
     // hardscape row labels
     'mat-label-desc-b':'Type / description','mat-label-size-b':'Size (e.g. 18"–24")','mat-label-wt-b':'Est. weight (lbs)','mat-label-price-b':'Price per unit ($)',
@@ -888,6 +916,8 @@ var T = {
     'label-price-4in':'Maceta 4" — Precio unitario al por mayor','label-qty-4in':'Maceta 4" — Cantidad disponible',
     'label-price-48box':'Caja 48" — Precio unitario al por mayor','label-qty-48box':'Caja 48" — Cantidad disponible',
     'needed-1':'planta necesaria',
+    'ph-add':'+ Agregar fotos','ph-species':'Fotos de esta planta (opcional)','ph-size':'Fotos · {size} (opcional)','ph-row':'Foto (opcional)',
+    'ph-busy':'Preparando foto…','toast-ph-max':'Llegó al límite de fotos para esta oferta — quite una para agregar otra','toast-ph-bad':'Ese archivo no se pudo leer como foto',
     'label-price-48box':'Caja 48" — Precio unitario al por mayor','label-qty-48box':'Caja 48" — Cantidad disponible',
     'label-bulk':'Descuento por volumen o notas (opcional)',
     'ph-bulk':'p.ej. Puedo sustituir una variedad similar, 1 semana de entrega…',
@@ -920,6 +950,7 @@ var T = {
     'success-body':'Su cotización está en camino a Ben en Trujillo Construction. Estará en contacto pronto — genuinamente apreciamos que se haya tomado el tiempo, y estamos emocionados de trabajar juntos.',
     'toast-required':'Por favor ingrese el nombre del vivero, su nombre y su correo electrónico',
     'toast-email':'Por favor ingrese un correo válido para poder responderle',
+    'toast-failed':'Su oferta no se envió — revise su conexión y toque Enviar de nuevo. No se perdió nada de lo que ingresó.',
     'toast-sending':'Enviando…',
     'mat-label-desc-b':'Tipo / descripción','mat-label-size-b':'Tamaño (ej. 18"–24")','mat-label-wt-b':'Peso est. (lbs)','mat-label-price-b':'Precio por unidad ($)',
     'mat-ph-desc-b':'p.ej. Piedra de granito','mat-ph-size-b':'p.ej. 18–24"','mat-ph-wt-b':'p.ej. 150',
@@ -943,6 +974,7 @@ function setLang(lang) {
   document.getElementById('toggle-en').classList.toggle('active', lang === 'en');
   document.getElementById('toggle-es').classList.toggle('active', lang === 'es');
   applyTranslations();
+  if (typeof relabelPhotoUploaders === 'function') relabelPhotoUploaders();
 }
 
 function applyTranslations() {
@@ -1021,6 +1053,86 @@ function recalcSummary() {
 
 function fmt(n){ return '$'+Number(n||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}) }
 
+/* ── PHOTOS (per plant, per size, per hardscape item) ── */
+var PHOTOS = {};                 // key -> [{name, data (base64 jpeg, no prefix), url}]
+var PH_MAX_TOTAL = 20;           // photos per bid
+var PH_MAX_BYTES = 3200000;      // base64 chars per bid, keeps the request under Vercel's 4.5 MB body limit
+function phCount(){ var n=0; for(var k in PHOTOS) n+=PHOTOS[k].length; return n; }
+function phBytes(){ var n=0; for(var k in PHOTOS) PHOTOS[k].forEach(function(p){n+=p.data.length;}); return n; }
+function compressImage(file){
+  return new Promise(function(resolve, reject){
+    var url = URL.createObjectURL(file), img = new Image();
+    img.onload = function(){
+      var max = 1200, w = img.naturalWidth, h = img.naturalHeight, sc = Math.min(1, max/Math.max(w,h));
+      var c = document.createElement('canvas'); c.width = Math.round(w*sc); c.height = Math.round(h*sc);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url);
+      var q = 0.72, d = c.toDataURL('image/jpeg', q);
+      while (d.length > 420000 && q > 0.4) { q -= 0.1; d = c.toDataURL('image/jpeg', q); }
+      resolve(d);
+    };
+    img.onerror = function(){ URL.revokeObjectURL(url); reject(new Error('bad image')); };
+    img.src = url;
+  });
+}
+async function addPhotos(input){
+  var box = input.closest('.ph-up'), key = box.getAttribute('data-key');
+  var files = Array.prototype.slice.call(input.files || []); input.value = '';
+  PHOTOS[key] = PHOTOS[key] || [];
+  for (var i=0;i<files.length;i++){
+    if (phCount() >= PH_MAX_TOTAL) { showToast(tr('toast-ph-max')); break; }
+    var busy = document.createElement('span'); busy.className='ph-busy'; busy.textContent=tr('ph-busy');
+    box.querySelector('.ph-row').appendChild(busy);
+    try {
+      var d = await compressImage(files[i]);
+      busy.remove();
+      var data = d.split(',')[1];
+      if (phBytes() + data.length > PH_MAX_BYTES) { showToast(tr('toast-ph-max')); break; }
+      PHOTOS[key].push({ name: files[i].name || 'photo.jpg', data: data, url: d });
+    } catch(e) { busy.remove(); showToast(tr('toast-ph-bad')); }
+  }
+  renderPhotos(box);
+}
+function removePhoto(key, i){
+  if (!PHOTOS[key]) return;
+  PHOTOS[key].splice(i,1);
+  var box = document.querySelector('.ph-up[data-key="'+key+'"]'); if (box) renderPhotos(box);
+}
+function renderPhotos(box){
+  var key = box.getAttribute('data-key'), row = box.querySelector('.ph-row'), add = row.querySelector('.ph-add');
+  row.querySelectorAll('.ph-thumb,.ph-busy').forEach(function(el){ el.remove(); });
+  (PHOTOS[key]||[]).forEach(function(p,i){
+    var t = document.createElement('div'); t.className='ph-thumb';
+    t.innerHTML = '<img alt=""><button type="button" aria-label="Remove">×</button>';
+    t.querySelector('img').src = p.url;
+    t.querySelector('button').onclick = function(){ removePhoto(key, i); };
+    row.insertBefore(t, add);
+  });
+}
+function photoLabel(key){
+  var kind = key.charAt(0);
+  if (kind==='S') { var c=document.querySelector('.plant-card[data-idx="'+key.slice(2)+'"] .plant-name'); return c?c.textContent.trim():key; }
+  if (kind==='L') {
+    var lk=key.slice(2), c2=document.querySelector('.plant-card[data-idx="'+parseInt(lk,10)+'"] .plant-name');
+    var b=document.querySelector('.ph-up[data-key="'+key+'"]');
+    return (c2?c2.textContent.trim():'Plant')+' · '+(b?b.getAttribute('data-size'):lk);
+  }
+  var id=key.slice(2), d=(document.querySelector('.mat-desc[data-id="'+id+'"]')||{}).value||'';
+  return ({boulders:'Boulders',gravel:'Gravel / DG',soil:'Soil / mulch'}[id.split('_')[0]]||'Material')+(d?' · '+d.trim():'');
+}
+function collectPhotos(){
+  var out=[];
+  Object.keys(PHOTOS).forEach(function(k){ PHOTOS[k].forEach(function(p){ out.push({key:k,label:photoLabel(k),name:p.name,data:p.data}); }); });
+  return out;
+}
+function relabelPhotoUploaders(){
+  document.querySelectorAll('.ph-up[data-size] > .ph-up-label').forEach(function(el){
+    el.textContent = tr('ph-size').replace('{size}', el.parentNode.getAttribute('data-size'));
+  });
+  document.querySelectorAll('.material-row .ph-up-label').forEach(function(el){ el.textContent = tr('ph-row'); });
+  document.querySelectorAll('.material-row .ph-add span').forEach(function(el){ el.textContent = tr('ph-add'); });
+}
+
 /* ── HARDSCAPE ── */
 function toggleHardscape(type) {
   var body = document.getElementById('body-'+type);
@@ -1054,7 +1166,8 @@ function addMaterialRow(type) {
     '<div class="field-group"><label>'+labels[1]+'</label><input type="text" class="mat-size" data-id="'+id+'" placeholder="'+phs[1]+'"></div>'+
     '<div class="field-group"><label>'+labels[2]+'</label><input type="text" class="mat-qty" data-id="'+id+'" placeholder="'+phs[2]+'"></div>'+
     '<div class="field-group"><label>'+labels[3]+'</label><input type="number" class="mat-price" data-id="'+id+'" placeholder="0.00" min="0" step="0.01"></div>'+
-    '<button class="remove-row-btn" onclick="removeMaterialRow(\''+id+'\',\''+type+'\')" title="Remove">×</button>';
+    '<button class="remove-row-btn" onclick="removeMaterialRow(\''+id+'\',\''+type+'\')" title="Remove">×</button>'+
+    '<div class="ph-up" data-key="H-'+id+'"><div class="ph-up-label">'+tr('ph-row')+'</div><div class="ph-row"><label class="ph-add"><input type="file" accept="image/*" multiple onchange="addPhotos(this)"><span>'+tr('ph-add')+'</span></label></div></div>';
   document.getElementById('rows-'+type).appendChild(row);
   hardscapeRows[type].push(id);
 }
@@ -1062,6 +1175,7 @@ function addMaterialRow(type) {
 function removeMaterialRow(id, type) {
   var el = document.getElementById('mrow-'+id);
   if(el) el.remove();
+  delete PHOTOS['H-'+id];
   hardscapeRows[type] = hardscapeRows[type].filter(function(r){return r!==id});
 }
 
@@ -1130,6 +1244,7 @@ async function submitQuote() {
     contactPhone: document.getElementById('contact-phone').value.trim(),
     nurseryNotes: document.getElementById('nursery-notes').value.trim(),
     nurseryPhotos: document.getElementById('nursery-photos').value.trim(),
+    photos: collectPhotos(),
     plants: plants,
     hardscape: collectHardscape(),
     totalQuoted: grand,
@@ -1146,9 +1261,12 @@ async function submitQuote() {
       headers: {'Content-Type':'application/json'},
       body: JSON.stringify(payload)
     });
-    if (!res.ok) throw new Error('API error');
+    if (!res.ok) throw new Error('API error ' + res.status);
   } catch(e) {
-    console.log('RFQ payload:', JSON.stringify(payload, null, 2));
+    console.error('RFQ submit failed:', e);
+    btn.disabled = false; btn.textContent = tr('submit-btn').replace(/<[^>]+>/g,'');
+    showToast(tr('toast-failed'));
+    return;
   }
 
   sessionStorage.setItem('rfq-tra-001-submitted', '1');
@@ -1164,7 +1282,7 @@ function showToast(msg) {
   var t = document.getElementById('toast');
   t.textContent = msg;
   t.classList.add('show');
-  setTimeout(function(){ t.classList.remove('show'); }, 3200);
+  clearTimeout(t._h); t._h = setTimeout(function(){ t.classList.remove('show'); }, Math.max(3200, msg.length*55));
 }
 </script>
 </body>

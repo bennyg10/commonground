@@ -31,6 +31,19 @@ export default async function handler(req, res) {
   const hardscape    = body?.hardscape && typeof body.hardscape === 'object' ? body.hardscape : {};
   const totalQuoted  = Number(body?.totalQuoted || 0);
 
+  // photos: [{key:'S-<idx>'|'L-<lineKey>'|'H-<rowId>', label, name, data: base64 JPEG}] → email attachments
+  const slugify = (t) => String(t || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 50) || 'photo';
+  const photos = (Array.isArray(body?.photos) ? body.photos : [])
+    .filter((ph) => ph && typeof ph.data === 'string' && /^[A-Za-z0-9+/=]+$/.test(ph.data) && ph.data.length <= 600000 && ph.data.startsWith('/9j/'))
+    .slice(0, 20)
+    .map((ph) => ({ key: clean(ph.key || '', 40), label: clean(ph.label || 'Photo', 160), data: ph.data }));
+  const photoCount = {};   // label -> n
+  const attachments = photos.map((ph, i) => {
+    photoCount[ph.label] = (photoCount[ph.label] || 0) + 1;
+    return { filename: `${String(i + 1).padStart(2, '0')}-${slugify(ph.label)}.jpg`, content: ph.data };
+  });
+  const photosFor = (prefix) => Object.entries(photoCount).filter(([l]) => l === prefix || l.startsWith(prefix + ' · ')).reduce((a, [, n]) => a + n, 0);
+
   if (!nurseryName || !contactName)
     return res.status(400).json({ ok: false, error: 'Nursery name and contact name are required.' });
 
@@ -52,6 +65,8 @@ export default async function handler(req, res) {
       </tr>`;
     }).join('');
     const bulkNote = p.bulkNote ? `<tr><td colspan="4" style="padding:4px 12px 8px;font-size:11px;color:#737F73;font-style:italic">${escHtml(p.bulkNote)}</td></tr>` : '';
+    const nPh = photosFor(p.name);
+    const phNote = nPh ? `<tr><td colspan="4" style="padding:4px 12px 8px;font-size:11px;color:#D5DC99">📷 ${nPh} photo${nPh > 1 ? 's' : ''} attached</td></tr>` : '';
     return `
       <div style="margin-bottom:16px;background:#1e1d24;border:1px solid #2a2930;border-radius:8px;overflow:hidden">
         <div style="padding:10px 12px;border-bottom:1px solid #2a2930;display:flex;align-items:baseline;gap:8px">
@@ -59,7 +74,7 @@ export default async function handler(req, res) {
           <span style="font-size:11px;font-style:italic;color:#737F73">${escHtml(p.botanical)}</span>
           <span style="margin-left:auto;font-size:11px;color:#9BA5A3">${availLabel[p.availability] || '—'}</span>
         </div>
-        <table role="presentation" width="100%" cellspacing="0" cellpadding="0">${lineItems}${bulkNote}</table>
+        <table role="presentation" width="100%" cellspacing="0" cellpadding="0">${lineItems}${bulkNote}${phNote}</table>
       </div>`;
   }).join('');
 
@@ -109,6 +124,7 @@ export default async function handler(req, res) {
       <span style="font-size:18px;font-weight:700;color:#D5DC99">${escHtml(fmt(totalQuoted))}</span>
     </div>
 
+    ${attachments.length ? `<p style="margin:16px 0 0;font-size:13px;color:#D5DC99">📷 ${attachments.length} photo${attachments.length > 1 ? 's' : ''} attached to this email: ${escHtml(Object.entries(photoCount).map(([l, n]) => l + (n > 1 ? ' ×' + n : '')).join(', '))}</p>` : ''}
     ${nurseryNotes ? `<div style="margin-top:16px"><div style="font-size:10px;text-transform:uppercase;letter-spacing:.1em;color:#737F73;margin-bottom:6px">Their notes</div><p style="margin:0;font-size:13px;color:#E8EAE6;line-height:1.65;background:#1e1d24;border:1px solid #2a2930;border-radius:8px;padding:12px 14px">${escHtml(nurseryNotes)}</p></div>` : ''}
     ${nurseryPhotos ? `<div style="margin-top:12px"><div style="font-size:10px;text-transform:uppercase;letter-spacing:.1em;color:#737F73;margin-bottom:6px">Photos / product links</div><p style="margin:0;font-size:13px;color:#D5DC99;line-height:1.65;background:#1e1d24;border:1px solid #2a2930;border-radius:8px;padding:12px 14px;word-break:break-all">${escHtml(nurseryPhotos)}</p></div>` : ''}
   `;
@@ -119,11 +135,12 @@ export default async function handler(req, res) {
       emailResult = await sendEmail({
         to: NOTIFY_EMAIL,
         replyTo: contactEmail || undefined,
+        attachments,
         subject: `🌿 New bid — ${escHtmlPlain(nurseryName)} · ${rfq} · ${project}`,
         html: emailLayout(
           `${rfq} · ${project} · Wholesale Bid`,
           bodyHtml,
-          { label: 'Open RFQ portal', url: 'https://buildcommonground.io/coolidge-rfq' },
+          { label: 'Open RFQ portal', url: `https://buildcommonground.io/${slugify(project).replace(/-/g, '')}-rfq` },
           `<p style="margin:0;font-size:12px">Submitted via CommonGround nursery portal · ${rfq}</p>`
         ),
         text: [
@@ -138,6 +155,7 @@ export default async function handler(req, res) {
           ].filter(Boolean).join('\n')).join('\n\n'),
           totalQuoted > 0 ? `\nPlant total (est.): ${fmt(totalQuoted)}` : '',
           nurseryNotes ? `\nTheir notes:\n${nurseryNotes}` : '',
+          attachments.length ? `\nPhotos attached: ${attachments.length}` : '',
         ].filter(Boolean).join('\n'),
       });
     } catch (err) {

@@ -239,7 +239,7 @@ export function canonicalRedirect(req, res, pathAndQuery) {
   return true;
 }
 export const escHtml = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-export async function sendEmail({ to, subject, html, text, replyTo }) {
+export async function sendEmail({ to, subject, html, text, replyTo, attachments }) {
   if (!emailReady()) return { skipped: true };
   const list = (Array.isArray(to) ? to : [to]).filter(Boolean);
   if (!list.length) return { skipped: true };
@@ -248,7 +248,8 @@ export async function sendEmail({ to, subject, html, text, replyTo }) {
       method: 'POST',
       headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}`, 'Content-Type': 'application/json' },
       // replies to any platform email land in the platform inbox unless a sender is given (help form → the user)
-      body: JSON.stringify({ from: process.env.CG_NOTIFY_FROM, to: list, subject, html, text, reply_to: replyTo || SUPPORT_EMAIL() }),
+      body: JSON.stringify({ from: process.env.CG_NOTIFY_FROM, to: list, subject, html, text, reply_to: replyTo || SUPPORT_EMAIL(),
+        ...(Array.isArray(attachments) && attachments.length ? { attachments } : {}) }),
     });
     if (r.ok) await trackUsage('emails', list.length);
     return { ok: r.ok };
