@@ -85,6 +85,10 @@
       "destination": "/tramonto-rfq/index.html"
     },
     {
+      "source": "/gc/trujillo",
+      "destination": "/gc/trujillo/index.html"
+    },
+    {
       "source": "/tramonto",
       "destination": "/api/page?project=tramonto"
     },
