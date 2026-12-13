@@ -1,5 +1,5 @@
 {
- "seedRev": 6,
+ "seedRev": 7,
  "dropAreas": [
   "Perimeter wall & fence"
  ],
@@ -81,16 +81,7 @@
    "area": "drive",
    "type": "note",
    "div": "dr",
-   "text": "Driveway is 27 × 17 ft (459 sq ft), from the gate to the first stair riser."
-  },
-  {
-   "area": "drive",
-   "type": "measure",
-   "div": "dr",
-   "label": "Driveway slab · 27 × 17 ft",
-   "qty": 459,
-   "unit": "sf",
-   "lineId": "dr1"
+   "text": "Driveway is 27 × 17 ft (459 sq ft), from the gate to the first stair riser. Priced as a $16,000 lump sum."
   },
   {
    "area": "lower",
