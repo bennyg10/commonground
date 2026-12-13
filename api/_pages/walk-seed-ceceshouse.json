@@ -1,5 +1,5 @@
 {
- "seedRev": 5,
+ "seedRev": 6,
  "dropAreas": [
   "Perimeter wall & fence"
  ],
@@ -171,13 +171,13 @@
    "area": "cake",
    "type": "note",
    "div": "wc",
-   "text": "Layered wedding-cake stairs to the front door. 16 in treads, 7 in risers. Confirm overall lengths, finished elevations and riser count."
+   "text": "4 wedding-cake steps to the front door, top step at the threshold. 16 in treads, 12 in risers (4 ft rise), each step 16 in in on the front and both sides. Bottom 11 ft 8 in × 5 ft 4 in, top 3 ft 8 in × 1 ft 4 in. About 120 sq ft of finished faces, 4.4 CY."
   },
   {
    "area": "cake",
    "type": "measure",
    "div": "wc",
-   "label": "Wedding-cake stairs · 4 tiers, 16 in tread, 7 in riser (verify count)",
+   "label": "Wedding-cake stairs · 4 steps, 16 in tread, 12 in riser, 11 ft 8 in base",
    "qty": 4,
    "unit": "step",
    "lineId": "wc1"

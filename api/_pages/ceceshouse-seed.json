@@ -1,5 +1,5 @@
 {
-  "seedRev": 3,
+  "seedRev": 4,
   "projectName": "Cece's House",
   "address": "16821 W Sunset Blvd, Pacific Palisades, CA 90272",
   "kind": "Hardscape",
@@ -175,7 +175,7 @@
             },
             {
               "name": "Wedding-cake entry stairs",
-              "spec": "16 in treads · 7 in risers · lengths, elevations and riser count to confirm"
+              "spec": "4 steps · 16 in treads · 12 in risers · 11 ft 8 in base, top step at the door threshold"
             },
             {
               "name": "House-attached floating stair",
@@ -305,8 +305,8 @@
       ],
       [
         "Wedding-cake stairs",
-        "Up to the front door, 16 in treads, 7 in risers",
-        "TBD"
+        "4 steps up to the door threshold, 16 in treads, 12 in risers",
+        "11 ft 8 in base"
       ]
     ],
     "elements": [
@@ -359,10 +359,6 @@
       [
         "Lower-stair treads and risers",
         "Lengths are 6, 9 and 8 ft; rise and run to confirm."
-      ],
-      [
-        "Wedding-cake stairs",
-        "Overall lengths, finished elevations and riser count."
       ],
       [
         "Floating stairs",

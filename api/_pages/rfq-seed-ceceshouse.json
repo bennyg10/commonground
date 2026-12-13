@@ -1,9 +1,10 @@
 {
- "seedRev": 5,
+ "seedRev": 6,
  "patch": {
   "fromRevs": [
    3,
-   4
+   4,
+   5
   ],
   "dropDivs": [
    "cf"
@@ -13,6 +14,10 @@
     "qty": 459,
     "desc": "Driveway slab · 27 × 17 ft",
     "desc_es": "Losa de la entrada · 27 × 17 pies"
+   },
+   "wc1": {
+    "desc": "Wedding-cake stairs · 4 steps, 16 in tread, 12 in riser, 11 ft 8 in base",
+    "desc_es": "Escalones tipo pastel · 4 escalones, huella 16 pulg, peralte 12 pulg, base de 11 pies 8 pulg"
    }
   },
   "copy": [
@@ -23,7 +28,8 @@
    "clientPrices"
   ],
   "refreshDivs": [
-   "dr"
+   "dr",
+   "wc"
   ]
  },
  "clientMarkup": {
@@ -31,7 +37,8 @@
   "cont": 0.1
  },
  "clientPrices": {
-  "dr1": 16000
+  "dr1": 16000,
+  "wc1": 5021
  },
  "title": "Cece's House · Hardscape",
  "eyebrow": "Hardscape · Pacific Palisades",
@@ -98,8 +105,8 @@
     {
      "l": "Wedding-cake stairs",
      "l_es": "Escalones tipo pastel",
-     "v": "5 CY",
-     "v_es": "5 yd³"
+     "v": "4.44 CY",
+     "v_es": "4.44 yd³"
     },
     {
      "l": "House stair",
@@ -141,8 +148,8 @@
    "total": {
     "l": "Total concrete",
     "l_es": "Total de concreto",
-    "v": "24.25 CY concrete",
-    "v_es": "24.25 yd³ de concreto"
+    "v": "23.69 CY concrete",
+    "v_es": "23.69 yd³ de concreto"
    }
   },
   {
@@ -228,23 +235,23 @@
      "v_es": "6 pies"
     },
     {
-     "l": "Wedding-cake stairs",
-     "l_es": "Escalones tipo pastel",
-     "v": "4 tiers",
-     "v_es": "4 niveles"
+     "l": "Wedding-cake stairs · 11 ft 8 in base",
+     "l_es": "Escalones tipo pastel · base de 11 pies 8 pulg",
+     "v": "4 steps · 120 sq ft",
+     "v_es": "4 escalones · 120 pies²"
     },
     {
      "l": "Tread / riser",
      "l_es": "Huella / peralte",
-     "v": "16 in / 7 in",
-     "v_es": "16 / 7 pulg"
+     "v": "16 in / 7 in · cake 12 in",
+     "v_es": "16 / 7 pulg · pastel 12 pulg"
     }
    ],
    "total": {
     "l": "Total stair length",
     "l_es": "Largo total de escalón",
-    "v": "43 ft of stairs + 4 tiers",
-    "v_es": "43 pies de escalón + 4 niveles"
+    "v": "43 ft of stairs + 4 cake steps",
+    "v_es": "43 pies de escalón + 4 de pastel"
    }
   },
   {
@@ -359,18 +366,20 @@
    "name": "Wedding-cake entry stairs",
    "name_es": "Escalera de entrada tipo pastel",
    "ref": [
-    "Layered stairs up to the front door",
-    "16 in treads, 7 in risers",
-    "Overall lengths, finished elevations and number of risers: confirm on site",
+    "4 layered steps up to the front door; the top step is the door threshold",
+    "16 in treads, 12 in risers (4 ft total rise); each step 16 in in from the one below on the front and both sides",
+    "Bottom step 11 ft 8 in × 5 ft 4 in out from the house; top step 3 ft 8 in × 1 ft 4 in",
+    "About 120 sq ft of finished faces (62 sq ft treads + 57 sq ft risers), about 4.4 CY solid",
     "Sand finish, bullnose edges",
-    "Starting price assumes 4 solid tiers (about 5 CY concrete), custom stepped forms and rebar"
+    "Starting price: 4 solid steps (about 4.4 CY concrete, 5 CY ordered), custom stepped forms and rebar"
    ],
    "ref_es": [
-    "Escalones escalonados hasta la puerta principal",
-    "Huellas de 16 pulg, peraltes de 7 pulg",
-    "Largo total, niveles terminados y número de peraltes: confirmar en sitio",
+    "4 escalones escalonados hasta la puerta; el escalón de arriba es el umbral de la puerta",
+    "Huellas de 16 pulg, peraltes de 12 pulg (4 pies de altura); cada escalón 16 pulg más adentro al frente y a los lados",
+    "Escalón de abajo 11 pies 8 pulg × 5 pies 4 pulg desde la casa; escalón de arriba 3 pies 8 pulg × 1 pie 4 pulg",
+    "Unos 120 pies² de caras terminadas (62 de huellas + 57 de peraltes), unas 4.4 yd³ sólidas",
     "Acabado de arena, orillas redondeadas",
-    "Precio inicial: 4 niveles sólidos (unas 5 yd³ de concreto), cimbra escalonada y varilla"
+    "Precio inicial: 4 escalones sólidos (unas 4.4 yd³, pedido de 5 yd³), cimbra escalonada y varilla"
    ]
   },
   {
@@ -557,8 +566,8 @@
   {
    "id": "wc1",
    "div": "wc",
-   "desc": "Wedding-cake stairs · 4 tiers, 16 in tread, 7 in riser (verify count)",
-   "desc_es": "Escalones tipo pastel · 4 niveles, huella 16 pulg, peralte 7 pulg (verificar)",
+   "desc": "Wedding-cake stairs · 4 steps, 16 in tread, 12 in riser, 11 ft 8 in base",
+   "desc_es": "Escalones tipo pastel · 4 escalones, huella 16 pulg, peralte 12 pulg, base de 11 pies 8 pulg",
    "qty": 4,
    "unit": "step",
    "rate": 0,
