@@ -1,5 +1,5 @@
 {
-  "seedRev": 5,
+  "seedRev": 6,
   "projectName": "Cece's House",
   "address": "16821 W Sunset Blvd, Pacific Palisades, CA 90272",
   "kind": "Hardscape",
@@ -92,8 +92,8 @@
       "summary": "The bid package is now a quote request for Trujillo Construction, line by line, in English and Spanish. Sizes still to measure on site are set up in the walkthrough, so they drop straight into the quote.",
       "points": [
         "Quote request: 10 trades, each measurement its own price line (stairs 1, 2 and 3 at 6, 9 and 8 ft, both curbs, the landings)",
-        "Walkthrough: 11 sections in walking order, gate to front door, with Sean's notes and the sizes to measure",
-        "Shower stone, fixture and breeze block carried as allowances until Sean's references arrive"
+        "Walkthrough: 11 sections in walking order, gate to front door, with the design notes and the sizes to measure",
+        "Homeowner picks the shower stone and finish colors"
       ],
       "photos": []
     },
@@ -103,7 +103,7 @@
       "title": "Bid package from Knibb Design",
       "phase": "Bid package",
       "by": "Knibb Design",
-      "summary": "Sean Knibb marked up the site for the front entry, driveway and outdoor shower. The finish is regular concrete with a sand finish and bullnose edges. Photos are for reference and not to scale.",
+      "summary": "The site was marked up for the front entry, driveway and outdoor shower. The finish is regular concrete with a sand finish and square edges. Photos are for reference and not to scale.",
       "points": [
         "Gate to front door: driveway, three lower stairs, 2 ft landing, two floating stairs, 7 ft landing, wedding-cake stairs",
         "Driveway wall and 12 in stair curbs",
@@ -133,7 +133,7 @@
   "nextUp": [
     "Measure on site: driveway width, walls, curbs and stair counts",
     "Trujillo Construction prices the quote request",
-    "Sean sends the breeze-block and shower / stone references",
+    "Homeowner picks the stone and finish colors",
     "Client proposal for approval"
   ],
   "categories": [
@@ -201,7 +201,7 @@
             {
               "name": "Plumbing, fixture & stone pad",
               "spec": "1 ft from the vent · stone pad (gravel by others)",
-              "desc": "Fixture and stone carried as allowances until Sean's reference. Verify the existing drain."
+              "desc": "Stone pad is an allowance; homeowner picks the stone. Homeowner provides the shower head."
             }
           ]
         }
@@ -220,11 +220,11 @@
     "highlights": [
       "Regular concrete",
       "Sand finish",
-      "Bullnose edges",
-      "16 in treads · 7 in risers",
+      "Square edges",
+      "16 in treads",
       "Breeze-block shower wall"
     ],
-    "note": "Site photos are annotated by Sean Knibb for pricing. They're not to scale; the written dimensions govern.",
+    "note": "Site photos are annotated for pricing. They're not to scale; the written dimensions govern.",
     "views": [
       {
         "src": "/assets/cece-02-stairs-to-front-door.jpg",
@@ -309,12 +309,12 @@
     ],
     "pending": [
       [
-        "Breeze-block reference",
-        "Block and pattern for the shower wall"
+        "Shower stone",
+        "Homeowner picks granite or flagstone"
       ],
       [
-        "Shower & stone reference",
-        "Fixture, and granite (verbal) vs flagstone (photo title)"
+        "Finish colors",
+        "Homeowner picks"
       ]
     ],
     "confirm": [
