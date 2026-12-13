@@ -284,7 +284,7 @@ body{background:var(--bg)}
 <div class="topbar">
   <div class="topbar-brand">Common<span>Ground</span></div>
   <div class="topbar-spacer"></div>
-  <div class="topbar-status">Proposal · Dec 2026 · Draft</div>
+  <div class="topbar-status">Proposal · Dec 2026</div>
 </div>
 
 <div class="hero">
@@ -311,7 +311,7 @@ body{background:var(--bg)}
     <div class="home-facts-grid">
       <div class="fact-tile"><div class="fact-label">Design</div><div class="fact-value" style="font-size:15px">Sean Knibb</div><div class="fact-sub">Knibb Design</div></div>
       <div class="fact-tile"><div class="fact-label">Finish</div><div class="fact-value" style="font-size:15px">Sand finish</div><div class="fact-sub">regular concrete · bullnose edges</div></div>
-      <div class="fact-tile"><div class="fact-label">Driveway</div><div class="fact-value">24 ft</div><div class="fact-sub">gate to first riser</div></div>
+      <div class="fact-tile"><div class="fact-label">Driveway</div><div class="fact-value">459</div><div class="fact-sub">sq ft · 27 × 17 ft</div></div>
       <div class="fact-tile"><div class="fact-label">Stairs</div><div class="fact-value">16 × 7</div><div class="fact-sub">in treads × in risers</div></div>
       <div class="fact-tile"><div class="fact-label">Shower wall</div><div class="fact-value" style="font-size:15px">Breeze block</div><div class="fact-sub">4 in × 6 ft tall</div></div>
       <div class="fact-tile"><div class="fact-label">Builder</div><div class="fact-value" style="font-size:15px">Trujillo</div><div class="fact-sub">Construction · Javier Trujillo</div></div>
@@ -325,7 +325,7 @@ body{background:var(--bg)}
       <div class="approach-pillars">
         <div class="pillar"><div class="pillar-icon"><svg viewBox="0 0 24 24"><path d="M3 20h5v-5h5v-5h5V5h3"/></svg></div><div><div class="pillar-name">Built to Sean's direction</div><div class="pillar-desc">Treads, risers, landings and finish follow the design package. Anything it leaves open is confirmed with Sean before it's poured.</div></div></div>
         <div class="pillar"><div class="pillar-icon"><svg viewBox="0 0 24 24"><path d="M3 7h18M3 7v10h18V7M7 7v4M11 7v6M15 7v4M19 7v6"/></svg></div><div><div class="pillar-name">Measured, not guessed</div><div class="pillar-desc">Driveway width, wall lengths and stair counts are measured on site, so the price matches what gets built.</div></div></div>
-        <div class="pillar"><div class="pillar-icon"><svg viewBox="0 0 24 24"><path d="M4 4h16v16H4z"/><path d="M4 9h16M9 9v11"/></svg></div><div><div class="pillar-name">Allowances you can see</div><div class="pillar-desc">The shower fixture, stone and breeze block are shown as allowances until Sean's selections arrive, then settled at actual cost.</div></div></div>
+        <div class="pillar"><div class="pillar-icon"><svg viewBox="0 0 24 24"><path d="M4 4h16v16H4z"/><path d="M4 9h16M9 9v11"/></svg></div><div><div class="pillar-name">Allowances you can see</div><div class="pillar-desc">The shower fixture and stone are shown as allowances until Sean's selections arrive, then settled at actual cost.</div></div></div>
       </div>
     </div>
 
@@ -345,11 +345,10 @@ body{background:var(--bg)}
   <div class="tab-panel" id="tab-invest">
     <div class="section-eyebrow">Investment Breakdown</div>
     <div class="section-title">The work and what it costs</div>
-    <p class="section-sub">One contract value, broken out by section. Tap any section to see exactly what's included and the photos from your walkthrough. Prices come from Trujillo Construction's quote on the measured scope.</p>
+    <p class="section-sub">One contract value, broken out by section. Tap any section to see exactly what's included and the photos from your walkthrough. Every line is priced for the measured scope, so you can see where each dollar goes.</p>
     <div class="legend">
       <span class="tag tag-ok">Fixed price</span>
       <span class="tag tag-warn">Allowance</span>
-      <span class="tag tag-del">Pricing in progress</span>
     </div>
 
     <div class="filter-row" id="filterRow">
@@ -362,14 +361,15 @@ body{background:var(--bg)}
 
     <div class="total-card">
       <div class="total-row"><span>Fixed-price work</span><strong id="tFixed">—</strong></div>
-      <div class="total-row"><span>Allowances (shower fixture, stone, breeze block)</span><strong id="tAllow">—</strong></div>
-      <div class="total-row"><span>Gate fabrication</span><strong>Not included</strong></div>
+      <div class="total-row"><span>Allowances (shower fixture, stone)</span><strong id="tAllow">—</strong></div>
+      <div class="total-row" id="contRow"><span>Contingency reserve · used only with your written approval</span><strong id="tCont">—</strong></div>
+      <div class="total-row"><span>Gate fabrication · perimeter chain-link</span><strong>Excluded</strong></div>
       <div class="total-grand">
-        <div><div class="total-grand-label">Contract Value</div><div class="total-grand-sub">All sections · labor, materials, delivery and disposal</div></div>
+        <div><div class="total-grand-label">Total Project Budget</div><div class="total-grand-sub" id="tGrandSub">All sections plus the contingency reserve · labor, materials, delivery and disposal</div></div>
         <div class="total-grand-val" id="tGrand">—</div>
       </div>
     </div>
-    <p class="fine">Allowances are billed at actual cost: any unused amount comes back to you, and overages need your written approval first. Conditions found below grade, like rock or a drain line that needs rerouting, are priced by change order only after you approve.</p>
+    <p class="fine">Allowances are billed at actual cost: any unused amount comes back to you, and overages need your written approval first. The contingency reserve covers surprises in the ground or on site; it's billed only for work you approve in writing, and whatever isn't used is never charged. Conditions found below grade, like rock or a drain line that needs rerouting, are priced by change order only after you approve.</p>
 
     <div class="cta-next">
       <div><div class="cta-next-eyebrow">Next</div><div class="cta-next-title">Timing, payments and terms</div></div>
@@ -380,10 +380,10 @@ body{background:var(--bg)}
   <!-- ── SCHEDULE & TERMS ── -->
   <div class="tab-panel" id="tab-terms">
     <div class="section-eyebrow">Project Schedule</div>
-    <div class="section-title">Set with the quote</div>
-    <p class="section-sub">Trujillo Construction confirms the start date and duration with the price. Work runs in this order.</p>
+    <div class="section-title">Start date set at approval</div>
+    <p class="section-sub">Once you approve, we confirm the start date and final site measurements with you. Work runs in this order.</p>
     <div class="timeline">
-      <div class="tl-step current"><div class="tl-when">Now</div><div class="tl-name">Measure &amp; quote</div><div class="tl-desc">Open sizes measured on site; Sean's breeze-block and shower references in.</div></div>
+      <div class="tl-step current"><div class="tl-when">Now</div><div class="tl-name">Approve &amp; schedule</div><div class="tl-desc">Approve the proposal, confirm final measurements on site, and lock in Sean's shower and stone selections.</div></div>
       <div class="tl-step"><div class="tl-when">Step 2</div><div class="tl-name">Site prep &amp; grading</div><div class="tl-desc">Grading, forms and haul-off.</div></div>
       <div class="tl-step"><div class="tl-when">Step 3</div><div class="tl-name">Driveway, stairs &amp; landings</div><div class="tl-desc">Driveway, lower and floating stairs, landings, wedding-cake stairs, house stair.</div></div>
       <div class="tl-step"><div class="tl-when">Step 4</div><div class="tl-name">Walls &amp; shower</div><div class="tl-desc">Driveway wall and curbs, breeze-block wall, shower plumbing, stone and gravel.</div></div>
@@ -407,7 +407,7 @@ body{background:var(--bg)}
       <ul>
         <li>Shower fixture, per Sean's reference</li>
         <li>Shower stone (granite or flagstone), per Sean's reference</li>
-        <li>Breeze block and pattern, per Sean's reference</li>
+        <li>Breeze block is priced for standard 8 × 8 in block; if Sean picks a different block, we price the difference before ordering</li>
       </ul>
     </div>
     <div class="term-card">
@@ -415,8 +415,11 @@ body{background:var(--bg)}
       <p>Grading can turn up rock, old footings or utility and drain lines. If it does, we stop, document it with photos, and price it as a change order. No added work goes ahead without your written approval.</p>
     </div>
     <div class="term-card">
-      <div class="term-title">Not included</div>
-      <p>Gate fabrication. The gate location is shown for coordination only.</p>
+      <div class="term-title">Excluded</div>
+      <ul>
+        <li>Perimeter chain-link fence. On hold, not part of this proposal; we can price it separately when you're ready.</li>
+        <li>Gate fabrication. The gate location is shown for coordination only.</li>
+      </ul>
     </div>
 
     <div class="accept" id="acceptBox">
@@ -467,30 +470,11 @@ body{background:var(--bg)}
 <script>
 const CONTACT='commonground.helpme@gmail.com';
 
-/* Sections follow Knibb Design's bid return schedule. price stays null until Trujillo Construction's quote is in;
-   then set each price and the totals, payment amounts and Approve button switch on. */
-const DEFAULT_DIVS=[
- {id:'pg',n:'01',name:'Site Prep, Grading & Disposal',desc:'Grading for the driveway, stairs, walls, shower and path, with haul-off.',status:'fixed',price:null,
-  items:['Grade and prepare every hardscape area','Forms and layout','Haul-off and disposal of spoils','Equipment and delivery']},
- {id:'dr',n:'02',name:'Concrete Driveway',desc:'24 ft from the gate to the first stair riser, width measured on site.',status:'fixed',price:null,
-  items:['Regular concrete, sand finish, bullnose edges','24 ft from the gate to the first riser','Width measured on site']},
- {id:'ls',n:'03',name:'Lower Stairs',desc:'Three stairs up from the driveway, then a 2 ft landing.',status:'fixed',price:null,
-  items:['Three stairs, 6, 9 and 8 ft long','Curbs on both sides','2 ft flat landing','Treads and risers confirmed on site']},
- {id:'is',n:'04',name:'Intermediate Floating Stairs',desc:'Two connected floating stairs, then a 7 ft landing.',status:'fixed',price:null,
-  items:['Two stairs, 7 ft long each','16 in treads, two 7 in risers','7 ft flat or gently sloping landing']},
- {id:'wc',n:'05',name:'Wedding-Cake Entry Stairs',desc:'Layered stairs up to the front door.',status:'fixed',price:null,
-  items:['16 in treads, 7 in risers','Overall lengths, finished elevations and riser count confirmed on site','Sand finish, bullnose edges']},
- {id:'fs',n:'06',name:'House-Attached Floating Stair',desc:'A single stair from the house toward the upper level.',status:'fixed',price:null,
-  items:['About 6 ft long, 16 in tread','Flush at the top side','Attachment and support confirmed before it\'s poured']},
- {id:'wl',n:'07',name:'Driveway Wall & Stair Curbs',desc:'Wall tying into the second wall from the gate, with curbs along the front stair.',status:'fixed',price:null,
-  items:['Runs level and dies in, then steps up and continues straight','Curbs about 12 in tall on both sides of the front stair','Left return ties into the wall left of the driveway']},
- {id:'bb',n:'08',name:'Breeze-Block Shower Wall',desc:'A 4 in × 6 ft tall breeze-block wall at the outdoor shower.',status:'allow',price:null,
-  items:['Footing and support','Block and pattern per Sean\'s reference (allowance)','Length confirmed on site']},
- {id:'sh',n:'09',name:'Outdoor Shower',desc:'Shower moved to 1 ft from the vent, on a stone pad with gravel around it.',status:'allow',price:null,
-  items:['Plumbing and connections; existing drain verified','Fixture per Sean\'s reference (allowance)','Stone standing pad, granite or flagstone (allowance)','Gravel surround']},
- {id:'gp',n:'10',name:'Gravel Path',desc:'From the bottom of the stairs to the shower and into the backyard.',status:'fixed',price:null,
-  items:['Width and length measured on site','Compacted base, gravel and edging as stated in the quote']}
-];
+/* Client sections, priced from Ben's Sunset estimate: direct cost per piece + 20% GC overhead & profit in each line,
+   driveway at Ben's flat client price ($16,000, 27 × 17 ft, no markups), 10% contingency on direct cost as a reserve line.
+   Generated by the session's client_prices.py. Sections saved in the quote console (from a received quote) replace these. */
+const DEFAULT_SECTIONS=[{"id": "prep", "name": "Site Prep & Grading", "desc": "Protection, rough and fine grading for every hardscape area, forms and layout, haul-off and disposal.", "items": [{"name": "Site prep, grading & haul-off", "qty": 1, "unit": "LS", "amount": 6672, "allow": false, "div": "pg"}]}, {"id": "drive", "name": "Driveway & Steps", "desc": "The driveway slab and the three lower stairs up to the first landing, regular concrete with a sand finish and bullnose edges.", "items": [{"name": "Concrete driveway · 27 × 17 ft", "qty": 459, "unit": "sf", "amount": 16000, "allow": false, "div": "dr"}, {"name": "Stair 1 · 6 ft long", "qty": 6, "unit": "lf", "amount": 1232, "allow": false, "div": "ls"}, {"name": "Stair 2 · 9 ft long", "qty": 9, "unit": "lf", "amount": 1848, "allow": false, "div": "ls"}, {"name": "Stair 3 · 8 ft long", "qty": 8, "unit": "lf", "amount": 1642, "allow": false, "div": "ls"}, {"name": "Landing · 2 × 8 ft", "qty": 16, "unit": "sf", "amount": 429, "allow": false, "div": "ls"}]}, {"id": "stairs", "name": "Entry Stairs", "desc": "Floating stairs, the 7 ft landing and the wedding-cake stairs up to the front door, plus the floating stair at the house.", "items": [{"name": "Floating stair 1 · 7 ft long", "qty": 7, "unit": "lf", "amount": 1300, "allow": false, "div": "is"}, {"name": "Floating stair 2 · 7 ft long", "qty": 7, "unit": "lf", "amount": 1300, "allow": false, "div": "is"}, {"name": "Landing · 7 × 7 ft", "qty": 49, "unit": "sf", "amount": 1314, "allow": false, "div": "is"}, {"name": "Wedding-cake stairs · 4 tiers", "qty": 4, "unit": "step", "amount": 10221, "allow": false, "div": "wc"}, {"name": "Floating stair at the house · ~6 ft", "qty": 6, "unit": "lf", "amount": 3446, "allow": false, "div": "fs"}]}, {"id": "walls", "name": "Walls & Curbs", "desc": "Retaining wall along the driveway with footing and drain, and 12 in curbs on both sides of the front stair.", "items": [{"name": "Driveway retaining wall · ~24 ft, footing + drain", "qty": 24, "unit": "lf", "amount": 10280, "allow": false, "div": "wl"}, {"name": "Stair curb, left · ~10 ft", "qty": 10, "unit": "lf", "amount": 1067, "allow": false, "div": "wl"}, {"name": "Stair curb, right · ~10 ft", "qty": 10, "unit": "lf", "amount": 1067, "allow": false, "div": "wl"}]}, {"id": "shower", "name": "Outdoor Shower", "desc": "Breeze-block privacy wall, shower plumbing 1 ft from the vent, fixture and stone pad.", "items": [{"name": "Breeze-block wall · ~4 × 6 ft tall", "qty": 4, "unit": "lf", "amount": 3488, "allow": false, "div": "bb"}, {"name": "Wall footing & support", "qty": 1, "unit": "LS", "amount": 1636, "allow": false, "div": "bb"}, {"name": "Shower plumbing, drain & connections", "qty": 1, "unit": "LS", "amount": 2614, "allow": false, "div": "sh"}, {"name": "Shower fixture (allowance)", "qty": 1, "unit": "ALLOW", "amount": 988, "allow": true, "div": "sh"}, {"name": "Stone standing pad (allowance)", "qty": 1, "unit": "ALLOW", "amount": 1230, "allow": true, "div": "sh"}]}, {"id": "gravel", "name": "Gravel", "desc": "Six gravel areas 4 in deep over fabric, including the path to the shower and backyard, with edging.", "items": [{"name": "Gravel area 1 · 22 × 13 ft", "qty": 286, "unit": "sf", "amount": 1281, "allow": false, "div": "gp"}, {"name": "Gravel area 2 · 23 × 11 ft", "qty": 253, "unit": "sf", "amount": 1134, "allow": false, "div": "gp"}, {"name": "Gravel area 3 · 25 × 23 ft", "qty": 575, "unit": "sf", "amount": 2576, "allow": false, "div": "gp"}, {"name": "Gravel area 4 · 14 × 3 ft", "qty": 42, "unit": "sf", "amount": 188, "allow": false, "div": "gp"}, {"name": "Gravel area 5 · 7 × 3 ft", "qty": 21, "unit": "sf", "amount": 94, "allow": false, "div": "gp"}, {"name": "Gravel area 6 · (25 + 23) × 9 ft", "qty": 432, "unit": "sf", "amount": 1936, "allow": false, "div": "gp"}, {"name": "Path edging · ~100 ft", "qty": 100, "unit": "lf", "amount": 1546, "allow": false, "div": "gp"}]}];
+const DEFAULT_CONT=5044;
 // annotated site photos from the bid package; walkthrough photos for a section replace these
 const PKG_PHOTOS={
  dr:[{thumb:'/assets/cece-01-site-layout.jpg',full:'/assets/cece-01-site-layout.jpg',caption:'Site layout, marked by Sean Knibb'}],
@@ -501,12 +485,15 @@ const PKG_PHOTOS={
 
 const P=window.CG_PROP||null;           // injected by the platform: {slug, divs?, photos:{divId:[{thumb,full,caption,area}]}, respond:true}
 // the GC's client sections (set in the quote console), priced from the selected quote; otherwise the default scope list
-const SECTIONED=!!(P&&Array.isArray(P.sections)&&P.sections.length);
+const FROM_CONSOLE=!!(P&&Array.isArray(P.sections)&&P.sections.length);
+const SECTIONS=FROM_CONSOLE?P.sections:DEFAULT_SECTIONS;
+const CONTINGENCY=FROM_CONSOLE?(+P.contingency||0):DEFAULT_CONT;
+const SECTIONED=true;
 const UNIT_TXT={sf:'sq ft',lf:'ft',step:'stairs',LS:'lump sum',ALLOW:'allowance',EA:'each'};
-const DIVS=SECTIONED?P.sections.map((s,i)=>({id:s.id,n:String(i+1).padStart(2,'0'),name:s.name,desc:s.desc||'',
+const DIVS=SECTIONED?SECTIONS.map((s,i)=>({id:s.id,n:String(i+1).padStart(2,'0'),name:s.name,desc:s.desc||'',
   status:s.items.every(x=>x.allow)?'allow':'fixed',hasAllow:s.items.some(x=>x.allow),
   price:s.items.reduce((a,x)=>a+(x.amount||0),0),lines:s.items,tradeDivs:[...new Set(s.items.map(x=>x.div))],items:[]}))
-  :((P&&P.divs)||DEFAULT_DIVS);
+  :[];
 const SAMPLE=false;                          // stand-alone demo: draw labelled sample frames
 const ST={fixed:['tag-ok','Fixed price'],allow:['tag-warn','Allowance'],verify:['tag-del','Pending verification']};
 const INS={fire:['tag-info','Fire-related'],pre:['tag-lime','Pre-existing'],elective:['tag-lime','Elective']};
@@ -588,7 +575,9 @@ function renderLines(){
   const sum=st=>SECTIONED?DIVS.reduce((s,d)=>s+d.lines.filter(x=>(st==='allow')===!!x.allow).reduce((a,x)=>a+(x.amount||0),0),0):DIVS.filter(l=>l.status===st).reduce((s,l)=>s+(l.price||0),0);
   $('tFixed').textContent=PRICED?money(sum('fixed')):'In progress';
   $('tAllow').textContent=PRICED?money(sum('allow')):'In progress';
-  $('tGrand').textContent=PRICED?money(sum('fixed')+sum('allow')):'Pending';
+  $('tCont').textContent=money(CONTINGENCY);if(!CONTINGENCY)$('contRow').remove();
+  if(PRICED)$('tGrandSub').textContent=CONTINGENCY?'Contract value '+money(sum('fixed')+sum('allow'))+' + '+money(CONTINGENCY)+' contingency reserve · labor, materials, delivery and disposal':'All sections · labor, materials, delivery and disposal';
+  $('tGrand').textContent=PRICED?money(sum('fixed')+sum('allow')+CONTINGENCY):'Pending';
 }
 $('lineList').addEventListener('click',e=>{
   if(e.target.closest('.ph'))return;
@@ -625,12 +614,14 @@ $('lbStage').addEventListener('touchend',e=>{if(tx==null)return;const dx=e.chang
 
 /* approve / discuss */
 const SLUG=(P&&P.slug)||'ceceshouse';
-const TOTAL=DIVS.filter(d=>d.status!=='verify').reduce((s,d)=>s+(d.price||0),0);
+const TOTAL=DIVS.filter(d=>d.status!=='verify').reduce((s,d)=>s+(d.price||0),0);   // contract value; the contingency reserve sits on top, billed only if used
 // until the quote is in: no dollar amounts, and the homeowner can only schedule a call
 if(PRICED){
-  $('acceptSub').textContent='Approving the '+money(TOTAL)+' proposal authorizes the project to begin upon receiving the down payment. Have questions? Let\'s discuss and walk through them together.';
-  document.querySelectorAll('#payTable [data-pct]').forEach(td=>{const p=+td.dataset.pct;td.textContent=p?money(TOTAL*p):money(Math.min(1000,TOTAL*.1));});
-  $('payFine').textContent='Milestones are 25 / 35 / 25 / 15% of the '+money(TOTAL)+' contract value, less the down payment. Change-order work is billed with the next milestone.';
+  $('acceptSub').textContent='Approving the '+money(TOTAL)+' proposal'+(CONTINGENCY?' (plus a '+money(CONTINGENCY)+' contingency reserve, used only with your written approval)':'')+' authorizes the project to begin upon receiving the down payment. Have questions? Let\'s discuss and walk through them together.';
+  // milestones add up to the contract value: the down payment comes off the first one
+  const DOWN=Math.min(1000,TOTAL*.1);
+  document.querySelectorAll('#payTable [data-pct]').forEach((td,k)=>{const p=+td.dataset.pct;td.textContent=p?money(TOTAL*p-(k===1?DOWN:0)):money(DOWN);});
+  $('payFine').textContent='The down payment and milestones add up to the '+money(TOTAL)+' contract value (25 / 35 / 25 / 15%, with the down payment taken off the first milestone). Contingency and change-order work, if any, are billed with the next milestone after you approve them.';
 }else{
   $('approveBtn').remove();
   document.querySelector('.accept-title').textContent='Pricing is being finalized';

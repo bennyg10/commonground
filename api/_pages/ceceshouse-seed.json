@@ -1,5 +1,5 @@
 {
-  "seedRev": 2,
+  "seedRev": 3,
   "projectName": "Cece's House",
   "address": "16821 W Sunset Blvd, Pacific Palisades, CA 90272",
   "kind": "Hardscape",
@@ -105,7 +105,7 @@
       "by": "Knibb Design",
       "summary": "Sean Knibb marked up the site for the front entry, driveway and outdoor shower. The finish is regular concrete with a sand finish and bullnose edges. Photos are for reference and not to scale.",
       "points": [
-        "Gate to front door: 24 ft driveway, three lower stairs, 2 ft landing, two floating stairs, 7 ft landing, wedding-cake stairs",
+        "Gate to front door: driveway, three lower stairs, 2 ft landing, two floating stairs, 7 ft landing, wedding-cake stairs",
         "Driveway wall and 12 in stair curbs",
         "Outdoor shower 1 ft from the vent, breeze-block wall 4 in × 6 ft, stone pad with gravel",
         "Gravel path to the shower and backyard"
@@ -161,7 +161,7 @@
           "items": [
             {
               "name": "Concrete driveway",
-              "spec": "24 ft from gate to first riser · width to measure"
+              "spec": "27 × 17 ft (459 sq ft), gate to first riser"
             },
             {
               "name": "Lower stairs (3)",
@@ -239,7 +239,8 @@
     }
   ],
   "excluded": [
-    "Gate fabrication (location shown for coordination only)"
+    "Gate fabrication (location shown for coordination only)",
+    "Perimeter chain-link fence (on hold)"
   ],
   "design": {
     "title": "Front entry sequence",
@@ -279,8 +280,8 @@
       ],
       [
         "Driveway",
-        "Gate to first stair riser · width to measure",
-        "24 ft"
+        "Gate to first stair riser",
+        "27 × 17 ft"
       ],
       [
         "Lower stairs",
@@ -351,10 +352,6 @@
       ]
     ],
     "confirm": [
-      [
-        "Driveway width",
-        "Only the 24 ft length is given."
-      ],
       [
         "Wall dimensions",
         "Driveway wall lengths and heights, and both curb transitions."

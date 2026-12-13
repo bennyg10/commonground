@@ -1,5 +1,5 @@
 {
- "seedRev": 4,
+ "seedRev": 5,
  "dropAreas": [
   "Perimeter wall & fence"
  ],
@@ -69,7 +69,7 @@
    "area": "whole",
    "type": "note",
    "div": "",
-   "text": "Gate location is for coordination only; gate fabrication is not in this scope."
+   "text": "Excluded: gate fabrication (location shown for coordination only) and the perimeter chain-link fence (on hold)."
   },
   {
    "area": "prep",
@@ -81,14 +81,14 @@
    "area": "drive",
    "type": "note",
    "div": "dr",
-   "text": "24 ft from the gate to the first stair riser. Measure the width."
+   "text": "Driveway is 27 × 17 ft (459 sq ft), from the gate to the first stair riser."
   },
   {
    "area": "drive",
    "type": "measure",
    "div": "dr",
-   "label": "Driveway slab · 24 × 12 ft (verify width)",
-   "qty": 288,
+   "label": "Driveway slab · 27 × 17 ft",
+   "qty": 459,
    "unit": "sf",
    "lineId": "dr1"
   },

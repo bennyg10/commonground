@@ -1,15 +1,37 @@
 {
- "seedRev": 4,
+ "seedRev": 5,
  "patch": {
-  "fromRev": 3,
+  "fromRevs": [
+   3,
+   4
+  ],
   "dropDivs": [
    "cf"
   ],
+  "setLines": {
+   "dr1": {
+    "qty": 459,
+    "desc": "Driveway slab · 27 × 17 ft",
+    "desc_es": "Losa de la entrada · 27 × 17 pies"
+   }
+  },
   "copy": [
    "takeoff",
    "scopeNote",
-   "scopeNote_es"
+   "scopeNote_es",
+   "clientMarkup",
+   "clientPrices"
+  ],
+  "refreshDivs": [
+   "dr"
   ]
+ },
+ "clientMarkup": {
+  "op": 0.2,
+  "cont": 0.1
+ },
+ "clientPrices": {
+  "dr1": 16000
  },
  "title": "Cece's House · Hardscape",
  "eyebrow": "Hardscape · Pacific Palisades",
@@ -26,10 +48,10 @@
    "t_es": "Concreto plano",
    "rows": [
     {
-     "l": "Driveway slab · 24 × 12 ft",
-     "l_es": "Losa de la entrada · 24 × 12 pies",
-     "v": "288 sq ft",
-     "v_es": "288 pies²"
+     "l": "Driveway slab · 27 × 17 ft",
+     "l_es": "Losa de la entrada · 27 × 17 pies",
+     "v": "459 sq ft",
+     "v_es": "459 pies²"
     },
     {
      "l": "Landing · 2 × 8 ft",
@@ -47,8 +69,8 @@
    "total": {
     "l": "Total flatwork",
     "l_es": "Total plano",
-    "v": "353 sq ft flatwork",
-    "v_es": "353 pies² de losa"
+    "v": "524 sq ft flatwork",
+    "v_es": "524 pies² de losa"
    }
   },
   {
@@ -58,8 +80,8 @@
     {
      "l": "Driveway (6 in slab)",
      "l_es": "Entrada (losa de 6 pulg)",
-     "v": "6 CY",
-     "v_es": "6 yd³"
+     "v": "9.5 CY",
+     "v_es": "9.5 yd³"
     },
     {
      "l": "Lower stairs",
@@ -112,15 +134,15 @@
     {
      "l": "Aggregate base under driveway (4 in)",
      "l_es": "Base de grava bajo la entrada (4 pulg)",
-     "v": "4 CY",
-     "v_es": "4 yd³"
+     "v": "6.25 CY",
+     "v_es": "6.25 yd³"
     }
    ],
    "total": {
     "l": "Total concrete",
     "l_es": "Total de concreto",
-    "v": "20.75 CY concrete",
-    "v_es": "20.75 yd³ de concreto"
+    "v": "24.25 CY concrete",
+    "v_es": "24.25 yd³ de concreto"
    }
   },
   {
@@ -282,16 +304,14 @@
    "name": "Concrete driveway",
    "name_es": "Entrada de autos de concreto",
    "ref": [
-    "24 ft from the gate to the first stair riser",
-    "Width: 12 ft assumed, verify on site",
+    "27 × 17 ft driveway (459 sq ft), from the gate to the first stair riser",
     "Finish: regular concrete, sand finish, bullnose edges (no integral color)",
-    "Starting price assumes 12 ft wide, 6 in slab on 4 in base, rebar, pump, sand finish and bullnose"
+    "Starting price: 6 in slab on 4 in base, rebar, pump, sand finish and bullnose, at our rate per sq ft"
    ],
    "ref_es": [
-    "24 pies desde la reja hasta el primer peralte de la escalera",
-    "Ancho: 12 pies supuestos, verificar en sitio",
+    "Entrada de 27 × 17 pies (459 pies²), desde la reja hasta el primer peralte de la escalera",
     "Acabado: concreto normal, acabado de arena, orillas redondeadas (bullnose), sin color integral",
-    "Precio inicial: 12 pies de ancho, losa de 6 pulg sobre base de 4 pulg, varilla, bomba, acabado de arena y orilla redondeada"
+    "Precio inicial: losa de 6 pulg sobre base de 4 pulg, varilla, bomba, acabado de arena y orilla redondeada, a nuestro precio por pie²"
    ]
   },
   {
@@ -457,9 +477,9 @@
   {
    "id": "dr1",
    "div": "dr",
-   "desc": "Driveway slab · 24 × 12 ft (verify width)",
-   "desc_es": "Losa de la entrada · 24 × 12 pies (verificar ancho)",
-   "qty": 288,
+   "desc": "Driveway slab · 27 × 17 ft",
+   "desc_es": "Losa de la entrada · 27 × 17 pies",
+   "qty": 459,
    "unit": "sf",
    "rate": 0,
    "pre": 20.12

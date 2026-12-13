@@ -75,6 +75,9 @@ function sanitizeConfig(slug, c) {
     divs, lines,
     houseSf: Math.round(num(c.houseSf, 1e6)),
     // dimensions & totals card on the quote page: groups of labelled rows plus a total line, EN/ES
+    clientMarkup: c.clientMarkup ? { op: Math.min(1, num(c.clientMarkup.op)), cont: Math.min(1, num(c.clientMarkup.cont)) } : undefined,
+    clientPrices: c.clientPrices && typeof c.clientPrices === 'object'
+      ? Object.fromEntries(Object.entries(c.clientPrices).slice(0, 200).map(([k, v]) => [clean(String(k), 40), num(v)]).filter(([k, v]) => k && v)) : undefined,
     takeoff: (Array.isArray(c.takeoff) ? c.takeoff : []).slice(0, 12).map((g) => {
       const row = (r) => ({ l: clean(r && r.l, 120), l_es: clean(r && r.l_es, 120), v: clean(r && r.v, 60), v_es: clean(r && r.v_es, 60) });
       return { t: clean(g.t, 80), t_es: clean(g.t_es, 80), rows: (Array.isArray(g.rows) ? g.rows : []).slice(0, 20).map(row).filter((r) => r.l), total: g.total ? row(g.total) : null };
@@ -91,10 +94,21 @@ async function loadConfig(slug) {
   // a seed with a `patch` for the live rev only removes trades and refreshes the page text, keeping every
   // other line exactly as it is in Redis (console edits, adopted bidder numbers)
   const pt = seed && seed.patch;
-  if (c && pt && (seed.seedRev || 1) > (c.seedRev || 1) && (c.seedRev || 1) === pt.fromRev) {
+  const fromRevs = pt ? (pt.fromRevs || [pt.fromRev]) : [];
+  if (c && pt && (seed.seedRev || 1) > (c.seedRev || 1) && fromRevs.includes(c.seedRev || 1)) {
     const drop = new Set((pt.dropDivs || []).map(String));
     c.divs = c.divs.filter((d) => !drop.has(d.id));
     c.lines = c.lines.filter((l) => !drop.has(l.div));
+    // named lines get new size / wording (their starting price stays as the GC left it)
+    for (const [id, set] of Object.entries(pt.setLines || {})) {
+      const l = c.lines.find((x) => x.id === id);
+      if (l) for (const k of ['qty', 'unit', 'desc', 'desc_es']) if (set[k] !== undefined) l[k] = set[k];
+    }
+    // named trades get their notes (ref / ref_es) from the seed
+    for (const id of pt.refreshDivs || []) {
+      const d = c.divs.find((x) => x.id === id), sd = (seed.divs || []).find((x) => x.id === id);
+      if (d && sd) { d.ref = sd.ref; d.ref_es = sd.ref_es; }
+    }
     for (const k of pt.copy || []) if (seed[k] !== undefined) c[k] = seed[k];
     c.seedRev = seed.seedRev;
     c = sanitizeConfig(slug, c);
@@ -151,10 +165,11 @@ function sanitizeLayout(l) {
     id: clean(String(sec.id || ''), 24) || 's' + token(4),
     name: clean(sec.name, 120) || 'Section',
     desc: clean(sec.desc, 400),
-    items: (Array.isArray(sec.items) ? sec.items : []).slice(0, 120).map((it) => ({ lineId: clean(String(it.lineId || ''), 40), name: clean(it.name, 200) }))
+    items: (Array.isArray(sec.items) ? sec.items : []).slice(0, 120).map((it) => Object.assign({ lineId: clean(String(it.lineId || ''), 40), name: clean(it.name, 200) }, num(it.price) ? { price: num(it.price) } : {}))
       .filter((it) => it.lineId && !seen.has(it.lineId) && seen.add(it.lineId)),
   }));
-  return { bidId: clean(String(l.bidId || ''), 20), sections, updatedAt: nowIso() };
+  // op = GC overhead & profit folded into each line, cont = contingency reserve on cost; a line with a client price ignores both
+  return { bidId: clean(String(l.bidId || ''), 20), op: Math.min(1, num(l.op)), cont: Math.min(1, num(l.cont)), sections, updatedAt: nowIso() };
 }
 // priced sections for the proposal page; amounts always come from the quote as it stands now
 async function proposalSections(slug) {
@@ -163,15 +178,20 @@ async function proposalSections(slug) {
   const raw = await redis(['HGET', `cg:rfqbids:${slug}`, layout.bidId]);
   if (!raw) return null;
   const bid = JSON.parse(raw), byId = Object.fromEntries((bid.lines || []).map((x) => [x.id, x]));
-  return layout.sections.map((sec) => ({
+  const op = num(layout.op), cont = num(layout.cont);
+  let contBase = 0;
+  const sections = layout.sections.map((sec) => ({
     id: sec.id, name: sec.name, desc: sec.desc,
     items: sec.items.map((it) => {
       const l = byId[it.lineId]; if (!l) return null;
-      const rate = num((bid.prices || {})[l.id]);
-      return { name: it.name || l.desc, qty: l.qty, unit: l.unit, rate, amount: rate && l.qty > 0 ? Math.round(rate * l.qty * 100) / 100 : 0,
+      const rate = num((bid.prices || {})[l.id]), cost = rate && l.qty > 0 ? rate * l.qty : 0;
+      const amount = num(it.price) || (cost ? Math.round(cost * (1 + op)) : 0);
+      if (!num(it.price)) contBase += cost;
+      return { name: it.name || l.desc, qty: l.qty, unit: l.unit, amount,
         allow: /^allow/i.test(l.unit || '') || /allowance/i.test(it.name || l.desc || ''), div: l.div };
     }).filter(Boolean),
   })).filter((sec) => sec.items.length);
+  return { sections, contingency: Math.round(contBase * cont) };
 }
 
 // what the bidder changed from our listed lines and starting prices
@@ -332,8 +352,8 @@ export default async function handler(req, res) {
         let html; try { html = readPage(`proposal-${slug}.html`); } catch (e) { return sendHtml(res, '<h1>Proposal not found</h1>', 404); }
         await trackUsage();
         const photos = storageReady() ? await proposalPhotos(slug) : {};
-        const sections = storageReady() ? await proposalSections(slug).catch(() => null) : null;
-        return sendHtml(res, inject(html, 'CG_PROP', { slug, photos, sections, respond: storageReady() }));
+        const ps = storageReady() ? await proposalSections(slug).catch(() => null) : null;
+        return sendHtml(res, inject(html, 'CG_PROP', { slug, photos, sections: ps && ps.sections, contingency: ps ? ps.contingency : 0, respond: storageReady() }));
       }
       if (view === 'manage' || view === 'index' || view === 'walk') {
         const next = view === 'index' ? '/rfq' : view === 'walk' ? `/walk/${slug}` : `/rfq/${slug}/manage`;
