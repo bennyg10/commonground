@@ -51,6 +51,13 @@ function sanitizeConfig(slug, c) {
     ref: (Array.isArray(d.ref) ? d.ref : []).slice(0, 30).map((x) => clean(String(x), 240)).filter(Boolean),
     name_es: clean(d.name_es, 120) || undefined,
     ref_es: Array.isArray(d.ref_es) ? d.ref_es.slice(0, 30).map((x) => clean(String(x), 240)).filter(Boolean) : undefined,
+    // starting Details text and spec picks shown in the bidder's tile until he changes them
+    preNotes: clean(d.preNotes, 2000) || undefined,
+    preNotes_es: clean(d.preNotes_es, 2000) || undefined,
+    preSpecs: d.preSpecs && typeof d.preSpecs === 'object' && !Array.isArray(d.preSpecs)
+      ? Object.fromEntries(Object.entries(d.preSpecs).slice(0, 20).map(([k, v]) => [clean(String(k), 40),
+        Array.isArray(v) ? v.slice(0, 12).map((x) => clean(String(x), 80)).filter(Boolean) : clean(String(v || ''), 80)]).filter(([k, v]) => k && (Array.isArray(v) ? v.length : v)))
+      : undefined,
   }));
   const divIds = new Set(divs.map((d) => d.id));
   const lines = (Array.isArray(c.lines) ? c.lines : []).slice(0, 400).filter((l) => divIds.has(String(l.div))).map((l) => ({

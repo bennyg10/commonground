@@ -43,7 +43,8 @@ h1 span{color:var(--brown)}
 .tk-g{padding:10px 0;border-top:1px solid var(--line)}
 .tk-t{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--brown,#6D604F);margin-bottom:4px}
 .tk-r{display:flex;justify-content:space-between;gap:12px;font-size:13px;line-height:1.5;padding:2px 0;color:var(--ink2)}
-.tk-r b{font-weight:600;color:var(--ink);white-space:nowrap;font-variant-numeric:tabular-nums}
+.tk-r span{min-width:0;flex:1}
+.tk-r b{font-weight:600;color:var(--ink);text-align:right;white-space:nowrap;flex-shrink:0;font-variant-numeric:tabular-nums}
 .tk-tot{border-top:1px dashed var(--line);margin-top:4px;padding-top:5px}
 .tk-tot span,.tk-tot b{font-weight:700;color:var(--ink)}
 .progress{display:flex;align-items:center;gap:14px;margin:32px 0 14px;font-size:14px;color:var(--ink2)}
@@ -396,6 +397,7 @@ applyHead();
 let W=BASE.map(l=>({id:l.id,div:l.div,desc:l.desc,qty:l.qty,unit:l.unit,price:l.pre?String(l.pre):''})),CDIVS=[],SPECS={},TIME={},NOTES={},SAVED=[],open={};
 const FIELDS=['co','nm','em','ph','lic','avail','notes'];
 let seq=0;const nid=p=>p+Date.now().toString(36)+(seq++);
+DIVS.forEach(d=>{const n=(LANG==='es'&&d.preNotes_es)||d.preNotes;if(n)NOTES[d.id]=n;if(d.preSpecs)SPECS[d.id]=JSON.parse(JSON.stringify(d.preSpecs));});
 try{const sv=JSON.parse(localStorage.getItem(KEY)||'null');if(sv&&sv.rev===R.rev){
   CDIVS=sv.CDIVS||[];SPECS=sv.SPECS||{};TIME=sv.TIME||{};NOTES=sv.NOTES||{};SAVED=sv.SAVED||[];
   (sv.W||[]).forEach(x=>{if(x.custom){if(DIVS.some(d=>d.id===x.div)||CDIVS.some(d=>d.id===x.div))W.push(x);}else{const w=W.find(y=>y.id===x.id);if(w)Object.assign(w,{desc:x.desc,qty:x.qty,unit:x.unit,price:x.price});}});
