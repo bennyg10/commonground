@@ -310,7 +310,7 @@ body{background:var(--bg)}
     <div class="section-eyebrow">Facts &amp; Features</div>
     <div class="home-facts-grid">
       <div class="fact-tile"><div class="fact-label">Design</div><div class="fact-value" style="font-size:15px">Sean Knibb</div><div class="fact-sub">Knibb Design</div></div>
-      <div class="fact-tile"><div class="fact-label">Finish</div><div class="fact-value" style="font-size:15px">Sand finish</div><div class="fact-sub">regular concrete · bullnose edges</div></div>
+      <div class="fact-tile"><div class="fact-label">Finish</div><div class="fact-value" style="font-size:15px">Sand finish</div><div class="fact-sub">regular concrete · square edges</div></div>
       <div class="fact-tile"><div class="fact-label">Driveway</div><div class="fact-value">459</div><div class="fact-sub">sq ft · 27 × 17 ft</div></div>
       <div class="fact-tile"><div class="fact-label">Stairs</div><div class="fact-value">16 × 7</div><div class="fact-sub">in treads × in risers</div></div>
       <div class="fact-tile"><div class="fact-label">Shower wall</div><div class="fact-value" style="font-size:15px">Breeze block</div><div class="fact-sub">4 in × 6 ft tall</div></div>
@@ -321,11 +321,11 @@ body{background:var(--bg)}
     <div class="approach-card">
       <div class="approach-eyebrow">The Objective</div>
       <div class="approach-title">One calm path from the gate to the door.</div>
-      <div class="approach-sub">Driveway, landings and stairs read as one continuous concrete sequence, with the same sand finish and soft bullnose edges throughout. The outdoor shower and its breeze-block screen carry the same quiet palette around the side of the house.</div>
+      <div class="approach-sub">Driveway, landings and stairs read as one continuous concrete sequence, with the same sand finish and crisp square edges throughout. The outdoor shower and its breeze-block screen carry the same quiet palette around the side of the house.</div>
       <div class="approach-pillars">
         <div class="pillar"><div class="pillar-icon"><svg viewBox="0 0 24 24"><path d="M3 20h5v-5h5v-5h5V5h3"/></svg></div><div><div class="pillar-name">Built to Sean's direction</div><div class="pillar-desc">Treads, risers, landings and finish follow the design package. Anything it leaves open is confirmed with Sean before it's poured.</div></div></div>
         <div class="pillar"><div class="pillar-icon"><svg viewBox="0 0 24 24"><path d="M3 7h18M3 7v10h18V7M7 7v4M11 7v6M15 7v4M19 7v6"/></svg></div><div><div class="pillar-name">Measured, not guessed</div><div class="pillar-desc">Driveway width, wall lengths and stair counts are measured on site, so the price matches what gets built.</div></div></div>
-        <div class="pillar"><div class="pillar-icon"><svg viewBox="0 0 24 24"><path d="M4 4h16v16H4z"/><path d="M4 9h16M9 9v11"/></svg></div><div><div class="pillar-name">Selections priced up front</div><div class="pillar-desc">The shower fixture and stone are priced at standard grade. If Sean's picks cost more, we show you the difference before anything is ordered.</div></div></div>
+        <div class="pillar"><div class="pillar-icon"><svg viewBox="0 0 24 24"><path d="M4 4h16v16H4z"/><path d="M4 9h16M9 9v11"/></svg></div><div><div class="pillar-name">Selections priced up front</div><div class="pillar-desc">The stone pad carries a $1,000 allowance; you pay what Sean's pick actually costs, up or down. You provide the shower head and breeze block.</div></div></div>
       </div>
     </div>
 
@@ -356,7 +356,7 @@ body{background:var(--bg)}
       <div class="total-row"><span>Fixed-price work</span><strong id="tFixed">—</strong></div>
       <div class="total-row"><span>Allowances (shower fixture, stone)</span><strong id="tAllow">—</strong></div>
       <div class="total-row" id="contRow"><span>Contingency reserve · used only with your written approval</span><strong id="tCont">—</strong></div>
-      <div class="total-row"><span>Grading, gravel, gate fabrication · perimeter chain-link</span><strong>Excluded</strong></div>
+      <div class="total-row"><span>Grading, gravel, breeze-block material, gate fabrication · perimeter chain-link</span><strong>Excluded</strong></div>
       <div class="total-grand">
         <div><div class="total-grand-label">Total Project Budget</div><div class="total-grand-sub" id="tGrandSub">All sections plus the contingency reserve · labor, materials, delivery and disposal</div></div>
         <div class="total-grand-val" id="tGrand">—</div>
@@ -399,7 +399,7 @@ body{background:var(--bg)}
       <div class="term-title">Selections</div>
       <ul>
         <li>Shower fixture and stone (granite or flagstone) are included in the shower price at standard grade; if Sean's picks cost more, we price the difference before ordering</li>
-        <li>Breeze block is priced for standard 8 × 8 in block; if Sean picks a different block, we price the difference before ordering</li>
+        <li>Breeze block is purchased by you directly from Tesselle; our price covers the footing, setting, support and labor</li>
       </ul>
     </div>
     <div class="term-card">
@@ -412,6 +412,8 @@ body{background:var(--bg)}
         <li>Site grading, haul-off and all gravel (including around the shower stone). Handled by your own contractor; we start on the graded site.</li>
         <li>Perimeter chain-link fence. On hold, not part of this proposal; we can price it separately when you're ready.</li>
         <li>Gate fabrication. The gate location is shown for coordination only.</li>
+        <li>Shower head. Provided by you; we connect it.</li>
+        <li>Breeze-block material. You buy the block from Tesselle; we set it.</li>
       </ul>
     </div>
 
@@ -466,7 +468,7 @@ const CONTACT='commonground.helpme@gmail.com';
 /* Client sections: Ben's own prices per trade (Dec 13, entered on the quote page at ~$35/sq ft; driveway 459 sq ft × $35).
    These are what Cece sees: no markup, no contingency. Grading, gravel and the chain-link fence are excluded.
    Sections saved in the quote console (from a received quote) replace these. */
-const DEFAULT_SECTIONS=[{"id": "drive", "name": "Driveway & Steps", "desc": "The driveway slab and the three lower stairs up to the first landing, regular concrete with a sand finish and bullnose edges.", "items": [{"name": "Concrete driveway · 27 × 17 ft", "qty": 459, "unit": "sf", "amount": 16065, "allow": false, "div": "dr"}, {"name": "Lower stairs (6, 9 and 8 ft) with the 2 × 8 ft landing", "qty": 1, "unit": "LS", "amount": 3170, "allow": false, "div": "ls"}]}, {"id": "stairs", "name": "Entry Stairs", "desc": "Floating stairs and the 7 ft landing, the wedding-cake stairs up to the front door, and the floating stair at the house.", "items": [{"name": "Floating stairs (two, 7 ft each) with the 7 × 7 ft landing", "qty": 1, "unit": "LS", "amount": 980, "allow": false, "div": "is"}, {"name": "Wedding-cake stairs · 4 steps, 11 ft 8 in base", "qty": 1, "unit": "LS", "amount": 5593, "allow": false, "div": "wc"}, {"name": "Floating stair at the house · ~6 ft", "qty": 1, "unit": "LS", "amount": 564, "allow": false, "div": "fs"}]}, {"id": "walls", "name": "Walls & Curbs", "desc": "Retaining wall along the driveway with footing and drain, and 12 in curbs on both sides of the front stair.", "items": [{"name": "Driveway retaining wall and stair curbs (left + right)", "qty": 1, "unit": "LS", "amount": 3384, "allow": false, "div": "wl"}]}, {"id": "shower", "name": "Outdoor Shower", "desc": "Exposed copper shower on the house wall 1 ft from the vent, stone standing pad, and a freestanding breeze-block privacy screen.", "items": [{"name": "Breeze-block screen · ~4 × 6 ft, with footing", "qty": 1, "unit": "LS", "amount": 1128, "allow": false, "div": "bb"}, {"name": "Shower plumbing, fixture and stone pad", "qty": 1, "unit": "LS", "amount": 4250, "allow": false, "div": "sh"}]}];
+const DEFAULT_SECTIONS=[{"id": "drive", "name": "Driveway & Steps", "desc": "The driveway slab and the three lower stairs up to the first landing. Regular concrete, rebar, sand finish, square edges, tooled joints; forming, materials and labor included.", "items": [{"name": "Concrete driveway · 27 × 17 ft, 459 sq ft at $35", "qty": 459, "unit": "sf", "amount": 16065, "allow": false, "div": "dr"}, {"name": "Lower stairs (6, 9 and 8 ft) with the 2 × 8 ft landing", "qty": 1, "unit": "LS", "amount": 3170, "allow": false, "div": "ls"}]}, {"id": "stairs", "name": "Entry Stairs", "desc": "Two floating stairs, the wedding-cake stairs up to the front door, and the floating stair at the house.", "items": [{"name": "Floating stair 1 · 7 ft, 14 sq ft at $35", "qty": 14, "unit": "sf", "amount": 490, "allow": false, "div": "is"}, {"name": "Floating stair 2 · 7 ft, 14 sq ft at $35", "qty": 14, "unit": "sf", "amount": 490, "allow": false, "div": "is"}, {"name": "Wedding-cake stairs · 4 steps, 16 in treads, 11 ft 8 in base, 119 sq ft at $35", "qty": 119, "unit": "sf", "amount": 4165, "allow": false, "div": "wc"}, {"name": "Wedding-cake forming, labor & rebar · 119 sq ft at $12", "qty": 119, "unit": "sf", "amount": 1428, "allow": false, "div": "wc"}, {"name": "Floating stair at the house · ~6 ft, 16 in tread, 12 ft at $35", "qty": 12, "unit": "lf", "amount": 420, "allow": false, "div": "fs"}, {"name": "House stair forming, labor & rebar · 12 ft at $12", "qty": 12, "unit": "lf", "amount": 144, "allow": false, "div": "fs"}]}, {"id": "walls", "name": "Walls & Curbs", "desc": "Poured concrete retaining walls on both sides of the driveway and the 12 in stair curb, footing included, sand finish to match.", "items": [{"name": "Driveway retaining wall, east side · 35 ft at $35", "qty": 35, "unit": "lf", "amount": 1225, "allow": false, "div": "wl"}, {"name": "Driveway retaining wall, west side · 27 ft at $35", "qty": 27, "unit": "lf", "amount": 945, "allow": false, "div": "wl"}, {"name": "Stair curb, right · ~10 ft, 12 in tall, at $35", "qty": 10, "unit": "lf", "amount": 350, "allow": false, "div": "wl"}, {"name": "Forming, labor & materials · 72 ft at $12", "qty": 72, "unit": "lf", "amount": 864, "allow": false, "div": "wl"}]}, {"id": "shower", "name": "Outdoor Shower", "desc": "Exposed copper shower on the house wall 1 ft from the vent, stone standing pad, and a freestanding breeze-block privacy screen. Breeze block purchased by the client from Tesselle; shower head provided by the homeowner.", "items": [{"name": "Breeze-block screen install · ~4 × 6 ft, 24 sq ft at $35", "qty": 24, "unit": "sf", "amount": 840, "allow": false, "div": "bb"}, {"name": "Screen forming, materials, support & labor · 24 sq ft at $12", "qty": 24, "unit": "sf", "amount": 288, "allow": false, "div": "bb"}, {"name": "Shower plumbing, drain line & connections · 100 ft at $30", "qty": 100, "unit": "lf", "amount": 3000, "allow": false, "div": "sh"}, {"name": "Stone standing pad + base · ~12 sq ft", "qty": 1, "unit": "ALLOW", "amount": 1000, "allow": true, "div": "sh"}, {"name": "Drain install", "qty": 1, "unit": "LS", "amount": 250, "allow": false, "div": "sh"}]}];
 const DEFAULT_CONT=0;
 // annotated site photos from the bid package; walkthrough photos for a section replace these
 const PKG_PHOTOS={
