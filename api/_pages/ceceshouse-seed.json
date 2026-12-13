@@ -1,5 +1,5 @@
 {
-  "seedRev": 6,
+  "seedRev": 7,
   "projectName": "Cece's House",
   "address": "16821 W Sunset Blvd, Pacific Palisades, CA 90272",
   "kind": "Hardscape",
@@ -16,9 +16,9 @@
     "company": "Trujillo Construction"
   },
   "links": {
-    "rfq": "/rfq/ceceshouse",
-    "walk": "/walk/ceceshouse",
-    "proposal": "/proposal/ceceshouse"
+    "rfq": "/rfq/16821sunset",
+    "walk": "/walk/16821sunset",
+    "proposal": "/proposal/16821sunset"
   },
   "status": {
     "label": "Bidding",

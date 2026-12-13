@@ -15,8 +15,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {
   storageReady, redis, getJSON, setJSON, clean, currentUser, publicUser, rateLimited, ip, token, trackUsage,
-  sendEmail, emailLayout, emailReady, escHtml, siteOrigin, canonicalRedirect,
-} from './_lib.js';
+  sendEmail, emailLayout, emailReady, escHtml, siteOrigin, canonicalRedirect, internalSlug, publicSlug } from './_lib.js';
 
 const DEFAULT_NOTIFY = ['bmgordon10@gmail.com'];
 const SLUG_RE = /^[a-z0-9][a-z0-9-]{1,60}$/;
@@ -135,7 +134,7 @@ async function loadConfig(slug) {
 // what a sub can see: no notify list, budget only if the GC allows it
 function publicConfig(c) {
   return {
-    slug: c.slug, rev: c.updatedAt, title: c.title, eyebrow: c.eyebrow, intro: c.intro, scopeNote: c.scopeNote, eyebrow_es: c.eyebrow_es, scopeNote_es: c.scopeNote_es, open: c.open, showBudget: c.showBudget,
+    slug: publicSlug(c.slug), rev: c.updatedAt, title: c.title, eyebrow: c.eyebrow, intro: c.intro, scopeNote: c.scopeNote, eyebrow_es: c.eyebrow_es, scopeNote_es: c.scopeNote_es, open: c.open, showBudget: c.showBudget,
     // "Use house size" helper on the quote page; 0 hides it. Goucher predates the setting.
     houseSf: c.houseSf || (c.slug === '1329goucher' ? 3400 : 0),
     takeoff: c.takeoff || [],
@@ -254,12 +253,12 @@ async function emailBid(req, cfg, bid) {
   const text = [`New quote: ${bid.company} · ${cfg.title}`, `Contact: ${bid.contact} ${bid.email} ${bid.phone}`, `Total (measured lines): ${money(bid.total)}`,
     ...(cfg.lines.some((x) => x.pre) ? ['', 'What he changed:', ...(bidChanges(cfg, bid).map((c) => `* ${c.kind}: ${c.desc}${c.after ? ' — ' + c.after : ''}`)), ''] : []),
     ...(bid.lines || []).filter((l) => num(bid.prices[l.id]) > 0).map((l) => `- ${l.desc}: ${money(bid.prices[l.id])}/${l.unit}${l.qty > 0 ? ' x ' + l.qty + ' = ' + money(num(bid.prices[l.id]) * l.qty) : ''}`),
-    bid.notes ? `\nNotes: ${bid.notes}` : '', `\nOpen on the platform: ${siteOrigin(req)}/rfq/${cfg.slug}/manage`].join('\n');
+    bid.notes ? `\nNotes: ${bid.notes}` : '', `\nOpen on the platform: ${siteOrigin(req)}/rfq/${publicSlug(cfg.slug)}/manage`].join('\n');
   return sendEmail({
     to: cfg.notify && cfg.notify.length ? cfg.notify : DEFAULT_NOTIFY,
     replyTo: bid.email || undefined,
     subject: `New quote · ${bid.company} · ${cfg.title} · ${money(bid.total)}`.slice(0, 150),
-    html: emailLayout(`Request for quote · ${cfg.title}`, body, { label: 'Open bids on the platform', url: `${siteOrigin(req)}/rfq/${cfg.slug}/manage` }),
+    html: emailLayout(`Request for quote · ${cfg.title}`, body, { label: 'Open bids on the platform', url: `${siteOrigin(req)}/rfq/${publicSlug(cfg.slug)}/manage` }),
     text,
   });
 }
@@ -348,22 +347,28 @@ export default async function handler(req, res) {
   let b = req.method === 'POST' ? (req.body || {}) : {};
   if (typeof b === 'string') { try { b = JSON.parse(b); } catch (e) { b = {}; } }
   const action = clean(req.method === 'GET' ? q.action : b.action, 30);
-  const slug = clean(String((req.method === 'GET' ? q.slug : b.slug) || ''), 62).toLowerCase();
+  const urlSlug = clean(String((req.method === 'GET' ? q.slug : b.slug) || ''), 62).toLowerCase();
+  const slug = internalSlug(urlSlug), pubSlug = publicSlug(slug);
   const view = clean(q.view, 20);
 
   try {
     // ── pages
     if (req.method === 'GET' && !action) {
+      // old name-based links → the address
+      if (slug && urlSlug !== pubSlug) {
+        const to = view === 'proposal' ? `/proposal/${pubSlug}` : view === 'manage' ? `/rfq/${pubSlug}/manage` : view === 'walk' ? `/walk/${pubSlug}` : `/rfq/${pubSlug}`;
+        res.setHeader('Location', to); return res.status(308).end();
+      }
       if (view === 'proposal') {
-        if (canonicalRedirect(req, res, `/proposal/${slug}`)) return;
+        if (canonicalRedirect(req, res, `/proposal/${pubSlug}`)) return;
         let html; try { html = readPage(`proposal-${slug}.html`); } catch (e) { return sendHtml(res, '<h1>Proposal not found</h1>', 404); }
         await trackUsage();
         const photos = storageReady() ? await proposalPhotos(slug) : {};
         const ps = storageReady() ? await proposalSections(slug).catch(() => null) : null;
-        return sendHtml(res, inject(html, 'CG_PROP', { slug, photos, sections: ps && ps.sections, contingency: ps ? ps.contingency : 0, respond: storageReady() }));
+        return sendHtml(res, inject(html, 'CG_PROP', { slug: pubSlug, photos, sections: ps && ps.sections, contingency: ps ? ps.contingency : 0, respond: storageReady() }));
       }
       if (view === 'manage' || view === 'index' || view === 'walk') {
-        const next = view === 'index' ? '/rfq' : view === 'walk' ? `/walk/${slug}` : `/rfq/${slug}/manage`;
+        const next = view === 'index' ? '/rfq' : view === 'walk' ? `/walk/${pubSlug}` : `/rfq/${pubSlug}/manage`;
         if (canonicalRedirect(req, res, next)) return;
         const loginData = (message, extra) => Object.assign({ project: '', role: '', invite: '', message: message || '', storage: storageReady(), next, adminPage: true }, extra || {});
         if (!storageReady()) return sendHtml(res, inject(readPage('login.html'), 'CG_LOGIN', loginData('The database isn\'t connected yet.')));
@@ -373,10 +378,10 @@ export default async function handler(req, res) {
         if (!u) return sendHtml(res, inject(readPage('login.html'), 'CG_LOGIN', loginData('', { adminExists })));
         if (!u.admin) return sendHtml(res, inject(readPage('login.html'), 'CG_LOGIN', loginData('Quote requests are managed by the platform admin.', { adminExists, signedIn: publicUser(u) })), 403);
         if ((view === 'manage' || view === 'walk') && slug) await loadConfig(slug); // seeds a bundled RFQ the first time it's opened
-        if (view === 'walk') return sendHtml(res, inject(readPage('walk.html'), 'CG_WALK', { me: publicUser(u), slug }));
-        return sendHtml(res, inject(readPage('rfq-manage.html'), 'CG_RFQM', { me: publicUser(u), slug: view === 'manage' ? slug : '' }));
+        if (view === 'walk') return sendHtml(res, inject(readPage('walk.html'), 'CG_WALK', { me: publicUser(u), slug: pubSlug }));
+        return sendHtml(res, inject(readPage('rfq-manage.html'), 'CG_RFQM', { me: publicUser(u), slug: view === 'manage' ? pubSlug : '' }));
       }
-      if (canonicalRedirect(req, res, `/rfq/${slug}`)) return;
+      if (canonicalRedirect(req, res, `/rfq/${pubSlug}`)) return;
       if (!storageReady()) return sendHtml(res, '<h1>Quote requests are offline</h1>', 503);
       await trackUsage();
       const cfg = await loadConfig(slug);
@@ -426,7 +431,7 @@ export default async function handler(req, res) {
         const subject = mode === 'approve' ? `${title} · Proposal approved · ${r.name}` : mode === 'call' ? `${title} · Call requested · ${r.name} · ${dayTxt}, ${(r.slot || '').split(' · ')[0]}` : `${title} · Homeowner wants to discuss · ${r.name}`;
         const m = await sendEmail({ to: (cfg && cfg.notify && cfg.notify.length) ? cfg.notify : DEFAULT_NOTIFY,
           subject: subject.slice(0, 150),
-          html: emailLayout(`Proposal · ${title}`, body, mode === 'call' && digits ? { label: `Text ${r.name.split(' ')[0]}`, url: `sms:${digits}` } : { label: 'Open the proposal', url: `${siteOrigin(req)}/proposal/${slug}` }),
+          html: emailLayout(`Proposal · ${title}`, body, mode === 'call' && digits ? { label: `Text ${r.name.split(' ')[0]}`, url: `sms:${digits}` } : { label: 'Open the proposal', url: `${siteOrigin(req)}/proposal/${pubSlug}` }),
           text: `${r.name} ${head} (${title}).` + (mode === 'call' ? `\nMobile: ${r.phone}\nDay: ${dayTxt}\nTime: ${r.slot}` : '') + (r.note ? '\n\n' + r.note : '') }).catch(() => null);
         emailed = !!(m && m.ok);
       }
@@ -528,14 +533,14 @@ export default async function handler(req, res) {
       for (const s of slugs) {
         const c = await getJSON(`cg:rfq:${s}`); if (!c) continue;
         const n = await redis(['HLEN', `cg:rfqbids:${s}`]);
-        out.push({ slug: s, title: c.title, open: c.open, bids: Number(n) || 0, updatedAt: c.updatedAt, lines: c.lines.length });
+        out.push({ slug: publicSlug(s), title: c.title, open: c.open, bids: Number(n) || 0, updatedAt: c.updatedAt, lines: c.lines.length });
       }
       return res.status(200).json({ ok: true, rfqs: out });
     }
     if (req.method === 'GET' && action === 'admin-get') {
       const cfg = await loadConfig(slug);
       if (!cfg) return res.status(404).json({ error: 'not_found' });
-      return res.status(200).json({ ok: true, config: cfg, bids: await listBids(slug), layout: await getJSON(`cg:proplayout:${slug}`), url: `${siteOrigin(req)}/rfq/${slug}` });
+      return res.status(200).json({ ok: true, config: Object.assign({}, cfg, { slug: pubSlug }), bids: await listBids(slug), layout: await getJSON(`cg:proplayout:${slug}`), url: `${siteOrigin(req)}/rfq/${pubSlug}` });
     }
     if (req.method === 'POST' && action === 'layout-save') {
       if (!(await loadConfig(slug))) return res.status(404).json({ error: 'not_found' });
@@ -664,7 +669,7 @@ export default async function handler(req, res) {
       if (!prev) return res.status(404).json({ error: 'not_found' });
       const cfg = sanitizeConfig(slug, Object.assign({}, b.config || {}, { createdAt: prev.createdAt }));
       await setJSON(`cg:rfq:${slug}`, cfg); await redis(['SADD', 'cg:rfqs', slug]);
-      return res.status(200).json({ ok: true, config: cfg });
+      return res.status(200).json({ ok: true, config: Object.assign({}, cfg, { slug: pubSlug }) });
     }
     if (action === 'adopt-bid') {
       // his version becomes the quote page's starting prices, sizes and wording; his added lines join the list; his removed lines come off
@@ -693,7 +698,7 @@ export default async function handler(req, res) {
       await setJSON(`cg:rfq:${slug}`, saved);
       const all = await listBids(slug), me2 = all.find((x) => x.id === bid.id);
       if (me2) { me2.adoptedAt = nowIso(); await redis(['HSET', `cg:rfqbids:${slug}`, me2.id, JSON.stringify(me2)]); }
-      return res.status(200).json({ ok: true, config: saved, bid: me2 || bid });
+      return res.status(200).json({ ok: true, config: Object.assign({}, saved, { slug: pubSlug }), bid: me2 || bid });
     }
     if (action === 'update-bid' || action === 'delete-bid') {
       const id = clean(String(b.id || ''), 20);

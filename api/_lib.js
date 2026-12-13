@@ -44,7 +44,7 @@ export const BUILTIN = {
               classification: 'residential', scope: 'remodel', page: 'coolidge.html', builtin: true },
   tramonto: { id: 'tramonto', path: 'tramonto', name: 'Tramonto', title: 'Tramonto', address: 'Tramonto, AZ',
               classification: 'residential', scope: 'landscape', page: 'tramonto.html', builtin: true },
-  ceceshouse: { id: 'ceceshouse', path: 'ceceshouse', name: "Cece's House", title: "Cece's House", address: '16821 W Sunset Blvd, Pacific Palisades, CA 90272',
+  ceceshouse: { id: 'ceceshouse', path: '16821sunset', name: "Cece's House", title: "Cece's House", address: '16821 W Sunset Blvd, Pacific Palisades, CA 90272',
                 classification: 'residential', scope: 'hardscape', page: 'ceceshouse.html', builtin: true },
 };
 export const PROJECTS = Object.keys(BUILTIN);        // built-ins only; use listProjects() for everything
@@ -68,6 +68,18 @@ export async function projectIdFromPath(path) {
   return (await getProjectMeta(path)) ? path : null;
 }
 export const projectPath = (id) => (BUILTIN[id] ? BUILTIN[id].path : id);
+// URLs use the address (BUILTIN path); data stays under the project id. Quote / walkthrough / proposal slugs
+// that start with a project id ("ceceshouse", "ceceshouse-trujillo-…") show the address instead.
+export const internalSlug = (s) => {
+  s = String(s || '');
+  for (const b of Object.values(BUILTIN)) if (b.path !== b.id && (s === b.path || s.startsWith(b.path + '-'))) return b.id + s.slice(b.path.length);
+  return s;
+};
+export const publicSlug = (s) => {
+  s = String(s || '');
+  for (const b of Object.values(BUILTIN)) if (b.path !== b.id && (s === b.id || s.startsWith(b.id + '-'))) return b.path + s.slice(b.id.length);
+  return s;
+};
 export async function listProjects() {
   const ids = storageReady() ? ((await redis(['SMEMBERS', 'cg:projects'])) || []) : [];
   const out = Object.values(BUILTIN).slice();
