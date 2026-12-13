@@ -1,5 +1,5 @@
 {
- "seedRev": 9,
+ "seedRev": 10,
  "clientMarkup": {
   "op": 0.2,
   "cont": 0.1
@@ -229,7 +229,7 @@
     "Acabado: concreto normal, acabado de arena, orillas redondeadas (bullnose), sin color integral",
     "Precio inicial: $16,000 por la entrada de 459 pies² — losa de 6 pulg sobre base de 4 pulg, varilla, bomba, acabado de arena y orilla redondeada"
    ],
-   "preNotes": "• This includes the forming, materials and labor",
+   "preNotes": "• This includes the forming, materials and labor\n• 3,500 PSI concrete, reinforced with rebar",
    "preSpecs": {
     "Reinforcement": "Rebar",
     "Finish": "Sand finish",
@@ -256,7 +256,12 @@
     "Huellas y peraltes: confirmar en sitio",
     "Acabado de arena, orillas redondeadas",
     "Precio inicial: unas 2 yd³ de concreto, cimbra y varilla para 23 pies de escalón; descanso al precio de la entrada"
-   ]
+   ],
+   "preNotes": "• 3,500 PSI concrete, reinforced with rebar",
+   "preNotes_es": "• Concreto de 3,500 PSI, reforzado con varilla",
+   "preSpecs": {
+    "Reinforcement": "Rebar"
+   }
   },
   {
    "id": "is",
@@ -275,7 +280,12 @@
     "Luego un descanso de 7 pies plano o con poca pendiente hasta la escalera de pastel",
     "Acabado de arena, orillas redondeadas",
     "Precio inicial: 1 yd³ de concreto, cimbra, varilla y soporte para 14 pies de escalón; descanso al precio de la entrada"
-   ]
+   ],
+   "preNotes": "• 3,500 PSI concrete, reinforced with rebar",
+   "preNotes_es": "• Concreto de 3,500 PSI, reforzado con varilla",
+   "preSpecs": {
+    "Reinforcement": "Rebar"
+   }
   },
   {
    "id": "wc",
@@ -297,7 +307,10 @@
     "Acabado de arena, orillas cuadradas",
     "Precio inicial: 4 escalones sólidos (unas 4.4 yd³, pedido de 5 yd³), cimbra escalonada y varilla"
    ],
-   "preNotes": "• Concrete, 4 steps, 11 ft 8 in base: 119.6 sq ft × $35 sqft\n• Forming, labor & rebar"
+   "preNotes": "• Concrete, 4 steps, 11 ft 8 in base: 119.6 sq ft × $35 sqft\n• Forming, labor & rebar\n• 3,500 PSI concrete, reinforced with rebar",
+   "preSpecs": {
+    "Reinforcement": "Rebar"
+   }
   },
   {
    "id": "fs",
@@ -314,7 +327,12 @@
     "Huella de 16 pulg, al ras en el lado de arriba",
     "Fijación, soporte y niveles: confirmar en sitio",
     "Precio inicial: cimbra y apuntalamiento, varilla y herrajes de conexión; sin diseño estructural de la conexión"
-   ]
+   ],
+   "preNotes": "• 3,500 PSI concrete, reinforced with rebar",
+   "preNotes_es": "• Concreto de 3,500 PSI, reforzado con varilla",
+   "preSpecs": {
+    "Reinforcement": "Rebar"
+   }
   },
   {
    "id": "wl",
@@ -338,7 +356,9 @@
     "Construction": "Poured concrete",
     "Footing": "Included",
     "Finish": "Sand finish to match"
-   }
+   },
+   "preNotes": "• 3,500 PSI concrete, reinforced with rebar",
+   "preNotes_es": "• Concreto de 3,500 PSI, reforzado con varilla"
   },
   {
    "id": "bb",
@@ -538,5 +558,18 @@
    "rate": 0,
    "pre": 250
   }
- ]
+ ],
+ "patch": {
+  "fromRevs": [
+   9
+  ],
+  "refreshDivs": [
+   "dr",
+   "ls",
+   "is",
+   "wc",
+   "fs",
+   "wl"
+  ]
+ }
 }

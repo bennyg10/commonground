@@ -113,7 +113,7 @@ async function loadConfig(slug) {
     // named trades get their notes (ref / ref_es) from the seed
     for (const id of pt.refreshDivs || []) {
       const d = c.divs.find((x) => x.id === id), sd = (seed.divs || []).find((x) => x.id === id);
-      if (d && sd) { d.ref = sd.ref; d.ref_es = sd.ref_es; }
+      if (d && sd) { d.ref = sd.ref; d.ref_es = sd.ref_es; for (const k of ['preNotes', 'preNotes_es', 'preSpecs']) if (sd[k] !== undefined) d[k] = sd[k]; }
     }
     for (const k of pt.copy || []) if (seed[k] !== undefined) c[k] = seed[k];
     c.seedRev = seed.seedRev;
