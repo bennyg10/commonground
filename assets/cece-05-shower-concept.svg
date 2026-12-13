@@ -25,7 +25,7 @@
 <line x1="314" y1="150" x2="472" y2="159" stroke="#9C9183" stroke-width="0.6" stroke-dasharray="3 3"/>
 <text font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#6A6054" x="480" y="163">Stone standing pad</text>
 <line x1="365" y1="195" x2="472" y2="191" stroke="#9C9183" stroke-width="0.6" stroke-dasharray="3 3"/>
-<text font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#6A6054" x="480" y="195">Gravel surround</text>
+<text font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#6A6054" x="480" y="195">Gravel surround (by others)</text>
 <line x1="180" y1="205" x2="180" y2="236" stroke="#9C9183" stroke-width="0.6" stroke-dasharray="3 3"/>
 <line x1="180" y1="236" x2="472" y2="236" stroke="#9C9183" stroke-width="0.6" stroke-dasharray="3 3"/>
 <text font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#6A6054" x="480" y="232">Breeze-block screen</text>
@@ -62,7 +62,7 @@
 <line x1="346" y1="684" x2="472" y2="650" stroke="#9C9183" stroke-width="0.6" stroke-dasharray="3 3"/>
 <text font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#6A6054" x="480" y="654">Vent, 1 ft from shower</text>
 <line x1="326" y1="702" x2="472" y2="700" stroke="#9C9183" stroke-width="0.6" stroke-dasharray="3 3"/>
-<text font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#6A6054" x="480" y="704">Stone pad on gravel</text>
+<text font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#6A6054" x="480" y="704">Stone pad, gravel by others</text>
 <line x1="180" y1="480" x2="180" y2="466" stroke="#9C9183" stroke-width="0.6" stroke-dasharray="3 3"/>
 <line x1="180" y1="466" x2="100" y2="466" stroke="#9C9183" stroke-width="0.6" stroke-dasharray="3 3"/>
 <text font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#6A6054" x="60" y="352">Breeze-block screen, seen</text>

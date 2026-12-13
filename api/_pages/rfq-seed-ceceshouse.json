@@ -1,14 +1,17 @@
 {
- "seedRev": 7,
+ "seedRev": 8,
  "patch": {
   "fromRevs": [
    3,
    4,
    5,
-   6
+   6,
+   7
   ],
   "dropDivs": [
-   "cf"
+   "cf",
+   "pg",
+   "gp"
   ],
   "setLines": {
    "dr1": {
@@ -47,8 +50,8 @@
  "eyebrow": "Hardscape · Pacific Palisades",
  "eyebrow_es": "Obra exterior · Pacific Palisades",
  "intro": "Tap a trade. Add your details, price it, save. Then the next one.",
- "scopeNote": "Hardscape only: driveway, front entry stairs, walls and curbs, outdoor shower and gravel path. Finish is regular concrete with a sand finish and bullnose edges. Design direction from Sean Knibb. Each piece is its own price line, and we've filled in starting prices and sizes from our estimate. Change any price or size that doesn't work for you, then save each trade. Shower stone, fixture and breeze block are allowances until Sean's references arrive.",
- "scopeNote_es": "Solo obra exterior: entrada de autos, escaleras de la entrada, muros y guarniciones, regadera exterior y camino de grava. Acabado: concreto normal con acabado de arena y orillas redondeadas. Diseño de Sean Knibb. Cada pieza tiene su propia línea de precio, y ya pusimos precios y medidas iniciales de nuestro estimado. Cambia cualquier precio o medida que no te funcione y guarda cada oficio. La piedra, la regadera y el block calado son asignaciones hasta que lleguen las referencias de Sean.",
+ "scopeNote": "Hardscape only: driveway, front entry stairs, walls and curbs, and the outdoor shower. Grading and gravel are by others (the owner's contractor). Finish is regular concrete with a sand finish and bullnose edges. Design direction from Sean Knibb. Each piece is its own price line, and we've filled in starting prices and sizes from our estimate. Change any price or size that doesn't work for you, then save each trade. Shower stone, fixture and breeze block are allowances until Sean's references arrive.",
+ "scopeNote_es": "Solo obra exterior: entrada de autos, escaleras de la entrada, muros y guarniciones, y la regadera exterior. La nivelación y la grava las hace otro contratista del dueño. Acabado: concreto normal con acabado de arena y orillas redondeadas. Diseño de Sean Knibb. Cada pieza tiene su propia línea de precio, y ya pusimos precios y medidas iniciales de nuestro estimado. Cambia cualquier precio o medida que no te funcione y guarda cada oficio. La piedra, la regadera y el block calado son asignaciones hasta que lleguen las referencias de Sean.",
  "open": true,
  "showBudget": false,
  "houseSf": 0,
@@ -156,66 +159,6 @@
    }
   },
   {
-   "t": "Gravel",
-   "t_es": "Grava",
-   "rows": [
-    {
-     "l": "Area 1 · 22 × 13 ft",
-     "l_es": "Área 1 · 22 × 13 pies",
-     "v": "286 sq ft",
-     "v_es": "286 pies²"
-    },
-    {
-     "l": "Area 2 · 23 × 11 ft",
-     "l_es": "Área 2 · 23 × 11 pies",
-     "v": "253 sq ft",
-     "v_es": "253 pies²"
-    },
-    {
-     "l": "Area 3 · 25 × 23 ft",
-     "l_es": "Área 3 · 25 × 23 pies",
-     "v": "575 sq ft",
-     "v_es": "575 pies²"
-    },
-    {
-     "l": "Area 4 · 14 × 3 ft",
-     "l_es": "Área 4 · 14 × 3 pies",
-     "v": "42 sq ft",
-     "v_es": "42 pies²"
-    },
-    {
-     "l": "Area 5 · 7 × 3 ft",
-     "l_es": "Área 5 · 7 × 3 pies",
-     "v": "21 sq ft",
-     "v_es": "21 pies²"
-    },
-    {
-     "l": "Area 6 · (25 + 23) × 9 ft (verify)",
-     "l_es": "Área 6 · (25 + 23) × 9 pies (verificar)",
-     "v": "432 sq ft",
-     "v_es": "432 pies²"
-    },
-    {
-     "l": "Depth · order with 10% waste",
-     "l_es": "Profundidad · pedido con 10% de desperdicio",
-     "v": "4 in · 22 CY",
-     "v_es": "4 pulg · 22 yd³"
-    },
-    {
-     "l": "Edging",
-     "l_es": "Orilla",
-     "v": "100 ft",
-     "v_es": "100 pies"
-    }
-   ],
-   "total": {
-    "l": "Total gravel",
-    "l_es": "Total de grava",
-    "v": "1,609 sq ft gravel",
-    "v_es": "1,609 pies² de grava"
-   }
-  },
-  {
    "t": "Stairs",
    "t_es": "Escaleras",
    "rows": [
@@ -292,23 +235,6 @@
   "bmgordon10@gmail.com"
  ],
  "divs": [
-  {
-   "id": "pg",
-   "name": "Site prep, grading & disposal",
-   "name_es": "Preparación, nivelación y retiro",
-   "ref": [
-    "Prep and grade for the driveway, stairs, landings, walls, shower and gravel path",
-    "Haul off and dispose of spoils",
-    "Include equipment and delivery",
-    "Starting price: crew for protection, rough and fine grading, 2 days of equipment, 2 haul-off loads"
-   ],
-   "ref_es": [
-    "Preparar y nivelar para la entrada de autos, escaleras, descansos, muros, regadera y camino de grava",
-    "Retirar y desechar el material sobrante",
-    "Incluir equipo y entrega",
-    "Precio inicial: cuadrilla para protección, nivelación gruesa y fina, 2 días de equipo, 2 viajes de retiro"
-   ]
-  },
   {
    "id": "dr",
    "name": "Concrete driveway",
@@ -458,34 +384,9 @@
     "Verificar la conexión de drenaje existente; confirmar el tamaño de la base de concreto si hace falta",
     "Precio inicial: conexión de agua y drenaje, asignaciones de $750 para la regadera y ~12 pies² de piedra. La grava alrededor está en el mosaico de grava"
    ]
-  },
-  {
-   "id": "gp",
-   "name": "Gravel path & areas",
-   "name_es": "Grava · camino y áreas",
-   "ref": [
-    "Small gravel path from the bottom of the stairs to the shower, continuing into the backyard",
-    "Six areas, measured: adjust any that look off",
-    "Starting price: gravel 4 in deep (about 22 CY with waste), fabric, delivery, ~100 ft of edging; areas are our measurements"
-   ],
-   "ref_es": [
-    "Camino chico de grava desde el pie de la escalera hasta la regadera y hacia el patio",
-    "Seis áreas ya medidas: ajusta las que no cuadren",
-    "Precio inicial: grava de 4 pulg (unas 22 yd³ con desperdicio), tela, entrega, ~100 pies de orilla; las áreas son nuestras medidas"
-   ]
   }
  ],
  "lines": [
-  {
-   "id": "pg1",
-   "div": "pg",
-   "desc": "Site prep, grading & disposal",
-   "desc_es": "Preparación, nivelación y retiro",
-   "qty": 1,
-   "unit": "LS",
-   "rate": 0,
-   "pre": 5004.0
-  },
   {
    "id": "dr1",
    "div": "dr",
@@ -665,76 +566,6 @@
    "unit": "ALLOW",
    "rate": 0,
    "pre": 922.36
-  },
-  {
-   "id": "gp1",
-   "div": "gp",
-   "desc": "Gravel area 1 · 22 × 13 ft",
-   "desc_es": "Grava, área 1 · 22 × 13 pies",
-   "qty": 286,
-   "unit": "sf",
-   "rate": 0,
-   "pre": 3.36
-  },
-  {
-   "id": "gp2",
-   "div": "gp",
-   "desc": "Gravel area 2 · 23 × 11 ft",
-   "desc_es": "Grava, área 2 · 23 × 11 pies",
-   "qty": 253,
-   "unit": "sf",
-   "rate": 0,
-   "pre": 3.36
-  },
-  {
-   "id": "gp3",
-   "div": "gp",
-   "desc": "Gravel area 3 · 25 × 23 ft",
-   "desc_es": "Grava, área 3 · 25 × 23 pies",
-   "qty": 575,
-   "unit": "sf",
-   "rate": 0,
-   "pre": 3.36
-  },
-  {
-   "id": "gp4",
-   "div": "gp",
-   "desc": "Gravel area 4 · 14 × 3 ft",
-   "desc_es": "Grava, área 4 · 14 × 3 pies",
-   "qty": 42,
-   "unit": "sf",
-   "rate": 0,
-   "pre": 3.36
-  },
-  {
-   "id": "gp5",
-   "div": "gp",
-   "desc": "Gravel area 5 · 7 × 3 ft",
-   "desc_es": "Grava, área 5 · 7 × 3 pies",
-   "qty": 21,
-   "unit": "sf",
-   "rate": 0,
-   "pre": 3.36
-  },
-  {
-   "id": "gp6",
-   "div": "gp",
-   "desc": "Gravel area 6 · (25 + 23) × 9 ft (verify)",
-   "desc_es": "Grava, área 6 · (25 + 23) × 9 pies (verificar)",
-   "qty": 432,
-   "unit": "sf",
-   "rate": 0,
-   "pre": 3.36
-  },
-  {
-   "id": "gp7",
-   "div": "gp",
-   "desc": "Path edging · ~100 ft",
-   "desc_es": "Orilla del camino · ~100 pies",
-   "qty": 100,
-   "unit": "lf",
-   "rate": 0,
-   "pre": 11.59
   }
  ]
 }
