@@ -1,5 +1,5 @@
 {
- "seedRev": 11,
+ "seedRev": 12,
  "clientMarkup": {
   "op": 0.2,
   "cont": 0.1
@@ -471,7 +471,7 @@
    "qty": 35,
    "unit": "lf",
    "rate": 0,
-   "pre": 195
+   "pre": 180
   },
   {
    "id": "wl2",
@@ -480,7 +480,7 @@
    "qty": 27,
    "unit": "lf",
    "rate": 0,
-   "pre": 195
+   "pre": 180
   },
   {
    "id": "bb1",
@@ -531,7 +531,8 @@
  "patch": {
   "fromRevs": [
    9,
-   10
+   10,
+   11
   ],
   "dropLines": [
    "wl3",
@@ -541,13 +542,13 @@
    "wl1": {
     "qty": 35,
     "unit": "lf",
-    "pre": 195,
+    "pre": 180,
     "desc": "Driveway retaining wall (East side)"
    },
    "wl2": {
     "qty": 27,
     "unit": "lf",
-    "pre": 195,
+    "pre": 180,
     "desc": "Driveway retaining wall (West side)"
    }
   },
