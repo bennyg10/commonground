@@ -377,7 +377,7 @@ body{background:var(--bg)}
     <div class="section-title">Start date set at approval</div>
     <p class="section-sub">Once you approve, we confirm the start date and final site measurements with you. Work runs in this order, about 3–4 weeks start to finish.</p>
     <div class="timeline">
-      <div class="tl-step current"><div class="tl-when">Now</div><div class="tl-name">Approve &amp; schedule</div><div class="tl-desc">Approve the proposal with the $1,000 down payment, confirm final measurements on site, and lock in your stone and finish color selections. We recommend kicking off with the driveway and wedding-cake stairs.</div></div>
+      <div class="tl-step current"><div class="tl-when">Now</div><div class="tl-name">Approve &amp; schedule</div><div class="tl-desc">Approve the proposal with the $5,000 down payment, confirm final measurements on site, and lock in your stone and finish color selections. We recommend kicking off with the driveway and wedding-cake stairs.</div></div>
       <div class="tl-step"><div class="tl-when">Kickoff · 1–2 weeks</div><div class="tl-name">Driveway, curbs &amp; steps</div><div class="tl-desc">Concrete driveway, driveway walls and stair curb, lower stairs and landing, floating stairs.</div></div>
       <div class="tl-step"><div class="tl-when">Kickoff · 1 week</div><div class="tl-name">Wedding-cake stairs</div><div class="tl-desc">Wedding-cake entry stairs up to the front door, and the floating stair at the house.</div></div>
       <div class="tl-step"><div class="tl-when">1 week</div><div class="tl-name">Outdoor shower</div><div class="tl-desc">Shower plumbing and drain, stone pad, breeze-block screen.</div></div>
@@ -386,10 +386,9 @@ body{background:var(--bg)}
 
     <div class="section-eyebrow">Payment Schedule</div>
     <div class="section-title">Pay as work is done</div>
-    <p class="section-sub">$5,000 starts forming on the driveway and wedding-cake stairs. After that, payments track completed work.</p>
+    <p class="section-sub">The $5,000 down payment starts forming on the driveway and wedding-cake stairs. After that, payments track completed work.</p>
     <table class="pay-table" id="payTable">
-      <tr><td>Down payment at signing</td><td>California limit: $1,000 or 10%, whichever is less</td><td data-amt="1000">$1,000</td></tr>
-      <tr><td>Kickoff: forming starts</td><td>Forms and rebar on site for the driveway and wedding-cake stairs</td><td data-amt="4000">$4,000</td></tr>
+      <tr><td>Down payment at signing</td><td>Starts forming on the driveway and wedding-cake stairs</td><td data-amt="5000">$5,000</td></tr>
       <tr><td>Driveway &amp; stairs poured</td><td>Driveway, curbs, walls, all stairs and landings complete</td><td data-rest=".5">50% of the balance</td></tr>
       <tr><td>Outdoor shower complete</td><td>Plumbing, drain, stone pad and breeze-block screen</td><td data-rest=".3">30% of the balance</td></tr>
       <tr><td>Final walkthrough</td><td>Punch list complete</td><td data-rest=".2">20% of the balance</td></tr>
@@ -620,7 +619,7 @@ if(PRICED){
   const FIXED=[...document.querySelectorAll('#payTable [data-amt]')].reduce((a,td)=>a+(+td.dataset.amt),0);
   const BAL=TOTAL-FIXED,rest=[...document.querySelectorAll('#payTable [data-rest]')];let used=0;
   rest.forEach((td,k)=>{const v=k===rest.length-1?BAL-used:Math.round(BAL*(+td.dataset.rest));used+=v;td.textContent=money(v);});
-  $('payFine').textContent='$1,000 at signing and $4,000 when forming starts make up the $5,000 to kick off the driveway and wedding-cake stairs. The balance of '+money(BAL)+' follows the work, and everything adds up to the '+money(TOTAL)+' contract value. Change-order work, if any, is billed with the next milestone after you approve it.';
+  $('payFine').textContent='The $5,000 down payment at signing kicks off forming on the driveway and wedding-cake stairs. The balance of '+money(BAL)+' follows the work, and everything adds up to the '+money(TOTAL)+' contract value. Change-order work, if any, is billed with the next milestone after you approve it.';
 }else{
   $('approveBtn').remove();
   document.querySelector('.accept-title').textContent='Pricing is being finalized';
