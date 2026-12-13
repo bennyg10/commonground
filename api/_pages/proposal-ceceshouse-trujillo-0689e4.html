@@ -50,7 +50,7 @@ a{color:inherit}
 .tab-btn:focus-visible{outline:2px solid var(--lime);outline-offset:-4px;border-radius:6px}
 .tab-btn.active{color:var(--fg);border-bottom-color:var(--lime);font-weight:600}
 .tab-btn.active .tab-num{color:var(--lime)}
-@media (max-width:520px){.tab-btn{font-size:14px;padding:15px 8px 13px;gap:6px}.tab-num{font-size:10px}}
+@media (max-width:520px){.tabs{padding:0 12px}.tab-btn{font-size:14px;padding:15px 6px 13px;gap:5px;min-width:0}.tab-num{font-size:10px}.tab-long{display:none}}
 
 .content-wrap{max-width:680px;margin:0 auto;padding:32px max(20px,env(safe-area-inset-left,0px)) 96px}
 .tab-panel{display:none}
@@ -297,9 +297,9 @@ body{background:var(--bg)}
 
 <div class="tabs-wrap">
   <div class="tabs">
-    <button class="tab-btn active" data-tab="home"><span class="tab-num">01</span>Your Home</button>
+    <button class="tab-btn active" data-tab="home"><span class="tab-num">01</span><span class="tab-long">Your</span>Home</button>
     <button class="tab-btn" data-tab="invest"><span class="tab-num">02</span>Investment</button>
-    <button class="tab-btn" data-tab="terms"><span class="tab-num">03</span>Schedule &amp; Terms</button>
+    <button class="tab-btn" data-tab="terms"><span class="tab-num">03</span><span class="tab-long">Schedule &amp;</span>Terms</button>
   </div>
 </div>
 
