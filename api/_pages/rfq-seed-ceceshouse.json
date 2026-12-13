@@ -1,5 +1,5 @@
 {
- "seedRev": 10,
+ "seedRev": 11,
  "clientMarkup": {
   "op": 0.2,
   "cont": 0.1
@@ -89,12 +89,6 @@
      "v_es": "~10.3 yd³"
     },
     {
-     "l": "Stair curb (right)",
-     "l_es": "Guarnición (derecha)",
-     "v": "0.5 CY",
-     "v_es": "0.5 yd³"
-    },
-    {
      "l": "Breeze-block footing",
      "l_es": "Cimiento del block",
      "v": "0.75 CY",
@@ -110,8 +104,8 @@
    "total": {
     "l": "Total concrete",
     "l_es": "Total de concreto",
-    "v": "~29.5 CY",
-    "v_es": "~29.5 yd³"
+    "v": "~29 CY",
+    "v_es": "~29 yd³"
    }
   },
   {
@@ -163,8 +157,8 @@
    }
   },
   {
-   "t": "Walls & curbs",
-   "t_es": "Muros y guarniciones",
+   "t": "Walls",
+   "t_es": "Muros",
    "rows": [
     {
      "l": "Retaining wall, east · 2 ft exposed",
@@ -179,12 +173,6 @@
      "v_es": "27 pies"
     },
     {
-     "l": "Stair curb, right · 12 in tall",
-     "l_es": "Guarnición derecha · 12 pulg",
-     "v": "10 ft",
-     "v_es": "10 pies"
-    },
-    {
      "l": "Breeze-block wall · 4 × 6 ft",
      "l_es": "Muro de block calado · 4 × 6 pies",
      "v": "24 sq ft",
@@ -192,10 +180,10 @@
     }
    ],
    "total": {
-    "l": "Total wall + curb",
-    "l_es": "Total muro + guarnición",
-    "v": "72 ft",
-    "v_es": "72 pies"
+    "l": "Total wall",
+    "l_es": "Total muro",
+    "v": "62 ft",
+    "v_es": "62 pies"
    }
   },
   {
@@ -357,8 +345,7 @@
     "Footing": "Included",
     "Finish": "Sand finish to match"
    },
-   "preNotes": "• 3,500 PSI concrete, reinforced with rebar",
-   "preNotes_es": "• Concreto de 3,500 PSI, reforzado con varilla"
+   "preNotes": "• 3,500 PSI concrete, reinforced with rebar\n• Digging, pouring, materials, install"
   },
   {
    "id": "bb",
@@ -484,7 +471,7 @@
    "qty": 35,
    "unit": "lf",
    "rate": 0,
-   "pre": 35
+   "pre": 195
   },
   {
    "id": "wl2",
@@ -493,25 +480,7 @@
    "qty": 27,
    "unit": "lf",
    "rate": 0,
-   "pre": 35
-  },
-  {
-   "id": "wl3",
-   "div": "wl",
-   "desc": "Stair curb, right · ~10 ft, 12 in tall",
-   "qty": 10,
-   "unit": "lf",
-   "rate": 0,
-   "pre": 35
-  },
-  {
-   "id": "wl4",
-   "div": "wl",
-   "desc": "Forming, Labor, Materials",
-   "qty": 72,
-   "unit": "lf",
-   "rate": 0,
-   "pre": 12
+   "pre": 195
   },
   {
    "id": "bb1",
@@ -561,8 +530,27 @@
  ],
  "patch": {
   "fromRevs": [
-   9
+   9,
+   10
   ],
+  "dropLines": [
+   "wl3",
+   "wl4"
+  ],
+  "setLines": {
+   "wl1": {
+    "qty": 35,
+    "unit": "lf",
+    "pre": 195,
+    "desc": "Driveway retaining wall (East side)"
+   },
+   "wl2": {
+    "qty": 27,
+    "unit": "lf",
+    "pre": 195,
+    "desc": "Driveway retaining wall (West side)"
+   }
+  },
   "refreshDivs": [
    "dr",
    "ls",
@@ -570,6 +558,9 @@
    "wc",
    "fs",
    "wl"
+  ],
+  "copy": [
+   "takeoff"
   ]
  }
 }

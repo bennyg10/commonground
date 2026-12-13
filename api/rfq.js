@@ -105,6 +105,8 @@ async function loadConfig(slug) {
     const drop = new Set((pt.dropDivs || []).map(String));
     c.divs = c.divs.filter((d) => !drop.has(d.id));
     c.lines = c.lines.filter((l) => !drop.has(l.div));
+    const dropL = new Set((pt.dropLines || []).map(String));
+    c.lines = c.lines.filter((l) => !dropL.has(l.id));
     // named lines get new size / wording (and a starting price only when the seed names one)
     for (const [id, set] of Object.entries(pt.setLines || {})) {
       const l = c.lines.find((x) => x.id === id);
