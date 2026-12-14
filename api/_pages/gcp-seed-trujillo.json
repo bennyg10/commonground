@@ -2,13 +2,14 @@
  "name": "Javier Trujillo",
  "company": "Trujillo Construction",
  "city": "Los Angeles, CA",
- "about": "Javier and his crew build concrete and hardscape for Westside homes: driveways, steps and stairs, retaining walls and outdoor showers. Every project is managed end to end on Common Ground.",
+ "about": "Javier and his crew take on full home rebuilds and remodels, from the ground up, along with the concrete, hardscape and landscape that finish a home. Westside residential work, managed end to end on Common Ground.",
  "avatar": "",
  "pills": [
+  "Full home rebuilds & remodels",
   "Licensed & insured",
   "Residential & commercial",
   "Westside · Pacific Palisades",
-  "Concrete · Hardscape · Landscape"
+  "Concrete, hardscape & landscape"
  ],
  "stats": [
   {
@@ -180,5 +181,6 @@
  },
  "published": true,
  "verified": true,
- "topGc": true
+ "topGc": true,
+ "seedRev": 2
 }

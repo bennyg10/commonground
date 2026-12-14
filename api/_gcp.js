@@ -36,9 +36,16 @@ export async function getProfile(h) {
   let p = await getJSON(`cg:gcp:${h}`);
   if (!p && SEEDS[h] && !(await redis(['GET', `cg:gcp-moved:${h}`]))) {
     p = sanitize(Object.assign(readSeed(h) || {}, { handle: h }), true);
-    p.createdAt = p.updatedAt = new Date().toISOString();
+    p.createdAt = p.updatedAt = new Date().toISOString(); p.seedRev = (readSeed(h) || {}).seedRev || 1;
     await setJSON(`cg:gcp:${h}`, p);
     await redis(['SADD', 'cg:gcps', h]);
+  } else if (p && SEEDS[h]) {
+    // a newer built-in seed (seedRev) replaces the content once; link, owner and history stay
+    const seed = readSeed(h);
+    if (seed && (seed.seedRev || 1) > (p.seedRev || 1)) {
+      p = Object.assign(sanitize(Object.assign({}, seed, { handle: h }), true), { owner: p.owner || '', createdAt: p.createdAt, updatedAt: new Date().toISOString(), seedRev: seed.seedRev });
+      await setJSON(`cg:gcp:${h}`, p);
+    }
   }
   return p;
 }

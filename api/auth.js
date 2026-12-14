@@ -218,7 +218,7 @@ export default async function handler(req, res) {
       const want = next.handle || p.handle;
       const prob = await handleProblem(want, p.handle);
       if (prob) return res.status(400).json({ error: 'handle', message: prob });
-      const saved = Object.assign({}, next, { handle: p.handle, owner: p.owner || '', createdAt: p.createdAt, updatedAt: new Date().toISOString() });
+      const saved = Object.assign({}, next, { handle: p.handle, owner: p.owner || '', createdAt: p.createdAt, updatedAt: new Date().toISOString(), seedRev: p.seedRev });
       if (want !== p.handle) await renameProfile(saved, want);
       else await setJSON(`cg:gcp:${p.handle}`, saved);
       return res.status(200).json({ ok: true, profile: Object.assign({}, saved, { handle: want }) });
