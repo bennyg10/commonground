@@ -10,7 +10,7 @@ import {
   storageReady, clean, ROLES, currentUser, publicUser, roleFor, canView, redis, getJSON, trackUsage, canonicalRedirect,
   projectIdFromPath, getProjectMeta, projectPath, listProjects, roleSlug,
 } from './_lib.js';
-import { getProfile, ensureProfile, publicProfile, canEditProfile, movedTo, profileFor } from './_gcp.js';
+import { getProfile, ensureProfile, publicProfile, canEditProfile, movedTo, profileFor, attachment } from './_gcp.js';
 
 const cache = {};
 function readPage(name) {
@@ -131,7 +131,9 @@ export default async function handler(req, res) {
       const canEdit = canEditProfile(u, gp);
       if (gp.published === false && !canEdit) return notFound(res);
       if (canonicalRedirect(req, res, '/' + gp.handle + (q.from ? '?from=' + encodeURIComponent(clean(q.from, 64)) : ''))) return;
-      return send(res, inject(readPage('gc-profile.html'), 'CG_GCP', { profile: publicProfile(gp), canEdit, adminEdit: !!(u && u.admin && gp.owner !== u.identifier) }));
+      // attached state only when that proposal really links this GC; otherwise the standalone showcase
+      const attach = q.from ? await attachment(clean(q.from, 64), gp.handle) : null;
+      return send(res, inject(readPage('gc-profile.html'), 'CG_GCP', { profile: publicProfile(gp), canEdit, adminEdit: !!(u && u.admin && gp.owner !== u.identifier), attach }));
     }
   }
   if (!meta) return notFound(res);

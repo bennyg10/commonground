@@ -103,6 +103,13 @@ section{margin-top:44px}
     <div class="contact" id="contact"></div>
   </div>
 
+  <section id="atSec" hidden>
+    <div class="eyebrow">For your project</div>
+    <div class="title">Built like your project</div>
+    <p class="sub" id="atSub"></p>
+    <div id="at"></div>
+  </section>
+
   <section id="hlSec">
     <div class="eyebrow" id="hlEyebrow">Highlights</div>
     <div class="title">Recent work</div>
@@ -129,9 +136,17 @@ const first=(P.name||P.company||'GC').split(' ')[0];
 document.title=(P.name||P.company||'General contractor')+(P.company&&P.name?' · '+P.company:'')+' · Common Ground';
 if(G.canEdit){$('edit').hidden=false;$('edit').href='/profile'+(G.adminEdit?'?h='+encodeURIComponent(P.handle):'');}
 if(!P.published&&G.canEdit)$('draft').hidden=false;
-// standalone by default; a link sent with a proposal (?from=<proposal>) adds the way back
-const fromQ=new URLSearchParams(location.search).get('from');
-if(fromQ&&/^[a-z0-9][a-z0-9-]{1,63}$/.test(fromQ)){['back','cta'].forEach(id=>$(id).href='/proposal/'+fromQ);$('back').hidden=false;$('ctaWrap').hidden=false;$('hlEyebrow').textContent='Built like your project';}
+// Two states. Standalone showcase (default): no project ties, clean /<handle> address.
+// Attached: the server confirmed this proposal links this GC (G.attach) AND this visitor came from that
+// proposal in this tab — then the project's kind of work leads, with the way back. A forwarded or
+// hand-typed link falls back to the showcase.
+const A=G.attach||null;let attached=false;
+(function(){if(A&&A.from){try{const k='cg_via_'+A.from;const r=document.referrer?new URL(document.referrer):null;
+    attached=sessionStorage.getItem(k)==='1'||!!(r&&r.origin===location.origin&&r.pathname==='/proposal/'+A.from);
+    if(attached)sessionStorage.setItem(k,'1');}catch(e){}}
+  if(attached){['back','cta'].forEach(id=>$(id).href='/proposal/'+A.from);$('back').hidden=false;$('ctaWrap').hidden=false;}
+  else if(location.search&&P.handle){try{history.replaceState(null,'','/'+P.handle+location.hash);}catch(e){}}
+})();
 const ini=(P.name||P.company||'?').split(/\s+/).map(w=>w[0]||'').join('').slice(0,2).toUpperCase();
 $('avatar').innerHTML=P.avatar?'<img src="'+esc(P.avatar)+'" alt="">':esc(ini);
 $('name').textContent=P.name||P.company||'';
@@ -149,14 +164,19 @@ $('about').textContent=P.about||'';
 const c=P.contact||{};
 $('contact').innerHTML=(c.phone?'<a href="tel:'+esc(c.phone.replace(/[^+\d]/g,''))+'">Call '+esc(first)+'</a>':'')+(c.email?'<a href="mailto:'+esc(c.email)+'">Email '+esc(first)+'</a>':'');
 // highlights
-const groups=P.groups||[];
+const allGroups=P.groups||[];
+const lead=attached?(A.lead||[]).map(n=>allGroups.find(g=>g.name===n)).filter(Boolean):[];
+const groups=allGroups.filter(g=>!lead.includes(g));
+const groupHTML=L=>L.map(g=>'<div class="hl-g"><div class="hl-h"><span class="hl-name">'+esc(g.name)+'</span></div><div class="hl-grid">'+g.items.map(i=>'<button class="hc" data-img="'+esc(i.img)+'" data-t="'+esc(i.t)+'" data-d="'+esc(i.d)+'"><div class="ph"><img loading="lazy" src="'+esc(i.img)+'" alt="'+esc(i.t)+'"></div><div class="tx"><div class="t">'+esc(i.t)+'</div>'+(i.d?'<div class="d">'+esc(i.d)+'</div>':'')+'</div></button>').join('')+'</div></div>').join('');
+if(lead.length){$('atSec').hidden=false;$('atSub').textContent=(P.name?first+'’s':'Our')+' work most like what your project calls for. Tap a photo to see it larger.';$('at').innerHTML=groupHTML(lead);}
 if(!groups.length)$('hlSec').hidden=true;
+if(lead.length){$('hlEyebrow').textContent='More work';}
 $('hlSub').textContent=(P.name?first+'’s':'Our')+' latest work, grouped by type. Tap a photo to see it larger.';
-$('hl').innerHTML=groups.map(g=>'<div class="hl-g"><div class="hl-h"><span class="hl-name">'+esc(g.name)+'</span></div><div class="hl-grid">'+g.items.map(i=>'<button class="hc" data-img="'+esc(i.img)+'" data-t="'+esc(i.t)+'" data-d="'+esc(i.d)+'"><div class="ph"><img loading="lazy" src="'+esc(i.img)+'" alt="'+esc(i.t)+'"></div><div class="tx"><div class="t">'+esc(i.t)+'</div>'+(i.d?'<div class="d">'+esc(i.d)+'</div>':'')+'</div></button>').join('')+'</div></div>').join('');
+$('hl').innerHTML=groupHTML(groups);
 // portfolio
 const PF=P.portfolio||[];
 if(!PF.length)$('pfSec').hidden=true;
-if(!groups.length)$('pfTitle').textContent='Projects';
+if(!allGroups.length)$('pfTitle').textContent='Projects';
 const types=[...new Set(PF.map(p=>p.type))];
 const TL={concrete:'Concrete',landscape:'Landscape & hardscape',other:'Other'};
 $('filters').innerHTML=types.length>1?'<button class="f on2" data-f="all">All</button>'+types.map(t=>'<button class="f" data-f="'+t+'">'+TL[t]+'</button>').join(''):'';

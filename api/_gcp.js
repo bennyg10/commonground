@@ -21,6 +21,23 @@ function readSeed(h) {
   try { return JSON.parse(fs.readFileSync(path.join(process.cwd(), 'api', '_pages', SEEDS[h]), 'utf8')); } catch (e) { return null; }
 }
 
+// Two states per profile:
+//   standalone showcase — /<handle>, no project ties (default; what a GC shares, what anyone finds)
+//   attached            — reached from a proposal that links this GC: that project's kind of work leads,
+//                         plus the way back. Only proposals listed here (or attached from the console later,
+//                         cg:gcp-attach:<slug> → same JSON) get it; a made-up ?from is ignored.
+// slug = the proposal's URL slug (address); lead = group names that match that project, in order.
+const ATTACHED = {
+  '16821sunset': { handle: 'trujillo', lead: ['Driveways & slabs', 'Steps & stairs', 'Outdoor showers'] },
+};
+export async function attachment(slug, handle) {
+  slug = String(slug || '').toLowerCase();
+  if (!/^[a-z0-9][a-z0-9-]{1,63}$/.test(slug)) return null;
+  const a = (await getJSON(`cg:gcp-attach:${slug}`)) || ATTACHED[slug];
+  if (!a || a.handle !== handle) return null;
+  return { from: slug, lead: Array.isArray(a.lead) ? a.lead.slice(0, 8).map((x) => clean(String(x), 60)) : [] };
+}
+
 export async function handleProblem(h, ownHandle) {
   if (!HANDLE_RE.test(h)) return 'Use 3–40 lowercase letters, numbers or dashes.';
   if (h === ownHandle) return '';
