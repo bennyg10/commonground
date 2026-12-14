@@ -4,6 +4,7 @@ import {
   hashPassword, verifyPassword, passwordProblem, token, createSession, destroySession,
   currentUser, publicUser, rateLimited, ip, trackUsage, monthKey, PROJECTS, indexUser, siteOrigin, projectPath, listProjects, notify, roleSlug,
 } from './_lib.js';
+import { ensureProfile, getProfile, sanitize, canEditProfile, handleProblem, renameProfile } from './_gcp.js';
 
 const INVITE_DAYS = 14;
 const origin = (req) => siteOrigin(req);
@@ -163,6 +164,7 @@ export default async function handler(req, res) {
       await setJSON(`cg:user:${identifier}`, user);
       await indexUser(identifier);
       if (tp) await saveTradeProfile(user, tp.profile);
+      if (accountType === 'contractor') await ensureProfile(user).catch(() => {});   // every GC gets a public profile
       await createSession(req, res, identifier);
       return res.status(200).json({ ok: true, user: publicUser(user), next: '/dashboard' });
     }
@@ -174,6 +176,7 @@ export default async function handler(req, res) {
       const accountType = clean(b.accountType, 20);
       if (!ACCOUNT_TYPES.includes(accountType)) return res.status(400).json({ error: 'account_type_required' });
       u.accountType = accountType; await setJSON(`cg:user:${u.identifier}`, u);
+      if (accountType === 'contractor') await ensureProfile(u).catch(() => {});
       return res.status(200).json({ ok: true, user: publicUser(u) });
     }
 
@@ -188,6 +191,37 @@ export default async function handler(req, res) {
       if (clean(b.company, 80)) u.company = clean(b.company, 80);
       await saveTradeProfile(u, tp.profile);
       return res.status(200).json({ ok: true, user: publicUser(u) });
+    }
+
+    // ── GC public profile: upload one photo (already shrunk in the browser) → URL
+    if (action === 'gcp-photo') {
+      const u = await currentUser(req);
+      if (!u) return res.status(401).json({ error: 'sign_in_required' });
+      const p = await getProfile(clean(b.handle, 40));
+      if (!canEditProfile(u, p)) return res.status(403).json({ error: 'not_allowed' });
+      if (await rateLimited(`cg:rl:gcp-photo:${u.identifier}`, 120, 3600)) return res.status(429).json({ error: 'too_many', message: 'Too many uploads. Try again in an hour.' });
+      const m = /^data:image\/jpeg;base64,([A-Za-z0-9+/=]+)$/.exec(String(b.data || ''));
+      if (!m) return res.status(400).json({ error: 'bad_image', message: 'That file isn’t a photo we can use.' });
+      if (m[1].length > 2_400_000) return res.status(413).json({ error: 'too_big', message: 'That photo is too large.' });
+      const id = token(9).toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 12) || String(Date.now());
+      await redis(['SET', `cg:gcpimg:${p.handle}:${id}`, m[1]]);
+      return res.status(200).json({ ok: true, url: `/api/page?view=gcimg&h=${p.handle}&id=${id}` });
+    }
+
+    // ── GC public profile: save (owner, or platform admin; badges are admin-only)
+    if (action === 'gcp-save') {
+      const u = await currentUser(req);
+      if (!u) return res.status(401).json({ error: 'sign_in_required' });
+      const p = await getProfile(clean(b.handle, 40));
+      if (!canEditProfile(u, p)) return res.status(403).json({ error: 'not_allowed' });
+      const next = sanitize(b.profile || {}, !!u.admin, p);
+      const want = next.handle || p.handle;
+      const prob = await handleProblem(want, p.handle);
+      if (prob) return res.status(400).json({ error: 'handle', message: prob });
+      const saved = Object.assign({}, next, { handle: p.handle, owner: p.owner || '', createdAt: p.createdAt, updatedAt: new Date().toISOString() });
+      if (want !== p.handle) await renameProfile(saved, want);
+      else await setJSON(`cg:gcp:${p.handle}`, saved);
+      return res.status(200).json({ ok: true, profile: Object.assign({}, saved, { handle: want }) });
     }
 
     if (action === 'logout') {

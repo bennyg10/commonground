@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Your profile · Common Ground</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=DM+Sans:wght@400;500;600;700&display=swap">
+<style>
+:root{--bg:#F4EFE7;--paper:#FBF8F2;--s3:#F1EBE1;--line:#E6DDCF;--line2:#D8CCBA;--ink:#2E2924;--ink2:#6A6054;--ink3:#9C9183;--stone:#6D604F;--stone-dk:#4F4538;--moss:#5E7048;--clay:#A0543E;--brand:'Bungee',sans-serif;--font:'DM Sans',system-ui,sans-serif}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--bg);color:var(--ink);font-family:var(--font);font-size:15px;line-height:1.55}
+button,input,textarea,select{font-family:var(--font);font-size:15px;color:var(--ink)}
+button{cursor:pointer;border:none;background:none}
+a{color:inherit}
+.topbar{position:sticky;top:0;z-index:20;background:rgba(244,239,231,.94);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px;padding:12px max(16px,env(safe-area-inset-left,0px))}
+.brand{font-family:var(--brand);font-size:15px;letter-spacing:.04em;text-decoration:none}.brand span{color:var(--stone)}
+.sp{flex:1}
+.ghost{font-size:13px;font-weight:600;color:var(--stone);text-decoration:none;border:1px solid var(--line2);border-radius:20px;padding:7px 14px;background:var(--paper);white-space:nowrap}
+.save{font-size:14px;font-weight:700;color:var(--paper);background:var(--stone-dk);border-radius:20px;padding:8px 18px;white-space:nowrap}
+.save:disabled{opacity:.5}
+.wrap{max-width:720px;margin:0 auto;padding:28px 16px 90px}
+h1{font-family:var(--brand);font-size:24px;letter-spacing:.03em;line-height:1.2;margin-bottom:6px}
+.lede{color:var(--ink2);margin-bottom:22px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:16px}
+.ch{font-size:11px;font-weight:700;color:var(--ink3);text-transform:uppercase;letter-spacing:.1em;margin-bottom:12px}
+label{display:block;font-size:13px;font-weight:600;color:var(--ink2);margin:12px 0 5px}
+label:first-of-type{margin-top:0}
+input[type=text],input[type=email],input[type=tel],textarea,select{width:100%;border:1px solid var(--line2);background:#fff;border-radius:10px;padding:10px 12px;outline:none}
+input:focus,textarea:focus,select:focus{border-color:var(--stone)}
+textarea{resize:vertical;min-height:90px}
+.hint{font-size:12px;color:var(--ink3);margin-top:4px}
+.url{display:flex;align-items:center;border:1px solid var(--line2);border-radius:10px;background:#fff;overflow:hidden}
+.url span{padding:10px 0 10px 12px;color:var(--ink3);white-space:nowrap;font-size:14px}
+.url input{border:none!important;padding-left:2px!important;border-radius:0!important}
+.row{display:flex;gap:10px}.row>*{flex:1;min-width:0}
+.av{display:flex;align-items:center;gap:14px}
+.avimg{width:64px;height:64px;border-radius:50%;background:var(--stone-dk);color:var(--paper);display:flex;align-items:center;justify-content:center;font-family:var(--brand);font-size:20px;overflow:hidden;flex-shrink:0}
+.avimg img{width:100%;height:100%;object-fit:cover}
+.btn{font-size:13px;font-weight:600;color:var(--stone-dk);border:1px solid var(--line2);border-radius:10px;padding:8px 12px;background:var(--bg)}
+.btn.del{color:var(--clay)}
+.toggle{display:flex;align-items:center;gap:10px;margin-top:10px;font-weight:600}
+.toggle input{width:18px;height:18px;accent-color:var(--stone-dk)}
+.group{border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px;background:var(--bg)}
+.gh{display:flex;gap:8px;align-items:center;margin-bottom:10px}
+.items{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px}
+.it{background:var(--paper);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.it .ph{aspect-ratio:4/3;background:var(--s3);position:relative}
+.it .ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.it .f{padding:8px;display:flex;flex-direction:column;gap:6px}
+.it input,.it textarea,.it select{font-size:13px;padding:7px 9px;border-radius:8px}
+.it textarea{min-height:52px}
+.it .x{align-self:flex-start;font-size:12px;font-weight:600;color:var(--clay)}
+.add{border:1px dashed var(--line2);border-radius:12px;min-height:120px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:4px;color:var(--stone);font-weight:600;font-size:13px;background:transparent}
+.msg{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90vw;z-index:40}
+.msg.on{opacity:1}
+.err{color:var(--clay);font-size:13px;margin-top:6px}
+.stat-row{display:grid;grid-template-columns:110px 1fr auto;gap:8px;margin-bottom:8px}
+@media (max-width:520px){.wrap{padding:22px 12px 90px}.card{padding:16px}.items{grid-template-columns:1fr 1fr}.ghost.hide-s{display:none}}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <a class="brand" href="/dashboard">Common<span>Ground</span></a>
+  <div class="sp"></div>
+  <a class="ghost" id="view" href="#" target="_blank" rel="noopener">View profile</a>
+  <button class="save" id="save">Save</button>
+</div>
+<div class="wrap">
+  <h1 id="h1">Your profile</h1>
+  <p class="lede">Your public page on Common Ground. Send the link on its own, or attach it to a proposal so the client can see your work and come right back.</p>
+
+  <div class="card">
+    <div class="ch">Your link</div>
+    <div class="url"><span>buildcommonground.io/</span><input type="text" id="handle" autocapitalize="off" autocomplete="off" spellcheck="false"></div>
+    <div class="err" id="handleErr" hidden></div>
+    <label class="toggle"><input type="checkbox" id="published"> Published (anyone with the link can see it)</label>
+  </div>
+
+  <div class="card">
+    <div class="ch">About you</div>
+    <div class="av">
+      <div class="avimg" id="avimg"></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="avBtn">Upload a photo</button><button class="btn del" id="avDel" hidden>Remove</button></div>
+    </div>
+    <label for="name">Your name</label><input type="text" id="name" maxlength="80">
+    <label for="company">Company</label><input type="text" id="company" maxlength="80">
+    <label for="city">City</label><input type="text" id="city" maxlength="80" placeholder="Los Angeles, CA">
+    <label for="about">About</label><textarea id="about" maxlength="1200" placeholder="What you build, where you work, how you run a job."></textarea>
+    <div class="row">
+      <div><label for="phone">Phone</label><input type="tel" id="phone" maxlength="30"></div>
+      <div><label for="email">Email</label><input type="email" id="email" maxlength="120"></div>
+    </div>
+    <div class="hint">Phone and email show as Call / Email buttons. Leave them blank to hide them.</div>
+  </div>
+
+  <div class="card">
+    <div class="ch">Highlights</div>
+    <label for="pills">One per line, up to 8</label>
+    <textarea id="pills" placeholder="Licensed &amp; insured&#10;Residential &amp; commercial&#10;Westside · Pacific Palisades"></textarea>
+    <label>Numbers (up to 4)</label>
+    <div id="stats"></div>
+    <button class="btn" id="addStat">+ Add a number</button>
+    <div class="hint">For example: 27 · Projects in 2026, 17 · Years active.</div>
+  </div>
+
+  <div class="card">
+    <div class="ch">Recent work, grouped by type</div>
+    <div id="groups"></div>
+    <button class="btn" id="addGroup">+ Add a group</button>
+    <div class="hint">For example: Driveways &amp; slabs, Steps &amp; stairs, Outdoor showers. These show first on your page.</div>
+  </div>
+
+  <div class="card">
+    <div class="ch">More projects</div>
+    <div class="items" id="portfolio"></div>
+  </div>
+
+  <div class="card" id="adminCard" hidden>
+    <div class="ch">Platform badges (admin only)</div>
+    <label class="toggle"><input type="checkbox" id="verified"> Verified GC</label>
+    <label class="toggle"><input type="checkbox" id="topGc"> Top GC</label>
+  </div>
+</div>
+<input type="file" id="file" accept="image/*" hidden>
+<div class="msg" id="msg"></div>
+<script>
+const D=window.CG_PROFILE||{};
+let P=JSON.parse(JSON.stringify(D.profile||{}));
+const orig=P.handle;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let dirty=false;const mark=()=>{dirty=true;};
+function toast(t){const m=$('msg');m.textContent=t;m.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>m.classList.remove('on'),2600);}
+window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue='';}});
+
+// fill
+$('h1').textContent=D.admin&&D.adminEdit?'Profile · '+(P.name||P.handle):'Your profile';
+['handle','name','company','city','about'].forEach(k=>{$(k).value=P[k]||'';$(k).addEventListener('input',()=>{P[k]=$(k).value;mark();if(k==='name'||k==='company')avatar();});});
+$('phone').value=(P.contact||{}).phone||'';$('email').value=(P.contact||{}).email||'';
+['phone','email'].forEach(k=>$(k).addEventListener('input',()=>{P.contact=P.contact||{};P.contact[k]=$(k).value;mark();}));
+$('published').checked=P.published!==false;$('published').addEventListener('change',()=>{P.published=$('published').checked;mark();});
+$('pills').value=(P.pills||[]).join('\n');$('pills').addEventListener('input',()=>{P.pills=$('pills').value.split('\n').map(s=>s.trim()).filter(Boolean).slice(0,8);mark();});
+if(D.admin){$('adminCard').hidden=false;['verified','topGc'].forEach(k=>{$(k).checked=!!P[k];$(k).addEventListener('change',()=>{P[k]=$(k).checked;mark();});});}
+function viewLink(){$('view').href='/'+(P.handle||orig);}
+viewLink();
+function avatar(){const ini=(P.name||P.company||'?').split(/\s+/).map(w=>w[0]||'').join('').slice(0,2).toUpperCase();
+  $('avimg').innerHTML=P.avatar?'<img src="'+esc(P.avatar)+'" alt="">':esc(ini);$('avDel').hidden=!P.avatar;}
+avatar();
+
+// stats
+P.stats=P.stats||[];
+function stats(){ $('stats').innerHTML=P.stats.map((s,i)=>'<div class="stat-row"><input type="text" data-i="'+i+'" data-k="n" value="'+esc(s.n)+'" placeholder="27" maxlength="12"><input type="text" data-i="'+i+'" data-k="l" value="'+esc(s.l)+'" placeholder="Projects in 2026" maxlength="30"><button class="btn del" data-del="'+i+'">Remove</button></div>').join('');
+  $('addStat').hidden=P.stats.length>=4; }
+$('stats').addEventListener('input',e=>{const t=e.target;if(t.dataset.k){P.stats[+t.dataset.i][t.dataset.k]=t.value;mark();}});
+$('stats').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(b){P.stats.splice(+b.dataset.del,1);stats();mark();}});
+$('addStat').onclick=()=>{P.stats.push({n:'',l:''});stats();};
+stats();
+
+// photos: shrink in the browser, then upload one at a time
+let pick=null;
+$('file').addEventListener('change',async()=>{const f=$('file').files[0];$('file').value='';if(!f||!pick)return;const cb=pick;pick=null;
+  try{toast('Uploading…');const url=await upload(f);cb(url);mark();toast('Photo added');}catch(e){toast(e.message||'Upload failed');}});
+function choose(cb){pick=cb;$('file').click();}
+async function shrink(f,max){const bmp=await createImageBitmap(f).catch(()=>null);
+  const im=bmp||await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=URL.createObjectURL(f);});
+  const w=im.width,h=im.height,s=Math.min(1,max/Math.max(w,h));const c=document.createElement('canvas');c.width=Math.round(w*s);c.height=Math.round(h*s);
+  c.getContext('2d').drawImage(im,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.82);}
+async function upload(f){const data=await shrink(f,1400);
+  const r=await fetch('/api/auth',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'gcp-photo',handle:orig,data})});
+  const j=await r.json().catch(()=>({}));if(!r.ok||!j.url)throw new Error(j.message||'Upload failed. Try a smaller photo.');return j.url;}
+$('avBtn').onclick=()=>choose(u=>{P.avatar=u;avatar();});
+$('avDel').onclick=()=>{P.avatar='';avatar();mark();};
+
+// groups
+P.groups=P.groups||[];
+function itemHTML(i,gi,ii,kind){return '<div class="it"><div class="ph"><img src="'+esc(i.img)+'" alt=""></div><div class="f">'+
+  '<input type="text" placeholder="Title" maxlength="80" value="'+esc(i.t)+'" data-k="t" data-g="'+gi+'" data-i="'+ii+'" data-kind="'+kind+'">'+
+  (kind==='pf'?'<input type="text" placeholder="Neighborhood or city" maxlength="60" value="'+esc(i.m)+'" data-k="m" data-i="'+ii+'" data-kind="pf">'+
+   '<select data-k="type" data-i="'+ii+'" data-kind="pf">'+['concrete','landscape','other'].map(t=>'<option value="'+t+'"'+(i.type===t?' selected':'')+'>'+({concrete:'Concrete',landscape:'Landscape & hardscape',other:'Other'})[t]+'</option>').join('')+'</select>':'')+
+  '<textarea placeholder="A line about the work" maxlength="240" data-k="d" data-g="'+gi+'" data-i="'+ii+'" data-kind="'+kind+'">'+esc(i.d)+'</textarea>'+
+  '<button class="x" data-rm="'+ii+'" data-g="'+gi+'" data-kind="'+kind+'">Remove</button></div></div>';}
+function groups(){ $('groups').innerHTML=P.groups.map((g,gi)=>'<div class="group"><div class="gh"><input type="text" value="'+esc(g.name)+'" placeholder="Group name" maxlength="60" data-gname="'+gi+'"><button class="btn del" data-gdel="'+gi+'">Remove group</button></div><div class="items">'+
+  g.items.map((it,ii)=>itemHTML(it,gi,ii,'g')).join('')+'<button class="add" data-gadd="'+gi+'">+ Add photo</button></div></div>').join(''); }
+$('groups').addEventListener('input',e=>{const t=e.target;
+  if(t.dataset.gname!=null){P.groups[+t.dataset.gname].name=t.value;mark();return;}
+  if(t.dataset.kind==='g'){P.groups[+t.dataset.g].items[+t.dataset.i][t.dataset.k]=t.value;mark();}});
+$('groups').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
+  if(t.dataset.gdel!=null){P.groups.splice(+t.dataset.gdel,1);groups();mark();}
+  else if(t.dataset.gadd!=null){const gi=+t.dataset.gadd;choose(u=>{P.groups[gi].items.push({img:u,t:'',d:''});groups();});}
+  else if(t.dataset.rm!=null&&t.dataset.kind==='g'){P.groups[+t.dataset.g].items.splice(+t.dataset.rm,1);groups();mark();}});
+$('addGroup').onclick=()=>{P.groups.push({name:'',items:[]});groups();};
+groups();
+
+// portfolio
+P.portfolio=P.portfolio||[];
+function portfolio(){ $('portfolio').innerHTML=P.portfolio.map((it,ii)=>itemHTML(it,0,ii,'pf')).join('')+'<button class="add" id="pfAdd">+ Add project photo</button>'; }
+$('portfolio').addEventListener('input',e=>{const t=e.target;if(t.dataset.kind==='pf'){P.portfolio[+t.dataset.i][t.dataset.k]=t.value;mark();}});
+$('portfolio').addEventListener('change',e=>{const t=e.target;if(t.tagName==='SELECT'){P.portfolio[+t.dataset.i].type=t.value;mark();}});
+$('portfolio').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
+  if(t.id==='pfAdd')choose(u=>{P.portfolio.push({img:u,t:'',m:'',d:'',type:'concrete'});portfolio();});
+  else if(t.dataset.rm!=null){P.portfolio.splice(+t.dataset.rm,1);portfolio();mark();}});
+portfolio();
+
+// save
+$('save').onclick=async()=>{
+  $('handleErr').hidden=true;$('save').disabled=true;
+  const empty=P.groups.filter(g=>!g.items.length).length;
+  try{const r=await fetch('/api/auth',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'gcp-save',handle:orig,profile:P})});
+    const j=await r.json().catch(()=>({}));
+    if(!r.ok){if(j.error==='handle'){$('handleErr').textContent=j.message;$('handleErr').hidden=false;$('handle').focus();}toast(j.message||'Couldn’t save. Try again.');return;}
+    dirty=false;
+    if(j.profile.handle!==orig){location.replace('/profile'+(D.adminEdit?'?h='+encodeURIComponent(j.profile.handle):''));return;}
+    P=Object.assign(P,{handle:j.profile.handle});viewLink();
+    toast(empty?'Saved. Groups with no photos aren’t shown.':'Saved');
+  }catch(e){toast('Couldn’t save. Check your connection.');}
+  finally{$('save').disabled=false;}
+};
+</script>
+</body>
+</html>

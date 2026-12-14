@@ -197,6 +197,7 @@ function render(){
   if (dr && U.accountType) { C = dr; h += '<div class="resume" id="resume-card"><div class="t"><div class="eyebrow" style="margin:0 0 4px">Pick up where you left off</div><div style="font-weight:700">'+esc(dr.address || (dr.mode==='underway'?'Project already underway':'New project'))+'</div><div class="muted" style="font-size:13px;color:var(--w50)">Step '+(steps().indexOf(dr.step)+1)+' of '+steps().length+' · your answers are saved</div></div>'+
     '<button class="btn" onclick="draftDiscard()">Start over</button><button class="btn pri" id="resume-btn" onclick="openCreate()">Continue</button></div>'; }
   if (isTradeAcct()) h += tradeCard();
+  if (isGC() && D.gcProfile) h += gcProfileCard();
   else if (U.accountType && !D.bids.length) h += startCard();   // bidders get the upsell card instead
   h += '<div class="sec"><div class="sec-h"><h2>Your projects</h2><span class="ct">'+mine.length+'</span></div>'+
        (mine.length ? '<div class="grid" id="proj-grid">'+mine.map(projCard).join('')+'</div>'
@@ -215,6 +216,11 @@ function ledeText(mine){
 }
 /* ── Specialty Trades: their spot on the list ── */
 var TRADES = ['Electrical','Plumbing','HVAC','Framing','Concrete','Roofing','Drywall','Painting','Tile','Flooring','Cabinets','Landscape','Demolition','Surveying','Environmental testing','Other'];
+function gcProfileCard(){
+  var g = D.gcProfile, url = 'buildcommonground.io/'+g.handle;
+  return '<div class="start" id="gc-profile-card"><div><div class="eyebrow" style="margin:0 0 6px">Your public profile'+(g.published?'':' · draft')+'</div><h2>'+esc(url)+'</h2><p>Show clients your best work. Send the link on its own, or attach it to a proposal and they come right back to it.</p></div>'+
+    '<div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn" href="/profile">Edit profile</a><a class="btn" href="/'+esc(g.handle)+'" target="_blank" rel="noopener" style="background:transparent;color:var(--lime);border:1px solid var(--lime)">View</a></div></div>';
+}
 function tradeCard(){
   var t = U.tradeProfile;
   if (!t) return '<div class="start" id="trade-card"><div><h2>Join the trade list</h2><p>Tell us your trade and where you work. When a homeowner or GC nearby needs you, we send the job your way.</p></div><button class="btn pri" id="trade-edit" onclick="tradeEdit()">Join the list</button></div>';

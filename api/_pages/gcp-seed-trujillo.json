@@ -1,0 +1,184 @@
+{
+ "name": "Javier Trujillo",
+ "company": "Trujillo Construction",
+ "city": "Los Angeles, CA",
+ "about": "Javier and his crew build concrete and hardscape for Westside homes: driveways, steps and stairs, retaining walls and outdoor showers. Every project is managed end to end on Common Ground.",
+ "avatar": "",
+ "pills": [
+  "Licensed & insured",
+  "Residential & commercial",
+  "Westside · Pacific Palisades",
+  "Concrete · Hardscape · Landscape"
+ ],
+ "stats": [
+  {
+   "n": "27",
+   "l": "Projects in 2026"
+  },
+  {
+   "n": "17",
+   "l": "Years active"
+  },
+  {
+   "n": "4.9",
+   "l": "Avg rating"
+  }
+ ],
+ "groups": [
+  {
+   "name": "Driveways & slabs",
+   "items": [
+    {
+     "img": "/assets/gc-trujillo/h5.jpg",
+     "t": "Rebar grid and pumped pour",
+     "d": "Formed and gridded with rebar before a pumped pour."
+    },
+    {
+     "img": "/assets/gc-trujillo/h6.jpg",
+     "t": "Driveway slabs",
+     "d": "Large-format concrete slabs with clean, consistent joints."
+    },
+    {
+     "img": "/assets/gc-trujillo/h7.jpg",
+     "t": "Finished slab with tooled joints",
+     "d": "Even finish and straight control joints across a long run."
+    }
+   ]
+  },
+  {
+   "name": "Steps & stairs",
+   "items": [
+    {
+     "img": "/assets/gc-trujillo/h2.jpg",
+     "t": "Poured concrete steps",
+     "d": "Step-by-step pour up a narrow side yard, crisp square edges."
+    },
+    {
+     "img": "/assets/gc-trujillo/h3.jpg",
+     "t": "Entry stairs with landing",
+     "d": "Stacked steps that wrap the landing, finished at the house."
+    }
+   ]
+  },
+  {
+   "name": "Outdoor showers",
+   "items": [
+    {
+     "img": "/assets/gc-trujillo/h1.jpg",
+     "t": "Exposed copper outdoor shower",
+     "d": "Copper supply run on a block wall with the valve and rain head."
+    }
+   ]
+  },
+  {
+   "name": "More concrete work",
+   "items": [
+    {
+     "img": "/assets/gc-trujillo/h4.jpg",
+     "t": "Stamped concrete walkway",
+     "d": "Stamped and stained side-yard walkway."
+    }
+   ]
+  }
+ ],
+ "portfolio": [
+  {
+   "img": "/assets/gc-trujillo/p1.jpg",
+   "t": "Louvered Pergola & Deck",
+   "m": "West LA",
+   "d": "Louvered aluminum pergola with integrated LED strip lighting over ipe hardwood deck. Photographed at night — full perimeter glow.",
+   "type": "landscape"
+  },
+  {
+   "img": "/assets/gc-trujillo/p2.jpg",
+   "t": "Stucco Wall & Lavender Border",
+   "m": "Brentwood",
+   "d": "Smooth stucco perimeter wall with cedar-framed gate and drought-tolerant lavender planting strip along the sidewalk edge.",
+   "type": "landscape"
+  },
+  {
+   "img": "/assets/gc-trujillo/p3.jpg",
+   "t": "Fire Pit Seating Area",
+   "m": "Brentwood",
+   "d": "Cast concrete circular bench and fire pit set in flagstone with creeping ground cover between joints.",
+   "type": "landscape"
+  },
+  {
+   "img": "/assets/gc-trujillo/p4.jpg",
+   "t": "Backyard Lawn & Seating Wall",
+   "m": "Silver Lake",
+   "d": "Lush sod lawn with poured concrete seating wall, large-format pavers, and tropical border plantings.",
+   "type": "landscape"
+  },
+  {
+   "img": "/assets/gc-trujillo/p5.jpg",
+   "t": "Privacy Hedge & Bench",
+   "m": "Hancock Park",
+   "d": "Mature Podocarpus hedge over a concrete planter wall with a built-in ipe bench on bluestone patio.",
+   "type": "landscape"
+  },
+  {
+   "img": "/assets/gc-trujillo/p6.jpg",
+   "t": "Drought-Tolerant Front Yard",
+   "m": "Mar Vista",
+   "d": "Concrete steppers in river rock with red Cordyline accent, drought-tolerant shrubs, and low-voltage path lights.",
+   "type": "landscape"
+  },
+  {
+   "img": "/assets/gc-trujillo/p7.jpg",
+   "t": "Cedar Horizontal-Slat Gate",
+   "m": "Los Angeles",
+   "d": "Steel-framed cedar horizontal gate with smooth concrete surround. Custom-built for privacy and curb appeal.",
+   "type": "landscape"
+  },
+  {
+   "img": "/assets/gc-trujillo/p8.jpg",
+   "t": "Drought Border + Driveway Edge",
+   "m": "Culver City",
+   "d": "Black mulch border with mixed succulents, ornamental grasses, and ground cover along a concrete driveway edge.",
+   "type": "landscape"
+  },
+  {
+   "img": "/assets/gc-trujillo/p9.jpg",
+   "t": "Hillside Lawn & Planting",
+   "m": "Pacific Palisades",
+   "d": "Hillside lawn with gravel border, mixed drought-tolerant shrubs, bougainvillea, and iron fence — mountain backdrop.",
+   "type": "landscape"
+  },
+  {
+   "img": "/assets/gc-trujillo/p10.jpg",
+   "t": "Side Yard Concrete Pour",
+   "m": "West LA",
+   "d": "Full concrete pour in a side yard corridor — rebar grid, cedar fence backdrop, crew finishing fresh slab.",
+   "type": "concrete"
+  },
+  {
+   "img": "/assets/gc-trujillo/p11.jpg",
+   "t": "Front Yard Concrete & Grading",
+   "m": "Los Angeles",
+   "d": "Full crew front yard pour — driveway and apron grading, rebar set, smooth finish. One-day completion.",
+   "type": "concrete"
+  },
+  {
+   "img": "/assets/gc-trujillo/p12.jpg",
+   "t": "Driveway Finishing",
+   "m": "South LA",
+   "d": "Large driveway slab with precise expansion joints and hand-troweled finish. Crew in final stage at dusk.",
+   "type": "concrete"
+  },
+  {
+   "img": "/assets/gc-trujillo/p13.jpg",
+   "t": "Privacy Hedge Installation",
+   "m": "Bel Air",
+   "d": "Tall Ficus hedge installation over new concrete retaining wall — full privacy screen under construction.",
+   "type": "landscape"
+  }
+ ],
+ "contact": {
+  "email": "",
+  "phone": ""
+ },
+ "published": true,
+ "verified": true,
+ "topGc": true
+}

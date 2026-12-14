@@ -10,6 +10,7 @@ import {
   storageReady, clean, ROLES, currentUser, publicUser, roleFor, canView, redis, getJSON, trackUsage, canonicalRedirect,
   projectIdFromPath, getProjectMeta, projectPath, listProjects, roleSlug,
 } from './_lib.js';
+import { getProfile, ensureProfile, publicProfile, canEditProfile, movedTo, profileFor } from './_gcp.js';
 
 const cache = {};
 function readPage(name) {
@@ -62,7 +63,9 @@ async function dashboardData(u) {
     bids.push({ project: pid, path: projectPath(pid), projectName: m.name, address: m.address || '', bidId: b.id, amount: b.amount || null,
                 submittedAt: b.submittedAt, status, fileName: b.file ? b.file.name : '', hasFile: !!b.file });
   }
-  return { user: publicUser(u), admin: !!u.admin, projects, bids };
+  let gcProfile = null;
+  if (u.accountType === 'contractor') { const gp = await ensureProfile(u).catch(() => null); if (gp) gcProfile = { handle: gp.handle, published: gp.published !== false }; }
+  return { user: publicUser(u), admin: !!u.admin, projects, bids, gcProfile };
 }
 
 export default async function handler(req, res) {
@@ -88,11 +91,49 @@ export default async function handler(req, res) {
     return send(res, inject(readPage('dashboard.html'), 'CG_DASH', await dashboardData(u)));
   }
 
+  // ── GC profile photos (uploads live in Redis)
+  if (view === 'gcimg') {
+    const h = clean(q.h, 40).toLowerCase(), id = clean(q.id, 24).toLowerCase();
+    if (!storageReady() || !/^[a-z0-9-]{3,40}$/.test(h) || !/^[a-z0-9]{6,24}$/.test(id)) return res.status(404).end();
+    const b64 = await redis(['GET', `cg:gcpimg:${h}:${id}`]);
+    if (!b64) return res.status(404).end();
+    res.setHeader('Content-Type', 'image/jpeg');
+    res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+    return res.status(200).send(Buffer.from(b64, 'base64'));
+  }
+
+  // ── GC profile editor (/profile; admins can open anyone's with ?h=<handle>)
+  if (view === 'profile') {
+    if (canonicalRedirect(req, res, '/profile' + (q.h ? '?h=' + encodeURIComponent(clean(q.h, 40)) : ''))) return;
+    if (!storageReady()) return notFound(res);
+    const u = await currentUser(req);
+    if (!u) return redirect(res, '/?signin=1');
+    let p = null, adminEdit = false;
+    if (q.h && u.admin) { p = await getProfile(clean(q.h, 40)); adminEdit = !!p; }
+    if (!p) p = u.accountType === 'contractor' ? await ensureProfile(u) : await profileFor(u);
+    if (!p) return redirect(res, '/dashboard');
+    if (!canEditProfile(u, p)) return redirect(res, '/dashboard');
+    const prof = Object.assign({}, p); delete prof.owner;
+    return send(res, inject(readPage('profile.html'), 'CG_PROFILE', { profile: prof, admin: !!u.admin, adminEdit }));
+  }
+
   // ── which project? (?project=<id> from fixed rewrites, ?path=<url path> from the catch-all)
   const rawPath = clean(q.path, 70).toLowerCase();
   let project = clean(q.project, 60).toLowerCase();
   if (!project && rawPath) project = await projectIdFromPath(rawPath);
   const meta = project ? await getProjectMeta(project) : null;
+  if (!meta && rawPath && !role && storageReady()) {
+    // not a project: a GC's public profile (buildcommonground.io/<handle>)
+    let gp = await getProfile(rawPath);
+    if (!gp) { const to = await movedTo(rawPath); if (to) { const qs = q.from ? '?from=' + encodeURIComponent(clean(q.from, 64)) : ''; return redirect(res, '/' + to + qs); } }
+    if (gp) {
+      const u = await currentUser(req).catch(() => null);
+      const canEdit = canEditProfile(u, gp);
+      if (gp.published === false && !canEdit) return notFound(res);
+      if (canonicalRedirect(req, res, '/' + gp.handle + (q.from ? '?from=' + encodeURIComponent(clean(q.from, 64)) : ''))) return;
+      return send(res, inject(readPage('gc-profile.html'), 'CG_GCP', { profile: publicProfile(gp), canEdit, adminEdit: !!(u && u.admin && gp.owner !== u.identifier) }));
+    }
+  }
   if (!meta) return notFound(res);
   const P = projectPath(project);
   if (role && role !== 'bid' && !ROLES.includes(role)) return notFound(res);
