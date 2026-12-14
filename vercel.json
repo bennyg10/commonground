@@ -37,6 +37,11 @@
       "source": "/anita/:rest*",
       "destination": "/141nanita/:rest*",
       "permanent": false
+    },
+    {
+      "source": "/gc/trujillo",
+      "destination": "/trujillo",
+      "permanent": false
     }
   ],
   "rewrites": [
@@ -85,7 +90,7 @@
       "destination": "/tramonto-rfq/index.html"
     },
     {
-      "source": "/gc/trujillo",
+      "source": "/trujillo",
       "destination": "/gc/trujillo/index.html"
     },
     {

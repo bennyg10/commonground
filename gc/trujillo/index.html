@@ -74,7 +74,7 @@ section{margin-top:44px}
 <div class="topbar">
   <div class="brand">Common<span>Ground</span></div>
   <div class="sp"></div>
-  <a class="back" id="back" href="/proposal/16821sunset">‹ Your proposal</a>
+  <a class="back" id="back" href="#" hidden>‹ Your proposal</a>
 </div>
 <div class="wrap">
   <div class="eyebrow">Your builder</div>
@@ -101,13 +101,13 @@ section{margin-top:44px}
       <div class="stat"><b>17</b><span>Years active</span></div>
       <div class="stat"><b>4.9</b><span>Avg rating</span></div>
     </div>
-    <p class="about">Javier and his crew build the concrete and hardscape on your project: the driveway, steps, wedding-cake stairs, driveway walls and the outdoor shower. Westside residential work is what they do every day, and every project is managed end to end on Common Ground.</p>
+    <p class="about">Javier and his crew build concrete and hardscape for Westside homes: driveways, steps and stairs, retaining walls and outdoor showers. Every project is managed end to end on Common Ground.</p>
   </div>
 
   <section>
-    <div class="eyebrow">Built like your project</div>
-    <div class="title">Work that matches each part of your job</div>
-    <p class="sub">Javier's recent work, grouped the way your proposal is. Tap a photo to see it larger.</p>
+    <div class="eyebrow" id="hlEyebrow">Highlights</div>
+    <div class="title">Recent work</div>
+    <p class="sub">Javier's latest concrete and hardscape, grouped by type of work. Tap a photo to see it larger.</p>
     <div id="hl"></div>
   </section>
 
@@ -123,7 +123,7 @@ section{margin-top:44px}
     <div class="grid" id="grid"></div>
   </section>
 
-  <div class="cta"><a id="cta" href="/proposal/16821sunset">Back to your proposal →</a></div>
+  <div class="cta" id="ctaWrap" hidden><a id="cta" href="#">Back to your proposal →</a></div>
 </div>
 <div class="lb" id="lb"><button class="x" id="lbx" aria-label="Close">×</button><div class="box"><img id="lbimg" alt=""><div class="bt"><div class="title" id="lbt" style="font-size:18px"></div><div class="sub" id="lbd" style="margin:0"></div></div></div></div>
 <script>
@@ -131,7 +131,8 @@ const PROJECTS=[{"id": "p1", "title": "Louvered Pergola & Deck", "tags": ["Ipe D
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 // came from a specific proposal? send them back there
 const fromQ=new URLSearchParams(location.search).get('from');
-if(fromQ&&/^[a-z0-9-]{2,64}$/.test(fromQ)){['back','cta'].forEach(id=>document.getElementById(id).href='/proposal/'+fromQ);}
+// standalone by default; a link sent with a proposal (?from=<proposal>) adds the way back
+if(fromQ&&/^[a-z0-9][a-z0-9-]{1,63}$/.test(fromQ)){['back','cta'].forEach(id=>document.getElementById(id).href='/proposal/'+fromQ);document.getElementById('back').hidden=false;document.getElementById('ctaWrap').hidden=false;document.getElementById('hlEyebrow').textContent='Built like your project';}
 let F='all';
 function render(){
   const list=F==='all'?PROJECTS:PROJECTS.filter(p=>p.type===F);
@@ -143,8 +144,8 @@ document.getElementById('grid').addEventListener('click',e=>{const c=e.target.cl
 document.getElementById('lb').addEventListener('click',e=>{if(e.target.id==='lb'||e.target.id==='lbx')document.getElementById('lb').classList.remove('open');});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')document.getElementById('lb').classList.remove('open');});
 render();
-const HL=[{"sec": "01", "name": "Driveway & Steps", "items": [{"img": "/assets/gc-trujillo/h5.jpg", "t": "Rebar grid and pumped pour", "d": "Formed and gridded with rebar before the pour, the same way your driveway is built."}, {"img": "/assets/gc-trujillo/h6.jpg", "t": "Driveway slabs", "d": "Large-format concrete slabs with clean, consistent joints."}, {"img": "/assets/gc-trujillo/h7.jpg", "t": "Finished slab with tooled joints", "d": "Even finish and straight control joints across a long run."}, {"img": "/assets/gc-trujillo/h2.jpg", "t": "Poured concrete steps", "d": "Step-by-step pour up a narrow side yard, crisp square edges."}]}, {"sec": "02", "name": "Wedding-cake Entry Stairs", "items": [{"img": "/assets/gc-trujillo/h3.jpg", "t": "Entry stairs with landing", "d": "Stacked steps that wrap the landing, finished at the house."}]}, {"sec": "04", "name": "Outdoor Shower", "items": [{"img": "/assets/gc-trujillo/h1.jpg", "t": "Exposed copper outdoor shower", "d": "Copper supply run on a block wall with the valve and rain head, the same look planned for your shower."}]}, {"sec": "+", "name": "More concrete work", "items": [{"img": "/assets/gc-trujillo/h4.jpg", "t": "Stamped concrete walkway", "d": "Stamped and stained side-yard walkway."}]}];
-document.getElementById('hl').innerHTML=HL.map(g=>'<div class="hl-g"><div class="hl-h"><span class="hl-n">'+g.sec+'</span><span class="hl-name">'+esc(g.name)+'</span></div><div class="hl-grid">'+g.items.map(i=>'<button class="hc" data-img="'+i.img+'" data-t="'+esc(i.t)+'" data-d="'+esc(i.d)+'"><div class="ph"><img loading="lazy" src="'+i.img+'" alt="'+esc(i.t)+'"></div><div class="tx"><div class="t">'+esc(i.t)+'</div><div class="d">'+esc(i.d)+'</div></div></button>').join('')+'</div></div>').join('');
+const HL=[{"sec": "", "name": "Driveways & slabs", "items": [{"img": "/assets/gc-trujillo/h5.jpg", "t": "Rebar grid and pumped pour", "d": "Formed and gridded with rebar before a pumped pour."}, {"img": "/assets/gc-trujillo/h6.jpg", "t": "Driveway slabs", "d": "Large-format concrete slabs with clean, consistent joints."}, {"img": "/assets/gc-trujillo/h7.jpg", "t": "Finished slab with tooled joints", "d": "Even finish and straight control joints across a long run."}]}, {"sec": "", "name": "Steps & stairs", "items": [{"img": "/assets/gc-trujillo/h2.jpg", "t": "Poured concrete steps", "d": "Step-by-step pour up a narrow side yard, crisp square edges."}, {"img": "/assets/gc-trujillo/h3.jpg", "t": "Entry stairs with landing", "d": "Stacked steps that wrap the landing, finished at the house."}]}, {"sec": "", "name": "Outdoor showers", "items": [{"img": "/assets/gc-trujillo/h1.jpg", "t": "Exposed copper outdoor shower", "d": "Copper supply run on a block wall with the valve and rain head."}]}, {"sec": "", "name": "More concrete work", "items": [{"img": "/assets/gc-trujillo/h4.jpg", "t": "Stamped concrete walkway", "d": "Stamped and stained side-yard walkway."}]}];
+document.getElementById('hl').innerHTML=HL.map(g=>'<div class="hl-g"><div class="hl-h">'+(g.sec?'<span class="hl-n">'+g.sec+'</span>':'')+'<span class="hl-name">'+esc(g.name)+'</span></div><div class="hl-grid">'+g.items.map(i=>'<button class="hc" data-img="'+i.img+'" data-t="'+esc(i.t)+'" data-d="'+esc(i.d)+'"><div class="ph"><img loading="lazy" src="'+i.img+'" alt="'+esc(i.t)+'"></div><div class="tx"><div class="t">'+esc(i.t)+'</div><div class="d">'+esc(i.d)+'</div></div></button>').join('')+'</div></div>').join('');
 document.getElementById('hl').addEventListener('click',e=>{const c=e.target.closest('.hc');if(!c)return;document.getElementById('lbimg').src=c.dataset.img;document.getElementById('lbt').textContent=c.dataset.t;document.getElementById('lbd').textContent=c.dataset.d;document.getElementById('lb').classList.add('open');});
 </script>
 </body>
