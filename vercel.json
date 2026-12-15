@@ -114,6 +114,10 @@
       "destination": "/api/rfq?slug=:slug&view=walk"
     },
     {
+      "source": "/proposal/:slug([a-z0-9][a-z0-9-]{1,60})/version",
+      "destination": "/api/rfq?slug=:slug&view=version"
+    },
+    {
       "source": "/proposal/:slug([a-z0-9][a-z0-9-]{1,60})/edit",
       "destination": "/api/rfq?slug=:slug&view=propedit"
     },

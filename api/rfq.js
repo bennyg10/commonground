@@ -88,6 +88,7 @@ function sanitizeConfig(slug, c) {
       const row = (r) => ({ l: clean(r && r.l, 120), l_es: clean(r && r.l_es, 120), v: clean(r && r.v, 60), v_es: clean(r && r.v_es, 60) });
       return { t: clean(g.t, 80), t_es: clean(g.t_es, 80), rows: (Array.isArray(g.rows) ? g.rows : []).slice(0, 20).map(row).filter((r) => r.l), total: g.total ? row(g.total) : null };
     }).filter((g) => g.t),
+    master: clean(c.master, 62) || undefined,   // set when this page is a GC / sub version of a proposal's master sheet (never sent to the bidder)
     seedRev: Math.round(num(c.seedRev, 1000)) || 1,
     createdAt: c.createdAt || nowIso(),
     updatedAt: nowIso(),
@@ -139,9 +140,9 @@ function publicConfig(c) {
     slug: publicSlug(c.slug), rev: c.updatedAt, title: c.title, eyebrow: c.eyebrow, intro: c.intro, scopeNote: c.scopeNote, eyebrow_es: c.eyebrow_es, scopeNote_es: c.scopeNote_es, open: c.open, showBudget: c.showBudget,
     // "Use house size" helper on the quote page; 0 hides it. Goucher predates the setting.
     houseSf: c.houseSf || (c.slug === '1329goucher' ? 3400 : 0),
-    takeoff: c.takeoff || [],
-    divs: c.divs,
-    lines: c.lines.map((l) => {
+    takeoff: c.open ? c.takeoff || [] : [],
+    divs: c.open ? c.divs : [],   // a closed link carries nothing
+    lines: (c.open ? c.lines : []).map((l) => {
       const o = { id: l.id, div: l.div, desc: l.desc, qty: l.qty, unit: l.unit };
       if (l.desc_es) o.desc_es = l.desc_es;
       if (l.pre) o.pre = l.pre;
@@ -255,12 +256,12 @@ async function emailBid(req, cfg, bid) {
   const text = [`New quote: ${bid.company} · ${cfg.title}`, `Contact: ${bid.contact} ${bid.email} ${bid.phone}`, `Total (measured lines): ${money(bid.total)}`,
     ...(cfg.lines.some((x) => x.pre) ? ['', 'What he changed:', ...(bidChanges(cfg, bid).map((c) => `* ${c.kind}: ${c.desc}${c.after ? ' — ' + c.after : ''}`)), ''] : []),
     ...(bid.lines || []).filter((l) => num(bid.prices[l.id]) > 0).map((l) => `- ${l.desc}: ${money(bid.prices[l.id])}/${l.unit}${l.qty > 0 ? ' x ' + l.qty + ' = ' + money(num(bid.prices[l.id]) * l.qty) : ''}`),
-    bid.notes ? `\nNotes: ${bid.notes}` : '', `\nOpen on the platform: ${siteOrigin(req)}/rfq/${publicSlug(cfg.slug)}/manage`].join('\n');
+    bid.notes ? `\nNotes: ${bid.notes}` : '', `\nOpen on the platform: ${siteOrigin(req)}${cfg.master ? `/proposal/${publicSlug(cfg.master)}/edit` : `/rfq/${publicSlug(cfg.slug)}/manage`}`].join('\n');
   return sendEmail({
     to: cfg.notify && cfg.notify.length ? cfg.notify : DEFAULT_NOTIFY,
     replyTo: bid.email || undefined,
     subject: `New quote · ${bid.company} · ${cfg.title} · ${money(bid.total)}`.slice(0, 150),
-    html: emailLayout(`Request for quote · ${cfg.title}`, body, { label: 'Open bids on the platform', url: `${siteOrigin(req)}/rfq/${publicSlug(cfg.slug)}/manage` }),
+    html: emailLayout(`Request for quote · ${cfg.title}`, body, { label: cfg.master ? 'Open your master sheet' : 'Open bids on the platform', url: `${siteOrigin(req)}${cfg.master ? `/proposal/${publicSlug(cfg.master)}/edit` : `/rfq/${publicSlug(cfg.slug)}/manage`}` }),
     text,
   });
 }
@@ -352,7 +353,9 @@ function sanitizeDoc(d) {
   const h = o(d.hero), ad = o(d.address), ob = o(d.objective), obs = o(d.obs), iv = o(d.invest), sc = o(d.schedule), pay = o(d.payments), ac = o(d.accept);
   const ids = new Set();
   const uid = (v, pre) => { let id = T(v, 24).replace(/[^a-z0-9-]/gi, '') || pre + Math.random().toString(36).slice(2, 8); while (ids.has(id)) id += 'x'; ids.add(id); return id; };
+  const pc = (v) => (v == null || v === '' ? undefined : Math.round(num(v, 500) * 100) / 100);
   return {
+    mk: pc(d.mk),   // % added to every section on the client version
     status: T(d.status, 80),
     hero: { eyebrow: T(h.eyebrow, 120), lead: T(h.lead, 80), name: T(h.name, 80), intro: T(h.intro, 1200) },
     address: { line1: T(ad.line1, 120), line2: T(ad.line2, 120) },
@@ -368,6 +371,7 @@ function sanitizeDoc(d) {
       return {
         id: uid(x.id, 's'), name: T(x.name, 120) || 'New section', desc: T(x.desc, 600), type: verify ? 'verify' : 'priced',
         ins: ['fire', 'pre', 'elective', 'none'].includes(x.ins) ? x.ins : 'none',
+        mk: pc(x.mk), fee: x.fee && typeof x.fee === 'object' ? { pct: pc(x.fee.pct) || 0 } : undefined,   // own %; or priced as a % of the job
         lines: verify ? [] : arr(x.lines, 40, (l) => (l && typeof l === 'object' ? {
           id: uid(l.id, 'l'), name: T(l.name, 240), qty: num(l.qty, 1e7), unit: T(l.unit, 24) || 'LS', rate: num(l.rate, 1e8), allow: !!l.allow, calc: T(l.calc, 3000),
         } : null)),
@@ -381,6 +385,42 @@ function sanitizeDoc(d) {
     accept: { title: T(ac.title, 120), sub: T(ac.sub, 600), fine: T(ac.fine, 400) },
   };
 }
+// The master sheet holds the GC's own prices. This is the only form of it that ever goes to the client page:
+// percentages are folded into the prices, then every trace of them (and the size notes) is dropped.
+// Same function in proposal-edit.html (live preview) — keep the two identical.
+function clientDoc(d) {
+  const o = JSON.parse(JSON.stringify(d)), all = +o.mk || 0, lump = (u) => /^(LS|ALLOW)$/i.test(u || '');
+  let job = 0;
+  for (const s of o.sections || []) {
+    if (s.type === 'verify' || s.fee) continue;
+    const p = s.mk != null ? +s.mk : all;
+    for (const x of s.lines || []) {
+      if (p) { const v = (+x.rate || 0) * (1 + p / 100); x.rate = lump(x.unit) ? Math.round(v) : Math.round(v * 100) / 100; }
+      job += lump(x.unit) ? +x.rate || 0 : (+x.qty || 0) * (+x.rate || 0);
+    }
+  }
+  for (const s of o.sections || []) {
+    if (s.fee && s.type !== 'verify') s.lines = [{ id: s.id + '-f', name: s.name, qty: 1, unit: 'LS', rate: Math.round(job * (+s.fee.pct || 0) / 100), allow: false }];
+    delete s.mk; delete s.fee;
+    for (const x of s.lines || []) delete x.calc;
+  }
+  delete o.mk;
+  return o;
+}
+
+// ── versions of the master sheet for one GC or one sub: cg:propver:<slug> = [{ id, kind, name, pick, prices, note, sig, sentAt, open }]
+// each version is a quote page of its own (cg:rfq:<id>, public at /rfq/<id>) holding a copy of only the sections and lines picked for him
+async function listVersions(slug) {
+  const vs = (await getJSON(`cg:propver:${slug}`)) || [];
+  return Promise.all(vs.map(async (v) => Object.assign({}, v, { bids: await listBids(v.id) })));
+}
+function cleanPick(p) {
+  const out = {};
+  for (const [k, v] of Object.entries(p && typeof p === 'object' ? p : {}).slice(0, 40)) out[clean(String(k), 40)] = Array.isArray(v) ? v.slice(0, 60).map((x) => clean(String(x), 40)) : true;
+  return out;
+}
+const PRIVATE_PAGE = '<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><title>Private proposal</title><body style="background:#F4EFE7;color:#2E2924;font:16px/1.6 system-ui,sans-serif;text-align:center;padding:20vh 24px"><p><b>This proposal is private.</b></p><p>Open it with the link your contractor sent you.</p></body>';
+
 function propdocSeed(slug) { try { return JSON.parse(readPage(`propdoc-seed-${slug}.json`)); } catch (e) { return null; } }
 async function loadPropdoc(slug) { return (await getJSON(`cg:propdoc:${slug}`)) || null; }
 
@@ -413,19 +453,25 @@ export default async function handler(req, res) {
       if (view === 'proposal') {
         if (canonicalRedirect(req, res, `/proposal/${pubSlug}`)) return;
         let html; try { html = readPage(`proposal-${slug}.html`); } catch (e) { return sendHtml(res, '<h1>Proposal not found</h1>', 404); }
+        const key = storageReady() ? await redis(['GET', `cg:propkey:${slug}`]).catch(() => null) : null;
+        if (key && String(q.k || '') !== key && !(process.env.VERCEL_ENV === 'preview' && q.edit)) {
+          const u = await currentUser(req).catch(() => null);
+          if (!u || !u.admin) return sendHtml(res, PRIVATE_PAGE, 403);
+        }
         await trackUsage();
         const photos = storageReady() ? await proposalPhotos(slug) : {};
         const ps = storageReady() ? await proposalSections(slug).catch(() => null) : null;
         const doc = storageReady() ? await loadPropdoc(slug).catch(() => null) : null;
-        return sendHtml(res, inject(html, 'CG_PROP', { slug: pubSlug, photos, sections: ps && ps.sections, contingency: ps ? ps.contingency : 0, doc: doc && doc.doc ? doc.doc : undefined, respond: storageReady() }));
+        return sendHtml(res, inject(html, 'CG_PROP', { slug: pubSlug, photos, sections: ps && ps.sections, contingency: ps ? ps.contingency : 0, doc: doc && doc.doc ? clientDoc(doc.doc) : undefined, respond: storageReady() }));
       }
+      // a GC / sub version as he will see it: the page reads its content from the editor around it (or, in the demo, from this browser)
+      if (view === 'version') return sendHtml(res, readPage('rfq.html').replace('</head>', `<script>window.CG_VSLUG=${safeJSON(pubSlug)};\n${readPage('version-view.js')}</script>\n</head>`));
       // demo copy only (Vercel preview hosts): open the editor without sign-in; the live site keeps the sign-in gate
-      if (view === 'propedit' && !q.signin && process.env.VERCEL_ENV === 'preview') {
+      if (view === 'propedit' && process.env.VERCEL_ENV === 'preview') {
         if (canonicalRedirect(req, res, `/proposal/${pubSlug}/edit`)) return;
         const seed = propdocSeed(slug), doc = storageReady() ? await loadPropdoc(slug).catch(() => null) : null;
-        const u = storageReady() ? await currentUser(req).catch(() => null) : null;
         const cfg = storageReady() ? await loadConfig(slug).catch(() => null) : null;
-        return sendHtml(res, inject(readPage('proposal-edit.html'), 'CG_PEDIT', { me: u ? publicUser(u) : null, canPublish: !!(u && u.admin), slug: pubSlug, doc: doc ? doc.doc : seed ? sanitizeDoc(seed.doc) : null, original: seed ? sanitizeDoc(seed.doc) : null, updatedAt: doc ? doc.updatedAt : '', by: doc ? doc.by : '', editable: !!(doc || seed), houseSf: cfg ? (cfg.houseSf || (slug === '1329goucher' ? 3400 : 0)) : 0 }));
+        return sendHtml(res, inject(readPage('proposal-edit.html'), 'CG_PEDIT', { me: null, demo: true, canPublish: false, slug: pubSlug, doc: doc ? clientDoc(doc.doc) : seed ? sanitizeDoc(seed.doc) : null, original: seed ? sanitizeDoc(seed.doc) : null, updatedAt: doc ? doc.updatedAt : '', by: doc ? doc.by : '', editable: !!(doc || seed), houseSf: cfg ? (cfg.houseSf || (slug === '1329goucher' ? 3400 : 0)) : 0 }));
       }
       if (view === 'manage' || view === 'index' || view === 'walk' || view === 'propedit') {
         const next = view === 'index' ? '/rfq' : view === 'walk' ? `/walk/${pubSlug}` : view === 'propedit' ? `/proposal/${pubSlug}/edit` : `/rfq/${pubSlug}/manage`;
@@ -442,7 +488,7 @@ export default async function handler(req, res) {
         if (view === 'propedit') {
           const seed = propdocSeed(slug), doc = await loadPropdoc(slug);
           const cfg = await loadConfig(slug).catch(() => null);
-          return sendHtml(res, inject(readPage('proposal-edit.html'), 'CG_PEDIT', { me: publicUser(u), canPublish: true, slug: pubSlug, doc: doc ? doc.doc : seed ? sanitizeDoc(seed.doc) : null, original: seed ? sanitizeDoc(seed.doc) : null, updatedAt: doc ? doc.updatedAt : '', by: doc ? doc.by : '', editable: !!(doc || seed), houseSf: cfg ? (cfg.houseSf || (slug === '1329goucher' ? 3400 : 0)) : 0 }));
+          return sendHtml(res, inject(readPage('proposal-edit.html'), 'CG_PEDIT', { me: publicUser(u), canPublish: true, key: (await redis(['GET', `cg:propkey:${slug}`])) || '', slug: pubSlug, doc: doc ? doc.doc : seed ? sanitizeDoc(seed.doc) : null, original: seed ? sanitizeDoc(seed.doc) : null, updatedAt: doc ? doc.updatedAt : '', by: doc ? doc.by : '', editable: !!(doc || seed), houseSf: cfg ? (cfg.houseSf || (slug === '1329goucher' ? 3400 : 0)) : 0 }));
         }
         return sendHtml(res, inject(readPage('rfq-manage.html'), 'CG_RFQM', { me: publicUser(u), slug: view === 'manage' ? pubSlug : '' }));
       }
@@ -604,7 +650,41 @@ export default async function handler(req, res) {
       const seed = propdocSeed(slug);
       return res.status(200).json({ ok: true, doc: seed ? sanitizeDoc(seed.doc) : null });
     }
-    if (!me) return;
+    if (req.method === 'GET' && action === 'ver-list') return res.status(200).json({ ok: true, versions: await listVersions(slug) });
+    if (req.method === 'POST' && action === 'ver-save') {
+      const v = b.version && typeof b.version === 'object' ? b.version : {}, vs = (await getJSON(`cg:propver:${slug}`)) || [];
+      const prev = vs.find((x) => x.id === v.id);
+      if (!prev && vs.length >= 60) return res.status(400).json({ error: 'Delete an old version first.' });
+      const base = await getJSON(`cg:rfq:${slug}`), old = prev ? await getJSON(`cg:rfq:${prev.id}`) : null;
+      const id = prev ? prev.id : `${pubSlug.slice(0, 40)}-${token(16).toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 10)}`;
+      const cfg = sanitizeConfig(id, Object.assign({}, b.config || {}, { master: slug, open: prev ? prev.open !== false : true, showBudget: false,
+        notify: (base && base.notify) || DEFAULT_NOTIFY, createdAt: old ? old.createdAt : nowIso() }));
+      for (const l of cfg.lines) { l.rate = 0; if (!v.prices) delete l.pre; }
+      if (!cfg.lines.length) return res.status(400).json({ error: 'Pick at least one section.' });
+      const ver = { id, kind: v.kind === 'sub' ? 'sub' : 'gc', name: clean(v.name, 80) || (v.kind === 'sub' ? 'Sub' : 'GC'), pick: cleanPick(v.pick), prices: !!v.prices, note: clean(v.note, 1200), sig: clean(v.sig, 40), sentAt: nowIso(), open: cfg.open };
+      await setJSON(`cg:rfq:${id}`, cfg);
+      await setJSON(`cg:propver:${slug}`, prev ? vs.map((x) => (x.id === id ? ver : x)) : vs.concat(ver));
+      return res.status(200).json({ ok: true, id, versions: await listVersions(slug) });
+    }
+    if (req.method === 'POST' && (action === 'ver-open' || action === 'ver-delete')) {
+      const vs = (await getJSON(`cg:propver:${slug}`)) || [], v = vs.find((x) => x.id === b.id);
+      if (!v) return res.status(404).json({ error: 'That version is gone. Reload the page.' });
+      if (action === 'ver-delete') {
+        await redis(['DEL', `cg:rfq:${v.id}`]); await redis(['DEL', `cg:rfqbids:${v.id}`]);
+        await setJSON(`cg:propver:${slug}`, vs.filter((x) => x !== v));
+      } else {
+        v.open = !!b.open;
+        const c = await getJSON(`cg:rfq:${v.id}`); if (c) { c.open = v.open; await setJSON(`cg:rfq:${v.id}`, c); }
+        await setJSON(`cg:propver:${slug}`, vs);
+      }
+      return res.status(200).json({ ok: true, versions: await listVersions(slug) });
+    }
+    // private client link: /proposal/<slug>?k=<key>; the plain address stops opening
+    if (req.method === 'POST' && action === 'prop-lock') {
+      const key = b.on ? token(6) : '';
+      if (key) await redis(['SET', `cg:propkey:${slug}`, key]); else await redis(['DEL', `cg:propkey:${slug}`]);
+      return res.status(200).json({ ok: true, key });
+    }
 
     if (req.method === 'GET' && action === 'admin-list') {
       const slugs = ((await redis(['SMEMBERS', 'cg:rfqs'])) || []).sort();
