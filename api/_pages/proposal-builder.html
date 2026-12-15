@@ -110,6 +110,14 @@ select.f{appearance:none;-webkit-appearance:none;background:var(--paper) url("da
 }
 @media (max-width:560px){.calc,.calc.lump{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.calc .calc-x{display:none}.calc .qty{grid-column:1/-1}.t-step{display:none}.t-title{text-align:left}}
 /* builder additions */
+.board-h{display:flex;justify-content:flex-end;margin:18px 0 -10px}
+.reorder{display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 15px;border:1px solid var(--line2);border-radius:20px;font-size:14px;font-weight:600;color:var(--brown);background:var(--paper)}
+.reorder.on{background:var(--brown);color:var(--paper);border-color:var(--brown)}
+.reorder svg,.mv svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tiles.moving .tile{cursor:default;transform:none;border-color:var(--brown);padding-bottom:58px}
+.mv{position:absolute;right:10px;bottom:10px;display:flex;gap:8px}
+.mv button{width:40px;height:40px;border-radius:20px;border:1px solid var(--line2);background:var(--bg);display:flex;align-items:center;justify-content:center;color:var(--brown)}
+.mv button:disabled{opacity:.3;cursor:default}
 [hidden]{display:none!important}
 button:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var(--brown);outline-offset:2px}
 .lbl{display:block;font-size:14px;font-weight:600;margin:18px 0 6px}
@@ -322,7 +330,7 @@ function fresh(){return {id:rid('p'),updated:0,client:'',address:'',job:'',goalT
   pay:{down:null,ms:[{name:'Work one-third complete',pct:30},{name:'Work two-thirds complete',pct:40},{name:'Final walkthrough',pct:30}]},
   terms:{hidden:'If we open something up and find a condition nobody could see, we stop, document it with photos and price it as a change order. No added work goes ahead without your written approval.',warranty:'',other:'',days:30},
   co:Object.assign({company:'',person:'',license:'',phone:'',email:'',logo:''},savedCo()),made:Date.now()};}
-let D=fresh(),PH={},SCREEN='start',cur=null,touched=false;
+let D=fresh(),PH={},SCREEN='start',cur=null,touched=false,moving=false;
 const S=()=>D.sections;
 const isCA=()=>/\b(CA|California)\b/i.test(D.address);
 const addr=()=>{const i=D.address.indexOf(',');return i<0?[D.address.trim(),'']:[D.address.slice(0,i).trim(),D.address.slice(i+1).trim()];};
@@ -408,6 +416,7 @@ async function route(){
   show(SCREENS[s]?s:'work');
 }
 function show(s,i){
+  if(s!=='work')moving=false;
   if(s!==SCREEN||(s==='s'&&i!==cur))$('toast').classList.remove('show');
   SCREEN=s;cur=s==='s'?i:null;
   $('body').innerHTML=s==='s'?section(S()[i],i):SCREENS[s]();
@@ -441,9 +450,11 @@ pick:()=>'<h1>What\'s the work?</h1><p class="lede">Tap everything that applies.
   tile('data-act="own"',PLUS,'Something else','Name it yourself','add sm')+'</div>',
 work:()=>{
   let k=0;const sch=D.time.title||D.time.steps.some(x=>x.when);
-  return '<h1>Tap a section.</h1><p class="lede">Add your price and the details. The proposal updates as you type.</p><div class="tiles">'+
-  S().map(s=>{const v=s.type==='verify',u=unpriced(s)||s.lines.some(halfLine);return tile('data-sec="'+s.id+'"',IC[s.ic]||IC[(libFor(s.name)||{}).ic]||IC.other,s.name||'New section',v?'By change order':unpriced(s)?'Needs a price':s.lines.some(halfLine)?'Needs a quantity':'<b>'+money(secAmt(s))+'</b> · '+s.lines.length+' price'+(s.lines.length===1?'':'s'),(v?'co':u?'need':''),'<span class="tile-n">'+(v?'—':String(++k).padStart(2,'0'))+'</span>');}).join('')+
-  tile('data-act="more"',PLUS,'Add a section','Work not listed yet','add')+'</div>'+
+  return '<h1>Tap a section.</h1><p class="lede">Add your price and the details. The proposal updates as you type.</p>'+
+  (S().length>1?'<div class="board-h"><button type="button" class="reorder'+(moving?' on':'')+'" data-act="reorder"><svg viewBox="0 0 24 24"><path d="M7 4v16M3 8l4-4 4 4M17 20V4M13 16l4 4 4-4"/></svg>'+(moving?'Done':'Reorder')+'</button></div>':'')+
+  (moving?'<div class="tiles moving">'+S().map((s,i)=>'<div class="tile"><span class="tile-n">'+(s.type==='verify'?'—':String(++k).padStart(2,'0'))+'</span><span class="tile-name" style="padding-right:26px">'+esc(s.name||'New section')+'</span><span class="mv"><button type="button" data-mv="'+i+'" data-d="-1" aria-label="Move '+esc(s.name)+' earlier"'+(i?'':' disabled')+'><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button><button type="button" data-mv="'+i+'" data-d="1" aria-label="Move '+esc(s.name)+' later"'+(i<S().length-1?'':' disabled')+'><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button></span></div>').join('')+'</div>':
+  '<div class="tiles">'+S().map(s=>{const v=s.type==='verify',u=unpriced(s)||s.lines.some(halfLine);return tile('data-sec="'+s.id+'"',IC[s.ic]||IC[(libFor(s.name)||{}).ic]||IC.other,s.name||'New section',v?'By change order':unpriced(s)?'Needs a price':s.lines.some(halfLine)?'Needs a quantity':'<b>'+money(secAmt(s))+'</b> · '+s.lines.length+' price'+(s.lines.length===1?'':'s'),(v?'co':u?'need':''),'<span class="tile-n">'+(v?'—':String(++k).padStart(2,'0'))+'</span>');}).join('')+
+  tile('data-act="more"',PLUS,'Add a section','Work not listed yet','add')+'</div>')+
   '<div class="grp">Then finish the proposal</div><div class="tiles">'+
   tile('data-go="home"',G.home,NAME.home,D.client?esc(D.client):'Add a name','sm'+(D.client?'':' need'))+
   tile('data-go="number"',G.number,NAME.number,D.num.on?pct(D.num.m)+' margin':'Prices go out as typed','sm')+
@@ -646,6 +657,8 @@ $('body').addEventListener('click',e=>{
   if(b.dataset.preset){const p=PRESETS[b.dataset.preset];Object.assign(D.num,{oh:p[2],c:p[3],m:p[4]});numbers();mark();return;}
   if(b.dataset.rm){const k=b.dataset.rm.split('.'),i=+k.pop();getP(D,k.join('.')).splice(i,1);mark();rerender();return;}
   if(a==='own'||a==='more'){if(a==='more'&&SCREEN==='work')return go('pick');const n=addSec(null);mark();go('s',n.id);setTimeout(()=>{const f=document.querySelector('.name-in');f&&f.focus();},80);return;}
+  if(a==='reorder'){moving=!moving;rerender();return;}
+  if(b.dataset.mv!=null){const i=+b.dataset.mv,d=+b.dataset.d,j=i+d;if(j<0||j>=S().length)return;[S()[i],S()[j]]=[S()[j],S()[i]];mark();rerender();const n=document.querySelector('[data-mv="'+j+'"][data-d="'+d+'"]');n&&!n.disabled&&n.focus();return;}
   if(a==='ptw')return ptw();
   if(a==='usePtw'&&solved!=null){D.num.m=solved;numbers();mark();toast('Price set');return;}
   if(a==='addStep'){D.time.steps.push({when:'',name:''});mark();rerender();return;}
