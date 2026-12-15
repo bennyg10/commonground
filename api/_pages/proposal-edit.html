@@ -52,7 +52,18 @@ h1{font-family:Bungee;font-weight:400;font-size:26px;line-height:1.15;margin:8px
 .tile-meta{font-size:13px;color:var(--ink3);margin-top:auto;font-variant-numeric:tabular-nums}
 .tile-meta b{color:var(--ink);font-weight:700}
 .tile.co .tile-meta{font-style:italic}
-.tile.add{border-style:dashed;justify-content:center;color:var(--brown);background:transparent}
+.tile.tile-add{border-style:dashed;justify-content:center;color:var(--brown);background:transparent;padding:16px 14px 14px}
+.tile.tile-add .tile-meta{margin-top:4px}
+.board-h{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-top:18px}
+.reorder{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 14px;border:1px solid var(--line2);border-radius:18px;font-size:14px;font-weight:600;color:var(--brown);background:var(--paper);flex-shrink:0}
+.reorder.on{background:var(--brown);color:var(--paper);border-color:var(--brown)}
+.reorder svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tiles.moving .tile{cursor:default;transform:none}
+.tiles.moving .tile:not(.tile-add){border-style:solid;border-color:var(--brown)}
+.mv{position:absolute;right:10px;bottom:10px;display:flex;gap:6px}
+.mv button{width:36px;height:36px;border-radius:18px;border:1px solid var(--line2);background:var(--bg);display:flex;align-items:center;justify-content:center;color:var(--brown)}
+.mv button:disabled{opacity:.3;cursor:default}
+.mv svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .restore{margin-top:22px;font-size:13px;font-weight:600;color:var(--ink3);text-decoration:underline;text-underline-offset:3px}
 /* one section, one screen */
 .name-in{width:100%;border:0;border-bottom:1px solid var(--line2);background:transparent;font:inherit;font-family:Bungee;font-size:22px;line-height:1.2;padding:4px 0 10px;outline:none;color:var(--ink)}
@@ -215,7 +226,7 @@ function iconFor(s){
 }
 
 /* ── state */
-let D=null,dirty=false,saving=false,cur=null;   // cur = open section index; null = the tiles
+let D=null,dirty=false,saving=false,cur=null,moving=false;   // cur = open section index; null = the tiles
 function load(){let dr=null;try{dr=JSON.parse(localStorage.getItem(DRAFT)||'null');}catch(e){}if(dr&&dr.base===(E.updatedAt||'')&&dr.doc){D=dr.doc;dirty=true;}else D=clone(E.doc);}
 function keepDraft(){try{localStorage.setItem(DRAFT,JSON.stringify({base:E.updatedAt||'',doc:D}));}catch(e){}}
 function dropDraft(){try{localStorage.removeItem(DRAFT);}catch(e){}}
@@ -239,8 +250,10 @@ function board(){
   const n=nums();
   $('body').innerHTML='<div class="eyebrow">Client proposal</div><h1>Tap a section.</h1><p class="lede">Change the work, the price lines and the wording. The proposal updates as you type.</p>'+
     '<div class="pub'+(dirty?' unsaved':'')+'">'+(!E.canPublish?'Try anything. Your client sees nothing until you sign in and publish.':dirty?'Unpublished changes. Your client still sees the last version.':E.updatedAt?'Published '+new Date(E.updatedAt).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})+(E.by?' by '+esc(E.by):''):'This is the proposal as it launched.')+'</div>'+
-    '<div class="tiles">'+S().map((s,i)=>'<button type="button" class="tile'+(s.type==='verify'?' co':'')+'" data-open="'+i+'"><span class="tile-n">'+esc(n[i])+'</span><svg class="ti" viewBox="0 0 24 24">'+iconFor(s)+'</svg><span class="tile-name">'+esc(s.name||'New section')+'</span><span class="tile-meta">'+(s.type==='verify'?'By change order':'<b>'+money(secAmt(s))+'</b> · '+(s.lines||[]).length+' price'+((s.lines||[]).length===1?'':'s'))+'</span></button>').join('')+
-    '<button type="button" class="tile add" id="addTile"><svg class="ti" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span class="tile-name">Add a section</span><span class="tile-meta">Work we didn\'t list</span></button></div>'+
+    '<div class="board-h"><span class="pub-sp"></span><button type="button" class="reorder'+(moving?' on':'')+'" id="reorderBtn"><svg viewBox="0 0 24 24"><path d="M7 4v16M3 8l4-4 4 4M17 20V4M13 16l4 4 4-4"/></svg>'+(moving?'Done':'Reorder')+'</button></div>'+
+    '<div class="tiles'+(moving?' moving':'')+'">'+S().map((s,i)=>'<'+(moving?'div':'button type="button"')+' class="tile'+(s.type==='verify'?' co':'')+'"'+(moving?'':' data-open="'+i+'"')+'><span class="tile-n">'+esc(n[i])+'</span><svg class="ti" viewBox="0 0 24 24">'+iconFor(s)+'</svg><span class="tile-name">'+esc(s.name||'New section')+'</span><span class="tile-meta">'+(s.type==='verify'?'By change order':'<b>'+money(secAmt(s))+'</b> · '+(s.lines||[]).length+' price'+((s.lines||[]).length===1?'':'s'))+'</span>'+
+      (moving?'<span class="mv"><button type="button" data-mv="'+i+'" data-d="-1" aria-label="Move earlier"'+(i?'':' disabled')+'><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button><button type="button" data-mv="'+i+'" data-d="1" aria-label="Move later"'+(i<S().length-1?'':' disabled')+'><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button></span></div>':'</button>')).join('')+
+    (moving?'':'<button type="button" class="tile tile-add" id="addTile"><svg class="ti" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span class="tile-name">Add a section</span><span class="tile-meta">Work we didn\'t list</span></button>')+'</div>'+
     (E.canPublish&&(E.updatedAt||dirty)?'<button type="button" class="restore" id="restoreBtn">Restore the launch version</button>':'');
   $('body').scrollTop=0;foot();push(true);
 }
@@ -313,6 +326,8 @@ $('body').addEventListener('focusin',e=>{const t=e.target;if(t.dataset.lines&&!t
 /* ── taps */
 $('body').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
+  if(b.id==='reorderBtn'){moving=!moving;board();return;}
+  if(b.dataset.mv!=null&&cur==null){const i=+b.dataset.mv,j=i+(+b.dataset.d);if(j<0||j>=S().length)return;[S()[i],S()[j]]=[S()[j],S()[i]];mark();const y=$('body').scrollTop;board();$('body').scrollTop=y;return;}
   if(b.dataset.open!=null){section(+b.dataset.open);return;}
   if(b.id==='addTile'){const id='s'+Date.now().toString(36),vi=S().findIndex(s=>s.type==='verify'),s={id,name:'',desc:'',type:'priced',ins:'none',lines:[{id:'l'+Date.now().toString(36),name:'',qty:0,unit:'sf',rate:0,allow:false}],items:[],points:[]};
     const at=vi<0?S().length:vi;S().splice(at,0,s);mark();section(at,true);return;}
