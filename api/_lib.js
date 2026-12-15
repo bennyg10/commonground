@@ -49,7 +49,7 @@ export const BUILTIN = {
 };
 export const PROJECTS = Object.keys(BUILTIN);        // built-ins only; use listProjects() for everything
 export const PROJECT_NAMES = Object.fromEntries(Object.values(BUILTIN).map((p) => [p.id, p.name]));
-export const RESERVED_PATHS = ['admin', 'help', 'dashboard', 'api', 'assets', 'index', 'login', 'signup', 'bid', 'anita', 'www', 'app', 'static', 'public', 'favicon'];
+export const RESERVED_PATHS = ['admin', 'help', 'dashboard', 'api', 'assets', 'index', 'login', 'signup', 'bid', 'anita', 'www', 'app', 'static', 'public', 'favicon', 'proposal-builder'];
 const META_CACHE = {};
 const byPath = Object.fromEntries(Object.values(BUILTIN).map((p) => [p.path, p.id]));
 export async function getProjectMeta(id) {

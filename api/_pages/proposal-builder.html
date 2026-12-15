@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Proposal Builder · Common Ground</title>
+<meta name="description" content="Price the job and watch your client's proposal build itself. Free, no sign-up.">
+<link rel="icon" href="/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F4EFE7;--paper:#FBF8F2;--sand:#F1EBE1;--line:#E6DDCF;--line2:#D8CCBA;--ink:#2E2924;--ink2:#6A6054;--ink3:#9C9183;--brown:#6D604F;--brown-dk:#4F4538;--moss:#5E7048;--clay:#A0543E;--orange:#ED732F;--orange-ink:#B5531A;--top:60px;--foot:76px}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 'DM Sans',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+a{color:inherit}
+.ic{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+.sp{flex:1}
+/* layout: editor left, live proposal right */
+.split{display:grid;grid-template-columns:minmax(380px,540px) 1fr;height:100vh;height:100dvh}
+.ed{position:relative;display:flex;flex-direction:column;min-width:0;min-height:0;border-right:1px solid var(--line);background:var(--bg)}
+.pv{position:relative;background:var(--sand);min-width:0}
+.pv iframe{width:100%;height:100%;border:0;display:block;background:var(--bg)}
+.pv-label{position:absolute;bottom:12px;left:14px;font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--ink3);background:rgba(251,248,242,.92);padding:4px 10px;border-radius:10px;pointer-events:none}
+.top{display:flex;align-items:center;gap:8px;height:var(--top);padding:0 10px;border-bottom:1px solid var(--line);flex-shrink:0}
+.back-btn{display:inline-flex;align-items:center;gap:2px;height:40px;padding:0 12px 0 6px;border-radius:20px;color:var(--brown);font-weight:600;font-size:15px;text-decoration:none;white-space:nowrap}
+.back-btn:hover{background:var(--sand)}
+.t-title{flex:1;text-align:center;font-weight:700;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.t-step{flex:0 0 auto;font-size:13px;color:var(--ink3);padding-right:6px;min-width:44px;text-align:right}
+.mode{display:none;border:1px solid var(--line2);border-radius:20px;padding:2px;background:var(--paper);flex-shrink:0}
+.mode button{height:32px;padding:0 13px;border-radius:16px;font-size:14px;font-weight:600;color:var(--ink3)}
+.mode button.on{background:var(--brown);color:var(--paper)}
+.body{flex:1;min-height:0;overflow:auto;padding:22px 20px 30px}
+.foot{flex-shrink:0;height:var(--foot);border-top:1px solid var(--line);background:var(--paper);display:flex;align-items:center;gap:12px;padding:0 16px env(safe-area-inset-bottom)}
+.tot{font-size:12px;color:var(--ink3);line-height:1.25}
+.tot b{display:block;font-size:22px;color:var(--ink);font-variant-numeric:tabular-nums}
+.btn{display:inline-flex;align-items:center;gap:8px;height:50px;padding:0 24px;border-radius:25px;background:var(--brown-dk);color:#FBF8F2;font-weight:700;font-size:16px;white-space:nowrap;max-width:62vw;overflow:hidden;text-overflow:ellipsis}
+.btn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;flex-shrink:0}
+.btn:disabled{background:var(--line2);color:var(--paper);cursor:default}
+/* tiles */
+.eyebrow{font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--brown)}
+h1{font-family:Bungee;font-weight:400;font-size:26px;line-height:1.15;margin:8px 0 6px}
+.lede{color:var(--ink2);font-size:15px}
+.pub{margin-top:10px;font-size:13px;color:var(--ink3)}
+.pub.unsaved{color:var(--orange-ink);font-weight:600}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:20px}
+.tile{position:relative;text-align:left;background:var(--paper);border:1px solid var(--line2);border-radius:16px;padding:16px 14px 14px;min-height:128px;display:flex;flex-direction:column;gap:4px;transition:border-color .15s,transform .15s}
+.tile:hover{border-color:var(--brown);transform:translateY(-1px)}
+.tile svg.ti{width:24px;height:24px;stroke:var(--brown);fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;margin-bottom:6px}
+.tile-n{position:absolute;top:14px;right:14px;font-size:12px;font-weight:700;color:var(--orange-ink)}
+.tile-name{font-size:15px;font-weight:700;line-height:1.25}
+.tile-meta{font-size:13px;color:var(--ink3);margin-top:auto;font-variant-numeric:tabular-nums}
+.tile-meta b{color:var(--ink);font-weight:700}
+.tile.co .tile-meta{font-style:italic}
+.tile.add{border-style:dashed;justify-content:center;color:var(--brown);background:transparent}
+.restore{margin-top:22px;font-size:13px;font-weight:600;color:var(--ink3);text-decoration:underline;text-underline-offset:3px}
+/* one section, one screen */
+.name-in{width:100%;border:0;border-bottom:1px solid var(--line2);background:transparent;font:inherit;font-family:Bungee;font-size:22px;line-height:1.2;padding:4px 0 10px;outline:none;color:var(--ink)}
+.name-in:focus{border-bottom-color:var(--brown)}
+.desc-in{width:100%;border:0;background:transparent;font:inherit;font-size:15px;color:var(--ink2);resize:none;outline:none;padding:10px 0 0;overflow:hidden;line-height:1.5}
+.blk{margin-top:26px}
+.blk-h{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid var(--line2);padding-bottom:8px}
+.blk-h b{font-size:12px;font-weight:700;color:var(--brown);text-transform:uppercase;letter-spacing:.12em}
+.blk-h span{font-size:13px;color:var(--ink3)}
+.f{width:100%;padding:11px 12px;border:1px solid var(--line2);border-radius:10px;background:var(--paper);outline:none;font:inherit;font-size:16px;color:var(--ink);min-width:0}
+.f:focus{border-color:var(--brown)}
+textarea.f{resize:none;overflow:hidden;line-height:1.6}
+textarea.notes{margin-top:12px;min-height:120px;line-height:1.7}
+select.f{appearance:none;-webkit-appearance:none;background:var(--paper) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 9l6 6 6-6' fill='none' stroke='%239C9183' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 8px center/16px;padding-right:26px}
+.prow{padding:14px 0;border-bottom:1px solid var(--line)}
+.calc{display:grid;grid-template-columns:minmax(96px,1.2fr) auto minmax(104px,1.3fr) auto minmax(64px,.8fr);gap:8px;align-items:center;margin-top:10px}
+.calc.lump{grid-template-columns:minmax(96px,1.2fr) auto minmax(104px,1.3fr)}
+.calc-x{font-size:14px;color:var(--ink3)}
+.price{position:relative}
+.price input{padding-left:24px;text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
+.price::before{content:'$';position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--ink3)}
+.qty{text-align:right;font-variant-numeric:tabular-nums}
+.row-foot{display:flex;align-items:center;gap:14px;margin-top:8px;flex-wrap:wrap}
+.row-foot .amt{margin-left:auto;font-weight:700;font-size:17px;font-variant-numeric:tabular-nums}
+.lnk{font-size:13px;font-weight:600;color:var(--brown);text-decoration:underline;text-underline-offset:2px}
+.lnk.rm{color:var(--ink3)}
+.chip{border:1px solid var(--line2);border-radius:18px;padding:6px 13px;font-size:13px;color:var(--ink2);background:var(--paper);min-height:34px}
+.chip.on{background:var(--brown);border-color:var(--brown);color:#FBF8F2}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.add{color:var(--brown);font-weight:600;font-size:15px;padding:12px 0;min-height:44px}
+.co-note{margin-top:12px;font-size:14px;color:var(--ink2);background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.rm-sec{margin-top:30px;font-size:14px;font-weight:600;color:var(--clay)}
+/* modal + toast */
+.modal{position:fixed;inset:0;z-index:60;background:rgba(46,41,36,.45);display:none;align-items:center;justify-content:center;padding:20px}
+.modal.show{display:flex}
+.m-box{background:var(--paper);border-radius:16px;max-width:420px;width:100%;padding:24px;position:relative}
+.m-x{position:absolute;right:10px;top:10px;width:40px;height:40px;border-radius:20px;font-size:22px;color:var(--ink3)}
+.m-title{font-weight:700;font-size:18px;margin-bottom:8px;padding-right:30px}
+.m-body{color:var(--ink2);font-size:15px}
+.m-acts{display:flex;justify-content:flex-end;gap:10px;margin-top:20px}
+.btn-ghost{height:44px;padding:0 18px;border:1px solid var(--line2);border-radius:22px;font-weight:600;color:var(--brown)}
+.btn-sm{height:44px;padding:0 18px;border-radius:22px;background:var(--clay);color:#FBF8F2;font-weight:700}
+.toast{position:fixed;left:50%;bottom:calc(var(--foot) + 16px);transform:translate(-50%,8px);background:var(--ink);color:var(--paper);font-size:14px;padding:10px 16px;border-radius:20px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:70;max-width:calc(100% - 40px);text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.empty{margin:40px 20px;padding:24px;border:1px solid var(--line);border-radius:14px;background:var(--paper);color:var(--ink2)}
+/* phones: one side at a time */
+@media (max-width:980px){
+  .split{display:block}
+  .ed{height:100vh;height:100dvh;border-right:0}
+  .mode{display:flex}
+  .pv{position:fixed;left:0;right:0;top:var(--top);bottom:var(--foot);display:none;z-index:30}
+  body.preview .pv{display:block}
+}
+@media (max-width:560px){.calc,.calc.lump{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.calc .calc-x{display:none}.calc .qty{grid-column:1/-1}.t-step{display:none}.t-title{text-align:left}}
+/* builder additions */
+[hidden]{display:none!important}
+button:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var(--brown);outline-offset:2px}
+.lbl{display:block;font-size:14px;font-weight:600;margin:18px 0 6px}
+.lbl small{font-weight:400;color:var(--ink2);font-size:13px}
+.hint{font-size:13px;color:var(--ink2);margin-top:6px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+.grp{margin-top:28px;font-size:14px;font-weight:700;color:var(--brown-dk)}
+.grp+.tiles{margin-top:10px}
+.tile.sm{min-height:104px}
+.tile.add{padding:16px 14px 14px}
+.tile-meta,.tot,.pub,.blk-h span,.t-step{color:var(--ink2)}
+.tile.need .tile-meta{color:var(--orange-ink);font-weight:600}
+.tile.on{border-color:var(--brown);box-shadow:inset 0 0 0 1px var(--brown)}
+.tile .ck{position:absolute;top:12px;right:12px;width:22px;height:22px;border-radius:11px;border:1px solid var(--line2)}
+.tile.on .ck{background:var(--brown-dk);border-color:var(--brown-dk)}
+.tile.on .ck::after{content:'';position:absolute;left:7px;top:3px;width:5px;height:10px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(42deg)}
+.jobs{margin-top:34px}
+.job{display:flex;align-items:center;gap:10px;border-top:1px solid var(--line);padding:6px 0}
+.job a{flex:1;text-decoration:none;min-width:0;padding:6px 0}
+.job b{display:block;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.job span{font-size:13px;color:var(--ink2)}
+.xb{width:40px;height:40px;border-radius:20px;font-size:20px;color:var(--ink2);flex-shrink:0}
+.xb:hover{background:var(--sand)}
+.sug{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.shots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
+.shot{position:relative}
+.shot img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:10px;display:block;border:1px solid var(--line2)}
+.shot input{width:100%;border:0;border-bottom:1px solid var(--line2);border-radius:0;background:transparent;font:inherit;font-size:16px;padding:6px 0;outline:none}
+.shot input:focus{border-color:var(--brown)}
+.shot button{position:absolute;right:5px;top:5px;width:32px;height:32px;border-radius:16px;background:rgba(46,41,36,.72);color:#fff;font-size:18px;line-height:1}
+.file{display:inline-flex;align-items:center;min-height:44px;font-weight:600;font-size:15px;color:var(--brown);cursor:pointer}
+.file input{position:absolute;opacity:0;width:1px;height:1px}
+.file:focus-within{outline:2px solid var(--brown);outline-offset:2px;border-radius:6px}
+/* your number */
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:20px}
+.seg.four{margin-top:12px}
+.pick{border:1px solid var(--line2);border-radius:14px;background:var(--paper);padding:14px;text-align:left;display:flex;flex-direction:column;justify-content:flex-start}
+.pick b{display:block;font-size:15px}.pick span{font-size:13px;color:var(--ink2);line-height:1.4;display:block;margin-top:2px}
+.pick.on{border-color:var(--brown);box-shadow:inset 0 0 0 1px var(--brown)}
+.big{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin-top:26px}
+.big b{font-family:Bungee;font-weight:400;font-size:34px;line-height:1}
+.big span{font-size:13px;color:var(--ink2);text-align:right}
+.big span strong{color:var(--ink)}
+.bar{display:flex;height:14px;border-radius:7px;overflow:hidden;background:var(--line);margin:14px 0 10px}
+.bar i{display:block;height:100%}
+.bar i+i{border-left:2px solid var(--bg)}
+.key{display:grid;grid-template-columns:1fr 1fr;gap:4px 20px;font-size:13px;color:var(--ink2)}
+.key div{display:flex;align-items:center;gap:7px}.key b{margin-left:auto;color:var(--ink);font-variant-numeric:tabular-nums}
+.key i{width:10px;height:10px;border-radius:3px;flex-shrink:0}
+.c1{background:#4F4538}.c2{background:#9C8B73}.c3{background:#D0BFA4}.c4{background:#ED732F}
+.lever{padding:16px 0;border-bottom:1px solid var(--line)}
+.lever-h{display:flex;align-items:center;gap:8px}
+.lever-h label{flex:1;font-weight:600;font-size:15px}.lever-h label small{display:block;font-weight:400;font-size:13px;color:var(--ink2)}
+.lever-h .pc{width:84px}
+.lever-h em{font-style:normal;min-width:66px;text-align:right;font-size:14px;color:var(--ink2);font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;height:28px;margin-top:8px;accent-color:var(--brown-dk)}
+.inl{display:flex;gap:10px;margin-top:12px}.inl .price{flex:1}
+.btn-ol{height:46px;padding:0 18px;border:1px solid var(--brown);border-radius:23px;font-weight:700;font-size:15px;color:var(--brown-dk);white-space:nowrap}
+.btn-ol:hover{background:var(--sand)}
+.out{margin-top:12px;font-size:14px;color:var(--ink2)}.out strong{color:var(--ink)}
+details{margin-top:26px;border-top:1px solid var(--line2)}
+summary{cursor:pointer;padding:14px 0;font-weight:700;font-size:15px}
+.tg{display:grid;grid-template-columns:minmax(0,1fr) auto 120px;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
+.tg>span:nth-child(2){font-variant-numeric:tabular-nums;color:var(--ink2)}
+.perf{display:grid;grid-template-columns:1fr 1fr;gap:14px 20px;margin-top:16px}
+.perf div{font-size:13px;color:var(--ink2)}.perf b{display:block;font-size:21px;color:var(--ink);font-variant-numeric:tabular-nums}
+/* schedule + payment rows */
+.step{display:grid;grid-template-columns:112px minmax(0,1fr) 40px;gap:8px;padding:12px 0;border-bottom:1px solid var(--line);align-items:center}
+.step.pay{grid-template-columns:minmax(0,1fr) 84px 84px 40px}
+.step.pay em{font-style:normal;text-align:right;font-size:14px;font-variant-numeric:tabular-nums}
+.pc{position:relative}.pc input{padding-right:26px;text-align:right;font-weight:600}.pc::after{content:'%';position:absolute;right:10px;top:50%;transform:translateY(-50%);color:var(--ink2);font-size:14px}
+.flag{margin-top:12px;font-size:14px;color:var(--orange-ink);font-weight:600}
+.logo-row{display:flex;align-items:center;gap:16px;margin-top:6px}.logo-row img{max-height:44px;max-width:170px}
+.todo{margin-top:20px;border-top:1px solid var(--line2)}
+.todo button{display:flex;width:100%;text-align:left;gap:12px;align-items:center;padding:13px 0;border-bottom:1px solid var(--line);font-size:15px}
+.todo button svg{margin-left:auto;color:var(--ink2)}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+a.btn,a.btn-ol{text-decoration:none;display:inline-flex;align-items:center;max-width:none}
+@media (max-width:560px){.shots{grid-template-columns:1fr 1fr}.step{grid-template-columns:96px minmax(0,1fr) 40px}.step.pay{grid-template-columns:minmax(0,1fr) 80px 40px}.step.pay em{order:5;grid-column:1/-1;text-align:left;color:var(--ink2)}.key{grid-template-columns:1fr}.tg{grid-template-columns:minmax(0,1fr) 110px}.tg>span:first-child{grid-column:1/-1}.btn{padding:0 18px;font-size:15px}.tot b{font-size:20px}.mode button{padding:0 11px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="split" id="split">
+  <div class="ed">
+    <div class="top">
+      <a class="back-btn" id="backBtn" href="/"><svg class="ic" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg><span id="backTxt"></span></a>
+      <div class="t-title" id="tTitle"></div>
+      <div class="t-step" id="tStep"></div>
+      <div class="mode" role="group" aria-label="Edit or preview"><button type="button" data-mode="edit" class="on">Edit</button><button type="button" data-mode="preview">Preview</button></div>
+    </div>
+    <div class="body" id="body"></div>
+    <div class="foot">
+      <div class="tot" id="totBox"><span id="totLbl"></span><b id="tot"></b></div>
+      <span class="sp"></span>
+      <button class="btn" id="mainBtn" type="button"></button>
+    </div>
+  </div>
+  <div class="pv" id="pv"><iframe id="frame" title="Live preview of the client proposal"></iframe><span class="pv-label">What your client sees</span></div>
+</div>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+  <div class="m-box">
+    <button class="m-x" id="mX" aria-label="Close">×</button>
+    <div class="m-title" id="mTitle"></div>
+    <div class="m-body" id="mBody"></div>
+    <div class="m-acts"><button class="btn-ghost" id="mBack" type="button">Back</button><button class="btn-sm" id="mGo" type="button"></button></div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+const $=id=>document.getElementById(id);
+const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=v=>(Math.round(+v||0)<0?'−$':'$')+Math.abs(Math.round(+v||0)).toLocaleString('en-US');
+const pct=v=>(Math.round(v*10)/10)+'%';
+const clone=x=>JSON.parse(JSON.stringify(x));
+const rid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+const toNum=v=>{const n=parseFloat(String(v).replace(/[^0-9.]/g,''));return Number.isFinite(n)?n:0;};
+let tt;function toast(t){const e=$('toast');e.textContent=t;e.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('show'),2800);}
+
+/* units: quick picks, the full construction list, or type your own */
+const QUICK=[['sf','SF'],['lf','LF'],['cy','CY'],['EA','Each'],['ROOM','Room'],['HR','Hour'],['LS','Lump sum']];
+const UNITS=[
+ ['General',[['LS','LS — lump sum'],['ALLOW','ALLOW — allowance'],['EA','EA — each'],['ROOM','ROOM — room'],['PR','PR — pair'],['SET','SET — set'],['LOT','LOT — lot'],['VISIT','VISIT — site visit'],['TRIP','TRIP — trip'],['LOAD','LOAD — truck load'],['TEST','TEST — test / sample']]],
+ ['Labor & equipment',[['HR','HR — hour'],['MH','MH — man-hour'],['DAY','DAY — day'],['WK','WK — week'],['MO','MO — month'],['CREW-DAY','CREW-DAY — crew day']]],
+ ['Length',[['lf','LF — linear foot'],['ft','FT — foot'],['in','IN — inch'],['VLF','VLF — vertical linear foot']]],
+ ['Area',[['sf','SF — square foot'],['sy','SY — square yard'],['SQ','SQ — roofing square (100 sf)'],['MSF','MSF — 1,000 sq ft'],['ACRE','ACRE — acre'],['SFCA','SFCA — sq ft of contact area']]],
+ ['Volume',[['cy','CY — cubic yard'],['cf','CF — cubic foot'],['gal','GAL — gallon'],['qt','QT — quart']]],
+ ['Weight',[['lb','LB — pound'],['TON','TON — ton'],['CWT','CWT — hundredweight']]],
+ ['Lumber & sheet goods',[['BF','BF — board foot'],['MBF','MBF — 1,000 board feet'],['SHT','SHT — sheet'],['STK','STK — stick'],['PC','PC — piece']]],
+ ['Packaged material',[['BAG','BAG — bag'],['BOX','BOX — box'],['CTN','CTN — carton'],['BNDL','BNDL — bundle'],['ROLL','ROLL — roll'],['PAIL','PAIL — pail / bucket'],['TUBE','TUBE — tube / cartridge'],['PLT','PLT — pallet'],['M','M — 1,000 units (brick, block)']]],
+ ['Openings, stairs & fixtures',[['OPNG','OPNG — opening (door / window)'],['LEAF','LEAF — door leaf'],['step','STEP — stair tread'],['RISER','RISER — stair riser'],['FLT','FLT — stair flight'],['FIXT','FIXT — plumbing / light fixture'],['DEV','DEV — device (outlet, switch)'],['CKT','CKT — electrical circuit'],['DROP','DROP — low-voltage drop'],['TON-HVAC','TON — HVAC tonnage'],['ZONE','ZONE — HVAC / irrigation zone'],['HEAD','HEAD — sprinkler / spray head']]],
+ ['Landscape',[['FLAT','FLAT — flat'],['1-GAL','1 GAL — container'],['5-GAL','5 GAL — container'],['15-GAL','15 GAL — container'],['24BOX','24" BOX — tree'],['36BOX','36" BOX — tree'],['ROLL-SOD','ROLL — sod']]],
+ ['Permits & fees',[['PERMIT','PERMIT — permit'],['FEE','FEE — fee'],['INSP','INSP — inspection']]]
+];
+const ALL_UNITS=new Map(UNITS.flatMap(g=>g[1]));
+const isLump=u=>/^(LS|ALLOW)$/i.test(u||'');
+function quickOptions(cur){
+  const inQuick=QUICK.some(q=>q[0]===cur);
+  return QUICK.map(([c,l])=>'<option value="'+c+'"'+(c===cur?' selected':'')+'>'+l+'</option>').join('')+
+    (inQuick?'':'<option value="'+esc(cur)+'" selected>'+esc(ALL_UNITS.has(cur)?ALL_UNITS.get(cur).split(' — ')[0]:cur)+'</option>')+
+    '<option value="__more">More units…</option><option value="__other">Type your own…</option>';
+}
+function fullOptions(cur){
+  return UNITS.map(([g,us])=>'<optgroup label="'+esc(g)+'">'+us.map(([c,l])=>'<option value="'+c+'"'+(c===cur?' selected':'')+'>'+esc(l)+'</option>').join('')+'</optgroup>').join('')+'<option value="__other">Type your own…</option>';
+}
+const IC={
+ paint:'<path d="M4 4h13v5H4z"/><path d="M17 6.5h3v5h-8v3"/><path d="M11 14.5h2v6h-2z"/>',
+ drywall:'<rect x="3" y="4" width="18" height="16" rx="1"/><path d="M3 10h18M9 4v6M15 10v10"/>',
+ floor:'<path d="M3 20h18M3 15h18M3 10h18"/><path d="M8 10v5M15 15v5M12 5v5M5 5h14"/>',
+ concrete:'<path d="M3 18l9 3 9-3V9l-9-3-9 3z"/><path d="M3 9l9 3 9-3M12 12v9"/>',
+ exterior:'<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/>',
+ systems:'<path d="M13 3L5 14h6l-1 7 8-11h-6z"/>',
+ cleaning:'<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5L18 18M6 18l2.5-2.5M15.5 8.5L18 6"/>',
+ general:'<path d="M4 18h16"/><path d="M6 18a6 6 0 0 1 12 0"/><path d="M12 8V5M9 9l-1-2M15 9l1-2"/>',
+ window:'<rect x="4" y="3" width="16" height="18" rx="1"/><path d="M12 3v18M4 12h16"/>',
+ hvac:'<path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9"/><path d="M10 4.5l2 1.5 2-1.5M10 19.5l2-1.5 2 1.5"/>',
+ stairs:'<path d="M3 20h5v-5h5v-5h5V5h3"/><path d="M3 20h18"/>',
+ wall:'<rect x="3" y="6" width="18" height="12" rx="1"/><path d="M3 12h18M9 6v6M15 6v6M6 12v6M12 12v6M18 12v6"/>',
+ grading:'<path d="M3 18h18"/><path d="M4 18l5-7 4 4 3-3 4 6"/><circle cx="17" cy="6" r="2"/>',
+ shower:'<path d="M6 21V6a3 3 0 0 1 3-3h3a3 3 0 0 1 3 3v1"/><path d="M12 7h6"/><path d="M13 11v1M15 11v2M17 11v1M14 15v1M16 15v1"/>',
+ path:'<path d="M8 21c0-4 8-5 8-9s-6-4-6-9"/><circle cx="6" cy="8" r=".6"/><circle cx="18" cy="17" r=".6"/><circle cx="5" cy="15" r=".6"/>',
+ fence:'<path d="M4 4v17M12 4v17M20 4v17M4 4l16 16M20 4L4 20M4 12l8-8 8 8-8 8z"/>',
+ other:'<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M12 8v8M8 12h8"/>'
+};
+/* the work: name, icon, how it's usually priced, the client's one-liner, details a GC can tap to add, name match */
+const LIB=[
+ ['General conditions','general','LS','Site protection, supervision and daily cleanup.',['Daily site supervision','Floor and finish protection','Dumpster and haul-off','Daily cleanup'],/general|condition|mobiliz/i],
+ ['Demolition','grading','LS','Careful removal and haul-off.',['Selective demolition','Dust containment','Haul-off and disposal fees'],/demo|grading|excavat|site prep/i],
+ ['Concrete','concrete','sf','Formed, reinforced and finished.',['Forms and base prep','Rebar reinforcement','Broom finish','Control joints'],/concrete|driveway|slab|patio|platform|hardscape/i],
+ ['Framing & carpentry','stairs','sf','Structural and finish carpentry.',['Lumber and hardware','Blocking and backing','Trim and baseboard'],/fram|carpent|trim|stair|deck/i],
+ ['Roofing','exterior','SQ','Tear-off, underlayment and new roof.',['Tear off existing roof','New underlayment and flashing','Match existing roof line'],/roof|gutter/i],
+ ['Windows & doors','window','OPNG','Supplied, set and sealed.',['Remove and haul old units','Flash and seal','New hardware'],/window|door|glass|glaz/i],
+ ['Plumbing','shower','FIXT','Rough-in, fixtures and testing.',['Rough-in','Set fixtures','Pressure test'],/plumb|shower|water/i],
+ ['Electrical','systems','DEV','Wiring, devices and fixtures.',['Rough wiring','Outlets and switches','Set light fixtures','Panel work'],/electric|light|low.volt/i],
+ ['HVAC','hvac','LS','Heating and cooling, installed and tested.',['New equipment','Ductwork','Thermostat','Startup and balancing'],/hvac|heat|cooling|duct/i],
+ ['Insulation & drywall','drywall','sf','Hung, taped and ready for paint.',['Insulation','Hang, tape and finish','Match existing texture'],/drywall|insul|plaster/i],
+ ['Interior paint','paint','sf','Prep, prime and finish coats.',['Patch and sand','Prime','Two finish coats','Walls and ceilings','Doors and trim'],/interior.*paint|^paint/i],
+ ['Exterior paint','paint','sf','Washed, prepped and painted.',['Pressure wash','Scrape, patch and caulk','Prime','Two finish coats'],/paint|stucco/i],
+ ['Flooring','floor','sf','Supplied, installed and finished.',['Subfloor prep','Install','Sand and finish','Transitions and base'],/floor|wood|carpet/i],
+ ['Tile','wall','sf','Waterproofed, set and grouted.',['Waterproofing','Set tile','Grout and seal'],/tile|stone|block|wall/i],
+ ['Cabinets & counters','window','lf','Built, installed and fitted.',['Cabinets','Countertops','Hardware','Templating'],/cabinet|counter|millwork|kitchen/i],
+ ['Landscape','path','sf','Planting, irrigation and grounds.',['Soil prep','Planting','Drip irrigation','Mulch'],/landscap|plant|irrig|gravel/i],
+ ['Cleaning & closeout','cleaning','LS','Final clean and walkthrough.',['Final detail clean','Punch list','Final walkthrough'],/clean|closeout|punch/i],
+ ['Project management','general','LS','Scheduling and one point of contact.',['Single point of contact','Trade scheduling','Weekly updates'],/manage|overhead/i]
+].map(([name,ic,unit,desc,sug,re])=>({name,ic,unit,desc,sug,re}));
+const libFor=n=>LIB.find(l=>l.name===n)||LIB.find(l=>l.re.test(n||''));
+const PRESETS={win:['Win the job','Lean reserve, thin margin.',8,5,12],standard:['Standard','A solid starting point.',10,10,20],unknowns:['Unknowns heavy','More reserve for what\'s hidden.',10,15,18],premium:['Premium','High-touch service.',12,10,25]};
+const ARROW='<svg class="ic" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+
+/* ── saved on this device: every proposal, its photos, and the company details (reused on the next job) */
+let DBP=null;const MEM={drafts:new Map(),photos:new Map()};
+function db(){return DBP||(DBP=new Promise((ok,no)=>{const r=indexedDB.open('cg_proposal_builder',1);r.onupgradeneeded=()=>['drafts','photos'].forEach(s=>r.result.createObjectStore(s));r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error);}));}
+let warned=false;
+async function idb(store,mode,fn){const d=await db();return new Promise((ok,no)=>{const t=d.transaction(store,mode),q=fn(t.objectStore(store));t.oncomplete=()=>ok(q&&q.result);t.onerror=t.onabort=()=>no(t.error);});}
+async function put(store,k,v){MEM[store].set(k,v);try{await idb(store,'readwrite',s=>s.put(v,k));}catch(e){if(!warned){warned=true;toast('This browser isn\'t saving your work. Keep this tab open.');}}}
+async function get(store,k){try{return await idb(store,'readonly',s=>s.get(k));}catch(e){return MEM[store].get(k);}}
+async function all(){try{return await idb('drafts','readonly',s=>s.getAll());}catch(e){return [...MEM.drafts.values()];}}
+async function drop(k){for(const s of ['drafts','photos']){MEM[s].delete(k);try{await idb(s,'readwrite',o=>o.delete(k));}catch(e){}}}
+const COKEY='cg_pb_company';
+function savedCo(){try{return JSON.parse(localStorage.getItem(COKEY)||'null')||{};}catch(e){return {};}}
+
+/* ── the record */
+const newLine=u=>({id:rid('l'),name:'',qty:u==='LS'?1:0,unit:u||'sf',rate:0,allow:false});
+function fresh(){return {id:rid('p'),updated:0,client:'',address:'',job:'',goalT:'',goalS:'',intro:'',
+  facts:{beds:'',baths:'',levels:'',sf:'',built:'',xl:'',xv:''},sections:[],
+  num:{on:false,oh:10,c:10,m:20},
+  time:{title:'',steps:[{when:'',name:'Prep and protection'},{when:'',name:'The work'},{when:'',name:'Final walkthrough'}]},
+  pay:{down:null,ms:[{name:'Work one-third complete',pct:30},{name:'Work two-thirds complete',pct:40},{name:'Final walkthrough',pct:30}]},
+  terms:{hidden:'If we open something up and find a condition nobody could see, we stop, document it with photos and price it as a change order. No added work goes ahead without your written approval.',warranty:'',other:'',days:30},
+  co:Object.assign({company:'',person:'',license:'',phone:'',email:'',logo:''},savedCo()),made:Date.now()};}
+let D=fresh(),PH={},SCREEN='start',cur=null,touched=false;
+const S=()=>D.sections;
+const isCA=()=>/\b(CA|California)\b/i.test(D.address);
+const addr=()=>{const i=D.address.indexOf(',');return i<0?[D.address.trim(),'']:[D.address.slice(0,i).trim(),D.address.slice(i+1).trim()];};
+
+/* ── money. What the GC types is the cost; "Your number" turns it into the client price. The client record only ever holds client prices. */
+const lineAmt=x=>Math.round(isLump(x.unit)?(+x.rate||0):(+x.qty||0)*(+x.rate||0));
+const secAmt=s=>s.type==='verify'?0:s.lines.reduce((a,x)=>a+lineAmt(x),0);
+const direct=()=>S().reduce((a,s)=>a+secAmt(s),0);
+function calc(){
+  const d=direct(),n=D.num;
+  if(!n.on)return {d,oh:0,c:0,profit:0,price:d,f:1};
+  const oh=d*n.oh/100,c=d*n.c/100,price=(d+oh+c)/(1-Math.min(n.m,95)/100);
+  return {d,oh,c,price,profit:price-d-oh-c,f:d?price/d:1};
+}
+function clientSections(){
+  const r=calc(),secs=clone(S());
+  if(D.num.on){
+    secs.forEach(s=>s.lines.forEach(x=>{x.rate=isLump(x.unit)?Math.round(x.rate*r.f):Math.round(x.rate*r.f*100)/100;}));
+    // unit rates round to the cent; the largest lump sum takes the few dollars left so the total is exactly your number
+    const lumps=secs.filter(s=>s.type!=='verify').flatMap(s=>s.lines).filter(x=>isLump(x.unit)&&!x.allow&&x.rate>0).sort((a,b)=>b.rate-a.rate);
+    if(lumps.length)lumps[0].rate+=Math.round(r.price)-secs.reduce((a,s)=>a+secAmt(s),0);
+  }
+  secs.forEach(s=>{if(s.type==='verify')s.lines=[];s.lines.forEach(x=>{delete x.tgt;});s.points=[];s.name=s.name||'New section';});
+  return secs;
+}
+const sumSecs=a=>a.reduce((t,s)=>t+secAmt(s),0);
+const downFor=t=>D.pay.down!=null?Math.min(D.pay.down,t):isCA()?Math.min(1000,Math.floor(t*.1)):Math.round(t*.1);
+function clientDoc(){
+  const [l1,l2]=addr(),f=D.facts,secs=clientSections(),total=sumSecs(secs),down=downFor(total),first=D.client.trim();
+  const until=new Date();until.setTime(D.made+(+D.terms.days||0)*864e5);
+  const anyAllow=secs.some(s=>s.lines.some(x=>x.allow)),n=v=>String(v||'').trim();
+  const fact=(label,value,sub)=>n(value)?{label,value:n(value),sub:sub||''}:null;
+  const sf=toNum(f.sf);
+  const terms=[
+    anyAllow&&{title:'Allowances',text:'An allowance is a budget for something not chosen or confirmed yet. The price moves up or down to match the final selection, and anything over the allowance needs your written approval first.'},
+    n(D.terms.hidden)&&{title:'Unforeseen conditions',text:n(D.terms.hidden)},
+    n(D.terms.warranty)&&{title:'Warranty',text:n(D.terms.warranty)},
+    n(D.terms.other)&&{title:'Other terms',text:n(D.terms.other)}].filter(Boolean);
+  const co=D.co;
+  return {
+    status:'Proposal · '+new Date(D.made).toLocaleDateString('en-US',{month:'short',year:'numeric'}),
+    hero:{eyebrow:n(D.job)||'Your project',lead:first?'Hi':'Your',name:first?first+'.':'proposal.',intro:n(D.intro)||'This is your proposal for '+(l1||'your project')+'. Start with **Your Home**, see what each part of the work costs under **Investment**, and finish with the schedule and terms.'},
+    address:{line1:l1,line2:l2},
+    facts:[fact('Bedrooms',f.beds),fact('Baths',f.baths),fact('Levels',f.levels),fact('House size',sf?sf.toLocaleString('en-US'):'','sq ft'),fact('Built',f.built),n(f.xl)&&fact(n(f.xl),f.xv)].filter(Boolean),factNote:'',
+    objective:{eyebrow:'The Objective',title:n(D.goalT),sub:n(D.goalS),pillars:[]},
+    obs:{title:'What we saw on site',sub:''},
+    invest:{title:'The work and what it costs',sub:'One contract value, broken out by section.',grandSub:'All sections included',fine:'Work not listed here is priced by change order, with your approval before it starts.'},
+    sections:secs,
+    schedule:{title:n(D.time.title),sub:'',steps:D.time.steps.filter(x=>n(x.name)||n(x.when)).map(x=>({when:n(x.when),name:n(x.name),desc:''}))},
+    payments:{title:'Pay as work is done',sub:'Payments track completed work, so you never pay far ahead of it.',down,downName:'Down payment at signing',downNote:'',milestones:D.pay.ms.filter(x=>n(x.name)||x.pct).map(x=>({name:n(x.name),desc:'',pct:+x.pct||0})),note:''},
+    terms,
+    accept:{title:'Ready to move forward?',sub:'Signing below accepts the {total} proposal'+(down?', and work is scheduled once the down payment is received':'')+'. A formal contract follows. Have questions? Let\'s walk through them together.',fine:+D.terms.days?'This proposal is good through '+until.toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'})+'.':''},
+    gc:{company:n(co.company),person:n(co.person),license:n(co.license),phone:n(co.phone),email:n(co.email),logo:co.logo||''}
+  };
+}
+
+/* ── autosave + live preview */
+let st=null,saveP=Promise.resolve();
+function save(){clearTimeout(st);st=null;if(!touched)return saveP;D.updated=Date.now();const rec=clone(D);rec.out=clientDoc();rec.total=sumSecs(rec.out.sections);saveP=put('drafts',D.id,rec);return saveP;}
+function mark(){touched=true;clearTimeout(st);st=setTimeout(save,300);foot();push();}
+async function savePh(){touched=true;phSent=false;save();await put('photos',D.id,PH);push(true);}
+window.addEventListener('pagehide',()=>{if(st)save();});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&st)save();});
+let ready=false,pt=null,phSent=false;
+const TAB={start:'home',home:'home',co:'home',time:'terms',terms:'terms',finish:'home'};
+const FOCUS={time:'schWrap',terms:'termCards'};
+function push(now){clearTimeout(pt);pt=setTimeout(()=>{if(!ready)return;const s=cur==null?null:S()[cur];
+  $('frame').contentWindow.postMessage({type:'cg-doc',doc:clientDoc(),photos:phSent?undefined:PH,tab:TAB[SCREEN]||'invest',open:s&&s.id,focus:s?s.id:FOCUS[SCREEN]},location.origin);phSent=true;},now?0:120);}
+window.addEventListener('message',e=>{if(e.origin===location.origin&&e.source===$('frame').contentWindow&&e.data&&e.data.type==='cg-ready'){ready=true;phSent=false;push(true);}});
+
+/* ── screens (each has its own address, so the phone's back gesture works) */
+const FLOW=['home','number','time','terms','co','finish'];
+const NAME={home:'Client and home',number:'Your number',time:'Timing and payments',terms:'Terms',co:'Your company',finish:'Finish'};
+function go(s,x){const h='#'+D.id+'/'+s+(x?'/'+x:'');if(location.hash===h)route();else location.hash=h;}
+let routing=0;
+async function route(){
+  const me=++routing;if(st)await save();
+  const [id,s,x]=location.hash.slice(1).split('/');
+  if(!id){if(touched||SCREEN!=='start'){D=fresh();PH={};touched=false;phSent=false;}return show('start');}
+  if(id!==D.id){const d=await get('drafts',id);if(me!==routing)return;if(!d){history.replaceState(null,'',location.pathname);toast('That proposal isn\'t saved on this device.');return route();}
+    D=Object.assign(fresh(),d);delete D.out;delete D.total;PH=await get('photos',id)||{};touched=true;phSent=false;if(me!==routing)return;}
+  if(s==='s'){const i=S().findIndex(k=>k.id===x);if(i>=0)return show('s',i);}
+  show(SCREENS[s]?s:'work');
+}
+function show(s,i){
+  if(s!==SCREEN||(s==='s'&&i!==cur))$('toast').classList.remove('show');
+  SCREEN=s;cur=s==='s'?i:null;
+  $('body').innerHTML=s==='s'?section(S()[i],i):SCREENS[s]();
+  document.querySelectorAll('#body textarea').forEach(fit);
+  $('body').scrollTop=0;
+  const L=D.address?addr()[0]:'';
+  const back=s==='start'?['/','Common Ground']:s==='pick'?(S().length?['work','Sections']:['','Start']):s==='work'?['','All proposals']:['work','Sections'];
+  $('backBtn').dataset.to=s==='start'?'':back[0]||'start';$('backBtn').href=s==='start'?'/':'#'+(back[0]?D.id+'/'+back[0]:'');$('backTxt').textContent=back[1];
+  $('tTitle').textContent=s==='s'?(S()[i].name||'New section'):s==='start'?'':NAME[s]||L||'Your proposal';
+  $('tStep').textContent=s==='s'?(i+1)+' / '+S().length:'';
+  setMode('edit');if(AFTER[s])AFTER[s]();foot();push(true);
+}
+function rerender(){const y=$('body').scrollTop;const op=!!document.querySelector('#body details[open]');show(SCREEN,cur);const d=document.querySelector('#body details');if(d&&op)d.open=true;$('body').scrollTop=y;}
+function fit(t){t.style.height='auto';t.style.height=(t.scrollHeight+2)+'px';}
+const inp=(k,v,ph,x)=>'<input class="f" data-k="'+k+'" value="'+esc(v)+'" placeholder="'+esc(ph||'')+'" '+(x||'')+'>';
+const field=(l,k,v,ph,x,small)=>'<label class="lbl" for="f-'+k.replace(/\W/g,'')+'">'+l+(small?' <small>'+small+'</small>':'')+'</label>'+inp(k,v,ph,'id="f-'+k.replace(/\W/g,'')+'" '+(x||''));
+const area=(l,k,v,ph,small)=>'<label class="lbl" for="f-'+k.replace(/\W/g,'')+'">'+l+(small?' <small>'+small+'</small>':'')+'</label><textarea class="f" rows="2" data-k="'+k+'" id="f-'+k.replace(/\W/g,'')+'" placeholder="'+esc(ph||'')+'">'+esc(v)+'</textarea>';
+const tile=(a,ic,name,meta,cls,n)=>'<button type="button" class="tile '+(cls||'')+'" '+a+'>'+(n||'')+'<svg class="ti" viewBox="0 0 24 24">'+ic+'</svg><span class="tile-name">'+esc(name)+'</span>'+(meta?'<span class="tile-meta">'+meta+'</span>':'')+'</button>';
+const PLUS='<path d="M12 5v14M5 12h14"/>';
+const G={home:IC.exterior,number:'<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',time:'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>',terms:'<path d="M6 3h9l4 4v14H6z"/><path d="M9 11h7M9 15h7"/>',co:'<rect x="4" y="8" width="16" height="11" rx="2"/><path d="M9 8V5h6v3M4 13h16"/>'};
+const unpriced=s=>s.type!=='verify'&&secAmt(s)===0;
+const halfLine=x=>!isLump(x.unit)&&+x.rate>0&&!(+x.qty>0);
+
+const SCREENS={
+start:()=>'<h1>Price the job. The proposal builds itself.</h1><p class="lede">Free, with no sign-up. Your client\'s proposal takes shape as you type.</p>'+
+  field('Who is it for?','client',D.client,'Client\'s first name','autocomplete="off" maxlength="60"')+
+  field('Where is the job?','address',D.address,'Street, city, state','autocomplete="off" maxlength="160"')+
+  '<div class="jobs" id="jobs"></div>',
+pick:()=>'<h1>What\'s the work?</h1><p class="lede">Tap everything that applies. Each one becomes a section you price next.</p><div class="tiles">'+
+  LIB.map((l,i)=>{const on=S().some(s=>s.name===l.name);return '<button type="button" class="tile sm'+(on?' on':'')+'" data-lib="'+i+'" aria-pressed="'+on+'"><span class="ck"></span><svg class="ti" viewBox="0 0 24 24">'+IC[l.ic]+'</svg><span class="tile-name">'+esc(l.name)+'</span></button>';}).join('')+
+  tile('data-act="own"',PLUS,'Something else','Name it yourself','add sm')+'</div>',
+work:()=>{
+  let k=0;const sch=D.time.title||D.time.steps.some(x=>x.when);
+  return '<h1>Tap a section.</h1><p class="lede">Add your price and the details. The proposal updates as you type.</p><div class="tiles">'+
+  S().map(s=>{const v=s.type==='verify',u=unpriced(s)||s.lines.some(halfLine);return tile('data-sec="'+s.id+'"',IC[s.ic]||IC[(libFor(s.name)||{}).ic]||IC.other,s.name||'New section',v?'By change order':unpriced(s)?'Needs a price':s.lines.some(halfLine)?'Needs a quantity':'<b>'+money(secAmt(s))+'</b> · '+s.lines.length+' price'+(s.lines.length===1?'':'s'),(v?'co':u?'need':''),'<span class="tile-n">'+(v?'—':String(++k).padStart(2,'0'))+'</span>');}).join('')+
+  tile('data-act="more"',PLUS,'Add a section','Work not listed yet','add')+'</div>'+
+  '<div class="grp">Then finish the proposal</div><div class="tiles">'+
+  tile('data-go="home"',G.home,NAME.home,D.client?esc(D.client):'Add a name','sm'+(D.client?'':' need'))+
+  tile('data-go="number"',G.number,NAME.number,D.num.on?pct(D.num.m)+' margin':'Prices go out as typed','sm')+
+  tile('data-go="time"',G.time,NAME.time,sch?esc(D.time.title||'Dates added'):'Add your dates','sm')+
+  tile('data-go="terms"',G.terms,NAME.terms,D.terms.warranty?'Warranty included':'Ready to review','sm')+
+  tile('data-go="co"',G.co,NAME.co,D.co.company?esc(D.co.company):'Add your name','sm'+(D.co.company?'':' need'))+'</div>';},
+home:()=>'<h1>Client and home</h1><p class="lede">This is the first page your client opens.</p>'+
+  field('Client','client',D.client,'Client\'s first name','maxlength="60"')+field('Address','address',D.address,'Street, city, state','maxlength="160"')+
+  field('What\'s the project?','job',D.job,'Kitchen and bath remodel','maxlength="80"')+
+  field('What does your client want out of it?','goalT',D.goalT,'A kitchen that fits the whole family.','maxlength="110"','one line')+
+  area('Say a little more','goalS',D.goalS,'What you heard on the walkthrough, in your words.','optional')+
+  area('Opening note','intro',D.intro,'Leave blank to use the note in the preview.','optional')+
+  '<div class="grp">Facts and features</div><p class="hint">Only what you fill in shows up.</p><div class="two"><div>'+field('Bedrooms','facts.beds',D.facts.beds,'','inputmode="numeric" maxlength="20"')+'</div><div>'+field('Baths','facts.baths',D.facts.baths,'','inputmode="decimal" maxlength="20"')+'</div><div>'+field('House size','facts.sf',D.facts.sf,'','inputmode="numeric" maxlength="12"','sq ft')+'</div><div>'+field('Levels','facts.levels',D.facts.levels,'','inputmode="numeric" maxlength="20"')+'</div><div>'+field('Year built','facts.built',D.facts.built,'','inputmode="numeric" maxlength="20"')+'</div></div>'+
+  '<div class="two"><div>'+field('One more fact','facts.xl',D.facts.xl,'Architect','maxlength="30"')+'</div><div>'+field('Its value','facts.xv',D.facts.xv,'','maxlength="40"')+'</div></div>',
+number:()=>{const n=D.num;
+  return '<h1>Your number</h1><p class="lede">Only you see this page. Your client sees the final prices.</p>'+
+  '<div class="seg"><button type="button" class="pick'+(n.on?'':' on')+'" data-num="off" aria-pressed="'+!n.on+'"><b>Send prices as typed</b><span>Overhead and profit are already in them.</span></button><button type="button" class="pick'+(n.on?' on':'')+'" data-num="on" aria-pressed="'+n.on+'"><b>I typed my costs</b><span>Add overhead, reserve and margin on top.</span></button></div>'+
+  (!n.on?'':'<div class="big"><b id="nPrice"></b><span>You keep <strong id="nKeep"></strong><br>Markup on cost <strong id="nMk"></strong></span></div><div class="bar" id="nBar"><i class="c1"></i><i class="c2"></i><i class="c3"></i><i class="c4"></i></div><div class="key"><div><i class="c1"></i>Your costs<b id="k1"></b></div><div><i class="c2"></i>Overhead<b id="k2"></b></div><div><i class="c3"></i>Reserve<b id="k3"></b></div><div><i class="c4"></i>Profit<b id="k4"></b></div></div>'+
+  '<div class="grp">Start from a strategy</div><div class="seg four">'+Object.entries(PRESETS).map(([k,p])=>'<button type="button" class="pick" data-preset="'+k+'"><b>'+p[0]+'</b><span>'+p[1]+'</span></button>').join('')+'</div>'+
+  [['oh','Overhead','Office, insurance, vehicles',50],['c','Contingency reserve','Surprises and price swings',50],['m','Net margin','Share of the final price you keep',60]].map(([k,l,h,mx])=>'<div class="lever"><div class="lever-h"><label for="p-'+k+'">'+l+'<small>'+h+'</small></label><div class="pc"><input class="f" id="p-'+k+'" data-pct="'+k+'" inputmode="decimal"></div><em id="d-'+k+'"></em></div><input type="range" data-pct="'+k+'" id="r-'+k+'" min="0" max="'+mx+'" step="0.5" aria-label="'+l+'"></div>').join('')+
+  '<div class="grp">Price to win</div><p class="hint">Know the number that gets the job? See the margin it leaves you.</p><div class="inl"><div class="price"><input class="f" id="ptw" inputmode="numeric" placeholder="120,000" aria-label="Target price"></div><button type="button" class="btn-ol" data-act="ptw">Check it</button></div><div class="out" id="ptwOut" aria-live="polite"></div>'+
+  '<details><summary>Buy-out targets and potential profit</summary><p class="hint" style="margin-top:0">Type what you aim to pay for each line. Your client\'s price stays the same.</p>'+
+  S().filter(s=>s.type!=='verify').flatMap(s=>s.lines.map(x=>({s,x}))).filter(o=>lineAmt(o.x)>0).map(({s,x})=>'<div class="tg"><span>'+esc(s.name||'New section')+(x.name?': '+esc(x.name):'')+'</span><span>'+money(lineAmt(x))+'</span><div class="price"><input class="f" inputmode="decimal" data-tgt="'+x.id+'" value="'+esc(x.tgt!=null?x.tgt:'')+'" placeholder="'+lineAmt(x).toLocaleString('en-US')+'" aria-label="Target for '+esc(x.name||s.name)+'"></div></div>').join('')+
+  '<div class="perf"><div>Budgeted cost<b id="f1"></b></div><div>Target cost<b id="f2"></b></div><div>Extra profit<b id="f3"></b></div><div>Potential profit<b id="f4"></b></div><div>Margin now<b id="f5"></b></div><div>Potential margin<b id="f6"></b></div></div></details>');},
+time:()=>'<h1>Timing and payments</h1><p class="lede">When the work happens and when you get paid.</p>'+
+  field('How long will it take?','time.title',D.time.title,'About 6 weeks','maxlength="80"')+
+  '<div class="grp">Steps</div>'+D.time.steps.map((x,i)=>'<div class="step">'+inp('time.steps.'+i+'.when',x.when,'When','aria-label="When" maxlength="40"')+inp('time.steps.'+i+'.name',x.name,'What happens','aria-label="Step" maxlength="100"')+'<button type="button" class="xb" data-rm="time.steps.'+i+'" aria-label="Remove step">×</button></div>').join('')+'<button class="add" type="button" data-act="addStep">+ Add a step</button>'+
+  '<div class="grp">Payments</div><label class="lbl" for="down">Down payment</label><div class="price" style="max-width:200px"><input class="f" id="down" inputmode="decimal" value="'+esc(D.pay.down!=null?D.pay.down:'')+'"></div><p class="hint" id="downHint"></p>'+
+  '<div style="margin-top:10px">'+D.pay.ms.map((x,i)=>'<div class="step pay">'+inp('pay.ms.'+i+'.name',x.name,'Milestone','aria-label="Milestone" maxlength="100"')+'<div class="pc">'+inp('pay.ms.'+i+'.pct',x.pct||'','0','inputmode="decimal" data-num="1" aria-label="Percent"')+'</div><em data-ms="'+i+'"></em><button type="button" class="xb" data-rm="pay.ms.'+i+'" aria-label="Remove milestone">×</button></div>').join('')+'</div><button class="add" type="button" data-act="addMs">+ Add a milestone</button><div id="msFlag"></div>',
+terms:()=>'<h1>Terms</h1><p class="lede">Plain words your client can follow. Clear a box and it stays off the proposal.</p>'+
+  area('If you find something hidden','terms.hidden',D.terms.hidden,'')+
+  area('Your warranty','terms.warranty',D.terms.warranty,'One year on workmanship.','optional')+
+  area('Anything else','terms.other',D.terms.other,'Work hours, parking, what\'s not included.','optional')+
+  '<label class="lbl" for="f-days">Good for how many days?</label><input class="f" id="f-days" style="max-width:120px" data-k="terms.days" data-num="1" inputmode="numeric" value="'+esc(D.terms.days||'')+'">',
+co:()=>'<h1>Your company</h1><p class="lede">The proposal goes out under your name. You only fill this in once on this device.</p>'+
+  field('Company','co.company',D.co.company,'','autocomplete="organization" maxlength="80"')+field('Your name','co.person',D.co.person,'','autocomplete="name" maxlength="80"')+
+  field('License number','co.license',D.co.license,'','autocomplete="off" maxlength="40"')+
+  '<div class="two"><div>'+field('Phone','co.phone',D.co.phone,'','type="tel" autocomplete="tel" maxlength="30"')+'</div><div>'+field('Email','co.email',D.co.email,'','type="email" autocomplete="email" maxlength="100"')+'</div></div>'+
+  '<div class="lbl">Logo <small>optional</small></div><div class="logo-row">'+(/^data:image\//.test(D.co.logo)?'<img src="'+esc(D.co.logo)+'" alt="Your logo"><button type="button" class="lnk" data-act="noLogo">Remove</button>':'')+'<label class="file"><input type="file" accept="image/*" id="logoIn">'+(D.co.logo?'Change logo':'+ Add your logo')+'</label></div>',
+finish:()=>{
+  const td=[];if(!S().length)td.push(['Add the work','work']);
+  S().forEach(s=>{if(unpriced(s))td.push([(s.name||'New section')+' needs a price','s',s.id]);else if(s.type!=='verify'&&s.lines.some(halfLine))td.push([(s.name||'New section')+' has a price with no quantity','s',s.id]);});
+  if(!D.client)td.push(['Add your client\'s name','home']);if(!D.address)td.push(['Add the address','home']);
+  if(!D.co.company)td.push(['Add your company name','co']);if(!D.co.phone&&!D.co.email)td.push(['Add a phone or email','co']);
+  if(S().length&&msSum()!==100)td.push(['Payments add up to '+msSum()+'%, not 100%','time']);
+  const q='?id='+encodeURIComponent(D.id);
+  return '<h1>'+(td.length?'Almost there.':'Ready to send.')+'</h1><p class="lede">'+(td.length?'A few things your client would notice:':'Save it as a PDF, then text or email it to your client.')+'</p>'+
+  (td.length?'<div class="todo">'+td.map(t=>'<button type="button" data-go="'+t[1]+'"'+(t[2]?' data-x="'+t[2]+'"':'')+'>'+esc(t[0])+ARROW+'</button>').join('')+'</div>':'')+
+  '<div class="acts"><a class="btn-ol" href="/proposal-builder/preview'+q+'" target="_blank" rel="opener">Open the full proposal</a><a class="btn-ol" href="#">Start another</a></div>'+
+  '<p class="hint" style="margin-top:14px">Save as PDF opens your print window. Pick "Save as PDF" as the printer.</p>'+
+  '<p class="hint" style="margin-top:22px">This proposal is saved in this browser on this device, so come back here to change it.</p>';}
+};
+const msSum=()=>Math.round(D.pay.ms.reduce((a,x)=>a+(+x.pct||0),0)*100)/100;
+const AFTER={
+  start:async()=>{const l=(await all()).sort((a,b)=>b.updated-a.updated),e=$('jobs');if(!e||!l.length)return;
+    e.innerHTML='<div class="grp" style="margin:0 0 8px">Pick up where you left off</div>'+l.map(d=>'<div class="job"><a href="#'+esc(d.id)+'/work"><b>'+esc((d.address||'').split(',')[0]||d.client||'Untitled')+'</b><span>'+[d.client&&d.address?esc(d.client):'',money(d.total),new Date(d.updated).toLocaleDateString('en-US',{month:'short',day:'numeric'})].filter(Boolean).join(' · ')+'</span></a><button type="button" class="xb" data-del="'+esc(d.id)+'" data-nm="'+esc((d.address||'').split(',')[0]||d.client||'this proposal')+'" aria-label="Delete this proposal">×</button></div>').join('');},
+  number:()=>numbers(),time:()=>pays()
+};
+function numbers(){
+  if(!D.num.on)return;const r=calc(),n=D.num,w=v=>(r.price?Math.max(0,v)/r.price*100:0)+'%',shown=sumSecs(clientSections());
+  $('nPrice').textContent=money(shown);$('nKeep').textContent=money(r.profit);$('nMk').textContent=r.d?pct((r.price/r.d-1)*100):'0%';
+  [r.d,r.oh,r.c,r.profit].forEach((v,i)=>{$('nBar').children[i].style.width=w(v);$('k'+(i+1)).textContent=money(v);});
+  [['oh',r.oh],['c',r.c],['m',r.profit]].forEach(([k,v])=>{$('r-'+k).value=n[k];if(document.activeElement!==$('p-'+k))$('p-'+k).value=Math.round(n[k]*10)/10;$('d-'+k).textContent=money(v);});
+  document.querySelectorAll('[data-preset]').forEach(b=>{const p=PRESETS[b.dataset.preset],on=p[2]===n.oh&&p[3]===n.c&&p[4]===n.m;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);});
+  const T=S().filter(s=>s.type!=='verify').flatMap(s=>s.lines).reduce((a,x)=>a+(x.tgt!=null?+x.tgt:lineAmt(x)),0),pot=r.price-T-r.oh-r.c;
+  ['',r.d,T,r.d-T,pot].forEach((v,i)=>{if(i)$('f'+i).textContent=money(v);});$('f5').textContent=pct(r.price?r.profit/r.price*100:0);$('f6').textContent=pct(r.price?pot/r.price*100:0);
+}
+function pays(){
+  const t=sumSecs(clientSections()),d=downFor(t),base=Math.max(0,t-d),cap=Math.min(1000,t*.1),sum=msSum();let left=base;
+  $('down').placeholder=downFor(t).toLocaleString('en-US');
+  $('downHint').className=isCA()&&t&&D.pay.down>cap?'flag':'hint';
+  $('downHint').textContent=isCA()?(t&&D.pay.down>cap?'California generally caps a home improvement down payment at 10% or $1,000, whichever is less. Here that\'s '+money(cap)+'.':'California generally caps a home improvement down payment at 10% or $1,000, whichever is less. Leave blank to use the cap.'):'Leave blank to use 10%.';
+  D.pay.ms.forEach((x,i)=>{const v=sum===100&&i===D.pay.ms.length-1?left:Math.round(base*(+x.pct||0)/100);left-=v;const e=document.querySelector('[data-ms="'+i+'"]');if(e)e.textContent=money(v);});
+  $('msFlag').innerHTML=sum===100||!D.pay.ms.length?'':'<div class="flag">These add up to '+sum+'%. '+(sum<100?pct(100-sum)+' left to assign.':'Take off '+pct(sum-100)+'.')+'</div>';
+}
+
+/* ── one section, one screen */
+function rowHtml(x,i,s){
+  const lump=isLump(x.unit),p='lines.'+i,hs=toNum(D.facts.sf);
+  return '<div class="prow">'+
+    '<textarea class="f" data-k="'+p+'.name" rows="1" placeholder="'+(i?'What this price is for':'What this price covers')+'" aria-label="Line description">'+esc(x.name||'')+'</textarea>'+
+    '<div class="calc'+(lump?' lump':'')+'"><div class="price"><input class="f" data-k="'+p+'.rate" data-num="1" inputmode="decimal" value="'+esc(x.rate||'')+'" placeholder="0" aria-label="Price"></div>'+
+    '<span class="calc-x">per</span><select class="f" data-k="'+p+'.unit" data-unit="1" aria-label="Unit">'+quickOptions(x.unit||'LS')+'</select>'+
+    (lump?'':'<span class="calc-x">×</span><input class="f qty" data-k="'+p+'.qty" data-num="1" inputmode="decimal" value="'+esc(x.qty||'')+'" placeholder="Qty" aria-label="Quantity">')+'</div>'+
+    '<div class="row-foot"><button type="button" class="chip'+(x.allow?' on':'')+'" data-flip="'+p+'.allow" aria-pressed="'+!!x.allow+'">Allowance</button>'+
+    (!lump&&x.unit==='sf'&&hs?'<button type="button" class="lnk" data-house="'+p+'.qty">House size ('+hs.toLocaleString('en-US')+' sf)</button>':'')+
+    (s.lines.length>1?'<button type="button" class="lnk rm" data-rmline="'+i+'">Remove</button>':'')+
+    '<span class="amt" data-amt="'+i+'">'+money(lineAmt(x))+'</span></div></div>';
+}
+const sugs=s=>((libFor(s.name)||{}).sug||[]).filter(t=>!s.items.some(i=>i.toLowerCase()===t.toLowerCase()));
+const sugHtml=s=>sugs(s).map(t=>'<button type="button" class="chip" data-sug="'+esc(t)+'">+ '+esc(t)+'</button>').join('');
+function section(s){
+  const ver=s.type==='verify',ph=PH[s.id]||[];
+  return '<input class="name-in" data-k="name" value="'+esc(s.name||'')+'" placeholder="Name this section" aria-label="Section name" maxlength="120">'+
+    '<textarea class="desc-in" data-k="desc" rows="1" placeholder="One line the client reads under the name" aria-label="Short description">'+esc(s.desc||'')+'</textarea>'+
+    '<div class="blk"><div class="blk-h"><b>Price</b><span>However you measure it</span></div>'+
+      (ver?'<div class="co-note">Priced by change order only. It shows on the proposal with no price and stays out of the contract total.</div>':
+        s.lines.map((x,k)=>rowHtml(x,k,s)).join('')+'<button class="add" type="button" data-act="addLine">+ Add another price</button>')+
+      '<div class="chips"><button type="button" class="chip'+(ver?' on':'')+'" data-act="co" aria-pressed="'+ver+'">Change order only</button></div></div>'+
+    '<div class="blk"><div class="blk-h"><b>Details</b><span>One point per line</span></div><textarea class="f notes" data-k="items" data-lines="1" aria-label="Details" placeholder="• What\'s included&#10;• Materials and methods&#10;• What\'s not included">'+esc(s.items.map(x=>'• '+x).join('\n'))+'</textarea><div class="sug" id="sug">'+sugHtml(s)+'</div></div>'+
+    '<div class="blk"><div class="blk-h"><b>Photos</b><span>Optional</span></div>'+(ph.length?'<div class="shots">'+ph.map((p,k)=>'<div class="shot"><img src="'+esc(p.thumb)+'" alt="'+esc(p.caption||'Photo '+(k+1))+'"><button type="button" data-rmph="'+k+'" aria-label="Remove photo">×</button><input data-cap="'+k+'" value="'+esc(p.caption||'')+'" placeholder="Caption" aria-label="Caption" maxlength="120"></div>').join('')+'</div>':'')+
+      (ph.length<12?'<label class="file"><input type="file" accept="image/*" multiple id="phIn">+ Add photos</label>':'')+'</div>'+
+    '<div class="blk"><div class="blk-h"><b>Insurance tag</b><span>Optional</span></div><div class="chips">'+[['fire','Fire-related'],['pre','Pre-existing'],['elective','Elective']].map(([v,l])=>'<button type="button" class="chip'+(s.ins===v?' on':'')+'" data-ins="'+v+'" aria-pressed="'+(s.ins===v)+'">'+l+'</button>').join('')+'</div></div>'+
+    '<button type="button" class="rm-sec" data-act="rmSec">Remove this section</button>';
+}
+function nextOf(){
+  if(SCREEN==='start')return ['Start building','pick'];
+  if(SCREEN==='pick')return S().length?['Price '+S().length+' section'+(S().length===1?'':'s'),'work']:['Pick the work',''];
+  if(SCREEN==='work'){const i=S().findIndex(unpriced);return !S().length?['Add the work','pick']:i>=0?['Next: '+(S()[i].name||'New section'),'s',S()[i].id]:['Next: '+NAME.home,'home'];}
+  if(SCREEN==='s'){const n=S()[cur+1];return n?['Next: '+(n.name||'New section'),'s',n.id]:['All sections','work'];}
+  if(SCREEN==='finish')return ['Save as PDF','pdf'];
+  const n=FLOW[FLOW.indexOf(SCREEN)+1];return [n==='finish'?'Finish':n==='time'?'Next: Timing':'Next: '+NAME[n],n];
+}
+function foot(){
+  const n=nextOf();$('mainBtn').innerHTML='<span style="overflow:hidden;text-overflow:ellipsis">'+esc(n[0])+'</span>'+(SCREEN==='finish'?'':ARROW);
+  $('mainBtn').disabled=SCREEN==='pick'&&!S().length;
+  $('totBox').hidden=SCREEN==='start'||SCREEN==='pick';
+  if(SCREEN==='s'){const s=S()[cur];$('totLbl').textContent=s.type==='verify'?'Section':D.num.on?'Your cost':'Section total';$('tot').textContent=s.type==='verify'?'Change order':money(secAmt(s));}
+  else{$('totLbl').textContent=D.num.on?'Client price':'Contract total';$('tot').textContent=money(sumSecs(clientSections()));}
+}
+const addSec=(l)=>{const s={id:rid('s'),ic:l?l.ic:'other',name:l?l.name:'',desc:l?l.desc:'',type:'priced',ins:'none',lines:[newLine(l?l.unit:'LS')],items:[]};
+  // keep the library's order: the job reads in the order it's built
+  const at=l?S().findIndex(x=>LIB.findIndex(k=>k.name===x.name)>LIB.indexOf(l)):-1;at<0?S().push(s):S().splice(at,0,s);return s;};
+
+/* ── typing */
+const R=()=>cur!=null?S()[cur]:D;
+const setP=(o,p,v)=>{const k=p.split('.');let a=o;for(let i=0;i<k.length-1;i++)a=a[k[i]];a[k[k.length-1]]=v;};
+const getP=(o,p)=>p.split('.').reduce((a,k)=>a==null?a:a[k],o);
+$('body').addEventListener('input',e=>{
+  const t=e.target;
+  if(t.dataset.pct){const k=t.dataset.pct;if(t.type!=='range'&&t.value==='')return;D.num[k]=Math.min(k==='m'?95:100,toNum(t.value));numbers();mark();return;}
+  if(t.dataset.tgt){S().forEach(s=>s.lines.forEach(x=>{if(x.id===t.dataset.tgt){if(t.value.trim()==='')delete x.tgt;else x.tgt=toNum(t.value);}}));numbers();mark();return;}
+  if(t.id==='down'){D.pay.down=t.value.trim()===''?null:toNum(t.value);pays();mark();return;}
+  if(t.dataset.cap!=null){PH[S()[cur].id][+t.dataset.cap].caption=t.value;clearTimeout(t._t);t._t=setTimeout(savePh,400);return;}
+  const k=t.dataset.k;if(!k)return;const o=R();
+  if(t.dataset.unit){
+    if(t.value==='__more'){t.innerHTML=fullOptions(getP(o,k));t.focus();return;}
+    if(t.value==='__other'){const i=document.createElement('input');i.className='f';i.placeholder='Your unit';i.dataset.k=k;i.dataset.unitIn='1';i.setAttribute('aria-label','Your unit');t.replaceWith(i);i.focus();return;}
+    setP(o,k,t.value);mark();rerender();return;
+  }
+  if(t.dataset.unitIn)return;
+  let v=t.value;
+  if(t.dataset.lines){v=v.split('\n').map(x=>x.replace(/^[•\-\s]+/,'').trim()).filter(Boolean);}
+  else if(t.dataset.num)v=toNum(v);
+  setP(o,k,v);if(t.tagName==='TEXTAREA')fit(t);
+  if(t.dataset.lines)$('sug').innerHTML=sugHtml(o);
+  if(cur!=null&&k==='name')$('tTitle').textContent=t.value||'New section';
+  const m=k.match(/^lines\.(\d+)\./);if(m){const a=document.querySelector('[data-amt="'+m[1]+'"]');a&&(a.textContent=money(lineAmt(o.lines[+m[1]])));}
+  if(k.startsWith('co.'))saveCo();
+  if(SCREEN==='time')pays();
+  mark();
+});
+function saveCo(){try{localStorage.setItem(COKEY,JSON.stringify(D.co));}catch(e){}}
+$('body').addEventListener('change',async e=>{
+  const t=e.target;
+  if(t.dataset.unitIn){setP(R(),t.dataset.k,t.value.trim().slice(0,24)||'LS');mark();rerender();return;}
+  if(t.id==='phIn'){const s=S()[cur],list=PH[s.id]=PH[s.id]||[],files=[...t.files].slice(0,12-list.length);let bad=0;
+    if(t.files.length>files.length)toast('12 photos per section is the limit.');
+    for(const f of files){try{list.push({full:await shrink(f,1600,.82),thumb:await shrink(f,520,.78),caption:''});}catch(x){bad++;}}
+    if(bad)toast(bad===1?'One photo couldn\'t be opened. Try a JPG.':bad+' photos couldn\'t be opened. Try JPGs.');
+    await savePh();if(S()[cur]===s)rerender();return;}
+  if(t.id==='logoIn'&&t.files[0]){try{D.co.logo=await shrink(t.files[0],480,0);saveCo();mark();rerender();}catch(x){toast('That logo couldn\'t be opened. Try a PNG or JPG.');}}
+});
+async function shrink(file,max,q){
+  const u=URL.createObjectURL(file);
+  try{const im=new Image();im.src=u;await im.decode();const k=Math.min(1,max/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.naturalWidth*k));c.height=Math.max(1,Math.round(im.naturalHeight*k));c.getContext('2d').drawImage(im,0,0,c.width,c.height);return q?c.toDataURL('image/jpeg',q):c.toDataURL('image/png');}
+  finally{URL.revokeObjectURL(u);}
+}
+$('body').addEventListener('keydown',e=>{
+  const t=e.target;
+  if(e.key==='Enter'&&t.dataset.unitIn){t.blur();return;}
+  if(e.key==='Enter'&&t.id==='ptw'){ptw();return;}
+  if(e.key==='Enter'&&SCREEN==='start'&&t.tagName==='INPUT'){t.dataset.k==='client'?document.querySelector('[data-k=address]').focus():$('mainBtn').click();return;}
+  if(!t.dataset.lines||e.key!=='Enter'||e.shiftKey||e.isComposing)return;
+  e.preventDefault();const a=t.selectionStart,b=t.selectionEnd;t.value=t.value.slice(0,a)+'\n• '+t.value.slice(b);t.selectionStart=t.selectionEnd=a+3;t.dispatchEvent(new Event('input',{bubbles:true}));
+});
+$('body').addEventListener('focusin',e=>{const t=e.target;if(t.dataset.lines&&!t.value)t.value='• ';});
+
+/* ── price to win */
+let solved=null;
+function ptw(){
+  const P=toNum($('ptw').value),r=calc();solved=null;if(!P||!r.d){$('ptwOut').textContent=r.d?'Type a price first.':'Price your sections first.';return;}
+  const keep=P-r.d-r.oh-r.c,m=keep/P*100;
+  $('ptwOut').innerHTML='At <strong>'+money(P)+'</strong> you '+(keep<0?'lose <strong>'+money(-keep)+'</strong>.':'keep <strong>'+money(keep)+'</strong>, a <strong>'+pct(m)+'</strong> margin.')+(m>=0&&m<=95?' <button type="button" class="lnk" data-act="usePtw">Use this price</button>':'');
+  if(m>=0&&m<=95)solved=m;
+}
+
+/* ── taps */
+$('body').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;const a=b.dataset.act,s=cur!=null?S()[cur]:null;
+  if(b.dataset.sec)return go('s',b.dataset.sec);
+  if(b.dataset.go)return go(b.dataset.go,b.dataset.x);
+  if(b.dataset.lib!=null){const l=LIB[+b.dataset.lib],i=S().findIndex(x=>x.name===l.name);
+    const off=()=>{delete PH[S()[i].id];S().splice(i,1);mark();rerender();};
+    if(i>=0){const x=S()[i];if(secAmt(x)||x.items.length||(PH[x.id]||[]).length)ask('Remove '+l.name+'?','Its price, details and photos come off this proposal.','Remove',off);else off();}
+    else{addSec(l);mark();rerender();}
+    return;}
+  if(b.dataset.del){ask('Delete '+b.dataset.nm+'?','This removes the proposal from this device. It can\'t be undone.','Delete',async()=>{await drop(b.dataset.del);show('start');});return;}
+  if(b.dataset.num){D.num.on=b.dataset.num==='on';mark();rerender();return;}
+  if(b.dataset.preset){const p=PRESETS[b.dataset.preset];Object.assign(D.num,{oh:p[2],c:p[3],m:p[4]});numbers();mark();return;}
+  if(b.dataset.rm){const k=b.dataset.rm.split('.'),i=+k.pop();getP(D,k.join('.')).splice(i,1);mark();rerender();return;}
+  if(a==='own'||a==='more'){if(a==='more'&&SCREEN==='work')return go('pick');const n=addSec(null);mark();go('s',n.id);setTimeout(()=>{const f=document.querySelector('.name-in');f&&f.focus();},80);return;}
+  if(a==='ptw')return ptw();
+  if(a==='usePtw'&&solved!=null){D.num.m=solved;numbers();mark();toast('Price set');return;}
+  if(a==='addStep'){D.time.steps.push({when:'',name:''});mark();rerender();return;}
+  if(a==='addMs'){D.pay.ms.push({name:'',pct:Math.max(0,100-msSum())});mark();rerender();return;}
+  if(a==='noLogo'){D.co.logo='';saveCo();mark();rerender();return;}
+  if(!s)return;
+  if(b.dataset.flip){setP(s,b.dataset.flip,!getP(s,b.dataset.flip));b.classList.toggle('on');mark();return;}
+  if(b.dataset.house){setP(s,b.dataset.house,toNum(D.facts.sf));mark();rerender();return;}
+  if(b.dataset.sug){s.items.push(b.dataset.sug);mark();rerender();return;}
+  if(b.dataset.rmph!=null){PH[s.id].splice(+b.dataset.rmph,1);savePh();rerender();return;}
+  if(b.dataset.rmline!=null){s.lines.splice(+b.dataset.rmline,1);mark();rerender();return;}
+  if(b.dataset.ins){s.ins=s.ins===b.dataset.ins?'none':b.dataset.ins;mark();rerender();return;}
+  if(a==='addLine'){s.lines.push(newLine((s.lines[s.lines.length-1]||{}).unit));mark();rerender();const ts=document.querySelectorAll('.prow textarea');ts[ts.length-1].focus();return;}
+  if(a==='co'){s.type=s.type==='verify'?'priced':'verify';if(s.type==='priced'&&!s.lines.length)s.lines=[newLine()];mark();rerender();return;}
+  if(a==='rmSec')ask('Remove '+(s.name||'this section')+'?','Its price, details and photos come off this proposal.','Remove',()=>{delete PH[s.id];S().splice(S().indexOf(s),1);savePh();cur=null;go('work');});
+});
+$('mainBtn').onclick=()=>{const n=nextOf();if(n[1]==='pdf'){window.open('/proposal-builder/preview?id='+encodeURIComponent(D.id)+'&print=1','_blank');return;}if(!n[1])return;
+  if(SCREEN==='start'&&!D.client.trim()&&!D.address.trim()){toast('Add a name or an address to start.');document.querySelector('[data-k=client]').focus();return;}
+  go(n[1],n[2]);};
+function setMode(m){document.querySelectorAll('.mode button').forEach(x=>{const on=x.dataset.mode===m;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on);});document.body.classList.toggle('preview',m==='preview');if(m==='preview')push(true);}
+document.querySelector('.mode').onclick=e=>{const b=e.target.closest('[data-mode]');if(b)setMode(b.dataset.mode);};
+
+/* ── confirm (closes only with × or Back) */
+let onGo=null,wasOn=null;
+function ask(title,body,g,fn){wasOn=document.activeElement;$('mTitle').textContent=title;$('mBody').textContent=body;$('mGo').textContent=g;onGo=fn;$('modal').classList.add('show');$('mBack').focus();}
+function closeAsk(){$('modal').classList.remove('show');onGo=null;if(wasOn&&wasOn.isConnected)wasOn.focus();}
+$('mX').onclick=$('mBack').onclick=closeAsk;
+$('mGo').onclick=()=>{const f=onGo;closeAsk();f&&f();};
+
+window.addEventListener('hashchange',route);
+$('frame').src='/proposal-builder/preview?edit=1';
+route();
+</script>
+</body>
+</html>

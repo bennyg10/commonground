@@ -6,6 +6,8 @@
 //   GET  /api/rfq?action=admin-list | admin-get&slug=…
 //   POST /api/rfq {action:'create'|'save-config'|'update-bid'|'delete-bid'}
 //   GET  /walk/<slug>                 → site walkthrough capture (platform admin): rooms, photos, notes, measurements
+//   GET  /proposal-builder            → free proposal builder for any job (public, no sign-in; work is saved in the GC's browser)
+//   GET  /proposal-builder/preview    → the generic client proposal it fills: live preview, full view and PDF
 //   GET  /proposal/<slug>             → client proposal (api/_pages/proposal-<slug>.html) with walkthrough photos
 // Storage: cg:rfq:<slug> (config JSON), cg:rfqs (set of slugs), cg:rfqbids:<slug> (hash id → bid JSON),
 //          cg:walk:<slug> (walkthrough JSON), cg:wph:<slug>:<photoId>:thumb|full (base64 JPEG),
@@ -405,6 +407,11 @@ export default async function handler(req, res) {
       if (slug && urlSlug !== pubSlug) {
         const to = view === 'propedit' ? `/proposal/${pubSlug}/edit` : view === 'proposal' ? `/proposal/${pubSlug}` : view === 'manage' ? `/rfq/${pubSlug}/manage` : view === 'walk' ? `/walk/${pubSlug}` : `/rfq/${pubSlug}`;
         res.setHeader('Location', to); return res.status(308).end();
+      }
+      if (view === 'builder' || view === 'builder-preview') {
+        if (canonicalRedirect(req, res, view === 'builder' ? '/proposal-builder' : '/proposal-builder/preview')) return;
+        if (view === 'builder') await trackUsage();
+        return sendHtml(res, readPage(view === 'builder' ? 'proposal-builder.html' : 'proposal-template.html'));
       }
       if (view === 'proposal') {
         if (canonicalRedirect(req, res, `/proposal/${pubSlug}`)) return;
