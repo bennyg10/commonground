@@ -438,7 +438,7 @@ export default async function handler(req, res) {
         if (view === 'propedit') {
           const seed = propdocSeed(slug), doc = await loadPropdoc(slug);
           const cfg = await loadConfig(slug).catch(() => null);
-          return sendHtml(res, inject(readPage('proposal-edit.html'), 'CG_PEDIT', { me: publicUser(u), slug: pubSlug, doc: doc ? doc.doc : seed ? sanitizeDoc(seed.doc) : null, original: seed ? sanitizeDoc(seed.doc) : null, updatedAt: doc ? doc.updatedAt : '', by: doc ? doc.by : '', editable: !!(doc || seed), houseSf: cfg ? (cfg.houseSf || (slug === '1329goucher' ? 3400 : 0)) : 0 }));
+          return sendHtml(res, inject(readPage('proposal-edit.html'), 'CG_PEDIT', { me: publicUser(u), canPublish: true, slug: pubSlug, doc: doc ? doc.doc : seed ? sanitizeDoc(seed.doc) : null, original: seed ? sanitizeDoc(seed.doc) : null, updatedAt: doc ? doc.updatedAt : '', by: doc ? doc.by : '', editable: !!(doc || seed), houseSf: cfg ? (cfg.houseSf || (slug === '1329goucher' ? 3400 : 0)) : 0 }));
         }
         return sendHtml(res, inject(readPage('rfq-manage.html'), 'CG_RFQM', { me: publicUser(u), slug: view === 'manage' ? pubSlug : '' }));
       }
