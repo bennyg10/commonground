@@ -8,105 +8,83 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bungee&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#F4EFE7;--paper:#FBF8F2;--sand:#F1EBE1;--line:#E6DDCF;--line2:#D8CCBA;--ink:#2E2924;--ink2:#6A6054;--ink3:#9C9183;--brown:#6D604F;--brown-dk:#4F4538;--moss:#5E7048;--clay:#A0543E;--orange:#ED732F;--orange-ink:#B5531A;--top:62px;--bar:76px}
+:root{--bg:#F4EFE7;--paper:#FBF8F2;--sand:#F1EBE1;--line:#E6DDCF;--line2:#D8CCBA;--ink:#2E2924;--ink2:#6A6054;--ink3:#9C9183;--brown:#6D604F;--brown-dk:#4F4538;--moss:#5E7048;--clay:#A0543E;--orange:#ED732F;--orange-ink:#B5531A;--top:60px;--foot:76px}
 *{box-sizing:border-box;margin:0;padding:0}
 html{-webkit-text-size-adjust:100%}
 body{background:var(--bg);color:var(--ink);font:16px/1.5 'DM Sans',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 a{color:inherit}
 .ic{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
-/* top bar */
-.topbar{position:fixed;top:0;left:0;right:0;z-index:40;height:var(--top);background:rgba(244,239,231,.96);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
-.topbar-in{height:100%;display:flex;align-items:center;gap:10px;padding:0 16px}
-.back{display:inline-flex;align-items:center;gap:2px;height:40px;padding:0 12px 0 6px;border-radius:20px;color:var(--brown);font-weight:600;font-size:15px;text-decoration:none}
-.back:hover{background:var(--sand)}
-.ttl{font-weight:700;font-size:15px}
-.ttl small{display:block;font-weight:500;font-size:12px;color:var(--ink3);line-height:1.2}
 .sp{flex:1}
-.mode{display:none;border:1px solid var(--line2);border-radius:20px;padding:2px;background:var(--paper)}
-.mode button{height:34px;padding:0 14px;border-radius:17px;font-size:14px;font-weight:600;color:var(--ink3)}
-.mode button.on{background:var(--brown);color:var(--paper)}
-.view{display:inline-flex;align-items:center;gap:6px;height:38px;padding:0 14px;border:1px solid var(--line2);border-radius:19px;font-weight:600;font-size:14px;color:var(--brown);text-decoration:none;background:var(--paper)}
-/* split */
-.split{display:grid;grid-template-columns:minmax(380px,520px) 1fr;padding-top:var(--top);min-height:100vh}
-.ed{border-right:1px solid var(--line);padding:0 0 calc(var(--bar) + 40px);min-width:0}
-.pv{position:sticky;top:var(--top);height:calc(100vh - var(--top) - var(--bar));background:var(--sand)}
+/* layout: editor left, live proposal right */
+.split{display:grid;grid-template-columns:minmax(380px,540px) 1fr;height:100vh;height:100dvh}
+.ed{position:relative;display:flex;flex-direction:column;min-width:0;min-height:0;border-right:1px solid var(--line);background:var(--bg)}
+.pv{position:relative;background:var(--sand);min-width:0}
 .pv iframe{width:100%;height:100%;border:0;display:block;background:var(--bg)}
-.pv-label{position:absolute;bottom:12px;left:14px;font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--ink3);background:rgba(251,248,242,.9);padding:4px 10px;border-radius:10px;pointer-events:none}
-/* editor tabs */
-.etabs{position:sticky;top:var(--top);z-index:20;display:flex;background:var(--bg);border-bottom:1px solid var(--line);padding:0 8px}
-.etabs button{flex:1;padding:14px 6px 12px;font-size:14px;font-weight:500;color:var(--ink2);border-bottom:2px solid transparent;white-space:nowrap}
-.etabs button b{font-size:11px;color:var(--ink3);margin-right:5px;font-weight:700}
-.etabs button.on{color:var(--ink);font-weight:600;border-bottom-color:var(--orange)}
-.etabs button.on b{color:var(--orange-ink)}
-.pane{display:none;padding:18px 16px 0}
-.pane.on{display:block}
-.hint-top{font-size:13px;color:var(--ink3);margin:0 2px 14px}
-/* blocks */
-.blk{background:var(--paper);border:1px solid var(--line);border-radius:14px;margin-bottom:10px;overflow:hidden}
-.blk.open{border-color:var(--line2)}
-.bh{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:15px 16px}
-.bh .nm{flex:1;min-width:0;font-weight:600;line-height:1.3}
-.bh .nm small{display:block;font-weight:500;font-size:12px;color:var(--ink3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.bh .num{font-size:13px;font-weight:700;color:var(--orange-ink);width:24px;font-variant-numeric:tabular-nums}
-.bh .pr{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
-.bh .pr.tbd{font-weight:600;font-size:13px;color:var(--ink3)}
-.chev{width:18px;height:18px;fill:none;stroke:var(--ink3);stroke-width:2;transition:transform .2s;flex-shrink:0}
-.blk.open>.bh .chev{transform:rotate(180deg)}
-.bb{display:none;padding:2px 16px 18px;border-top:1px solid var(--line)}
-.blk.open>.bb{display:block}
-.lb{display:block;font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--ink3);margin:16px 0 6px}
-.f{width:100%;border:1px solid var(--line2);border-radius:10px;background:#fff;padding:11px 13px;font:inherit;font-size:16px;color:var(--ink);outline:none;min-width:0}
-.f:focus{border-color:var(--brown)}
-textarea.f{resize:none;overflow:hidden;line-height:1.55;min-height:46px}
-select.f{appearance:none;-webkit-appearance:none;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 9l6 6 6-6' fill='none' stroke='%239C9183' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 8px center/16px;padding-right:28px}
-.hint{font-size:12px;color:var(--ink3);margin-top:5px}
-.chips{display:flex;flex-wrap:wrap;gap:6px}
-.chip{border:1px solid var(--line2);border-radius:18px;padding:6px 12px;font-size:13px;color:var(--ink2);background:var(--paper);min-height:36px}
-.chip.on{background:var(--brown);border-color:var(--brown);color:#FBF8F2}
-.chip svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;vertical-align:-3px}
-/* list rows */
-.row{border:1px solid var(--line);border-radius:12px;padding:10px 12px 12px;margin-top:8px;background:#fff}
-.row-h{display:flex;align-items:center;gap:6px;margin-bottom:4px}
-.row-h span{flex:1;font-size:12px;font-weight:700;color:var(--ink3);letter-spacing:.06em;text-transform:uppercase}
-.mini{width:30px;height:30px;border-radius:15px;display:inline-flex;align-items:center;justify-content:center;color:var(--ink3)}
-.mini:hover{background:var(--sand);color:var(--ink)}
-.mini:disabled{opacity:.3;cursor:default;background:none}
-.mini.rm:hover{color:var(--clay)}
-.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
-.addrow{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;margin-top:8px;padding:11px;border:1.5px dashed var(--line2);border-radius:12px;color:var(--brown);font-weight:600;font-size:14px}
-/* price lines */
-.pl{border:1px solid var(--line);border-radius:12px;padding:10px 12px 12px;margin-top:8px;background:#fff}
-.pl-calc{display:grid;grid-template-columns:minmax(64px,.9fr) minmax(108px,1.3fr) minmax(84px,1fr);gap:8px;margin-top:8px;align-items:center}
-.pl-calc.lump{grid-template-columns:minmax(108px,1.3fr) minmax(84px,1fr)}
-.money{position:relative}
-.money input{padding-left:24px;text-align:right;font-variant-numeric:tabular-nums}
-.money::before{content:'$';position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--ink3);font-size:15px}
-.qty{text-align:right;font-variant-numeric:tabular-nums}
-.pl-foot{display:flex;align-items:center;gap:10px;margin-top:8px;flex-wrap:wrap}
-.pl-amt{margin-left:auto;font-weight:700;font-variant-numeric:tabular-nums}
-.tlink{font-size:13px;font-weight:600;color:var(--brown);text-decoration:underline;text-underline-offset:2px}
-.sec-tot{display:flex;justify-content:space-between;margin-top:10px;padding-top:10px;border-top:1px solid var(--line);font-weight:700}
-.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
-.act{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 13px;border:1px solid var(--line2);border-radius:18px;font-size:13px;font-weight:600;color:var(--brown)}
-.act:disabled{opacity:.35;cursor:default}
-.act.del{color:var(--clay);border-color:#E3CFC6;margin-left:auto}
-.addsec{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:15px;border:1.5px dashed var(--line2);border-radius:14px;color:var(--brown);font-weight:600;margin:4px 0 10px}
-.warn{font-size:13px;color:var(--clay);margin-top:8px;font-weight:600}
-.ok{font-size:13px;color:var(--moss);margin-top:8px;font-weight:600}
-.foot-links{margin:18px 2px 0}
-.lnk{font-size:14px;font-weight:600;color:var(--brown);text-decoration:underline;text-underline-offset:3px}
-.status{font-size:12px;color:var(--ink3);margin:16px 2px 0}
-/* bottom bar */
-.bar{position:fixed;left:0;right:0;bottom:0;z-index:40;height:var(--bar);background:var(--paper);border-top:1px solid var(--line2);padding:0 16px env(safe-area-inset-bottom)}
-.bar-in{height:100%;display:flex;align-items:center;gap:14px}
+.pv-label{position:absolute;bottom:12px;left:14px;font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--ink3);background:rgba(251,248,242,.92);padding:4px 10px;border-radius:10px;pointer-events:none}
+.top{display:flex;align-items:center;gap:8px;height:var(--top);padding:0 10px;border-bottom:1px solid var(--line);flex-shrink:0}
+.back-btn{display:inline-flex;align-items:center;gap:2px;height:40px;padding:0 12px 0 6px;border-radius:20px;color:var(--brown);font-weight:600;font-size:15px;text-decoration:none;white-space:nowrap}
+.back-btn:hover{background:var(--sand)}
+.t-title{flex:1;text-align:center;font-weight:700;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.t-step{flex:0 0 auto;font-size:13px;color:var(--ink3);padding-right:6px;min-width:44px;text-align:right}
+.mode{display:none;border:1px solid var(--line2);border-radius:20px;padding:2px;background:var(--paper);flex-shrink:0}
+.mode button{height:32px;padding:0 13px;border-radius:16px;font-size:14px;font-weight:600;color:var(--ink3)}
+.mode button.on{background:var(--brown);color:var(--paper)}
+.body{flex:1;min-height:0;overflow:auto;padding:22px 20px 30px}
+.foot{flex-shrink:0;height:var(--foot);border-top:1px solid var(--line);background:var(--paper);display:flex;align-items:center;gap:12px;padding:0 16px env(safe-area-inset-bottom)}
 .tot{font-size:12px;color:var(--ink3);line-height:1.25}
 .tot b{display:block;font-size:22px;color:var(--ink);font-variant-numeric:tabular-nums}
-.btn{display:inline-flex;align-items:center;gap:8px;height:50px;padding:0 28px;border-radius:25px;background:var(--brown-dk);color:#FBF8F2;font-weight:700;font-size:16px}
+.btn{display:inline-flex;align-items:center;gap:8px;height:50px;padding:0 24px;border-radius:25px;background:var(--brown-dk);color:#FBF8F2;font-weight:700;font-size:16px;white-space:nowrap;max-width:62vw;overflow:hidden;text-overflow:ellipsis}
+.btn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;flex-shrink:0}
 .btn:disabled{background:var(--line2);color:var(--paper);cursor:default}
-.saved{font-size:14px;color:var(--moss);font-weight:600}
-.empty{margin:30px 16px;padding:24px;border:1px solid var(--line);border-radius:14px;background:var(--paper);color:var(--ink2)}
+/* tiles */
+.eyebrow{font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--brown)}
+h1{font-family:Bungee;font-weight:400;font-size:26px;line-height:1.15;margin:8px 0 6px}
+.lede{color:var(--ink2);font-size:15px}
+.pub{margin-top:10px;font-size:13px;color:var(--ink3)}
+.pub.unsaved{color:var(--orange-ink);font-weight:600}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:20px}
+.tile{position:relative;text-align:left;background:var(--paper);border:1px solid var(--line2);border-radius:16px;padding:16px 14px 14px;min-height:128px;display:flex;flex-direction:column;gap:4px;transition:border-color .15s,transform .15s}
+.tile:hover{border-color:var(--brown);transform:translateY(-1px)}
+.tile svg.ti{width:24px;height:24px;stroke:var(--brown);fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;margin-bottom:6px}
+.tile-n{position:absolute;top:14px;right:14px;font-size:12px;font-weight:700;color:var(--orange-ink)}
+.tile-name{font-size:15px;font-weight:700;line-height:1.25}
+.tile-meta{font-size:13px;color:var(--ink3);margin-top:auto;font-variant-numeric:tabular-nums}
+.tile-meta b{color:var(--ink);font-weight:700}
+.tile.co .tile-meta{font-style:italic}
+.tile.add{border-style:dashed;justify-content:center;color:var(--brown);background:transparent}
+.restore{margin-top:22px;font-size:13px;font-weight:600;color:var(--ink3);text-decoration:underline;text-underline-offset:3px}
+/* one section, one screen */
+.name-in{width:100%;border:0;border-bottom:1px solid var(--line2);background:transparent;font:inherit;font-family:Bungee;font-size:22px;line-height:1.2;padding:4px 0 10px;outline:none;color:var(--ink)}
+.name-in:focus{border-bottom-color:var(--brown)}
+.desc-in{width:100%;border:0;background:transparent;font:inherit;font-size:15px;color:var(--ink2);resize:none;outline:none;padding:10px 0 0;overflow:hidden;line-height:1.5}
+.blk{margin-top:26px}
+.blk-h{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid var(--line2);padding-bottom:8px}
+.blk-h b{font-size:12px;font-weight:700;color:var(--brown);text-transform:uppercase;letter-spacing:.12em}
+.blk-h span{font-size:13px;color:var(--ink3)}
+.f{width:100%;padding:11px 12px;border:1px solid var(--line2);border-radius:10px;background:var(--paper);outline:none;font:inherit;font-size:16px;color:var(--ink);min-width:0}
+.f:focus{border-color:var(--brown)}
+textarea.f{resize:none;overflow:hidden;line-height:1.6}
+textarea.notes{margin-top:12px;min-height:120px;line-height:1.7}
+select.f{appearance:none;-webkit-appearance:none;background:var(--paper) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 9l6 6 6-6' fill='none' stroke='%239C9183' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 8px center/16px;padding-right:26px}
+.prow{padding:14px 0;border-bottom:1px solid var(--line)}
+.calc{display:grid;grid-template-columns:minmax(96px,1.2fr) auto minmax(104px,1.3fr) auto minmax(64px,.8fr);gap:8px;align-items:center;margin-top:10px}
+.calc.lump{grid-template-columns:minmax(96px,1.2fr) auto minmax(104px,1.3fr)}
+.calc-x{font-size:14px;color:var(--ink3)}
+.price{position:relative}
+.price input{padding-left:24px;text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
+.price::before{content:'$';position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--ink3)}
+.qty{text-align:right;font-variant-numeric:tabular-nums}
+.row-foot{display:flex;align-items:center;gap:14px;margin-top:8px;flex-wrap:wrap}
+.row-foot .amt{margin-left:auto;font-weight:700;font-size:17px;font-variant-numeric:tabular-nums}
+.lnk{font-size:13px;font-weight:600;color:var(--brown);text-decoration:underline;text-underline-offset:2px}
+.lnk.rm{color:var(--ink3)}
+.chip{border:1px solid var(--line2);border-radius:18px;padding:6px 13px;font-size:13px;color:var(--ink2);background:var(--paper);min-height:34px}
+.chip.on{background:var(--brown);border-color:var(--brown);color:#FBF8F2}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.add{color:var(--brown);font-weight:600;font-size:15px;padding:12px 0;min-height:44px}
+.co-note{margin-top:12px;font-size:14px;color:var(--ink2);background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.rm-sec{margin-top:30px;font-size:14px;font-weight:600;color:var(--clay)}
 /* modal + toast */
 .modal{position:fixed;inset:0;z-index:60;background:rgba(46,41,36,.45);display:none;align-items:center;justify-content:center;padding:20px}
 .modal.show{display:flex}
@@ -117,49 +95,38 @@ select.f{appearance:none;-webkit-appearance:none;background:#fff url("data:image
 .m-acts{display:flex;justify-content:flex-end;gap:10px;margin-top:20px}
 .btn-ghost{height:44px;padding:0 18px;border:1px solid var(--line2);border-radius:22px;font-weight:600;color:var(--brown)}
 .btn-sm{height:44px;padding:0 18px;border-radius:22px;background:var(--clay);color:#FBF8F2;font-weight:700}
-.toast{position:fixed;left:50%;bottom:calc(var(--bar) + 16px);transform:translate(-50%,8px);background:var(--ink);color:var(--paper);font-size:14px;padding:10px 16px;border-radius:20px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:70;max-width:calc(100% - 40px);text-align:center}
+.toast{position:fixed;left:50%;bottom:calc(var(--foot) + 16px);transform:translate(-50%,8px);background:var(--ink);color:var(--paper);font-size:14px;padding:10px 16px;border-radius:20px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:70;max-width:calc(100% - 40px);text-align:center}
 .toast.show{opacity:1;transform:translate(-50%,0)}
-/* phones + narrow: one pane at a time */
+.empty{margin:40px 20px;padding:24px;border:1px solid var(--line);border-radius:14px;background:var(--paper);color:var(--ink2)}
+/* phones: one side at a time */
 @media (max-width:980px){
-  .mode{display:flex}
-  .view{display:none}
   .split{display:block}
-  .ed{border-right:0}
-  .pv{position:fixed;top:var(--top);left:0;right:0;bottom:var(--bar);height:auto;display:none;z-index:30}
+  .ed{height:100vh;height:100dvh;border-right:0}
+  .mode{display:flex}
+  .pv{position:fixed;left:0;right:0;top:var(--top);bottom:var(--foot);display:none;z-index:30}
   body.preview .pv{display:block}
-  body.preview .ed{display:none}
 }
-@media (max-width:420px){.ttl{display:none}.back{padding-right:8px}.g3{grid-template-columns:1fr 1fr}.g3 .wide{grid-column:1/-1}}
+@media (max-width:560px){.calc,.calc.lump{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.calc .calc-x{display:none}.calc .qty{grid-column:1/-1}.t-step{display:none}.t-title{text-align:left}}
 </style>
 </head>
 <body>
-<header class="topbar"><div class="topbar-in">
-  <a class="back" id="backLink" href="#"><svg class="ic" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>Proposal</a>
-  <div class="ttl" id="ttl">Edit proposal<small id="ttlSub"></small></div>
-  <span class="sp"></span>
-  <div class="mode" role="group" aria-label="Edit or preview"><button type="button" data-mode="edit" class="on">Edit</button><button type="button" data-mode="preview">Preview</button></div>
-  <a class="view" id="viewLink" href="#" target="_blank" rel="noopener">Open<svg class="ic" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a>
-</div></header>
-
-<div class="split">
-  <div class="ed" id="ed">
-    <nav class="etabs" id="etabs"><button type="button" data-t="home" class="on"><b>01</b>Your Home</button><button type="button" data-t="invest"><b>02</b>Investment</button><button type="button" data-t="terms"><b>03</b>Schedule &amp; Terms</button></nav>
-    <div class="pane on" id="pane-home"></div>
-    <div class="pane" id="pane-invest"></div>
-    <div class="pane" id="pane-terms"></div>
-    <div style="padding:0 16px">
-      <div class="status" id="status"></div>
-      <div class="foot-links"><button class="lnk" id="resetBtn" type="button">Restore the launch version</button></div>
+<div class="split" id="split">
+  <div class="ed">
+    <div class="top">
+      <a class="back-btn" id="backBtn" href="#"><svg class="ic" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg><span id="backTxt">Proposal</span></a>
+      <div class="t-title" id="tTitle">Edit proposal</div>
+      <div class="t-step" id="tStep"></div>
+      <div class="mode" role="group" aria-label="Edit or preview"><button type="button" data-mode="edit" class="on">Edit</button><button type="button" data-mode="preview">Preview</button></div>
+    </div>
+    <div class="body" id="body"></div>
+    <div class="foot">
+      <div class="tot"><span id="totLbl">Contract total</span><b id="tot">$0</b></div>
+      <span class="sp"></span>
+      <button class="btn" id="mainBtn" type="button"></button>
     </div>
   </div>
   <div class="pv" id="pv"><iframe id="frame" title="Live preview of the client proposal"></iframe><span class="pv-label">Live preview</span></div>
 </div>
-
-<div class="bar"><div class="bar-in">
-  <div class="tot">Contract total<b id="tot">$0</b></div>
-  <span class="sp"></span><span class="saved" id="savedNote" hidden>Saved</span>
-  <button class="btn" id="saveBtn" type="button" disabled>Save</button>
-</div></div>
 
 <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle">
   <div class="m-box">
@@ -177,11 +144,11 @@ const $=id=>document.getElementById(id);
 const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const money=v=>'$'+Math.round(+v||0).toLocaleString('en-US');
 const clone=x=>JSON.parse(JSON.stringify(x));
-const DRAFT='cg_pedit2_'+SLUG;
+const DRAFT='cg_pedit3_'+SLUG;
 let tt;function toast(t){const e=$('toast');e.textContent=t;e.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('show'),2600);}
-$('backLink').href=$('viewLink').href='/proposal/'+encodeURIComponent(SLUG);
 
-/* units: the full construction list, plus type your own */
+/* units: quick picks, the full construction list, or type your own */
+const QUICK=[['sf','SF'],['lf','LF'],['cy','CY'],['EA','Each'],['ROOM','Room'],['HR','Hour'],['LS','Lump sum']];
 const UNITS=[
  ['General',[['LS','LS — lump sum'],['ALLOW','ALLOW — allowance'],['EA','EA — each'],['ROOM','ROOM — room'],['PR','PR — pair'],['SET','SET — set'],['LOT','LOT — lot'],['VISIT','VISIT — site visit'],['TRIP','TRIP — trip'],['LOAD','LOAD — truck load'],['TEST','TEST — test / sample']]],
  ['Labor & equipment',[['HR','HR — hour'],['MH','MH — man-hour'],['DAY','DAY — day'],['WK','WK — week'],['MO','MO — month'],['CREW-DAY','CREW-DAY — crew day']]],
@@ -195,181 +162,142 @@ const UNITS=[
  ['Landscape',[['FLAT','FLAT — flat'],['1-GAL','1 GAL — container'],['5-GAL','5 GAL — container'],['15-GAL','15 GAL — container'],['24BOX','24" BOX — tree'],['36BOX','36" BOX — tree'],['ROLL-SOD','ROLL — sod']]],
  ['Permits & fees',[['PERMIT','PERMIT — permit'],['FEE','FEE — fee'],['INSP','INSP — inspection']]]
 ];
-const UNIT_CODES=new Set(UNITS.flatMap(g=>g[1].map(u=>u[0])));
+const ALL_UNITS=new Map(UNITS.flatMap(g=>g[1]));
 const isLump=u=>/^(LS|ALLOW)$/i.test(u||'');
-function unitOptions(cur){
-  let h=UNITS.map(([g,us])=>'<optgroup label="'+esc(g)+'">'+us.map(([c,l])=>'<option value="'+esc(c)+'"'+(c===cur?' selected':'')+'>'+esc(l)+'</option>').join('')+'</optgroup>').join('');
-  if(cur&&!UNIT_CODES.has(cur))h='<option value="'+esc(cur)+'" selected>'+esc(cur)+' — your unit</option>'+h;
-  return h+'<option value="__other">Other… (type your own)</option>';
+function quickOptions(cur){
+  const inQuick=QUICK.some(q=>q[0]===cur);
+  return QUICK.map(([c,l])=>'<option value="'+c+'"'+(c===cur?' selected':'')+'>'+l+'</option>').join('')+
+    (inQuick?'':'<option value="'+esc(cur)+'" selected>'+esc(ALL_UNITS.has(cur)?ALL_UNITS.get(cur).split(' — ')[0]:cur)+'</option>')+
+    '<option value="__more">More units…</option><option value="__other">Type your own…</option>';
 }
-const ICONS={flask:'<path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3"/>',shield:'<path d="M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6z"/>',grid:'<path d="M4 4h16v16H4z"/><path d="M4 9h16M9 9v11"/>',
-  ruler:'<path d="M3 7h18M3 7v10h18V7M7 7v4M11 7v6M15 7v4M19 7v6"/>',stairs:'<path d="M3 20h5v-5h5v-5h5V5h3"/>',home:'<path d="M3 11l9-7 9 7v9H3z"/><path d="M9 20v-6h6v6"/>',check:'<path d="M4 12l5 5L20 6"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',leaf:'<path d="M5 19c0-9 6-14 15-14 0 9-5 15-14 15"/><path d="M5 19l8-8"/>',spark:'<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5L18 18M6 18l2.5-2.5M15.5 8.5L18 6"/>'};
-const SVG=(p,c)=>'<svg class="'+(c||'ic')+'" viewBox="0 0 24 24">'+p+'</svg>';
-const UP=SVG('<path d="M12 19V5M6 11l6-6 6 6"/>'),DOWN=SVG('<path d="M12 5v14M6 13l6 6 6-6"/>'),X=SVG('<path d="M6 6l12 12M18 6L6 18"/>'),PLUS=SVG('<path d="M12 5v14M5 12h14"/>'),CHEV='<svg class="chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>';
+function fullOptions(cur){
+  return UNITS.map(([g,us])=>'<optgroup label="'+esc(g)+'">'+us.map(([c,l])=>'<option value="'+c+'"'+(c===cur?' selected':'')+'>'+esc(l)+'</option>').join('')+'</optgroup>').join('')+'<option value="__other">Type your own…</option>';
+}
+/* tile icons by section name */
+const IC={general:'<path d="M3 21h18M5 21V8l7-5 7 5v13"/><path d="M9 21v-6h6v6"/>',drywall:'<rect x="3" y="4" width="18" height="16" rx="1"/><path d="M3 10h18M3 15h18M9 4v6M15 10v5M9 15v5"/>',paint:'<rect x="3" y="3" width="14" height="6" rx="1"/><path d="M17 6h3v5h-8v3"/><rect x="10" y="14" width="4" height="7" rx="1"/>',
+  floor:'<path d="M3 21h18M3 16h18M3 11h18M8 11v5M14 16v5M16 11v5M10 16v5"/>',exterior:'<path d="M3 11l9-7 9 7"/><path d="M5 10v11h14V10"/><path d="M10 21v-5h4v5"/>',systems:'<path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9"/>',clean:'<path d="M12 3v7M8 10h8l1 11H7z"/>',
+  manage:'<rect x="4" y="4" width="16" height="17" rx="2"/><path d="M9 4V2h6v2M8 11h8M8 15h5"/>',concrete:'<path d="M3 17h18v4H3zM5 17V9h14v8"/>',window:'<rect x="4" y="3" width="16" height="18" rx="1"/><path d="M12 3v18M4 12h16"/>',verify:'<circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16v.5"/>',other:'<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M9 12h6M12 9v6"/>'};
+function iconFor(s){
+  if(s.type==='verify')return IC.verify;
+  const n=(s.name||'').toLowerCase();
+  for(const [re,k] of [[/drywall|plaster/,'drywall'],[/paint/,'paint'],[/floor|carpent|stair/,'floor'],[/exterior|stucco|roof|facade/,'exterior'],[/hvac|system|electric|plumb|audit/,'systems'],[/clean|closeout/,'clean'],[/manage|overhead/,'manage'],[/general|condition|mobiliz/,'general'],[/concrete|deck|driveway|platform|hardscape/,'concrete'],[/window|glass/,'window']])if(re.test(n))return IC[k];
+  return IC.other;
+}
 
 /* ── state */
-let D=null,dirty=false,saving=false,tab='home';
-const open=new Set(['hdr']);
-function load(){
-  let dr=null;try{dr=JSON.parse(localStorage.getItem(DRAFT)||'null');}catch(e){}
-  if(dr&&dr.base===(E.updatedAt||'')&&dr.doc){D=dr.doc;dirty=true;}else D=clone(E.doc);
-}
+let D=null,dirty=false,saving=false,cur=null;   // cur = open section index; null = the tiles
+function load(){let dr=null;try{dr=JSON.parse(localStorage.getItem(DRAFT)||'null');}catch(e){}if(dr&&dr.base===(E.updatedAt||'')&&dr.doc){D=dr.doc;dirty=true;}else D=clone(E.doc);}
 function keepDraft(){try{localStorage.setItem(DRAFT,JSON.stringify({base:E.updatedAt||'',doc:D}));}catch(e){}}
 function dropDraft(){try{localStorage.removeItem(DRAFT);}catch(e){}}
-const getP=(o,p)=>p.split('.').reduce((a,k)=>a==null?a:a[k],o);
-function setP(o,p,v){const ks=p.split('.');let a=o;for(let i=0;i<ks.length-1;i++){if(a[ks[i]]==null)a[ks[i]]=/^\d+$/.test(ks[i+1])?[]:{};a=a[ks[i]];}a[ks[ks.length-1]]=v;}
+const S=()=>D.sections||(D.sections=[]);
 const lineAmt=x=>isLump(x.unit)?(+x.rate||0):(+x.qty||0)*(+x.rate||0);
 const secAmt=s=>s.type==='verify'?0:(s.lines||[]).reduce((a,x)=>a+lineAmt(x),0);
-const total=()=>(D.sections||[]).reduce((a,s)=>a+secAmt(s),0);
-function mark(){dirty=true;keepDraft();$('saveBtn').disabled=false;$('savedNote').hidden=true;$('tot').textContent=money(total());push();}
+const total=()=>S().reduce((a,s)=>a+secAmt(s),0);
+function nums(){let k=0;return S().map(s=>s.type==='verify'?'—':String(++k).padStart(2,'0'));}
+function mark(){dirty=true;keepDraft();foot();push();}
 
 /* ── live preview */
-let ready=false,pt=null,focusHint=null;
-const PV_TAB={hdr:'home',addr:'home',facts:'home',obj:'home',obs:'home',inv:'invest',secs:'invest',sch:'terms',pay:'terms',terms:'terms',acc:'terms'};
-const PV_FOCUS={addr:'addr1',facts:'factsGrid',obj:'objCard',obs:'obsTitle',inv:'invTitle',sch:'timeline',pay:'payTable',terms:'termCards',acc:'acceptBox'};
-function push(now){clearTimeout(pt);pt=setTimeout(()=>{if(!ready)return;const f=$('frame').contentWindow;f&&f.postMessage(Object.assign({type:'cg-doc',doc:D,tab},focusHint||{}),location.origin);focusHint=null;},now?0:120);}
-function aim(key){focusHint={tab:PV_TAB[key]||tab};if(key.startsWith('sec:')){focusHint.tab='invest';focusHint.open=key.slice(4);focusHint.focus=key.slice(4);}else if(PV_FOCUS[key])focusHint.focus=PV_FOCUS[key];push(true);}
-window.addEventListener('message',e=>{if(e.origin!==location.origin||!e.data)return;if(e.data.type==='cg-ready'){ready=true;push(true);}});
+let ready=false,pt=null;
+function push(now){clearTimeout(pt);pt=setTimeout(()=>{if(!ready)return;const s=cur==null?null:S()[cur];$('frame').contentWindow.postMessage({type:'cg-doc',doc:D,tab:'invest',open:s&&s.id,focus:s&&s.id},location.origin);},now?0:120);}
+window.addEventListener('message',e=>{if(e.origin===location.origin&&e.data&&e.data.type==='cg-ready'){ready=true;push(true);}});
 
-/* ── field helpers (data-p = path into the record) */
-const inp=(p,lab,o={})=>(lab?'<label class="lb">'+esc(lab)+'</label>':'')+'<input class="f'+(o.cls?' '+o.cls:'')+'" data-p="'+p+'"'+(o.num?' data-num="1" inputmode="decimal"':'')+' value="'+esc(getP(D,p)??'')+'"'+(o.ph?' placeholder="'+esc(o.ph)+'"':'')+' aria-label="'+esc(o.aria||lab||'')+'">';
-const area=(p,lab,o={})=>(lab?'<label class="lb">'+esc(lab)+'</label>':'')+'<textarea class="f" data-p="'+p+'" rows="1"'+(o.ph?' placeholder="'+esc(o.ph)+'"':'')+' aria-label="'+esc(o.aria||lab||'')+'">'+esc(getP(D,p)||'')+'</textarea>'+(o.hint?'<div class="hint">'+esc(o.hint)+'</div>':'');
-const bullets=(p,lab,hint)=>'<label class="lb">'+esc(lab)+'</label><textarea class="f" data-p="'+p+'" data-lines="1" rows="2" placeholder="• One point per line">'+esc((getP(D,p)||[]).map(x=>'• '+x).join('\n'))+'</textarea><div class="hint">'+esc(hint||'One point per line. Enter starts the next one.')+'</div>';
-function block(key,title,sub,body,o={}){
-  const on=open.has(key);
-  return '<div class="blk'+(on?' open':'')+'" data-key="'+esc(key)+'"><button class="bh" type="button" data-tog="'+esc(key)+'" aria-expanded="'+on+'">'+(o.num?'<span class="num">'+esc(o.num)+'</span>':'')+'<span class="nm">'+esc(title)+(sub?'<small>'+esc(sub)+'</small>':'')+'</span>'+(o.right||'')+CHEV+'</button>'+(on?'<div class="bb">'+body+'</div>':'')+'</div>';
+/* ── tiles */
+function board(){
+  cur=null;
+  $('backBtn').href='/proposal/'+encodeURIComponent(SLUG);$('backTxt').textContent='Proposal';
+  $('tTitle').textContent=(D.address||{}).line1||'Edit proposal';$('tStep').textContent='';
+  const n=nums();
+  $('body').innerHTML='<div class="eyebrow">Client proposal</div><h1>Tap a section.</h1><p class="lede">Change the work, the price lines and the wording. The proposal updates as you type.</p>'+
+    '<div class="pub'+(dirty?' unsaved':'')+'">'+(dirty?'Unpublished changes. Your client still sees the last version.':E.updatedAt?'Published '+new Date(E.updatedAt).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})+(E.by?' by '+esc(E.by):''):'This is the proposal as it launched.')+'</div>'+
+    '<div class="tiles">'+S().map((s,i)=>'<button type="button" class="tile'+(s.type==='verify'?' co':'')+'" data-open="'+i+'"><span class="tile-n">'+esc(n[i])+'</span><svg class="ti" viewBox="0 0 24 24">'+iconFor(s)+'</svg><span class="tile-name">'+esc(s.name||'New section')+'</span><span class="tile-meta">'+(s.type==='verify'?'By change order':'<b>'+money(secAmt(s))+'</b> · '+(s.lines||[]).length+' price'+((s.lines||[]).length===1?'':'s'))+'</span></button>').join('')+
+    '<button type="button" class="tile add" id="addTile"><svg class="ti" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span class="tile-name">Add a section</span><span class="tile-meta">Work we didn\'t list</span></button></div>'+
+    (E.updatedAt||dirty?'<button type="button" class="restore" id="restoreBtn">Restore the launch version</button>':'');
+  $('body').scrollTop=0;foot();push(true);
 }
-function list(p,label,rowFn,addLabel){
-  const a=getP(D,p)||[];
-  return a.map((x,i)=>'<div class="row"><div class="row-h"><span>'+esc(label)+' '+(i+1)+'</span>'+
-    '<button class="mini" type="button" data-mv="'+p+'" data-i="'+i+'" data-d="-1" aria-label="Move up"'+(i?'':' disabled')+'>'+UP+'</button>'+
-    '<button class="mini" type="button" data-mv="'+p+'" data-i="'+i+'" data-d="1" aria-label="Move down"'+(i<a.length-1?'':' disabled')+'>'+DOWN+'</button>'+
-    '<button class="mini rm" type="button" data-rm="'+p+'" data-i="'+i+'" aria-label="Remove">'+X+'</button></div>'+rowFn(p+'.'+i,x,i)+'</div>').join('')+
-    '<button class="addrow" type="button" data-add="'+p+'">'+PLUS+esc(addLabel)+'</button>';
+/* ── one section, one screen */
+function rowHtml(x,i,s){
+  const lump=isLump(x.unit),p='lines.'+i;
+  return '<div class="prow">'+
+    '<textarea class="f" data-k="'+p+'.name" rows="1" placeholder="'+(i?'What this price is for':'What this price covers')+'" aria-label="Line description">'+esc(x.name||'')+'</textarea>'+
+    '<div class="calc'+(lump?' lump':'')+'"><div class="price"><input class="f" data-k="'+p+'.rate" data-num="1" inputmode="decimal" value="'+esc(x.rate||'')+'" placeholder="0" aria-label="Price"></div>'+
+    '<span class="calc-x">per</span><select class="f" data-k="'+p+'.unit" data-unit="1" aria-label="Unit">'+quickOptions(x.unit||'LS')+'</select>'+
+    (lump?'':'<span class="calc-x">×</span><input class="f qty" data-k="'+p+'.qty" data-num="1" inputmode="decimal" value="'+esc(x.qty||'')+'" placeholder="Qty" aria-label="Quantity">')+'</div>'+
+    '<div class="row-foot"><button type="button" class="chip'+(x.allow?' on':'')+'" data-flip="'+p+'.allow">Allowance</button>'+
+    (!lump&&x.unit==='sf'&&E.houseSf?'<button type="button" class="lnk" data-house="'+p+'.qty">House size ('+(+E.houseSf).toLocaleString('en-US')+' sf)</button>':'')+
+    ((s.lines||[]).length>1?'<button type="button" class="lnk rm" data-rmline="'+i+'">Remove</button>':'')+
+    '<span class="amt" data-amt="'+i+'">'+money(lineAmt(x))+'</span></div></div>';
 }
-const NEW={facts:{label:'',value:'',sub:''},'objective.pillars':{icon:'check',name:'',desc:''},'schedule.steps':{when:'',name:'',desc:''},'payments.milestones':{name:'',desc:'',pct:0},terms:{title:'',text:'',items:[]}};
-
-/* ── panes */
-function paneHome(){
-  const h=D.hero||{};
-  return '<p class="hint-top">Tap a block to edit it. The preview follows along.</p>'+
-  block('hdr','Header','Greeting and introduction',inp('status','Top-right label')+inp('hero.eyebrow','Eyebrow')+'<div class="g2"><div>'+inp('hero.lead','Greeting')+'</div><div>'+inp('hero.name','Highlighted name')+'</div></div>'+area('hero.intro','Introduction',{hint:'Wrap words in **double stars** to make them bold.'}))+
-  block('addr','Address',(D.address||{}).line1,inp('address.line1','Street')+inp('address.line2','City, state, ZIP'))+
-  block('facts','Facts & features',(D.facts||[]).length+' tiles',list('facts','Tile',(p)=>'<div class="g3">'+'<div>'+inp(p+'.label','',{ph:'Label',aria:'Label'})+'</div><div>'+inp(p+'.value','',{ph:'Value',aria:'Value'})+'</div><div class="wide">'+inp(p+'.sub','',{ph:'Detail',aria:'Detail'})+'</div></div>','Add a tile')+area('factNote','Note under the tiles'))+
-  block('obj','The objective',(D.objective||{}).title,inp('objective.eyebrow','Eyebrow')+inp('objective.title','Title')+area('objective.sub','Text')+'<label class="lb">Pillars</label>'+
-    list('objective.pillars','Pillar',(p,x)=>'<div class="chips" style="margin-bottom:8px">'+Object.keys(ICONS).map(k=>'<button type="button" class="chip'+(x.icon===k?' on':'')+'" data-set="'+p+'.icon" data-v="'+k+'" aria-label="Icon '+k+'">'+SVG(ICONS[k],'')+'</button>').join('')+'</div>'+inp(p+'.name','',{ph:'Name',aria:'Pillar name'})+'<div style="height:8px"></div>'+area(p+'.desc','',{ph:'What it means for the client',aria:'Pillar text'}),'Add a pillar'))+
-  block('obs','Site observations',(D.obs||{}).title,inp('obs.title','Title')+area('obs.sub','Text',{hint:'Photos come from the walkthrough.'}));
+function section(i,focusName){
+  cur=i;const s=S()[i],n=nums(),ver=s.type==='verify';
+  $('backBtn').href='#';$('backTxt').textContent='Sections';
+  $('tTitle').textContent=s.name||'New section';$('tStep').textContent=(i+1)+' / '+S().length;
+  $('body').innerHTML='<div class="eyebrow">Section '+esc(n[i])+'</div>'+
+    '<input class="name-in" data-k="name" value="'+esc(s.name||'')+'" placeholder="Name this section" aria-label="Section name" maxlength="120">'+
+    '<textarea class="desc-in" data-k="desc" rows="1" placeholder="One line the client reads under the name" aria-label="Short description">'+esc(s.desc||'')+'</textarea>'+
+    '<div class="blk"><div class="blk-h"><b>Details</b><span>One point per line</span></div><textarea class="f notes" data-k="items" data-lines="1" placeholder="• What\'s included&#10;• Materials and methods&#10;• What\'s not included">'+esc((s.items||[]).map(x=>'• '+x).join('\n'))+'</textarea></div>'+
+    '<div class="blk"><div class="blk-h"><b>Price</b><span>However you measure it</span></div>'+
+      (ver?'<div class="co-note">Priced by change order only. It shows on the proposal with no price and stays out of the contract total.</div>':
+        (s.lines||[]).map((x,k)=>rowHtml(x,k,s)).join('')+'<button class="add" type="button" id="addLine">+ Add another price</button>')+
+      '<div class="chips"><button type="button" class="chip'+(ver?' on':'')+'" id="coChip">Change order only</button></div></div>'+
+    '<div class="blk"><div class="blk-h"><b>Tag</b><span>Optional</span></div><div class="chips">'+[['fire','Fire-related'],['pre','Pre-existing'],['elective','Elective']].map(([v,l])=>'<button type="button" class="chip'+(s.ins===v?' on':'')+'" data-ins="'+v+'">'+l+'</button>').join('')+'</div></div>'+
+    '<button type="button" class="rm-sec" id="rmSec">Remove this section</button>';
+  document.querySelectorAll('#body textarea').forEach(fit);
+  $('body').scrollTop=0;foot();push(true);
+  if(focusName)setTimeout(()=>{const f=document.querySelector('.name-in');f&&f.focus();},60);
 }
-function lineRow(p,x,si,li){
-  const lump=isLump(x.unit);
-  return '<div class="pl"><div class="row-h"><span>Price line '+(li+1)+'</span>'+
-    '<button class="mini" type="button" data-mv="sections.'+si+'.lines" data-i="'+li+'" data-d="-1" aria-label="Move up"'+(li?'':' disabled')+'>'+UP+'</button>'+
-    '<button class="mini" type="button" data-mv="sections.'+si+'.lines" data-i="'+li+'" data-d="1" aria-label="Move down"'+(li<D.sections[si].lines.length-1?'':' disabled')+'>'+DOWN+'</button>'+
-    '<button class="mini rm" type="button" data-rm="sections.'+si+'.lines" data-i="'+li+'" aria-label="Remove line">'+X+'</button></div>'+
-    '<textarea class="f" data-p="'+p+'.name" rows="1" placeholder="What this line covers, e.g. Concrete driveway · 27 × 17 ft" aria-label="Line description">'+esc(x.name||'')+'</textarea>'+
-    '<div class="pl-calc'+(lump?' lump':'')+'">'+
-      (lump?'':'<input class="f qty" data-p="'+p+'.qty" data-num="1" inputmode="decimal" value="'+esc(x.qty||'')+'" placeholder="Qty" aria-label="Quantity">')+
-      '<select class="f" data-p="'+p+'.unit" data-unit="1" aria-label="Unit">'+unitOptions(x.unit||'LS')+'</select>'+
-      '<div class="money"><input class="f" data-p="'+p+'.rate" data-num="1" inputmode="decimal" value="'+esc(x.rate||'')+'" placeholder="'+(lump?'Price':'Rate')+'" aria-label="'+(lump?'Price':'Rate per unit')+'"></div></div>'+
-    '<div class="pl-foot"><button type="button" class="chip'+(x.allow?' on':'')+'" data-flip="'+p+'.allow">Allowance</button>'+
-      (!lump&&x.unit==='sf'&&E.houseSf?'<button type="button" class="tlink" data-house="'+p+'.qty">Use house size ('+(+E.houseSf).toLocaleString('en-US')+' sf)</button>':'')+
-      '<span class="pl-amt" data-amt="'+si+'.'+li+'">'+money(lineAmt(x))+'</span></div></div>';
+function fit(t){t.style.height='auto';t.style.height=(t.scrollHeight+2)+'px';}
+function foot(){
+  if(cur==null){$('totLbl').textContent='Contract total';$('tot').textContent=money(total());$('mainBtn').textContent=saving?'Publishing…':'Publish';$('mainBtn').disabled=!dirty||saving;}
+  else{const s=S()[cur],nx=S()[cur+1];$('totLbl').textContent='Section total';$('tot').textContent=s.type==='verify'?'Change order':money(secAmt(s));
+    $('mainBtn').disabled=false;$('mainBtn').innerHTML=(nx?'Next: '+esc(nx.name||'section'):'All sections')+' <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';}
 }
-function paneInvest(){
-  const iv=D.invest||{};
-  let k=0;
-  return block('inv','Intro & totals',iv.title,inp('invest.title','Title')+area('invest.sub','Text')+inp('invest.grandSub','Line under the contract value')+area('invest.fine','Fine print under the total'))+
-  (D.sections||[]).map((s,si)=>{
-    const ver=s.type==='verify',n=ver?'—':String(++k).padStart(2,'0'),key='sec:'+s.id;
-    const right=ver?'<span class="pr tbd">Change order</span>':'<span class="pr" data-secamt="'+si+'">'+money(secAmt(s))+'</span>';
-    const body=inp('sections.'+si+'.name','Section name')+area('sections.'+si+'.desc','Short description')+
-      '<label class="lb">Pricing</label><div class="chips">'+[['priced','Priced'],['verify','Change order only']].map(([v,l])=>'<button type="button" class="chip'+((s.type||'priced')===v?' on':'')+'" data-set="sections.'+si+'.type" data-v="'+v+'" data-re="1">'+l+'</button>').join('')+'</div>'+
-      (ver?'<div class="hint">Shows as "By change order" with no price and stays out of the contract value.</div>':
-        '<label class="lb">Price lines</label>'+(s.lines||[]).map((x,li)=>lineRow('sections.'+si+'.lines.'+li,x,si,li)).join('')+
-        '<button class="addrow" type="button" data-addline="'+si+'">'+PLUS+'Add a price line</button>'+
-        '<div class="sec-tot"><span>Section total</span><span data-secamt2="'+si+'">'+money(secAmt(s))+'</span></div>')+
-      '<label class="lb">Tag</label><div class="chips">'+[['fire','Fire-related'],['pre','Pre-existing'],['elective','Elective'],['none','No tag']].map(([v,l])=>'<button type="button" class="chip'+((s.ins||'none')===v?' on':'')+'" data-set="sections.'+si+'.ins" data-v="'+v+'">'+l+'</button>').join('')+'</div>'+
-      bullets('sections.'+si+'.items',"What's included")+
-      bullets('sections.'+si+'.points','How we run it (optional)','Shows as its own list, like the Project Management section on Sunset.')+
-      '<div class="acts"><button class="act" type="button" data-mv="sections" data-i="'+si+'" data-d="-1"'+(si?'':' disabled')+'>'+UP+'Move up</button>'+
-      '<button class="act" type="button" data-mv="sections" data-i="'+si+'" data-d="1"'+(si<D.sections.length-1?'':' disabled')+'>'+DOWN+'Move down</button>'+
-      '<button class="act del" type="button" data-rmsec="'+si+'">'+SVG('<path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12"/>')+'Remove</button></div>';
-    return block(key,s.name||'New section',ver?'Change order only':((s.lines||[]).length+' price line'+((s.lines||[]).length===1?'':'s')+((s.lines||[]).some(x=>x.allow)?' · allowance':'')),body,{num:n,right});
-  }).join('')+
-  '<button class="addsec" id="addSec" type="button">'+PLUS+'Add a section</button>';
-}
-function paneTerms(){
-  const pay=D.payments||{},ms=pay.milestones||[],sum=ms.reduce((a,m)=>a+(+m.pct||0),0);
-  return block('sch','Schedule',(D.schedule||{}).title,inp('schedule.title','Title')+area('schedule.sub','Text')+'<label class="lb">Steps</label>'+
-    list('schedule.steps','Step',(p)=>'<div class="g2"><div>'+inp(p+'.when','',{ph:'When, e.g. Weeks 1–2',aria:'When'})+'</div><div>'+inp(p+'.name','',{ph:'Name',aria:'Step name'})+'</div></div><div style="height:8px"></div>'+area(p+'.desc','',{ph:'What happens',aria:'Step text'}),'Add a step'))+
-  block('pay','Payments',(pay.down?money(pay.down)+' down · ':'')+ms.length+' milestones',inp('payments.title','Title')+area('payments.sub','Text')+
-    '<label class="lb">Down payment</label><div class="g2"><div class="money">'+inp('payments.down','',{num:1,ph:'0',aria:'Down payment amount'})+'</div><div>'+inp('payments.downName','',{ph:'Label',aria:'Down payment label'})+'</div></div><div style="height:8px"></div>'+inp('payments.downNote','',{ph:'Note, e.g. California limit for home improvement contracts',aria:'Down payment note'})+
-    '<label class="lb">Milestones (percent of the total after the down payment)</label>'+
-    list('payments.milestones','Milestone',(p)=>'<div class="g3"><div class="wide" style="grid-column:span 2">'+inp(p+'.name','',{ph:'Milestone',aria:'Milestone'})+'</div><div>'+inp(p+'.pct','',{num:1,ph:'%',aria:'Percent'})+'</div></div><div style="height:8px"></div>'+inp(p+'.desc','',{ph:'When it\'s due',aria:'Milestone detail'}),'Add a milestone')+
-    '<div id="pctCheck" class="'+(sum===100?'ok':'warn')+'">'+(sum===100?'Milestones add up to 100%.':'Milestones add up to '+sum+'%. Make them total 100%.')+'</div>'+
-    area('payments.note','Extra note',{hint:'The line about milestone percentages is written for you; this adds to it.'}))+
-  block('terms','Terms',(D.terms||[]).length+' cards',list('terms','Card',(p)=>inp(p+'.title','',{ph:'Title',aria:'Card title'})+'<div style="height:8px"></div>'+area(p+'.text','',{ph:'Paragraph (optional)',aria:'Card text'})+bullets(p+'.items','Points (optional)'),'Add a card'))+
-  block('acc','Approve box',(D.accept||{}).title,inp('accept.title','Title')+area('accept.sub','Text',{hint:'{total} becomes the contract total.'})+area('accept.fine','Fine print'));
-}
-function fitAll(){document.querySelectorAll('#ed textarea').forEach(fit);}
-function fit(t){t.style.height='auto';t.style.height=Math.max(46,t.scrollHeight+2)+'px';}
-function render(){
-  $('pane-home').innerHTML=paneHome();$('pane-invest').innerHTML=paneInvest();$('pane-terms').innerHTML=paneTerms();
-  $('addSec').onclick=addSection;fitAll();$('tot').textContent=money(total());
-  $('ttlSub').textContent=((D.address||{}).line1||'')+' · client proposal';
-}
-function setTab(t,fromUser){tab=t;document.querySelectorAll('#etabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.id==='pane-'+t));if(fromUser){focusHint={tab:t};push(true);window.scrollTo({top:0});}}
-$('etabs').onclick=e=>{const b=e.target.closest('[data-t]');if(b)setTab(b.dataset.t,true);};
-document.querySelector('.mode').onclick=e=>{const b=e.target.closest('[data-mode]');if(!b)return;document.querySelectorAll('.mode button').forEach(x=>x.classList.toggle('on',x===b));document.body.classList.toggle('preview',b.dataset.mode==='preview');if(b.dataset.mode==='preview')push(true);};
+function setP(o,p,v){const ks=p.split('.');let a=o;for(let i=0;i<ks.length-1;i++)a=a[ks[i]];a[ks[ks.length-1]]=v;}
+const getP=(o,p)=>p.split('.').reduce((a,k)=>a==null?a:a[k],o);
+function rerow(){const y=$('body').scrollTop;section(cur);$('body').scrollTop=y;}
 
 /* ── typing */
-$('ed').addEventListener('input',e=>{
-  const t=e.target,p=t.dataset.p;if(!p)return;
+$('body').addEventListener('input',e=>{
+  const t=e.target,k=t.dataset.k;if(!k||cur==null)return;const s=S()[cur];
   if(t.dataset.unit){
-    if(t.value==='__other'){const i=document.createElement('input');i.className='f';i.placeholder='Your unit';i.dataset.p=p;i.dataset.unitIn='1';t.replaceWith(i);i.focus();return;}
-    setP(D,p,t.value);mark();rerender();return;
+    if(t.value==='__more'){t.innerHTML=fullOptions(getP(s,k));t.focus();return;}
+    if(t.value==='__other'){const i=document.createElement('input');i.className='f';i.placeholder='Your unit';i.dataset.k=k;i.dataset.unitIn='1';t.replaceWith(i);i.focus();return;}
+    setP(s,k,t.value);mark();rerow();return;
   }
   let v=t.value;
   if(t.dataset.lines)v=v.split('\n').map(x=>x.replace(/^[•\-\s]+/,'').trim()).filter(Boolean);
   else if(t.dataset.num){v=v.replace(/[^0-9.]/g,'');v=v===''?0:+v;}
-  setP(D,p,v);if(t.tagName==='TEXTAREA')fit(t);
-  liveNumbers(p);mark();
+  setP(s,k,v);if(t.tagName==='TEXTAREA')fit(t);
+  if(k==='name')$('tTitle').textContent=t.value||'New section';
+  const m=k.match(/^lines\.(\d+)\./);if(m){const a=document.querySelector('[data-amt="'+m[1]+'"]');a&&(a.textContent=money(lineAmt(s.lines[+m[1]])));}
+  mark();
 });
-$('ed').addEventListener('change',e=>{const t=e.target;if(t.dataset.unitIn){const v=t.value.trim().slice(0,24)||'LS';setP(D,t.dataset.p,v);mark();rerender();}});
-$('ed').addEventListener('keydown',e=>{
+$('body').addEventListener('change',e=>{const t=e.target;if(t.dataset.unitIn&&cur!=null){setP(S()[cur],t.dataset.k,t.value.trim().slice(0,24)||'LS');mark();rerow();}});
+$('body').addEventListener('keydown',e=>{
   const t=e.target;if(t.dataset.unitIn&&e.key==='Enter'){t.blur();return;}
   if(!t.dataset.lines||e.key!=='Enter'||e.shiftKey)return;
   e.preventDefault();const a=t.selectionStart,b=t.selectionEnd;t.value=t.value.slice(0,a)+'\n• '+t.value.slice(b);t.selectionStart=t.selectionEnd=a+3;t.dispatchEvent(new Event('input',{bubbles:true}));
 });
-$('ed').addEventListener('focusin',e=>{const t=e.target;if(t.dataset.lines&&!t.value)t.value='• ';const blk=t.closest('.blk');if(blk)aim(blk.dataset.key);});
-function liveNumbers(p){
-  const m=p.match(/^sections\.(\d+)\./);if(m){const si=+m[1],s=D.sections[si];
-    document.querySelectorAll('[data-secamt="'+si+'"],[data-secamt2="'+si+'"]').forEach(e=>e.textContent=money(secAmt(s)));
-    (s.lines||[]).forEach((x,li)=>{const e=document.querySelector('[data-amt="'+si+'.'+li+'"]');e&&(e.textContent=money(lineAmt(x)));});
-    if(/\.name$/.test(p)&&/^sections\.\d+\.name$/.test(p)){const h=document.querySelector('.blk[data-key="sec:'+CSS.escape(s.id)+'"] .bh .nm');h&&(h.firstChild.textContent=s.name||'New section');}}
-  if(/^payments\.milestones/.test(p)){const sum=(D.payments.milestones||[]).reduce((a,x)=>a+(+x.pct||0),0),c=$('pctCheck');c.className=sum===100?'ok':'warn';c.textContent=sum===100?'Milestones add up to 100%.':'Milestones add up to '+sum+'%. Make them total 100%.';}
-}
-function rerender(){const y=window.scrollY;render();window.scrollTo(0,y);}
+$('body').addEventListener('focusin',e=>{const t=e.target;if(t.dataset.lines&&!t.value)t.value='• ';});
 
-/* ── clicks */
-$('ed').addEventListener('click',e=>{
-  const b=e.target.closest('button');if(!b||!$('ed').contains(b))return;
-  if(b.dataset.tog){const k=b.dataset.tog;open.has(k)?open.delete(k):open.add(k);rerender();if(open.has(k))aim(k);return;}
-  if(b.dataset.set){setP(D,b.dataset.set,b.dataset.v);mark();rerender();return;}
-  if(b.dataset.flip){setP(D,b.dataset.flip,!getP(D,b.dataset.flip));b.classList.toggle('on');mark();return;}
-  if(b.dataset.house){setP(D,b.dataset.house,+E.houseSf);mark();rerender();return;}
-  if(b.dataset.add){const p=b.dataset.add,a=getP(D,p)||[];a.push(clone(NEW[p]||{}));setP(D,p,a);mark();rerender();const rows=b.parentElement.querySelectorAll('.row');const last=rows[rows.length-1];const f=last&&last.querySelector('input,textarea');f&&f.focus();return;}
-  if(b.dataset.addline){const si=+b.dataset.addline,s=D.sections[si];(s.lines=s.lines||[]).push({id:'l'+Date.now().toString(36),name:'',qty:0,unit:'sf',rate:0,allow:false});mark();rerender();const pls=document.querySelectorAll('.blk[data-key="sec:'+CSS.escape(s.id)+'"] .pl');const f=pls[pls.length-1]&&pls[pls.length-1].querySelector('textarea');f&&f.focus();return;}
-  if(b.dataset.mv){const a=getP(D,b.dataset.mv),i=+b.dataset.i,j=i+(+b.dataset.d);if(j<0||j>=a.length)return;[a[i],a[j]]=[a[j],a[i]];mark();rerender();return;}
-  if(b.dataset.rm){const a=getP(D,b.dataset.rm),i=+b.dataset.i;a.splice(i,1);mark();rerender();return;}
-  if(b.dataset.rmsec!=null){const si=+b.dataset.rmsec,s=D.sections[si];ask('Remove "'+(s.name||'this section')+'"?','It comes off the proposal when you save. Its walkthrough photos stay in the walkthrough.','Remove',()=>{D.sections.splice(si,1);open.delete('sec:'+s.id);mark();rerender();});return;}
+/* ── taps */
+$('body').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.open!=null){section(+b.dataset.open);return;}
+  if(b.id==='addTile'){const id='s'+Date.now().toString(36),vi=S().findIndex(s=>s.type==='verify'),s={id,name:'',desc:'',type:'priced',ins:'none',lines:[{id:'l'+Date.now().toString(36),name:'',qty:0,unit:'sf',rate:0,allow:false}],items:[],points:[]};
+    const at=vi<0?S().length:vi;S().splice(at,0,s);mark();section(at,true);return;}
+  if(b.id==='restoreBtn'){ask('Restore the launch version?','This puts back the proposal exactly as it launched. Your client sees it right away.','Restore',restore);return;}
+  if(cur==null)return;const s=S()[cur];
+  if(b.dataset.flip){setP(s,b.dataset.flip,!getP(s,b.dataset.flip));b.classList.toggle('on');mark();return;}
+  if(b.dataset.house){setP(s,b.dataset.house,+E.houseSf);mark();rerow();return;}
+  if(b.dataset.rmline!=null){s.lines.splice(+b.dataset.rmline,1);mark();rerow();return;}
+  if(b.id==='addLine'){(s.lines=s.lines||[]).push({id:'l'+Date.now().toString(36),name:'',qty:1,unit:'ROOM',rate:0,allow:false});mark();rerow();const ts=document.querySelectorAll('.prow textarea');ts[ts.length-1].focus();return;}
+  if(b.id==='coChip'){if(s.type==='verify'){s.type='priced';if(!(s.lines||[]).length)s.lines=[{id:'l'+Date.now().toString(36),name:'',qty:0,unit:'sf',rate:0,allow:false}];}else s.type='verify';mark();rerow();return;}
+  if(b.dataset.ins){s.ins=s.ins===b.dataset.ins?'none':b.dataset.ins;mark();rerow();return;}
+  if(b.id==='rmSec'){ask('Remove "'+(s.name||'this section')+'"?','It comes off the proposal when you publish. Walkthrough photos stay in the walkthrough.','Remove',()=>{S().splice(cur,1);mark();board();});return;}
 });
-function addSection(){
-  const id='s'+Date.now().toString(36);const vi=D.sections.findIndex(s=>s.type==='verify');
-  const s={id,name:'',desc:'',type:'priced',ins:'none',lines:[{id:'l'+Date.now().toString(36),name:'',qty:0,unit:'sf',rate:0,allow:false}],items:[],points:[]};
-  vi<0?D.sections.push(s):D.sections.splice(vi,0,s);open.add('sec:'+id);mark();rerender();
-  const f=document.querySelector('.blk[data-key="sec:'+CSS.escape(id)+'"] input');if(f){f.focus();f.scrollIntoView({block:'center'});}aim('sec:'+id);
-}
+$('backBtn').addEventListener('click',e=>{if(cur!=null){e.preventDefault();board();}});
+$('mainBtn').onclick=()=>{if(cur!=null){const nx=cur+1;nx<S().length?section(nx):board();return;}publish();};
+document.querySelector('.mode').onclick=e=>{const b=e.target.closest('[data-mode]');if(!b)return;document.querySelectorAll('.mode button').forEach(x=>x.classList.toggle('on',x===b));document.body.classList.toggle('preview',b.dataset.mode==='preview');if(b.dataset.mode==='preview')push(true);};
 
 /* ── confirm (closes only with × or Back) */
 let onGo=null;
@@ -377,29 +305,24 @@ function ask(title,body,go,fn){$('mTitle').textContent=title;$('mBody').textCont
 function closeAsk(){$('modal').classList.remove('show');onGo=null;}
 $('mX').onclick=$('mBack').onclick=closeAsk;
 $('mGo').onclick=()=>{const f=onGo;closeAsk();f&&f();};
-const post=body=>fetch('/api/rfq',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.assign({slug:SLUG},body))}).then(async r=>{const j=await r.json().catch(()=>({}));if(r.status===401)throw Object.assign(new Error('Signed out. Sign in again; your edits stay on this device.'),{signedOut:1});if(!r.ok||j.ok===false)throw new Error(j.error||'Something went wrong. Try again.');return j;});
-$('resetBtn').onclick=()=>ask('Restore the launch version?','This puts back the proposal exactly as it launched: every section, price and word. Your client sees it right away.','Restore',async()=>{
-  try{const j=await post({action:'propdoc-reset'});D=j.doc||clone(E.original);E.updatedAt='';E.by='';dropDraft();dirty=false;$('saveBtn').disabled=true;render();status();push(true);toast('Launch version restored');}
-  catch(err){toast(err.message);if(err.signedOut)setTimeout(()=>location.reload(),1800);}
-});
-$('saveBtn').onclick=async()=>{
-  if(saving)return;
-  const bad=(D.sections||[]).findIndex(s=>!String(s.name||'').trim());
-  if(bad>=0){setTab('invest');open.add('sec:'+D.sections[bad].id);rerender();toast('Give every section a name.');return;}
-  saving=true;const b=$('saveBtn');b.disabled=true;b.textContent='Saving…';
-  try{const j=await post({action:'propdoc-save',doc:D});D=j.doc.doc;E.updatedAt=j.doc.updatedAt;E.by=j.doc.by;dropDraft();dirty=false;rerender();status();push(true);$('savedNote').hidden=false;toast('Saved. Your client sees it now.');}
-  catch(err){toast(err.message);b.disabled=false;if(err.signedOut)setTimeout(()=>location.reload(),1800);}
-  finally{saving=false;b.textContent='Save';}
-};
-window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue='';}});
-function status(){$('status').textContent=E.updatedAt?'Last saved '+new Date(E.updatedAt).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})+(E.by?' by '+E.by:''):'Showing the launch version. Nothing changes for your client until you save.';}
 
-if(!E.editable||!E.doc){document.querySelector('.split').innerHTML='<div class="empty">This proposal doesn\'t have editable content yet.</div>';document.querySelector('.bar').hidden=true;}
-else{
-  load();render();status();
-  if(dirty){$('saveBtn').disabled=false;toast('Unsaved edits restored');}
-  $('frame').src='/proposal/'+encodeURIComponent(SLUG)+'?edit=1';
+/* ── publish */
+const post=body=>fetch('/api/rfq',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.assign({slug:SLUG},body))}).then(async r=>{const j=await r.json().catch(()=>({}));if(r.status===401)throw Object.assign(new Error('Signed out. Sign in again; your edits stay on this device.'),{signedOut:1});if(!r.ok||j.ok===false)throw new Error(j.error||'Something went wrong. Try again.');return j;});
+async function publish(){
+  if(saving||!dirty)return;
+  const bad=S().findIndex(s=>!String(s.name||'').trim());if(bad>=0){section(bad,true);toast('Give this section a name.');return;}
+  saving=true;foot();
+  try{const j=await post({action:'propdoc-save',doc:D});D=j.doc.doc;E.updatedAt=j.doc.updatedAt;E.by=j.doc.by;dropDraft();dirty=false;saving=false;board();toast('Published. Your client sees it now.');}
+  catch(err){saving=false;foot();toast(err.message);if(err.signedOut)setTimeout(()=>location.reload(),1800);}
 }
+async function restore(){
+  try{const j=await post({action:'propdoc-reset'});D=j.doc||clone(E.original);E.updatedAt='';E.by='';dropDraft();dirty=false;board();toast('Launch version restored');}
+  catch(err){toast(err.message);if(err.signedOut)setTimeout(()=>location.reload(),1800);}
+}
+window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue='';}});
+
+if(!E.editable||!E.doc){$('split').innerHTML='<div class="empty">This proposal doesn\'t have editable sections yet.</div>';}
+else{load();board();if(dirty)toast('Unpublished edits restored');$('frame').src='/proposal/'+encodeURIComponent(SLUG)+'?edit=1';}
 </script>
 </body>
 </html>

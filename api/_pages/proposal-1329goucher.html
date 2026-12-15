@@ -540,7 +540,7 @@ function subLines(d){
   return '<div class="sub-lines">'+d.lines.map(x=>{
     const lump=/^(LS|ALLOW)$/i.test(x.unit||''),u=UNIT_TXT[x.unit]||String(x.unit||'').toLowerCase();
     const q=!lump&&x.qty>0?(+x.qty).toLocaleString('en-US')+' '+u+(x.rate?' × $'+(+x.rate).toLocaleString('en-US',{minimumFractionDigits:x.rate%1?2:0,maximumFractionDigits:2}):''):'';
-    return '<div class="sub-line"><div><div class="sub-name">'+esc(x.name)+'</div>'+(q||x.allow?'<div class="sub-meta">'+[q,x.allow?'Allowance':''].filter(Boolean).join(' · ')+'</div>':'')+'</div>'+
+    return '<div class="sub-line"><div><div class="sub-name">'+esc(x.name||d.name)+'</div>'+(q||x.allow?'<div class="sub-meta">'+[q,x.allow?'Allowance':''].filter(Boolean).join(' · ')+'</div>':'')+'</div>'+
       (x.amount?'<div class="sub-amt">'+money(x.amount)+'</div>':'<div class="sub-amt tbd">To be priced</div>')+'</div>';
   }).join('')+'</div>';
 }
