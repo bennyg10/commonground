@@ -110,14 +110,31 @@ select.f{appearance:none;-webkit-appearance:none;background:var(--paper) url("da
 }
 @media (max-width:560px){.calc,.calc.lump{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.calc .calc-x{display:none}.calc .qty{grid-column:1/-1}.t-step{display:none}.t-title{text-align:left}}
 /* builder additions */
-.board-h{display:flex;justify-content:flex-end;margin:18px 0 -10px}
-.reorder{display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 15px;border:1px solid var(--line2);border-radius:20px;font-size:14px;font-weight:600;color:var(--brown);background:var(--paper)}
-.reorder.on{background:var(--brown);color:var(--paper);border-color:var(--brown)}
-.reorder svg,.mv svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.tiles.moving .tile{cursor:default;transform:none;border-color:var(--brown);padding-bottom:58px}
-.mv{position:absolute;right:10px;bottom:10px;display:flex;gap:8px}
-.mv button{width:40px;height:40px;border-radius:20px;border:1px solid var(--line2);background:var(--bg);display:flex;align-items:center;justify-content:center;color:var(--brown)}
-.mv button:disabled{opacity:.3;cursor:default}
+.drag-hint{display:flex;align-items:center;gap:6px;margin-top:18px;font-size:13px;color:var(--ink3)}
+.drag-hint svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tiles .tile[data-sec]{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.tile.holding{transform:scale(.97);border-color:var(--brown)}
+.tile.slot{opacity:.25;border-style:dashed;border-color:var(--brown)}
+.drag-ghost{position:fixed;z-index:80;pointer-events:none;margin:0;transform:rotate(-1.5deg) scale(1.03);box-shadow:0 14px 30px rgba(46,41,36,.22);border-color:var(--brown)!important;background:var(--paper)}
+body.dragging,body.dragging *{cursor:grabbing!important}
+/* square-foot calculator */
+.calc-open{font-size:13px;font-weight:600;color:var(--brown);display:inline-flex;align-items:center;gap:5px}
+.calc-open svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.sfc{margin-top:10px;background:var(--paper);border:1px solid var(--line2);border-radius:12px;padding:12px}
+.sfc-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--brown)}
+.sfc-h button{font-size:12px;font-weight:600;letter-spacing:0;text-transform:none;color:var(--ink3);text-decoration:underline;text-underline-offset:2px}
+.sfc textarea{margin-top:8px;min-height:110px;font-variant-numeric:tabular-nums;line-height:1.6}
+.sfc-hint{font-size:12px;color:var(--ink3);margin-top:6px}
+.sfc-out{margin-top:10px;border-top:1px solid var(--line);padding-top:8px}
+.sfc-row{display:flex;justify-content:space-between;gap:10px;font-size:14px;padding:3px 0}
+.sfc-row span{color:var(--ink2)}
+.sfc-row small{color:var(--ink3);font-size:12px;margin-left:6px}
+.sfc-row b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.sfc-row.tot{border-top:1px solid var(--line);margin-top:6px;padding-top:8px}
+.sfc-row.tot span{color:var(--ink);font-weight:600}
+.qty.locked{background:var(--sand);color:var(--ink2)}
+.nx{overflow:hidden;text-overflow:ellipsis;min-width:0}
+@media (max-width:480px){.nx{display:none}}
 [hidden]{display:none!important}
 button:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var(--brown);outline-offset:2px}
 .lbl{display:block;font-size:14px;font-weight:600;margin:18px 0 6px}
@@ -330,7 +347,7 @@ function fresh(){return {id:rid('p'),updated:0,client:'',address:'',job:'',goalT
   pay:{down:null,ms:[{name:'Work one-third complete',pct:30},{name:'Work two-thirds complete',pct:40},{name:'Final walkthrough',pct:30}]},
   terms:{hidden:'If we open something up and find a condition nobody could see, we stop, document it with photos and price it as a change order. No added work goes ahead without your written approval.',warranty:'',other:'',days:30},
   co:Object.assign({company:'',person:'',license:'',phone:'',email:'',logo:''},savedCo()),made:Date.now()};}
-let D=fresh(),PH={},SCREEN='start',cur=null,touched=false,moving=false;
+let D=fresh(),PH={},SCREEN='start',cur=null,touched=false;
 const S=()=>D.sections;
 const isCA=()=>/\b(CA|California)\b/i.test(D.address);
 const addr=()=>{const i=D.address.indexOf(',');return i<0?[D.address.trim(),'']:[D.address.slice(0,i).trim(),D.address.slice(i+1).trim()];};
@@ -353,7 +370,7 @@ function clientSections(){
     const lumps=secs.filter(s=>s.type!=='verify').flatMap(s=>s.lines).filter(x=>isLump(x.unit)&&!x.allow&&x.rate>0).sort((a,b)=>b.rate-a.rate);
     if(lumps.length)lumps[0].rate+=Math.round(r.price)-secs.reduce((a,s)=>a+secAmt(s),0);
   }
-  secs.forEach(s=>{if(s.type==='verify')s.lines=[];s.lines.forEach(x=>{delete x.tgt;});s.points=[];s.name=s.name||'New section';});
+  secs.forEach(s=>{if(s.type==='verify')s.lines=[];s.lines.forEach(x=>{delete x.tgt;delete x.calc;});s.points=[];s.name=s.name||'New section';});
   return secs;
 }
 const sumSecs=a=>a.reduce((t,s)=>t+secAmt(s),0);
@@ -372,7 +389,7 @@ function clientDoc(){
   const co=D.co;
   return {
     status:'Proposal · '+new Date(D.made).toLocaleDateString('en-US',{month:'short',year:'numeric'}),
-    hero:{eyebrow:n(D.job)||'Your project',lead:first?'Hi':'Your',name:first?first+'.':'proposal.',intro:n(D.intro)||'This is your proposal for '+(l1||'your project')+'. Start with **Your Home**, see what each part of the work costs under **Investment**, and finish with the schedule and terms.'},
+    hero:{eyebrow:n(D.job)||'Your project',lead:first?'Hi':'Your',name:first?first.replace(/[.,]+$/,'')+',':'proposal.',intro:n(D.intro)||'This is your proposal for '+(l1||'your project')+'. Start with **Your Home**, see what each part of the work costs under **Investment**, and finish with the schedule and terms.'},
     address:{line1:l1,line2:l2},
     facts:[fact('Bedrooms',f.beds),fact('Baths',f.baths),fact('Levels',f.levels),fact('House size',sf?sf.toLocaleString('en-US'):'','sq ft'),fact('Built',f.built),n(f.xl)&&fact(n(f.xl),f.xv)].filter(Boolean),factNote:'',
     objective:{eyebrow:'The Objective',title:n(D.goalT),sub:n(D.goalS),pillars:[]},
@@ -416,7 +433,6 @@ async function route(){
   show(SCREENS[s]?s:'work');
 }
 function show(s,i){
-  if(s!=='work')moving=false;
   if(s!==SCREEN||(s==='s'&&i!==cur))$('toast').classList.remove('show');
   SCREEN=s;cur=s==='s'?i:null;
   $('body').innerHTML=s==='s'?section(S()[i],i):SCREENS[s]();
@@ -451,10 +467,9 @@ pick:()=>'<h1>What\'s the work?</h1><p class="lede">Tap everything that applies.
 work:()=>{
   let k=0;const sch=D.time.title||D.time.steps.some(x=>x.when);
   return '<h1>Tap a section.</h1><p class="lede">Add your price and the details. The proposal updates as you type.</p>'+
-  (S().length>1?'<div class="board-h"><button type="button" class="reorder'+(moving?' on':'')+'" data-act="reorder"><svg viewBox="0 0 24 24"><path d="M7 4v16M3 8l4-4 4 4M17 20V4M13 16l4 4 4-4"/></svg>'+(moving?'Done':'Reorder')+'</button></div>':'')+
-  (moving?'<div class="tiles moving">'+S().map((s,i)=>'<div class="tile"><span class="tile-n">'+(s.type==='verify'?'—':String(++k).padStart(2,'0'))+'</span><span class="tile-name" style="padding-right:26px">'+esc(s.name||'New section')+'</span><span class="mv"><button type="button" data-mv="'+i+'" data-d="-1" aria-label="Move '+esc(s.name)+' earlier"'+(i?'':' disabled')+'><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button><button type="button" data-mv="'+i+'" data-d="1" aria-label="Move '+esc(s.name)+' later"'+(i<S().length-1?'':' disabled')+'><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button></span></div>').join('')+'</div>':
-  '<div class="tiles">'+S().map(s=>{const v=s.type==='verify',u=unpriced(s)||s.lines.some(halfLine);return tile('data-sec="'+s.id+'"',IC[s.ic]||IC[(libFor(s.name)||{}).ic]||IC.other,s.name||'New section',v?'By change order':unpriced(s)?'Needs a price':s.lines.some(halfLine)?'Needs a quantity':'<b>'+money(secAmt(s))+'</b> · '+s.lines.length+' price'+(s.lines.length===1?'':'s'),(v?'co':u?'need':''),'<span class="tile-n">'+(v?'—':String(++k).padStart(2,'0'))+'</span>');}).join('')+
-  tile('data-act="more"',PLUS,'Add a section','Work not listed yet','add')+'</div>')+
+  (S().length>1?'<div class="drag-hint"><svg viewBox="0 0 24 24"><path d="M7 4v16M3 8l4-4 4 4M17 20V4M13 16l4 4 4-4"/></svg>Press and hold a tile, then drag it to reorder.</div>':'')+
+  '<div class="tiles" id="tiles">'+S().map(s=>{const v=s.type==='verify',u=unpriced(s)||s.lines.some(halfLine);return tile('data-sec="'+s.id+'"',IC[s.ic]||IC[(libFor(s.name)||{}).ic]||IC.other,s.name||'New section',v?'By change order':unpriced(s)?'Needs a price':s.lines.some(halfLine)?'Needs a quantity':'<b>'+money(secAmt(s))+'</b> · '+s.lines.length+' price'+(s.lines.length===1?'':'s'),(v?'co':u?'need':''),'<span class="tile-n">'+(v?'—':String(++k).padStart(2,'0'))+'</span>');}).join('')+
+  tile('data-act="more"',PLUS,'Add a section','Work not listed yet','add')+'</div>'+
   '<div class="grp">Then finish the proposal</div><div class="tiles">'+
   tile('data-go="home"',G.home,NAME.home,D.client?esc(D.client):'Add a name','sm'+(D.client?'':' need'))+
   tile('data-go="number"',G.number,NAME.number,D.num.on?pct(D.num.m)+' margin':'Prices go out as typed','sm')+
@@ -531,16 +546,58 @@ function pays(){
   $('msFlag').innerHTML=sum===100||!D.pay.ms.length?'':'<div class="flag">These add up to '+sum+'%. '+(sum<100?pct(100-sum)+' left to assign.':'Take off '+pct(sum-100)+'.')+'</div>';
 }
 
+/* ── square-foot calculator: type areas and sizes the way you'd jot them down
+   Entrance deck        ← a name starts an area
+   21 x 15              ← each size adds to it (x, ×, * or "by"; 12'6" works)
+   4 x 8, 7x7           ← several on a line is fine
+   Bottom deck 12 x 40  ← name and size on one line too                      */
+function feet(v){
+  const t=String(v||'').trim().replace(/[″”]/g,'"').replace(/[′’]/g,"'");if(!t)return 0;
+  const m=t.match(/^(\d+(?:\.\d+)?)\s*(?:'|ft)?\s*(?:(\d+(?:\.\d+)?)\s*(?:"|in)?)?$/i);if(!m)return 0;
+  return (+m[1])+(m[2]?(+m[2])/12:0);
+}
+const DIM_RE=/(\d+(?:\.\d+)?(?:\s*(?:'|ft)\s*(?:\d+(?:\.\d+)?\s*(?:"|in)?)?)?)\s*(?:x|×|\*|by)\s*(\d+(?:\.\d+)?(?:\s*(?:'|ft)\s*(?:\d+(?:\.\d+)?\s*(?:"|in)?)?)?)/gi;
+function parseCalc(text){
+  const groups=[];let g=null;
+  String(text||'').split('\n').forEach(raw=>{
+    const line=raw.replace(/[″”]/g,'"').replace(/[′’]/g,"'").trim();if(!line)return;
+    const ms=[...line.matchAll(DIM_RE)];
+    if(!ms.length){g={name:line.replace(/[:\-–]+$/,'').trim(),dims:[]};groups.push(g);return;}
+    const pre=line.slice(0,ms[0].index).replace(/[:\-–,]+\s*$/,'').trim();
+    if(pre){g={name:pre,dims:[]};groups.push(g);}
+    if(!g){g={name:'',dims:[]};groups.push(g);}
+    ms.forEach(m=>g.dims.push(feet(m[1])*feet(m[2])));
+  });
+  groups.forEach(x=>x.sf=x.dims.reduce((a,b)=>a+b,0));
+  return {groups:groups.filter(x=>x.dims.length||x.name),total:Math.round(groups.reduce((a,x)=>a+x.sf,0)*100)/100};
+}
+const fmtSf=v=>(Math.round(v*100)/100).toLocaleString('en-US',{maximumFractionDigits:2})+' sf';
+const openCalc=new Set();
+function calcOut(text){
+  const r=parseCalc(text);
+  if(!r.groups.length)return '';
+  return r.groups.filter(x=>x.dims.length).map(x=>'<div class="sfc-row"><span>'+esc(x.name||'Sizes')+'<small>'+x.dims.length+' size'+(x.dims.length===1?'':'s')+'</small></span><b>'+fmtSf(x.sf)+'</b></div>').join('')+
+    '<div class="sfc-row tot"><span>Total, used as the quantity</span><b>'+fmtSf(r.total)+'</b></div>';
+}
+function calcHtml(x,i){
+  return '<div class="sfc" data-calc="'+i+'"><div class="sfc-h">Square-foot calculator<button type="button" data-closecalc="'+i+'">Stop using it</button></div>'+
+    '<textarea class="f" data-k="lines.'+i+'.calc" data-calcin="'+i+'" placeholder="Entrance deck&#10;21 x 15&#10;4 x 8&#10;Bottom deck&#10;12 x 40" aria-label="Areas and sizes">'+esc(x.calc||'')+'</textarea>'+
+    '<div class="sfc-hint">A name starts an area. Each size below it adds up (length × width in feet; 12\'6" works).</div>'+
+    '<div class="sfc-out" data-calcout="'+i+'">'+calcOut(x.calc)+'</div></div>';
+}
+
 /* ── one section, one screen */
 function rowHtml(x,i,s){
-  const lump=isLump(x.unit),p='lines.'+i,hs=toNum(D.facts.sf);
+  const lump=isLump(x.unit),p='lines.'+i,hs=toNum(D.facts.sf),cal=x.unit==='sf'&&(x.calc||openCalc.has(x.id)),lock=x.unit==='sf'&&x.calc;
   return '<div class="prow">'+
     '<textarea class="f" data-k="'+p+'.name" rows="1" placeholder="'+(i?'What this price is for':'What this price covers')+'" aria-label="Line description">'+esc(x.name||'')+'</textarea>'+
     '<div class="calc'+(lump?' lump':'')+'"><div class="price"><input class="f" data-k="'+p+'.rate" data-num="1" inputmode="decimal" value="'+esc(x.rate||'')+'" placeholder="0" aria-label="Price"></div>'+
     '<span class="calc-x">per</span><select class="f" data-k="'+p+'.unit" data-unit="1" aria-label="Unit">'+quickOptions(x.unit||'LS')+'</select>'+
-    (lump?'':'<span class="calc-x">×</span><input class="f qty" data-k="'+p+'.qty" data-num="1" inputmode="decimal" value="'+esc(x.qty||'')+'" placeholder="Qty" aria-label="Quantity">')+'</div>'+
+    (lump?'':'<span class="calc-x">×</span><input class="f qty'+(lock?' locked':'')+'"'+(lock?' readonly':'')+' data-k="'+p+'.qty" data-num="1" inputmode="decimal" value="'+esc(x.qty||'')+'" placeholder="Qty" aria-label="Quantity">')+'</div>'+
+    (cal?calcHtml(x,i):'')+
     '<div class="row-foot"><button type="button" class="chip'+(x.allow?' on':'')+'" data-flip="'+p+'.allow" aria-pressed="'+!!x.allow+'">Allowance</button>'+
-    (!lump&&x.unit==='sf'&&hs?'<button type="button" class="lnk" data-house="'+p+'.qty">House size ('+hs.toLocaleString('en-US')+' sf)</button>':'')+
+    (x.unit==='sf'&&!cal?'<button type="button" class="calc-open" data-opencalc="'+i+'"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 11h.01M12 11h.01M16 11h.01M8 15h.01M12 15h.01M16 15v4M8 19h.01M12 19h.01"/></svg>Calculate sq ft</button>':'')+
+    (!lump&&x.unit==='sf'&&hs&&!lock?'<button type="button" class="lnk" data-house="'+p+'.qty">House size ('+hs.toLocaleString('en-US')+' sf)</button>':'')+
     (s.lines.length>1?'<button type="button" class="lnk rm" data-rmline="'+i+'">Remove</button>':'')+
     '<span class="amt" data-amt="'+i+'">'+money(lineAmt(x))+'</span></div></div>';
 }
@@ -569,7 +626,7 @@ function nextOf(){
   const n=FLOW[FLOW.indexOf(SCREEN)+1];return [n==='finish'?'Finish':n==='time'?'Next: Timing':'Next: '+NAME[n],n];
 }
 function foot(){
-  const n=nextOf();$('mainBtn').innerHTML='<span style="overflow:hidden;text-overflow:ellipsis">'+esc(n[0])+'</span>'+(SCREEN==='finish'?'':ARROW);
+  const n=nextOf();$('mainBtn').innerHTML='<span style="overflow:hidden;text-overflow:ellipsis">'+(SCREEN==='s'&&/^Next: /.test(n[0])?'Next<span class="nx">: '+esc(n[0].slice(6))+'</span>':esc(n[0]))+'</span>'+(SCREEN==='finish'?'':ARROW);
   $('mainBtn').disabled=SCREEN==='pick'&&!S().length;
   $('totBox').hidden=SCREEN==='start'||SCREEN==='pick';
   if(SCREEN==='s'){const s=S()[cur];$('totLbl').textContent=s.type==='verify'?'Section':D.num.on?'Your cost':'Section total';$('tot').textContent=s.type==='verify'?'Change order':money(secAmt(s));}
@@ -596,6 +653,10 @@ $('body').addEventListener('input',e=>{
     setP(o,k,t.value);mark();rerender();return;
   }
   if(t.dataset.unitIn)return;
+  if(t.dataset.calcin!=null){const i=+t.dataset.calcin,x=o.lines[i];x.calc=t.value;x.qty=parseCalc(t.value).total;fit(t);
+    document.querySelector('[data-calcout="'+i+'"]').innerHTML=calcOut(t.value);
+    const q=document.querySelector('[data-k="lines.'+i+'.qty"]');q.value=x.qty||'';q.readOnly=!!x.calc;q.classList.toggle('locked',!!x.calc);
+    document.querySelector('[data-amt="'+i+'"]').textContent=money(lineAmt(x));mark();return;}
   let v=t.value;
   if(t.dataset.lines){v=v.split('\n').map(x=>x.replace(/^[•\-\s]+/,'').trim()).filter(Boolean);}
   else if(t.dataset.num)v=toNum(v);
@@ -645,7 +706,7 @@ function ptw(){
 /* ── taps */
 $('body').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;const a=b.dataset.act,s=cur!=null?S()[cur]:null;
-  if(b.dataset.sec)return go('s',b.dataset.sec);
+  if(b.dataset.sec)return justDragged?undefined:go('s',b.dataset.sec);
   if(b.dataset.go)return go(b.dataset.go,b.dataset.x);
   if(b.dataset.lib!=null){const l=LIB[+b.dataset.lib],i=S().findIndex(x=>x.name===l.name);
     const off=()=>{delete PH[S()[i].id];S().splice(i,1);mark();rerender();};
@@ -657,8 +718,6 @@ $('body').addEventListener('click',e=>{
   if(b.dataset.preset){const p=PRESETS[b.dataset.preset];Object.assign(D.num,{oh:p[2],c:p[3],m:p[4]});numbers();mark();return;}
   if(b.dataset.rm){const k=b.dataset.rm.split('.'),i=+k.pop();getP(D,k.join('.')).splice(i,1);mark();rerender();return;}
   if(a==='own'||a==='more'){if(a==='more'&&SCREEN==='work')return go('pick');const n=addSec(null);mark();go('s',n.id);setTimeout(()=>{const f=document.querySelector('.name-in');f&&f.focus();},80);return;}
-  if(a==='reorder'){moving=!moving;rerender();return;}
-  if(b.dataset.mv!=null){const i=+b.dataset.mv,d=+b.dataset.d,j=i+d;if(j<0||j>=S().length)return;[S()[i],S()[j]]=[S()[j],S()[i]];mark();rerender();const n=document.querySelector('[data-mv="'+j+'"][data-d="'+d+'"]');n&&!n.disabled&&n.focus();return;}
   if(a==='ptw')return ptw();
   if(a==='usePtw'&&solved!=null){D.num.m=solved;numbers();mark();toast('Price set');return;}
   if(a==='addStep'){D.time.steps.push({when:'',name:''});mark();rerender();return;}
@@ -666,6 +725,8 @@ $('body').addEventListener('click',e=>{
   if(a==='noLogo'){D.co.logo='';saveCo();mark();rerender();return;}
   if(!s)return;
   if(b.dataset.flip){setP(s,b.dataset.flip,!getP(s,b.dataset.flip));b.classList.toggle('on');mark();return;}
+  if(b.dataset.opencalc!=null){openCalc.add(s.lines[+b.dataset.opencalc].id);rerender();document.querySelector('[data-calcin="'+b.dataset.opencalc+'"]').focus();return;}
+  if(b.dataset.closecalc!=null){const x=s.lines[+b.dataset.closecalc];openCalc.delete(x.id);x.calc='';mark();rerender();return;}
   if(b.dataset.house){setP(s,b.dataset.house,toNum(D.facts.sf));mark();rerender();return;}
   if(b.dataset.sug){s.items.push(b.dataset.sug);mark();rerender();return;}
   if(b.dataset.rmph!=null){PH[s.id].splice(+b.dataset.rmph,1);savePh();rerender();return;}
@@ -680,6 +741,47 @@ $('mainBtn').onclick=()=>{const n=nextOf();if(n[1]==='pdf'){window.open('/propos
   go(n[1],n[2]);};
 function setMode(m){document.querySelectorAll('.mode button').forEach(x=>{const on=x.dataset.mode===m;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on);});document.body.classList.toggle('preview',m==='preview');if(m==='preview')push(true);}
 document.querySelector('.mode').onclick=e=>{const b=e.target.closest('[data-mode]');if(b)setMode(b.dataset.mode);};
+
+/* ── press, hold and drag a tile to reorder (mouse and touch) */
+let hold=null,drag=null,justDragged=false;
+function tileAt(x,y){const el=document.elementFromPoint(x,y);return el&&el.closest('#tiles .tile[data-sec]');}
+$('body').addEventListener('pointerdown',e=>{
+  const t=e.target.closest('#tiles .tile[data-sec]');if(!t||SCREEN!=='work'||e.button>0)return;
+  hold={t,x:e.clientX,y:e.clientY,id:e.pointerId,timer:setTimeout(()=>startDrag(e.pointerId),320)};
+  t.classList.add('holding');
+});
+function cancelHold(){if(!hold)return;clearTimeout(hold.timer);hold.t.classList.remove('holding');hold=null;}
+function startDrag(){
+  if(!hold)return;const t=hold.t,r=t.getBoundingClientRect();
+  const g=t.cloneNode(true);g.classList.remove('holding');g.classList.add('drag-ghost');g.style.width=r.width+'px';g.style.height=r.height+'px';g.style.left=r.left+'px';g.style.top=r.top+'px';
+  document.body.appendChild(g);t.classList.remove('holding');t.classList.add('slot');document.body.classList.add('dragging');
+  drag={t,g,dx:hold.x-r.left,dy:hold.y-r.top};hold=null;
+  if(navigator.vibrate)try{navigator.vibrate(12);}catch(e){}
+}
+document.addEventListener('pointermove',e=>{
+  if(hold&&!drag){if(Math.hypot(e.clientX-hold.x,e.clientY-hold.y)>8)cancelHold();return;}
+  if(!drag)return;
+  drag.g.style.left=(e.clientX-drag.dx)+'px';drag.g.style.top=(e.clientY-drag.dy)+'px';
+  const over=tileAt(e.clientX,e.clientY);
+  if(over&&over!==drag.t){const box=$('tiles'),list=[...box.querySelectorAll('.tile[data-sec]')];
+    const a=list.indexOf(drag.t),b=list.indexOf(over);box.insertBefore(drag.t,b>a?over.nextSibling:over);}
+  const bd=$('body').getBoundingClientRect();   // scroll the list when dragging near its edges
+  if(e.clientY<bd.top+60)$('body').scrollTop-=12;else if(e.clientY>bd.bottom-60)$('body').scrollTop+=12;
+});
+function endDrag(){
+  cancelHold();if(!drag)return;
+  const order=[...$('tiles').querySelectorAll('.tile[data-sec]')].map(x=>S().findIndex(s=>s.id===x.dataset.sec));
+  drag.g.remove();document.body.classList.remove('dragging');drag=null;justDragged=true;setTimeout(()=>justDragged=false,50);
+  if(order.some((v,i)=>v!==i)){D.sections=order.map(i=>S()[i]);mark();}
+  rerender();
+}
+document.addEventListener('pointerup',endDrag);document.addEventListener('pointercancel',endDrag);
+document.addEventListener('touchmove',e=>{if(drag||hold&&false)e.preventDefault();},{passive:false});
+$('body').addEventListener('contextmenu',e=>{if(e.target.closest('#tiles .tile[data-sec]'))e.preventDefault();});
+
+// keyboard: Alt + arrow moves the focused tile
+$('body').addEventListener('keydown',e=>{const t=e.target.closest&&e.target.closest('#tiles .tile[data-sec]');if(!t||!e.altKey||!/^Arrow/.test(e.key))return;e.preventDefault();
+  const i=S().findIndex(s=>s.id===t.dataset.sec),j=i+(/Left|Up/.test(e.key)?-1:1);if(j<0||j>=S().length)return;[S()[i],S()[j]]=[S()[j],S()[i]];mark();rerender();document.querySelector('[data-sec="'+S()[j].id+'"]').focus();});
 
 /* ── confirm (closes only with × or Back) */
 let onGo=null,wasOn=null;
