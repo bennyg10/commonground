@@ -500,7 +500,7 @@ const SAMPLE_PHOTOS={
   cl:[['Kitchen · cabinet tops',60],['Primary closet · soft goods',70]]
 };
 derive();
-const PHOTOS=SAMPLE?Object.fromEntries(Object.entries(SAMPLE_PHOTOS).map(([k,arr])=>[k,arr.map(([c,h])=>{const u=sampleSrc(c,h);return {thumb:u,full:u,caption:c};})])):((P&&P.photos)||{});
+let PHOTOS=SAMPLE?Object.fromEntries(Object.entries(SAMPLE_PHOTOS).map(([k,arr])=>[k,arr.map(([c,h])=>{const u=sampleSrc(c,h);return {thumb:u,full:u,caption:c};})])):((P&&P.photos)||{});
 const photosFor=id=>PHOTOS[id]||[];
 
 /* tabs + CTAs */
@@ -660,7 +660,7 @@ renderAll();
 if(EDIT){
   window.addEventListener('message',e=>{
     if(e.origin!==location.origin||!e.data||e.data.type!=='cg-doc')return;
-    DOC=e.data.doc||DOC;renderAll();
+    DOC=e.data.doc||DOC;if(e.data.photos)PHOTOS=e.data.photos;renderAll();
     if(e.data.tab&&!document.getElementById('tab-'+e.data.tab).classList.contains('active'))goTab(e.data.tab,false);
     if(e.data.open){const a=document.querySelector('.acc[data-id="'+CSS.escape(e.data.open)+'"]');if(a&&!a.classList.contains('open')){a.classList.add('open');}}
     if(e.data.focus){const t=document.getElementById(e.data.focus)||document.querySelector('.acc[data-id="'+CSS.escape(e.data.focus)+'"]');if(t)t.scrollIntoView({block:'center',behavior:'smooth'});}
