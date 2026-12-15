@@ -335,21 +335,47 @@ async function proposalPhotos(slug) {
   return out;
 }
 
-// ── editable client proposal: cg:propdoc:<slug> = { divs:[{id,n,name,desc,status,ins,price,items[]}], updatedAt, by }
-// the GC edits it at /proposal/<slug>/edit; /proposal/<slug> renders it (pages that read CG_PROP.divs)
-function sanitizeDivs(list) {
-  let k = 0;
-  return (Array.isArray(list) ? list : []).slice(0, 30).map((d, i) => {
-    const status = ['fixed', 'allow', 'verify'].includes(d.status) ? d.status : 'fixed';
-    const ins = ['fire', 'pre', 'elective', 'none'].includes(d.ins) ? d.ins : 'none';
-    const id = clean(String(d.id || ''), 20).replace(/[^a-z0-9-]/gi, '') || ('s' + Date.now().toString(36) + i);
-    return {
-      id, n: status === 'verify' ? '—' : String(++k).padStart(2, '0'),
-      name: clean(d.name, 120) || 'New section', desc: clean(d.desc, 400), status, ins,
-      price: status === 'verify' ? 0 : Math.max(0, Math.min(1e7, Math.round(num(d.price)))),
-      items: (Array.isArray(d.items) ? d.items : []).slice(0, 20).map((x) => clean(String(x).replace(/^[•\-\s]+/, ''), 240)).filter(Boolean),
-    };
-  }).filter((d, i, a) => a.findIndex((x) => x.id === d.id) === i);
+// ── editable client proposal: cg:propdoc:<slug> = { doc, updatedAt, by }
+// doc = the whole proposal (hero, facts, objective, sections with price lines, schedule, payments, terms, approve box).
+// The GC edits it at /proposal/<slug>/edit; /proposal/<slug> renders CG_PROP.doc (else the page's launch version).
+const T = (v, n) => clean(v == null ? '' : String(v), n);
+const arr = (v, n, f) => (Array.isArray(v) ? v : []).slice(0, n).map(f).filter(Boolean);
+const strs = (v, n, len) => arr(v, n, (x) => T(String(x).replace(/^[•\-\s]+/, ''), len));
+const ICON_SET = ['flask', 'shield', 'grid', 'ruler', 'stairs', 'home', 'check', 'clock', 'leaf', 'spark'];
+function sanitizeDoc(d) {
+  d = d && typeof d === 'object' ? d : {};
+  const o = (x) => (x && typeof x === 'object' ? x : {});
+  const h = o(d.hero), ad = o(d.address), ob = o(d.objective), obs = o(d.obs), iv = o(d.invest), sc = o(d.schedule), pay = o(d.payments), ac = o(d.accept);
+  const ids = new Set();
+  const uid = (v, pre) => { let id = T(v, 24).replace(/[^a-z0-9-]/gi, '') || pre + Math.random().toString(36).slice(2, 8); while (ids.has(id)) id += 'x'; ids.add(id); return id; };
+  return {
+    status: T(d.status, 80),
+    hero: { eyebrow: T(h.eyebrow, 120), lead: T(h.lead, 80), name: T(h.name, 80), intro: T(h.intro, 1200) },
+    address: { line1: T(ad.line1, 120), line2: T(ad.line2, 120) },
+    facts: arr(d.facts, 12, (f) => (f && (f.label || f.value) ? { label: T(f.label, 40), value: T(f.value, 40), sub: T(f.sub, 60) } : null)),
+    factNote: T(d.factNote, 300),
+    objective: { eyebrow: T(ob.eyebrow, 60), title: T(ob.title, 120), sub: T(ob.sub, 1200),
+      pillars: arr(ob.pillars, 8, (x) => (x && (x.name || x.desc) ? { icon: ICON_SET.includes(x.icon) ? x.icon : 'check', name: T(x.name, 80), desc: T(x.desc, 400) } : null)) },
+    obs: { title: T(obs.title, 120), sub: T(obs.sub, 600) },
+    invest: { title: T(iv.title, 120), sub: T(iv.sub, 800), grandSub: T(iv.grandSub, 160), fine: T(iv.fine, 1200) },
+    sections: arr(d.sections, 30, (x) => {
+      if (!x || typeof x !== 'object') return null;
+      const verify = x.type === 'verify';
+      return {
+        id: uid(x.id, 's'), name: T(x.name, 120) || 'New section', desc: T(x.desc, 600), type: verify ? 'verify' : 'priced',
+        ins: ['fire', 'pre', 'elective', 'none'].includes(x.ins) ? x.ins : 'none',
+        lines: verify ? [] : arr(x.lines, 40, (l) => (l && typeof l === 'object' ? {
+          id: uid(l.id, 'l'), name: T(l.name, 240), qty: num(l.qty, 1e7), unit: T(l.unit, 24) || 'LS', rate: num(l.rate, 1e8), allow: !!l.allow,
+        } : null)),
+        items: strs(x.items, 30, 300), points: strs(x.points, 20, 300),
+      };
+    }),
+    schedule: { title: T(sc.title, 120), sub: T(sc.sub, 600), steps: arr(sc.steps, 12, (x) => (x && (x.name || x.when) ? { when: T(x.when, 60), name: T(x.name, 120), desc: T(x.desc, 400) } : null)) },
+    payments: { title: T(pay.title, 120), sub: T(pay.sub, 600), down: num(pay.down, 1e7), downName: T(pay.downName, 120), downNote: T(pay.downNote, 200),
+      milestones: arr(pay.milestones, 12, (x) => (x && (x.name || x.pct) ? { name: T(x.name, 120), desc: T(x.desc, 200), pct: num(x.pct, 100) } : null)), note: T(pay.note, 600) },
+    terms: arr(d.terms, 12, (x) => (x && (x.title || x.text || (x.items || []).length) ? { title: T(x.title, 120), text: T(x.text, 1500), items: strs(x.items, 20, 300) } : null)),
+    accept: { title: T(ac.title, 120), sub: T(ac.sub, 600), fine: T(ac.fine, 400) },
+  };
 }
 function propdocSeed(slug) { try { return JSON.parse(readPage(`propdoc-seed-${slug}.json`)); } catch (e) { return null; } }
 async function loadPropdoc(slug) { return (await getJSON(`cg:propdoc:${slug}`)) || null; }
@@ -387,7 +413,7 @@ export default async function handler(req, res) {
         const photos = storageReady() ? await proposalPhotos(slug) : {};
         const ps = storageReady() ? await proposalSections(slug).catch(() => null) : null;
         const doc = storageReady() ? await loadPropdoc(slug).catch(() => null) : null;
-        return sendHtml(res, inject(html, 'CG_PROP', { slug: pubSlug, photos, sections: ps && ps.sections, contingency: ps ? ps.contingency : 0, divs: doc && doc.divs && doc.divs.length ? doc.divs : undefined, respond: storageReady() }));
+        return sendHtml(res, inject(html, 'CG_PROP', { slug: pubSlug, photos, sections: ps && ps.sections, contingency: ps ? ps.contingency : 0, doc: doc && doc.doc ? doc.doc : undefined, respond: storageReady() }));
       }
       if (view === 'manage' || view === 'index' || view === 'walk' || view === 'propedit') {
         const next = view === 'index' ? '/rfq' : view === 'walk' ? `/walk/${pubSlug}` : view === 'propedit' ? `/proposal/${pubSlug}/edit` : `/rfq/${pubSlug}/manage`;
@@ -403,7 +429,8 @@ export default async function handler(req, res) {
         if (view === 'walk') return sendHtml(res, inject(readPage('walk.html'), 'CG_WALK', { me: publicUser(u), slug: pubSlug }));
         if (view === 'propedit') {
           const seed = propdocSeed(slug), doc = await loadPropdoc(slug);
-          return sendHtml(res, inject(readPage('proposal-edit.html'), 'CG_PEDIT', { me: publicUser(u), slug: pubSlug, divs: doc ? doc.divs : seed ? sanitizeDivs(seed.divs) : null, original: seed ? sanitizeDivs(seed.divs) : null, updatedAt: doc ? doc.updatedAt : '', by: doc ? doc.by : '', editable: !!(doc || seed) }));
+          const cfg = await loadConfig(slug).catch(() => null);
+          return sendHtml(res, inject(readPage('proposal-edit.html'), 'CG_PEDIT', { me: publicUser(u), slug: pubSlug, doc: doc ? doc.doc : seed ? sanitizeDoc(seed.doc) : null, original: seed ? sanitizeDoc(seed.doc) : null, updatedAt: doc ? doc.updatedAt : '', by: doc ? doc.by : '', editable: !!(doc || seed), houseSf: cfg ? (cfg.houseSf || (slug === '1329goucher' ? 3400 : 0)) : 0 }));
         }
         return sendHtml(res, inject(readPage('rfq-manage.html'), 'CG_RFQM', { me: publicUser(u), slug: view === 'manage' ? pubSlug : '' }));
       }
@@ -554,16 +581,16 @@ export default async function handler(req, res) {
     if (!me) return;
     if (action === 'propdoc-save') {
       if (!propdocSeed(slug) && !(await loadPropdoc(slug))) return res.status(404).json({ error: 'This proposal isn\'t editable yet.' });
-      const divs = sanitizeDivs(b.divs);
-      if (!divs.length) return res.status(400).json({ error: 'Keep at least one section.' });
-      const doc = { divs, updatedAt: nowIso(), by: me.name || me.identifier || '' };
+      const clean_ = sanitizeDoc(b.doc);
+      if (!clean_.sections.length) return res.status(400).json({ error: 'Keep at least one section.' });
+      const doc = { doc: clean_, updatedAt: nowIso(), by: me.name || me.identifier || '' };
       await setJSON(`cg:propdoc:${slug}`, doc);
       return res.status(200).json({ ok: true, doc });
     }
     if (action === 'propdoc-reset') {
       await redis(['DEL', `cg:propdoc:${slug}`]);
       const seed = propdocSeed(slug);
-      return res.status(200).json({ ok: true, divs: seed ? sanitizeDivs(seed.divs) : [] });
+      return res.status(200).json({ ok: true, doc: seed ? sanitizeDoc(seed.doc) : null });
     }
     if (!me) return;
 

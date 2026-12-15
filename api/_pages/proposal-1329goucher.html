@@ -270,6 +270,15 @@ body{background:var(--bg)}
 .total-grand{border-top-color:var(--border2)!important}
 .total-row{border-bottom-color:var(--border)!important}
 ::selection{background:rgba(109,96,79,.18)}
+/* price lines inside a section (same as Sunset) */
+.pm-list{margin:4px 0 4px 18px;padding:0}.pm-list li{font-size:14px;line-height:1.55;color:var(--fg2);margin:6px 0}
+.sub-lines{margin:0 0 6px}
+.sub-line{display:flex;justify-content:space-between;align-items:baseline;gap:14px;padding:9px 0;border-bottom:1px solid var(--border)}
+.sub-line:last-child{border-bottom:none}
+.sub-name{font-size:14px;color:var(--fg);line-height:1.45}
+.sub-meta{font-size:12px;color:var(--fg3);margin-top:1px}
+.sub-amt{font-size:14px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--fg)}
+.sub-amt.tbd{font-weight:500;color:var(--fg3);font-size:12px}
 </style>
 </head>
 <body>
@@ -277,13 +286,13 @@ body{background:var(--bg)}
 <div class="topbar">
   <div class="topbar-brand">Common<span>Ground</span></div>
   <div class="topbar-spacer"></div>
-  <div class="topbar-status">Proposal · Dec 2026</div>
+  <div class="topbar-status" id="topStatus"></div>
 </div>
 
 <div class="hero">
-  <div class="hero-eyebrow">Post-Fire Remediation &amp; Restoration</div>
-  <h1 class="hero-greeting">Welcome back to <span class="name">Goucher.</span></h1>
-  <p class="hero-intro">This is your proposal to make the house clean, safe and whole again after the Palisades fire. Start with <strong>Your Home</strong>, then open each section of the investment to see the work and the photos behind it, and finish with how we'll protect you from surprises along the way.</p>
+  <div class="hero-eyebrow" id="heroEyebrow"></div>
+  <h1 class="hero-greeting"><span id="heroLead"></span> <span class="name" id="heroName"></span></h1>
+  <p class="hero-intro" id="heroIntro"></p>
 </div>
 
 <div class="tabs-wrap">
@@ -298,33 +307,22 @@ body{background:var(--bg)}
 
   <!-- ── YOUR HOME ── -->
   <div class="tab-panel active" id="tab-home">
-    <div class="address-block"><div class="address-line1">1329 Goucher St</div><div class="address-line2">Pacific Palisades, CA 90272</div></div>
+    <div class="address-block"><div class="address-line1" id="addr1"></div><div class="address-line2" id="addr2"></div></div>
 
     <div class="section-eyebrow">Facts &amp; Features</div>
-    <div class="home-facts-grid">
-      <div class="fact-tile"><div class="fact-label">Bedrooms</div><div class="fact-value">4</div><div class="fact-sub">incl. lower-level suite</div></div>
-      <div class="fact-tile"><div class="fact-label">Baths</div><div class="fact-value">3.5</div><div class="fact-sub">3 full · 1 powder</div></div>
-      <div class="fact-tile"><div class="fact-label">Levels</div><div class="fact-value">3</div><div class="fact-sub">main · mid · lower</div></div>
-      <div class="fact-tile"><div class="fact-label">Architect</div><div class="fact-value" style="font-size:15px">Steven Ehrlich</div><div class="fact-sub">FAIA</div></div>
-      <div class="fact-tile"><div class="fact-label">Built</div><div class="fact-value">1988</div><div class="fact-sub">reimagined 2019</div></div>
-      <div class="fact-tile"><div class="fact-label">Signature</div><div class="fact-value" style="font-size:15px">Copper vault</div><div class="fact-sub">over great room</div></div>
-    </div>
-    <p class="fact-note">From public listing records. Conditioned square footage gets confirmed at the walkthrough.</p>
+    <div class="home-facts-grid" id="factsGrid"></div>
+    <p class="fact-note" id="factNote"></p>
 
-    <div class="approach-card">
-      <div class="approach-eyebrow">The Objective</div>
-      <div class="approach-title">Clean it, prove it, restore it.</div>
-      <div class="approach-sub">The house came through the fire standing, but ash, soot and smoke get into everything: surfaces, ductwork, insulation, soil. Our job is to remove that contamination, verify it with independent testing, then return an Ehrlich house to the condition it was designed for.</div>
-      <div class="approach-pillars">
-        <div class="pillar"><div class="pillar-icon"><svg viewBox="0 0 24 24"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3"/></svg></div><div><div class="pillar-name">Test before and after</div><div class="pillar-desc">An independent industrial hygienist sets the cleaning protocol up front and signs off on clearance at the end. That way "clean" means a measured result.</div></div></div>
-        <div class="pillar"><div class="pillar-icon"><svg viewBox="0 0 24 24"><path d="M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6z"/></svg></div><div><div class="pillar-name">Protect the architecture</div><div class="pillar-desc">Copper cladding, oak floors and the glass sliding walls get material-specific cleaning. They are not treated like ordinary drywall and carpet.</div></div></div>
-        <div class="pillar"><div class="pillar-icon"><svg viewBox="0 0 24 24"><path d="M4 4h16v16H4z"/><path d="M4 9h16M9 9v11"/></svg></div><div><div class="pillar-name">Insurance-ready line items</div><div class="pillar-desc">Every line is tagged fire-related, pre-existing or elective, so you can hand this straight to your adjuster.</div></div></div>
-      </div>
+    <div class="approach-card" id="objCard">
+      <div class="approach-eyebrow" id="objEyebrow"></div>
+      <div class="approach-title" id="objTitle"></div>
+      <div class="approach-sub" id="objSub"></div>
+      <div class="approach-pillars" id="pillars"></div>
     </div>
 
     <div class="section-eyebrow">Site Observations</div>
-    <div class="section-title">What we documented</div>
-    <p class="section-sub">Every section of the investment ties back to something we saw on site. Here's a first look; each section's photos sit with its price.</p>
+    <div class="section-title" id="obsTitle"></div>
+    <p class="section-sub" id="obsSub"></p>
     <div class="obs-strip" id="obsStrip"></div>
     <p class="fact-note" id="obsNote"></p>
 
@@ -337,8 +335,8 @@ body{background:var(--bg)}
   <!-- ── INVESTMENT ── -->
   <div class="tab-panel" id="tab-invest">
     <div class="section-eyebrow">Investment Breakdown</div>
-    <div class="section-title">The work and what it costs</div>
-    <p class="section-sub">One contract value, broken out by section. Tap any section to see exactly what's included and the photos from your walkthrough. Pricing reflects current Los Angeles and Palisades post-fire construction costs.</p>
+    <div class="section-title" id="invTitle"></div>
+    <p class="section-sub" id="invSub"></p>
     <div class="legend">
       <span class="tag tag-ok">Fixed price</span>
       <span class="tag tag-warn">Allowance</span>
@@ -358,13 +356,13 @@ body{background:var(--bg)}
     <div class="total-card">
       <div class="total-row"><span>Fixed-price work</span><strong id="tFixed">—</strong></div>
       <div class="total-row" id="tAllowRow"><span>Allowances</span><strong id="tAllow">—</strong></div>
-      <div class="total-row"><span>Concealed conditions</span><strong>By change order</strong></div>
+      <div id="tCoRows"></div>
       <div class="total-grand">
-        <div><div class="total-grand-label">Contract Value</div><div class="total-grand-sub">All divisions · fees and reserve included</div></div>
+        <div><div class="total-grand-label">Contract Value</div><div class="total-grand-sub" id="tGrandSub"></div></div>
         <div class="total-grand-val" id="tGrand">—</div>
       </div>
     </div>
-    <p class="fine">The systems audit allowance is billed at actual cost. Any unused amount comes back to you, and overages need your written approval first. Concealed conditions are not in the contract value. They get priced by change order only after inspection, with your approval.</p>
+    <p class="fine" id="invFine"></p>
 
     <div class="cta-next">
       <div><div class="cta-next-eyebrow">Next</div><div class="cta-next-title">Timing, payments and terms</div></div>
@@ -375,53 +373,27 @@ body{background:var(--bg)}
   <!-- ── SCHEDULE & TERMS ── -->
   <div class="tab-panel" id="tab-terms">
     <div class="section-eyebrow">Project Schedule</div>
-    <div class="section-title">About 10–12 weeks</div>
-    <p class="section-sub">Testing results and insurance approvals set the pace of the first two weeks. After that, work runs in overlapping phases rather than waiting in line.</p>
-    <div class="timeline">
-      <div class="tl-step current"><div class="tl-when">Weeks 1–2</div><div class="tl-name">Testing, protection &amp; mobilization</div><div class="tl-desc">Hygienist sampling, containment set up, contents protected or packed out, permits filed where needed.</div></div>
-      <div class="tl-step"><div class="tl-when">Weeks 2–5</div><div class="tl-name">Remediation &amp; selective demolition</div><div class="tl-desc">HEPA cleaning top-down, drywall removal where needed, duct cleaning.</div></div>
-      <div class="tl-step"><div class="tl-when">Weeks 5–10</div><div class="tl-name">Restoration</div><div class="tl-desc">Drywall, paint, floor refinishing, exterior and copper care, glazing reseal.</div></div>
-      <div class="tl-step"><div class="tl-when">Weeks 10–12</div><div class="tl-name">Clearance &amp; closeout</div><div class="tl-desc">Final clean, independent clearance testing, punch list, documentation package for your insurer.</div></div>
-    </div>
+    <div class="section-title" id="schTitle"></div>
+    <p class="section-sub" id="schSub"></p>
+    <div class="timeline" id="timeline"></div>
 
     <div class="section-eyebrow">Payment Schedule</div>
-    <div class="section-title">Pay as work is done</div>
-    <p class="section-sub">Payments track completed milestones, so you never pay far ahead of the work.</p>
-    <table class="pay-table">
-      <tr><td>Down payment at signing</td><td>California limit for home improvement contracts</td><td>$1,000</td></tr>
-      <tr><td>Mobilization &amp; testing complete</td><td>Containment up, baseline results in</td><td data-pct="15">$19,419</td></tr>
-      <tr><td>Remediation complete</td><td>Cleaning and drywall removal finished</td><td data-pct="30">$38,837</td></tr>
-      <tr><td>Restoration substantially complete</td><td>Drywall, paint, floors, exterior</td><td data-pct="40">$51,783</td></tr>
-      <tr><td>Clearance &amp; final punch</td><td>Passing clearance report delivered</td><td data-pct="15">$19,419</td></tr>
-    </table>
-    <p class="fine">Milestones are 15 / 30 / 40 / 15% of the <span class="js-total">$130,458</span> contract value, less the down payment. Change-order work is billed with the next milestone.</p>
+    <div class="section-title" id="payTitle"></div>
+    <p class="section-sub" id="paySub"></p>
+    <table class="pay-table" id="payTable"></table>
+    <p class="fine" id="payFine"></p>
 
-    <div class="term-card">
-      <div class="term-title">Allowances</div>
-      <ul>
-        <li>Systems audits: repairs found during the HVAC, electrical and plumbing audits are priced separately</li>
-        <li>Lab and hygienist fees beyond the base sampling plan</li>
-        <li>Finish selections beyond a like-for-like match</li>
-      </ul>
-    </div>
-    <div class="term-card">
-      <div class="term-title">Unforeseen conditions</div>
-      <p>Fire damage often hides inside walls, attics and ducts. If we open something up and find contamination, heat damage or deficiencies beyond what's described here, we stop, document it with photos, and price it as a change order. No added work goes ahead without your written approval.</p>
-    </div>
-    <div class="term-card">
-      <div class="term-title">Insurance</div>
-      <p>Each line is tagged as fire-related, pre-existing or elective. We'll provide photos, testing reports and invoices in the format your adjuster needs.</p>
-    </div>
+    <div id="termCards"></div>
 
     <div class="accept" id="acceptBox">
       <div id="acceptForm">
-        <div class="accept-title">Ready to move forward?</div>
-        <div class="accept-sub">Approving the <span class="js-total">$130,458</span> proposal authorizes the project to begin upon receiving the down payment. Have questions? Let's discuss and walk through them together.</div>
+        <div class="accept-title" id="acceptTitle"></div>
+        <div class="accept-sub" id="acceptSub"></div>
         <div class="accept-btns">
           <button class="btn-primary" onclick="openModal('approve')">Approve Proposal</button>
           <button class="btn-ghost" onclick="openModal('call')">Schedule Call</button>
         </div>
-        <div class="accept-fine">A formal contract for signature follows your approval. Prefer email? Write to commonground.helpme@gmail.com</div>
+        <div class="accept-fine" id="acceptFine"></div>
       </div>
       <div class="accepted" id="acceptedState">
         <div class="accepted-title">Approved</div>
@@ -461,36 +433,57 @@ body{background:var(--bg)}
 <script>
 const CONTACT='commonground.helpme@gmail.com';
 
-/* client prices = direct cost x 1.5 (10% overhead + 10% contingency + 20% net margin), from the GC working estimate */
-const DEFAULT_DIVS=[
- {id:'gc',n:'01',name:'General Conditions',desc:'Mobilization, site protection, supervision and temporary facilities.',status:'fixed',ins:'fire',price:18000,
-  items:['Full-time supervision for the duration','Floor, glazing and finish protection throughout','Dumpsters, temporary power and sanitation','Daily site cleanup and weekly progress reports in Common Ground']},
- {id:'dw',n:'02',name:'Drywall Restoration',desc:'Removal and replacement of smoke-affected drywall, with insulation behind it where needed.',status:'fixed',ins:'fire',price:18900,
-  items:['Remove drywall that can\'t be cleaned to clearance','HEPA vacuum of exposed cavities and framing','New board, tape and finish to match the existing texture']},
- {id:'ip',n:'03',name:'Interior Painting',desc:'Odor-blocking primer and finish coats on walls and ceilings across all three levels.',status:'fixed',ins:'fire',price:22931,
-  items:['Surface cleaning and prep','Shellac-based or odor-sealing primer on smoke-affected surfaces','Two finish coats, colors matched to existing or selected with you']},
- {id:'fl',n:'04',name:'Flooring & Carpentry',desc:'Oak floors cleaned and refinished; trim and millwork repaired.',status:'fixed',ins:'fire',price:9940,
-  items:['Oak floor deep clean, screen and recoat','Trim and millwork cleaning, repair and touch-up','Cabinet interiors and exteriors cleaned']},
- {id:'ex',n:'05',name:'Exterior Restoration',desc:'Stucco, copper cladding, glazing and exterior finishes cleaned and restored.',status:'fixed',ins:'fire',price:25489,
-  items:['Low-pressure wash of stucco and exterior surfaces','Copper vault cleaning with copper-safe methods to preserve the patina','Sliding-wall tracks, seals and screens cleaned or replaced','Exterior repaint where staining remains after cleaning']},
- {id:'sa',n:'06',name:'Systems Audits',desc:'HVAC, electrical and plumbing inspected and cleaned, with findings documented.',status:'allow',ins:'fire',price:9788,
-  items:['HVAC duct cleaning and coil inspection, MERV-13 filtration','Electrical fixtures and devices checked for heat damage; detectors replaced','Domestic water flush and test','Any repairs found are priced separately with your approval']},
- {id:'cl',n:'07',name:'Cleaning & Closeout',desc:'Whole-house ash and soot cleaning, independent clearance testing and final punch.',status:'fixed',ins:'fire',price:16950,
-  items:['HEPA vacuum and damp-wipe of every surface, top-down','Independent clearance testing before final finishes','Final detail clean and punch-list walkthrough','Documentation package for your insurer']},
- {id:'pm',n:'08',name:'Project Management',desc:'Scheduling, trade coordination, insurance documentation and your Common Ground project page.',status:'fixed',ins:'fire',price:8460,
-  items:['Single point of contact from start to finish','Trade scheduling and coordination','Photo logs and reporting for your adjuster']},
- {id:'cc0',n:'—',name:'Concealed Conditions',desc:'Hazardous materials, structural damage or contamination hidden inside walls, attics or soil.',status:'verify',ins:'fire',price:0,
-  items:['Not included in the contract value','If found, we stop, document it, and price it by change order','Nothing proceeds without your written approval']}
-];
-
-const P=window.CG_PROP||null;           // injected by the platform: {slug, divs?, photos:{divId:[{thumb,full,caption,area}]}, respond:true}
-const DIVS=(P&&P.divs)||DEFAULT_DIVS;
+/* the whole proposal is one record; the GC edits it at /proposal/<slug>/edit (CG_PROP.doc), else the launch version below */
+const DEFAULT_DOC={"status": "Proposal · Dec 2026", "hero": {"eyebrow": "Post-Fire Remediation & Restoration", "lead": "Welcome back to", "name": "Goucher.", "intro": "This is your proposal to make the house clean, safe and whole again after the Palisades fire. Start with **Your Home**, then open each section of the investment to see the work and the photos behind it, and finish with how we'll protect you from surprises along the way."}, "address": {"line1": "1329 Goucher St", "line2": "Pacific Palisades, CA 90272"}, "facts": [{"label": "Bedrooms", "value": "4", "sub": "incl. lower-level suite"}, {"label": "Baths", "value": "3.5", "sub": "3 full · 1 powder"}, {"label": "Levels", "value": "3", "sub": "main · mid · lower"}, {"label": "Architect", "value": "Steven Ehrlich", "sub": "FAIA"}, {"label": "Built", "value": "1988", "sub": "reimagined 2019"}, {"label": "Signature", "value": "Copper vault", "sub": "over great room"}], "factNote": "From public listing records. Conditioned square footage gets confirmed at the walkthrough.", "objective": {"eyebrow": "The Objective", "title": "Clean it, prove it, restore it.", "sub": "The house came through the fire standing, but ash, soot and smoke get into everything: surfaces, ductwork, insulation, soil. Our job is to remove that contamination, verify it with independent testing, then return an Ehrlich house to the condition it was designed for.", "pillars": [{"icon": "flask", "name": "Test before and after", "desc": "An independent industrial hygienist sets the cleaning protocol up front and signs off on clearance at the end. That way \"clean\" means a measured result."}, {"icon": "shield", "name": "Protect the architecture", "desc": "Copper cladding, oak floors and the glass sliding walls get material-specific cleaning. They are not treated like ordinary drywall and carpet."}, {"icon": "grid", "name": "Insurance-ready line items", "desc": "Every line is tagged fire-related, pre-existing or elective, so you can hand this straight to your adjuster."}]}, "obs": {"title": "What we documented", "sub": "Every section of the investment ties back to something we saw on site. Here's a first look; each section's photos sit with its price."}, "invest": {"title": "The work and what it costs", "sub": "One contract value, broken out by section. Tap any section to see exactly what's included and the photos from your walkthrough. Pricing reflects current Los Angeles and Palisades post-fire construction costs.", "grandSub": "All divisions · fees and reserve included", "fine": "The systems audit allowance is billed at actual cost. Any unused amount comes back to you, and overages need your written approval first. Concealed conditions are not in the contract value. They get priced by change order only after inspection, with your approval."}, "sections": [{"id": "gc", "name": "General Conditions", "desc": "Mobilization, site protection, supervision and temporary facilities.", "type": "priced", "ins": "fire", "lines": [{"id": "gc1", "name": "All work in this section", "qty": 1, "unit": "LS", "rate": 18000, "allow": false}], "items": ["Full-time supervision for the duration", "Floor, glazing and finish protection throughout", "Dumpsters, temporary power and sanitation", "Daily site cleanup and weekly progress reports in Common Ground"], "points": []}, {"id": "dw", "name": "Drywall Restoration", "desc": "Removal and replacement of smoke-affected drywall, with insulation behind it where needed.", "type": "priced", "ins": "fire", "lines": [{"id": "dw1", "name": "All work in this section", "qty": 1, "unit": "LS", "rate": 18900, "allow": false}], "items": ["Remove drywall that can't be cleaned to clearance", "HEPA vacuum of exposed cavities and framing", "New board, tape and finish to match the existing texture"], "points": []}, {"id": "ip", "name": "Interior Painting", "desc": "Odor-blocking primer and finish coats on walls and ceilings across all three levels.", "type": "priced", "ins": "fire", "lines": [{"id": "ip1", "name": "All work in this section", "qty": 1, "unit": "LS", "rate": 22931, "allow": false}], "items": ["Surface cleaning and prep", "Shellac-based or odor-sealing primer on smoke-affected surfaces", "Two finish coats, colors matched to existing or selected with you"], "points": []}, {"id": "fl", "name": "Flooring & Carpentry", "desc": "Oak floors cleaned and refinished; trim and millwork repaired.", "type": "priced", "ins": "fire", "lines": [{"id": "fl1", "name": "All work in this section", "qty": 1, "unit": "LS", "rate": 9940, "allow": false}], "items": ["Oak floor deep clean, screen and recoat", "Trim and millwork cleaning, repair and touch-up", "Cabinet interiors and exteriors cleaned"], "points": []}, {"id": "ex", "name": "Exterior Restoration", "desc": "Stucco, copper cladding, glazing and exterior finishes cleaned and restored.", "type": "priced", "ins": "fire", "lines": [{"id": "ex1", "name": "All work in this section", "qty": 1, "unit": "LS", "rate": 25489, "allow": false}], "items": ["Low-pressure wash of stucco and exterior surfaces", "Copper vault cleaning with copper-safe methods to preserve the patina", "Sliding-wall tracks, seals and screens cleaned or replaced", "Exterior repaint where staining remains after cleaning"], "points": []}, {"id": "sa", "name": "Systems Audits", "desc": "HVAC, electrical and plumbing inspected and cleaned, with findings documented.", "type": "priced", "ins": "fire", "lines": [{"id": "sa1", "name": "All work in this section", "qty": 1, "unit": "LS", "rate": 9788, "allow": true}], "items": ["HVAC duct cleaning and coil inspection, MERV-13 filtration", "Electrical fixtures and devices checked for heat damage; detectors replaced", "Domestic water flush and test", "Any repairs found are priced separately with your approval"], "points": []}, {"id": "cl", "name": "Cleaning & Closeout", "desc": "Whole-house ash and soot cleaning, independent clearance testing and final punch.", "type": "priced", "ins": "fire", "lines": [{"id": "cl1", "name": "All work in this section", "qty": 1, "unit": "LS", "rate": 16950, "allow": false}], "items": ["HEPA vacuum and damp-wipe of every surface, top-down", "Independent clearance testing before final finishes", "Final detail clean and punch-list walkthrough", "Documentation package for your insurer"], "points": []}, {"id": "pm", "name": "Project Management", "desc": "Scheduling, trade coordination, insurance documentation and your Common Ground project page.", "type": "priced", "ins": "fire", "lines": [{"id": "pm1", "name": "All work in this section", "qty": 1, "unit": "LS", "rate": 8460, "allow": false}], "items": ["Single point of contact from start to finish", "Trade scheduling and coordination", "Photo logs and reporting for your adjuster"], "points": []}, {"id": "cc0", "name": "Concealed Conditions", "desc": "Hazardous materials, structural damage or contamination hidden inside walls, attics or soil.", "type": "verify", "ins": "fire", "lines": [], "items": ["Not included in the contract value", "If found, we stop, document it, and price it by change order", "Nothing proceeds without your written approval"], "points": []}], "schedule": {"title": "About 10–12 weeks", "sub": "Testing results and insurance approvals set the pace of the first two weeks. After that, work runs in overlapping phases rather than waiting in line.", "steps": [{"when": "Weeks 1–2", "name": "Testing, protection & mobilization", "desc": "Hygienist sampling, containment set up, contents protected or packed out, permits filed where needed."}, {"when": "Weeks 2–5", "name": "Remediation & selective demolition", "desc": "HEPA cleaning top-down, drywall removal where needed, duct cleaning."}, {"when": "Weeks 5–10", "name": "Restoration", "desc": "Drywall, paint, floor refinishing, exterior and copper care, glazing reseal."}, {"when": "Weeks 10–12", "name": "Clearance & closeout", "desc": "Final clean, independent clearance testing, punch list, documentation package for your insurer."}]}, "payments": {"title": "Pay as work is done", "sub": "Payments track completed milestones, so you never pay far ahead of the work.", "down": 1000, "downName": "Down payment at signing", "downNote": "California limit for home improvement contracts", "milestones": [{"name": "Mobilization & testing complete", "desc": "Containment up, baseline results in", "pct": 15}, {"name": "Remediation complete", "desc": "Cleaning and drywall removal finished", "pct": 30}, {"name": "Restoration substantially complete", "desc": "Drywall, paint, floors, exterior", "pct": 40}, {"name": "Clearance & final punch", "desc": "Passing clearance report delivered", "pct": 15}], "note": "Change-order work is billed with the next milestone."}, "terms": [{"title": "Allowances", "text": "", "items": ["Systems audits: repairs found during the HVAC, electrical and plumbing audits are priced separately", "Lab and hygienist fees beyond the base sampling plan", "Finish selections beyond a like-for-like match"]}, {"title": "Unforeseen conditions", "text": "Fire damage often hides inside walls, attics and ducts. If we open something up and find contamination, heat damage or deficiencies beyond what's described here, we stop, document it with photos, and price it as a change order. No added work goes ahead without your written approval.", "items": []}, {"title": "Insurance", "text": "Each line is tagged as fire-related, pre-existing or elective. We'll provide photos, testing reports and invoices in the format your adjuster needs.", "items": []}], "accept": {"title": "Ready to move forward?", "sub": "Approving the {total} proposal authorizes the project to begin upon receiving the down payment. Have questions? Let's discuss and walk through them together.", "fine": "A formal contract for signature follows your approval. Prefer email? Write to commonground.helpme@gmail.com"}};
+const P=window.CG_PROP||null;           // injected by the platform: {slug, doc?, photos:{divId:[{thumb,full,caption,area}]}, respond:true}
+const EDIT=!!(P&&/[?&]edit=1/.test(location.search)&&window.parent!==window);   // live preview inside the editor
+let DOC=(P&&P.doc)||DEFAULT_DOC;
+let DIVS=[],TOTAL=0;
 const SAMPLE=!P;                          // stand-alone demo: draw labelled sample frames
-const ST={fixed:['tag-ok','Fixed price'],allow:['tag-warn','Allowance'],verify:['tag-del','Pending verification']};
+const ST={fixed:['tag-ok','Fixed price'],allow:['tag-warn','Allowance'],mixed:['tag-warn','Includes allowance'],verify:['tag-del','Pending verification']};
 const INS={fire:['tag-info','Fire-related'],pre:['tag-lime','Pre-existing'],elective:['tag-lime','Elective']};
 const $=id=>document.getElementById(id);
 const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const money=v=>'$'+Math.round(v).toLocaleString('en-US');
+const md=v=>esc(v).replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>');
+const UNIT_TXT={sf:'sq ft',sy:'sq yd',lf:'linear feet',ft:'feet',cy:'cubic yards',cf:'cubic feet',EA:'each',ROOM:'rooms',HR:'hours',MH:'man-hours',DAY:'days',WK:'weeks',MO:'months',step:'stairs',RISER:'risers',OPNG:'openings',FIXT:'fixtures',DEV:'devices',CKT:'circuits',ZONE:'zones',SQ:'squares',TON:'tons',lb:'lb',gal:'gallons',SHT:'sheets',PC:'pieces',VISIT:'visits',TRIP:'trips',LOAD:'loads',TEST:'tests',SET:'sets',PR:'pairs'};
+const lineAmt=x=>/^(LS|ALLOW)$/i.test(x.unit||'')?(+x.rate||0):(+x.qty||0)*(+x.rate||0);
+const ICONS={flask:'<path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3"/>',shield:'<path d="M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6z"/>',grid:'<path d="M4 4h16v16H4z"/><path d="M4 9h16M9 9v11"/>',
+  ruler:'<path d="M3 7h18M3 7v10h18V7M7 7v4M11 7v6M15 7v4M19 7v6"/>',stairs:'<path d="M3 20h5v-5h5v-5h5V5h3"/>',home:'<path d="M3 11l9-7 9 7v9H3z"/><path d="M9 20v-6h6v6"/>',check:'<path d="M4 12l5 5L20 6"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',leaf:'<path d="M5 19c0-9 6-14 15-14 0 9-5 15-14 15"/><path d="M5 19l8-8"/>',spark:'<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5L18 18M6 18l2.5-2.5M15.5 8.5L18 6"/>'};
+/* sections → priced divisions */
+function derive(){
+  let k=0;
+  DIVS=(DOC.sections||[]).map(sc=>{
+    if(sc.type==='verify')return {id:sc.id,n:'—',name:sc.name,desc:sc.desc,status:'verify',ins:sc.ins,price:0,lines:[],items:sc.items||[],points:sc.points||[]};
+    const lines=(sc.lines||[]).map(x=>Object.assign({},x,{amount:lineAmt(x)}));
+    const all=lines.length&&lines.every(x=>x.allow),some=lines.some(x=>x.allow);
+    return {id:sc.id,n:String(++k).padStart(2,'0'),name:sc.name,desc:sc.desc,status:all?'allow':some?'mixed':'fixed',ins:sc.ins,lines,items:sc.items||[],points:sc.points||[],
+      price:lines.reduce((a,x)=>a+x.amount,0),fixedPart:lines.filter(x=>!x.allow).reduce((a,x)=>a+x.amount,0),allowPart:lines.filter(x=>x.allow).reduce((a,x)=>a+x.amount,0)};
+  });
+  TOTAL=DIVS.reduce((a,d)=>a+d.price,0);
+}
+function txt(id,v){const e=$(id);if(e)e.textContent=v==null?'':v;}
+function renderStatic(){
+  const D=DOC,h=D.hero||{},o=D.objective||{},pay=D.payments||{},ac=D.accept||{},iv=D.invest||{},sc=D.schedule||{};
+  txt('topStatus',D.status);txt('heroEyebrow',h.eyebrow);txt('heroLead',h.lead);txt('heroName',h.name);$('heroIntro').innerHTML=md(h.intro);
+  txt('addr1',(D.address||{}).line1);txt('addr2',(D.address||{}).line2);
+  $('factsGrid').innerHTML=(D.facts||[]).map(f=>'<div class="fact-tile"><div class="fact-label">'+esc(f.label)+'</div><div class="fact-value"'+(String(f.value).length>6?' style="font-size:15px"':'')+'>'+esc(f.value)+'</div><div class="fact-sub">'+esc(f.sub)+'</div></div>').join('');
+  txt('factNote',D.factNote);$('factNote').hidden=!D.factNote;
+  $('objCard').hidden=!(o.title||o.sub||(o.pillars||[]).length);
+  txt('objEyebrow',o.eyebrow);txt('objTitle',o.title);txt('objSub',o.sub);
+  $('pillars').innerHTML=(o.pillars||[]).map(x=>'<div class="pillar"><div class="pillar-icon"><svg viewBox="0 0 24 24">'+(ICONS[x.icon]||ICONS.check)+'</svg></div><div><div class="pillar-name">'+esc(x.name)+'</div><div class="pillar-desc">'+esc(x.desc)+'</div></div></div>').join('');
+  txt('obsTitle',(D.obs||{}).title);txt('obsSub',(D.obs||{}).sub);
+  txt('invTitle',iv.title);txt('invSub',iv.sub);txt('tGrandSub',iv.grandSub);txt('invFine',iv.fine);$('invFine').hidden=!iv.fine;
+  txt('schTitle',sc.title);txt('schSub',sc.sub);
+  $('timeline').innerHTML=(sc.steps||[]).map((x,i)=>'<div class="tl-step'+(i===0?' current':'')+'"><div class="tl-when">'+esc(x.when)+'</div><div class="tl-name">'+esc(x.name)+'</div><div class="tl-desc">'+esc(x.desc)+'</div></div>').join('');
+  const down=+pay.down||0,ms=pay.milestones||[],base=Math.max(0,TOTAL-down);
+  txt('payTitle',pay.title);txt('paySub',pay.sub);
+  $('payTable').innerHTML=(down?'<tr><td>'+esc(pay.downName||'Down payment at signing')+'</td><td>'+esc(pay.downNote||'')+'</td><td>'+money(down)+'</td></tr>':'')+
+    ms.map(m=>'<tr><td>'+esc(m.name)+'</td><td>'+esc(m.desc)+'</td><td>'+money(base*(+m.pct||0)/100)+'</td></tr>').join('');
+  txt('payFine',(ms.length?'Milestones are '+ms.map(m=>+m.pct||0).join(' / ')+'% of the '+money(TOTAL)+' contract value'+(down?', less the down payment':'')+'. ':'')+(pay.note||''));
+  $('termCards').innerHTML=(D.terms||[]).map(t=>'<div class="term-card"><div class="term-title">'+esc(t.title)+'</div>'+(t.text?'<p>'+esc(t.text)+'</p>':'')+((t.items||[]).length?'<ul>'+t.items.map(i=>'<li>'+esc(i)+'</li>').join('')+'</ul>':'')+'</div>').join('');
+  txt('acceptTitle',ac.title);$('acceptSub').innerHTML=esc(ac.sub||'').replace('{total}','<span class="js-total">'+money(TOTAL)+'</span>');txt('acceptFine',ac.fine);
+}
 const CAM='<svg viewBox="0 0 24 24"><path d="M4 7h3l2-3h6l2 3h3v13H4z"/><circle cx="12" cy="13" r="3.5"/></svg>';
 
 /* sample frames for the stand-alone demo only */
@@ -506,6 +499,7 @@ const SAMPLE_PHOTOS={
   sa:[['HVAC return · filter loading',200],['Electrical panel',210]],
   cl:[['Kitchen · cabinet tops',60],['Primary closet · soft goods',70]]
 };
+derive();
 const PHOTOS=SAMPLE?Object.fromEntries(Object.entries(SAMPLE_PHOTOS).map(([k,arr])=>[k,arr.map(([c,h])=>{const u=sampleSrc(c,h);return {thumb:u,full:u,caption:c};})])):((P&&P.photos)||{});
 const photosFor=id=>PHOTOS[id]||[];
 
@@ -542,8 +536,22 @@ function photoGrid(d){
   const max=6, vis=ps.slice(0,max);
   return '<div class="ph-label">Photos from the walkthrough · '+ps.length+'</div><div class="ph-grid">'+vis.map((p,i)=>'<button class="ph" data-div="'+esc(d.id)+'" data-i="'+i+'" aria-label="Open photo: '+esc(p.caption)+'"><img src="'+esc(p.thumb)+'" alt="'+esc(p.caption)+'" loading="lazy">'+(i===max-1&&ps.length>max?'<span class="ph-more">+'+(ps.length-max+1)+'</span>':'')+'</button>').join('')+'</div>';
 }
+function subLines(d){
+  return '<div class="sub-lines">'+d.lines.map(x=>{
+    const lump=/^(LS|ALLOW)$/i.test(x.unit||''),u=UNIT_TXT[x.unit]||String(x.unit||'').toLowerCase();
+    const q=!lump&&x.qty>0?(+x.qty).toLocaleString('en-US')+' '+u+(x.rate?' × $'+(+x.rate).toLocaleString('en-US',{minimumFractionDigits:x.rate%1?2:0,maximumFractionDigits:2}):''):'';
+    return '<div class="sub-line"><div><div class="sub-name">'+esc(x.name)+'</div>'+(q||x.allow?'<div class="sub-meta">'+[q,x.allow?'Allowance':''].filter(Boolean).join(' · ')+'</div>':'')+'</div>'+
+      (x.amount?'<div class="sub-amt">'+money(x.amount)+'</div>':'<div class="sub-amt tbd">To be priced</div>')+'</div>';
+  }).join('')+'</div>';
+}
+function bodyHtml(d){
+  const showLines=d.lines.length>1||d.lines.some(x=>!/^(LS|ALLOW)$/i.test(x.unit||''));
+  return (d.items.length?'<div class="ph-label" style="margin-top:0">What\'s included</div><ul>'+d.items.map(i=>'<li>'+esc(i)+'</li>').join('')+'</ul>':'')+
+    (showLines?'<div class="ph-label"'+(d.items.length?'':' style="margin-top:0"')+'>Pricing</div>'+subLines(d):'')+
+    (d.points.length?'<div class="ph-label">How we run it</div><ul class="pm-list">'+d.points.map(i=>'<li>'+esc(i)+'</li>').join('')+'</ul>':'');
+}
 function renderLines(){
-  const show=DIVS.filter(l=>filter==='all'||(filter==='fixed'&&l.status==='fixed')||(filter==='allow'&&l.status==='allow')||(filter==='fire'&&l.ins==='fire')||(filter==='elective'&&l.ins==='elective'));
+  const show=DIVS.filter(l=>filter==='all'||(filter==='fixed'&&l.status==='fixed')||(filter==='allow'&&(l.status==='allow'||l.status==='mixed'))||(filter==='fire'&&l.ins==='fire')||(filter==='elective'&&l.ins==='elective'));
   const open=new Set([...document.querySelectorAll('.acc.open')].map(e=>e.dataset.id));
   $('lineList').innerHTML=show.length?show.map(d=>{
     const n=photosFor(d.id).length;
@@ -552,12 +560,12 @@ function renderLines(){
       '<div class="acc-num">'+esc(d.n)+'</div><div class="acc-main"><div class="acc-name">'+esc(d.name)+'</div><div class="acc-desc">'+esc(d.desc)+'</div>'+
       '<div class="acc-meta"><span class="tag '+ST[d.status][0]+'">'+ST[d.status][1]+'</span>'+(INS[d.ins]?'<span class="tag '+INS[d.ins][0]+'">'+INS[d.ins][1]+'</span>':'')+(n?'<span class="acc-photos-chip">'+CAM+n+' photo'+(n===1?'':'s')+'</span>':'')+'</div></div>'+
       '<div class="acc-side">'+price+'<svg class="chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></div></div>'+
-      '<div class="acc-body"><div class="ph-label" style="margin-top:0">What\'s included</div><ul>'+d.items.map(i=>'<li>'+esc(i)+'</li>').join('')+'</ul>'+(d.status==='verify'?'':photoGrid(d))+'</div></div>';
+      '<div class="acc-body">'+bodyHtml(d)+(d.status==='verify'?'':photoGrid(d))+'</div></div>';
   }).join(''):'<div class="notice">Nothing in this category on this project.</div>';
-  const sum=st=>DIVS.filter(l=>l.status===st).reduce((s,l)=>s+l.price,0);
-  $('tFixed').textContent=money(sum('fixed'));
-  $('tAllow').textContent=money(sum('allow'));$('tAllowRow').hidden=!sum('allow');
-  $('tGrand').textContent=money(sum('fixed')+sum('allow'));
+  const fx=DIVS.reduce((a,d)=>a+(d.fixedPart||0),0),al=DIVS.reduce((a,d)=>a+(d.allowPart||0),0);
+  $('tFixed').textContent=money(fx);$('tAllow').textContent=money(al);$('tAllowRow').hidden=!al;
+  $('tCoRows').innerHTML=DIVS.filter(d=>d.status==='verify').map(d=>'<div class="total-row"><span>'+esc(d.name)+'</span><strong>By change order</strong></div>').join('');
+  $('tGrand').textContent=money(TOTAL);
 }
 $('lineList').addEventListener('click',e=>{
   if(e.target.closest('.ph'))return;
@@ -594,12 +602,9 @@ $('lbStage').addEventListener('touchend',e=>{if(tx==null)return;const dx=e.chang
 
 /* approve / discuss */
 const SLUG=(P&&P.slug)||'1329goucher';
-const TOTAL=DIVS.filter(d=>d.status!=='verify').reduce((s,d)=>s+d.price,0);
-/* contract total + milestones follow the sections (down payment $1,000 comes off first) */
-document.querySelectorAll('.js-total').forEach(e=>e.textContent=money(TOTAL));
-document.querySelectorAll('[data-pct]').forEach(e=>e.textContent=money((TOTAL-1000)*(+e.dataset.pct)/100));
 let mode='approve',slot='';
 function openModal(m){
+  if(EDIT)return;
   mode=m;slot='';$('mErr').textContent='';
   const call=m==='call';
   $('callFields').hidden=!call;
@@ -649,7 +654,19 @@ $('mGo').onclick=async()=>{
   else showCall(name,day,slot);
 };
 
-renderObs();renderLines();
+function renderAll(){derive();renderStatic();renderObs();renderLines();}
+renderAll();
+/* live preview: the editor posts the record on every change */
+if(EDIT){
+  window.addEventListener('message',e=>{
+    if(e.origin!==location.origin||!e.data||e.data.type!=='cg-doc')return;
+    DOC=e.data.doc||DOC;renderAll();
+    if(e.data.tab&&!document.getElementById('tab-'+e.data.tab).classList.contains('active'))goTab(e.data.tab,false);
+    if(e.data.open){const a=document.querySelector('.acc[data-id="'+CSS.escape(e.data.open)+'"]');if(a&&!a.classList.contains('open')){a.classList.add('open');}}
+    if(e.data.focus){const t=document.getElementById(e.data.focus)||document.querySelector('.acc[data-id="'+CSS.escape(e.data.focus)+'"]');if(t)t.scrollIntoView({block:'center',behavior:'smooth'});}
+  });
+  window.parent.postMessage({type:'cg-ready'},location.origin);
+}
 const h=location.hash.slice(1);if(['home','invest','terms'].includes(h))goTab(h,false);
 try{const a=JSON.parse(localStorage.getItem('cg_prop_ok_'+SLUG)||localStorage.getItem('goucher_approved')||'null');if(a)showApproved(a.name,a.ts);}catch(e){}
 </script>
