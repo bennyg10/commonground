@@ -58,12 +58,25 @@ h1{font-family:Bungee;font-weight:400;font-size:26px;line-height:1.15;margin:8px
 .reorder{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 14px;border:1px solid var(--line2);border-radius:18px;font-size:14px;font-weight:600;color:var(--brown);background:var(--paper);flex-shrink:0}
 .reorder.on{background:var(--brown);color:var(--paper);border-color:var(--brown)}
 .reorder svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.drag-hint{display:flex;align-items:center;gap:6px;margin-top:18px;font-size:13px;color:var(--ink3)}
+.drag-hint svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tiles .tile[data-open]{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.tile.holding{transform:scale(.97);border-color:var(--brown)}
+.tile.slot{opacity:.25;border-style:dashed;border-color:var(--brown)}
+.drag-ghost{position:fixed;z-index:80;pointer-events:none;margin:0;transform:rotate(-1.5deg) scale(1.03);box-shadow:0 14px 30px rgba(46,41,36,.22);border-color:var(--brown)!important;background:var(--paper)}
+body.dragging,body.dragging *{cursor:grabbing!important}
 .tiles.moving .tile{cursor:default;transform:none}
 .tiles.moving .tile:not(.tile-add){border-style:solid;border-color:var(--brown)}
 .mv{position:absolute;right:10px;bottom:10px;display:flex;gap:6px}
 .mv button{width:36px;height:36px;border-radius:18px;border:1px solid var(--line2);background:var(--bg);display:flex;align-items:center;justify-content:center;color:var(--brown)}
 .mv button:disabled{opacity:.3;cursor:default}
 .mv svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.hdr-card{display:flex;align-items:center;gap:12px;width:100%;text-align:left;margin-top:18px;background:var(--paper);border:1px solid var(--line2);border-radius:16px;padding:14px 16px}
+.hdr-card:hover{border-color:var(--brown)}
+.hdr-card .k{font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--ink3)}
+.hdr-card .v{font-weight:700;font-size:16px}
+.hdr-card .v em{font-style:normal;color:var(--orange-ink)}
+.hdr-card svg{width:18px;height:18px;fill:none;stroke:var(--ink3);stroke-width:2;margin-left:auto;flex-shrink:0}
 .restore{margin-top:22px;font-size:13px;font-weight:600;color:var(--ink3);text-decoration:underline;text-underline-offset:3px}
 /* one section, one screen */
 .name-in{width:100%;border:0;border-bottom:1px solid var(--line2);background:transparent;font:inherit;font-family:Bungee;font-size:22px;line-height:1.2;padding:4px 0 10px;outline:none;color:var(--ink)}
@@ -96,6 +109,22 @@ select.f{appearance:none;-webkit-appearance:none;background:var(--paper) url("da
 .add{color:var(--brown);font-weight:600;font-size:15px;padding:12px 0;min-height:44px}
 .co-note{margin-top:12px;font-size:14px;color:var(--ink2);background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
 .rm-sec{margin-top:30px;font-size:14px;font-weight:600;color:var(--clay)}
+/* square-foot calculator */
+.calc-open{font-size:13px;font-weight:600;color:var(--brown);display:inline-flex;align-items:center;gap:5px}
+.calc-open svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.sfc{margin-top:10px;background:var(--paper);border:1px solid var(--line2);border-radius:12px;padding:12px}
+.sfc-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--brown)}
+.sfc-h button{font-size:12px;font-weight:600;letter-spacing:0;text-transform:none;color:var(--ink3);text-decoration:underline;text-underline-offset:2px}
+.sfc textarea{margin-top:8px;min-height:110px;font-variant-numeric:tabular-nums;line-height:1.6}
+.sfc-hint{font-size:12px;color:var(--ink3);margin-top:6px}
+.sfc-out{margin-top:10px;border-top:1px solid var(--line);padding-top:8px}
+.sfc-row{display:flex;justify-content:space-between;gap:10px;font-size:14px;padding:3px 0}
+.sfc-row span{color:var(--ink2)}
+.sfc-row small{color:var(--ink3);font-size:12px;margin-left:6px}
+.sfc-row b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.sfc-row.tot{border-top:1px solid var(--line);margin-top:6px;padding-top:8px}
+.sfc-row.tot span{color:var(--ink);font-weight:600}
+.qty.locked{background:var(--sand);color:var(--ink2)}
 /* photos */
 .phs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
 .ph{position:relative;aspect-ratio:4/3;border-radius:10px;overflow:hidden;background:var(--sand);border:1px solid var(--line)}
@@ -143,6 +172,8 @@ select.f{appearance:none;-webkit-appearance:none;background:var(--paper) url("da
   .pv{position:fixed;left:0;right:0;top:var(--top);bottom:var(--foot);display:none;z-index:30}
   body.preview .pv{display:block}
 }
+.nx{overflow:hidden;text-overflow:ellipsis;min-width:0}
+@media (max-width:480px){.nx{display:none}}
 @media (max-width:560px){.calc,.calc.lump{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.calc .calc-x{display:none}.calc .qty{grid-column:1/-1}.t-step{display:none}.t-title{text-align:left}}
 </style>
 </head>
@@ -225,6 +256,46 @@ function iconFor(s){
   return IC.other;
 }
 
+/* ── square-foot calculator: type areas and sizes the way you'd jot them down
+   Entrance deck        ← a name starts an area
+   21 x 15              ← each size adds to it (x, ×, * or "by"; 12'6" works)
+   4 x 8, 7x7           ← several on a line is fine
+   Bottom deck 12 x 40  ← name and size on one line too                      */
+function feet(v){
+  const t=String(v||'').trim().replace(/[″”]/g,'"').replace(/[′’]/g,"'");if(!t)return 0;
+  const m=t.match(/^(\d+(?:\.\d+)?)\s*(?:'|ft)?\s*(?:(\d+(?:\.\d+)?)\s*(?:"|in)?)?$/i);if(!m)return 0;
+  return (+m[1])+(m[2]?(+m[2])/12:0);
+}
+const DIM_RE=/(\d+(?:\.\d+)?(?:\s*(?:'|ft)\s*(?:\d+(?:\.\d+)?\s*(?:"|in)?)?)?)\s*(?:x|×|\*|by)\s*(\d+(?:\.\d+)?(?:\s*(?:'|ft)\s*(?:\d+(?:\.\d+)?\s*(?:"|in)?)?)?)/gi;
+function parseCalc(text){
+  const groups=[];let g=null;
+  String(text||'').split('\n').forEach(raw=>{
+    const line=raw.replace(/[″”]/g,'"').replace(/[′’]/g,"'").trim();if(!line)return;
+    const ms=[...line.matchAll(DIM_RE)];
+    if(!ms.length){g={name:line.replace(/[:\-–]+$/,'').trim(),dims:[]};groups.push(g);return;}
+    const pre=line.slice(0,ms[0].index).replace(/[:\-–,]+\s*$/,'').trim();
+    if(pre){g={name:pre,dims:[]};groups.push(g);}
+    if(!g){g={name:'',dims:[]};groups.push(g);}
+    ms.forEach(m=>g.dims.push(feet(m[1])*feet(m[2])));
+  });
+  groups.forEach(x=>x.sf=x.dims.reduce((a,b)=>a+b,0));
+  return {groups:groups.filter(x=>x.dims.length||x.name),total:Math.round(groups.reduce((a,x)=>a+x.sf,0)*100)/100};
+}
+const fmtSf=v=>(Math.round(v*100)/100).toLocaleString('en-US',{maximumFractionDigits:2})+' sf';
+const openCalc=new Set();
+function calcOut(text){
+  const r=parseCalc(text);
+  if(!r.groups.length)return '';
+  return r.groups.filter(x=>x.dims.length).map(x=>'<div class="sfc-row"><span>'+esc(x.name||'Sizes')+'<small>'+x.dims.length+' size'+(x.dims.length===1?'':'s')+'</small></span><b>'+fmtSf(x.sf)+'</b></div>').join('')+
+    '<div class="sfc-row tot"><span>Total, used as the quantity</span><b>'+fmtSf(r.total)+'</b></div>';
+}
+function calcHtml(x,i){
+  return '<div class="sfc" data-calc="'+i+'"><div class="sfc-h">Square-foot calculator<button type="button" data-closecalc="'+i+'">Stop using it</button></div>'+
+    '<textarea class="f" data-k="lines.'+i+'.calc" data-calcin="'+i+'" placeholder="Entrance deck&#10;21 x 15&#10;4 x 8&#10;Bottom deck&#10;12 x 40" aria-label="Areas and sizes">'+esc(x.calc||'')+'</textarea>'+
+    '<div class="sfc-hint">A name starts an area. Each size below it adds up (length × width in feet; 12\'6" works).</div>'+
+    '<div class="sfc-out" data-calcout="'+i+'">'+calcOut(x.calc)+'</div></div>';
+}
+
 /* ── state */
 let D=null,dirty=false,saving=false,cur=null,moving=false;   // cur = open section index; null = the tiles
 function load(){let dr=null;try{dr=JSON.parse(localStorage.getItem(DRAFT)||'null');}catch(e){}if(dr&&dr.base===(E.updatedAt||'')&&dr.doc){D=dr.doc;dirty=true;}else D=clone(E.doc);}
@@ -239,7 +310,7 @@ function mark(){dirty=true;keepDraft();foot();push();}
 
 /* ── live preview */
 let ready=false,pt=null;
-function push(now){clearTimeout(pt);pt=setTimeout(()=>{if(!ready)return;const s=cur==null?null:S()[cur];$('frame').contentWindow.postMessage({type:'cg-doc',doc:D,photos:PH?photoMap():undefined,tab:'invest',open:s&&s.id,focus:s&&s.id},location.origin);},now?0:120);}
+function push(now){clearTimeout(pt);pt=setTimeout(()=>{if(!ready)return;const s=cur==null||cur<0?null:S()[cur];$('frame').contentWindow.postMessage(Object.assign({type:'cg-doc',doc:D,photos:PH?photoMap():undefined},cur===-1?{tab:'home',focus:'heroName'}:{tab:'invest',open:s&&s.id,focus:s&&s.id}),location.origin);},now?0:120);}
 window.addEventListener('message',e=>{if(e.origin===location.origin&&e.data&&e.data.type==='cg-ready'){ready=true;push(true);}});
 
 /* ── tiles */
@@ -250,8 +321,9 @@ function board(){
   const n=nums();
   $('body').innerHTML='<div class="eyebrow">Client proposal</div><h1>Tap a section.</h1><p class="lede">Change the work, the price lines and the wording. The proposal updates as you type.</p>'+
     '<div class="pub'+(dirty?' unsaved':'')+'">'+(!E.canPublish?'Try anything. Your client sees nothing until you sign in and publish.':dirty?'Unpublished changes. Your client still sees the last version.':E.updatedAt?'Published '+new Date(E.updatedAt).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})+(E.by?' by '+esc(E.by):''):'This is the proposal as it launched.')+'</div>'+
-    '<div class="board-h"><span class="pub-sp"></span><button type="button" class="reorder'+(moving?' on':'')+'" id="reorderBtn"><svg viewBox="0 0 24 24"><path d="M7 4v16M3 8l4-4 4 4M17 20V4M13 16l4 4 4-4"/></svg>'+(moving?'Done':'Reorder')+'</button></div>'+
-    '<div class="tiles'+(moving?' moving':'')+'">'+S().map((s,i)=>'<'+(moving?'div':'button type="button"')+' class="tile'+(s.type==='verify'?' co':'')+'"'+(moving?'':' data-open="'+i+'"')+'><span class="tile-n">'+esc(n[i])+'</span><svg class="ti" viewBox="0 0 24 24">'+iconFor(s)+'</svg><span class="tile-name">'+esc(s.name||'New section')+'</span><span class="tile-meta">'+(s.type==='verify'?'By change order':'<b>'+money(secAmt(s))+'</b> · '+(s.lines||[]).length+' price'+((s.lines||[]).length===1?'':'s'))+'</span>'+
+    (moving?'':'<button type="button" class="hdr-card" id="hdrCard"><div><div class="k">Greeting</div><div class="v">'+esc((D.hero||{}).lead||'')+' <em>'+esc((D.hero||{}).name||'')+'</em></div></div><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>')+
+    '<div class="drag-hint"><svg viewBox="0 0 24 24"><path d="M7 4v16M3 8l4-4 4 4M17 20V4M13 16l4 4 4-4"/></svg>Press and hold a tile, then drag it to reorder.</div>'+
+    '<div class="tiles" id="tiles">'+S().map((s,i)=>'<'+(moving?'div':'button type="button"')+' class="tile'+(s.type==='verify'?' co':'')+'"'+(moving?'':' data-open="'+i+'"')+'><span class="tile-n">'+esc(n[i])+'</span><svg class="ti" viewBox="0 0 24 24">'+iconFor(s)+'</svg><span class="tile-name">'+esc(s.name||'New section')+'</span><span class="tile-meta">'+(s.type==='verify'?'By change order':'<b>'+money(secAmt(s))+'</b> · '+(s.lines||[]).length+' price'+((s.lines||[]).length===1?'':'s'))+'</span>'+
       (moving?'<span class="mv"><button type="button" data-mv="'+i+'" data-d="-1" aria-label="Move earlier"'+(i?'':' disabled')+'><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button><button type="button" data-mv="'+i+'" data-d="1" aria-label="Move later"'+(i<S().length-1?'':' disabled')+'><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button></span></div>':'</button>')).join('')+
     (moving?'':'<button type="button" class="tile tile-add" id="addTile"><svg class="ti" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span class="tile-name">Add a section</span><span class="tile-meta">Work we didn\'t list</span></button>')+'</div>'+
     (E.canPublish&&(E.updatedAt||dirty)?'<button type="button" class="restore" id="restoreBtn">Restore the launch version</button>':'');
@@ -264,9 +336,11 @@ function rowHtml(x,i,s){
     '<textarea class="f" data-k="'+p+'.name" rows="1" placeholder="'+(i?'What this price is for':'What this price covers')+'" aria-label="Line description">'+esc(x.name||'')+'</textarea>'+
     '<div class="calc'+(lump?' lump':'')+'"><div class="price"><input class="f" data-k="'+p+'.rate" data-num="1" inputmode="decimal" value="'+esc(x.rate||'')+'" placeholder="0" aria-label="Price"></div>'+
     '<span class="calc-x">per</span><select class="f" data-k="'+p+'.unit" data-unit="1" aria-label="Unit">'+quickOptions(x.unit||'LS')+'</select>'+
-    (lump?'':'<span class="calc-x">×</span><input class="f qty" data-k="'+p+'.qty" data-num="1" inputmode="decimal" value="'+esc(x.qty||'')+'" placeholder="Qty" aria-label="Quantity">')+'</div>'+
+    (lump?'':'<span class="calc-x">×</span><input class="f qty'+(x.calc?' locked':'')+'" data-k="'+p+'.qty" data-num="1" inputmode="decimal" value="'+esc(x.qty||'')+'" placeholder="Qty" aria-label="Quantity"'+(x.calc?' readonly title="From the calculator"':'')+'>')+'</div>'+
+    (x.unit==='sf'&&(openCalc.has(x.id)||x.calc)?calcHtml(x,i):'')+
     '<div class="row-foot"><button type="button" class="chip'+(x.allow?' on':'')+'" data-flip="'+p+'.allow">Allowance</button>'+
-    (!lump&&x.unit==='sf'&&E.houseSf?'<button type="button" class="lnk" data-house="'+p+'.qty">House size ('+(+E.houseSf).toLocaleString('en-US')+' sf)</button>':'')+
+    (x.unit==='sf'&&!openCalc.has(x.id)&&!x.calc?'<button type="button" class="calc-open" data-opencalc="'+i+'"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 11h.01M12 11h.01M16 11h.01M8 15h.01M12 15h.01M16 15v4M8 19h.01M12 19h.01"/></svg>Calculate sq ft</button>':'')+
+    (!lump&&x.unit==='sf'&&E.houseSf&&!x.calc?'<button type="button" class="lnk" data-house="'+p+'.qty">House size ('+(+E.houseSf).toLocaleString('en-US')+' sf)</button>':'')+
     ((s.lines||[]).length>1?'<button type="button" class="lnk rm" data-rmline="'+i+'">Remove</button>':'')+
     '<span class="amt" data-amt="'+i+'">'+money(lineAmt(x))+'</span></div></div>';
 }
@@ -289,11 +363,21 @@ function section(i,focusName){
   $('body').scrollTop=0;foot();push(true);
   if(focusName)setTimeout(()=>{const f=document.querySelector('.name-in');f&&f.focus();},60);
 }
+function header(){
+  cur=-1;const h=D.hero||(D.hero={});
+  $('backBtn').href='#';$('backTxt').textContent='Sections';$('tTitle').textContent='Greeting';$('tStep').textContent='';
+  $('body').innerHTML='<div class="eyebrow">Top of the proposal</div><h1>Who it\'s for.</h1>'+
+    '<div class="blk"><div class="blk-h"><b>Greeting</b><span>e.g. Hi · Maria,</span></div><div class="calc lump" style="grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);margin-top:12px">'+
+      '<input class="f" data-k="hero.lead" value="'+esc(h.lead||'')+'" placeholder="Hi" aria-label="Greeting"><input class="f" data-k="hero.name" value="'+esc(h.name||'')+'" placeholder="Client name" aria-label="Client name (highlighted)"></div></div>'+
+    '<div class="blk"><div class="blk-h"><b>Introduction</b><span>**bold** works</span></div><textarea class="f notes" data-k="hero.intro" aria-label="Introduction">'+esc(h.intro||'')+'</textarea></div>';
+  document.querySelectorAll('#body textarea').forEach(fit);$('body').scrollTop=0;foot();push(true);
+}
 function fit(t){t.style.height='auto';t.style.height=(t.scrollHeight+2)+'px';}
 function foot(){
   if(cur==null){$('totLbl').textContent='Contract total';$('tot').textContent=money(total());$('mainBtn').textContent=!E.canPublish?'Sign in to publish':saving?'Publishing…':'Publish';$('mainBtn').disabled=E.canPublish?(!dirty||saving):false;}
+  else if(cur===-1){$('totLbl').textContent='Contract total';$('tot').textContent=money(total());$('mainBtn').disabled=false;$('mainBtn').innerHTML='All sections <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';}
   else{const s=S()[cur],nx=S()[cur+1];$('totLbl').textContent='Section total';$('tot').textContent=s.type==='verify'?'Change order':money(secAmt(s));
-    $('mainBtn').disabled=false;$('mainBtn').innerHTML=(nx?'Next: '+esc(nx.name||'section'):'All sections')+' <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';}
+    $('mainBtn').disabled=false;$('mainBtn').innerHTML=(nx?'Next<span class="nx">: '+esc(nx.name||'section')+'</span>':'All sections')+' <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';}
 }
 function setP(o,p,v){const ks=p.split('.');let a=o;for(let i=0;i<ks.length-1;i++)a=a[ks[i]];a[ks[ks.length-1]]=v;}
 const getP=(o,p)=>p.split('.').reduce((a,k)=>a==null?a:a[k],o);
@@ -301,11 +385,20 @@ function rerow(){const y=$('body').scrollTop;section(cur);$('body').scrollTop=y;
 
 /* ── typing */
 $('body').addEventListener('input',e=>{
-  const t=e.target,k=t.dataset.k;if(!k||cur==null)return;const s=S()[cur];
+  const t=e.target,k=t.dataset.k;if(!k||cur==null)return;
+  if(cur===-1){setP(D,k,t.value);if(t.tagName==='TEXTAREA')fit(t);mark();return;}
+  const s=S()[cur];
   if(t.dataset.unit){
     if(t.value==='__more'){t.innerHTML=fullOptions(getP(s,k));t.focus();return;}
     if(t.value==='__other'){const i=document.createElement('input');i.className='f';i.placeholder='Your unit';i.dataset.k=k;i.dataset.unitIn='1';t.replaceWith(i);i.focus();return;}
     setP(s,k,t.value);mark();rerow();return;
+  }
+  if(t.dataset.calcin!=null){
+    const i=+t.dataset.calcin,x=s.lines[i];x.calc=t.value;x.qty=parseCalc(t.value).total;fit(t);
+    $('body').querySelector('[data-calcout="'+i+'"]').innerHTML=calcOut(t.value);
+    const q=document.querySelector('[data-k="lines.'+i+'.qty"]');if(q){q.value=x.qty||'';q.readOnly=!!x.calc;q.classList.toggle('locked',!!x.calc);}
+    const a=document.querySelector('[data-amt="'+i+'"]');a&&(a.textContent=money(lineAmt(x)));
+    mark();return;
   }
   let v=t.value;
   if(t.dataset.lines)v=v.split('\n').map(x=>x.replace(/^[•\-\s]+/,'').trim()).filter(Boolean);
@@ -326,15 +419,18 @@ $('body').addEventListener('focusin',e=>{const t=e.target;if(t.dataset.lines&&!t
 /* ── taps */
 $('body').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
+  if(b.id==='hdrCard'){header();return;}
   if(b.id==='reorderBtn'){moving=!moving;board();return;}
   if(b.dataset.mv!=null&&cur==null){const i=+b.dataset.mv,j=i+(+b.dataset.d);if(j<0||j>=S().length)return;[S()[i],S()[j]]=[S()[j],S()[i]];mark();const y=$('body').scrollTop;board();$('body').scrollTop=y;return;}
-  if(b.dataset.open!=null){section(+b.dataset.open);return;}
+  if(b.dataset.open!=null){if(justDragged)return;section(+b.dataset.open);return;}
   if(b.id==='addTile'){const id='s'+Date.now().toString(36),vi=S().findIndex(s=>s.type==='verify'),s={id,name:'',desc:'',type:'priced',ins:'none',lines:[{id:'l'+Date.now().toString(36),name:'',qty:0,unit:'sf',rate:0,allow:false}],items:[],points:[]};
     const at=vi<0?S().length:vi;S().splice(at,0,s);mark();section(at,true);return;}
   if(b.id==='restoreBtn'){ask('Restore the launch version?','This puts back the proposal exactly as it launched. Your client sees it right away.','Restore',restore);return;}
-  if(cur==null)return;const s=S()[cur];
+  if(cur==null||cur<0)return;const s=S()[cur];
   if(b.dataset.flip){setP(s,b.dataset.flip,!getP(s,b.dataset.flip));b.classList.toggle('on');mark();return;}
   if(b.dataset.house){setP(s,b.dataset.house,+E.houseSf);mark();rerow();return;}
+  if(b.dataset.opencalc!=null){const x=s.lines[+b.dataset.opencalc];openCalc.add(x.id);rerow();const f=document.querySelector('[data-calcin="'+b.dataset.opencalc+'"]');f&&f.focus();return;}
+  if(b.dataset.closecalc!=null){const x=s.lines[+b.dataset.closecalc];openCalc.delete(x.id);x.calc='';mark();rerow();return;}
   if(b.dataset.rmline!=null){s.lines.splice(+b.dataset.rmline,1);mark();rerow();return;}
   if(b.id==='addLine'){(s.lines=s.lines||[]).push({id:'l'+Date.now().toString(36),name:'',qty:1,unit:'ROOM',rate:0,allow:false});mark();rerow();const ts=document.querySelectorAll('.prow textarea');ts[ts.length-1].focus();return;}
   if(b.id==='coChip'){if(s.type==='verify'){s.type='priced';if(!(s.lines||[]).length)s.lines=[{id:'l'+Date.now().toString(36),name:'',qty:0,unit:'sf',rate:0,allow:false}];}else s.type='verify';mark();rerow();return;}
@@ -342,7 +438,7 @@ $('body').addEventListener('click',e=>{
   if(b.id==='rmSec'){ask('Remove "'+(s.name||'this section')+'"?','It comes off the proposal when you publish. Walkthrough photos stay in the walkthrough.','Remove',()=>{S().splice(cur,1);mark();board();});return;}
 });
 $('backBtn').addEventListener('click',e=>{if(cur!=null){e.preventDefault();board();}});
-$('mainBtn').onclick=()=>{if(cur!=null){const nx=cur+1;nx<S().length?section(nx):board();return;}publish();};
+$('mainBtn').onclick=()=>{if(cur===-1){board();return;}if(cur!=null){const nx=cur+1;nx<S().length?section(nx):board();return;}publish();};
 document.querySelector('.mode').onclick=e=>{const b=e.target.closest('[data-mode]');if(!b)return;document.querySelectorAll('.mode button').forEach(x=>x.classList.toggle('on',x===b));document.body.classList.toggle('preview',b.dataset.mode==='preview');if(b.dataset.mode==='preview')push(true);};
 
 /* ── photos: walkthrough photos, by section; changes show on the proposal right away */
@@ -400,6 +496,43 @@ $('body').addEventListener('click',e=>{
     try{await post({action:'walk-delete-item',id});}catch(err){PH.splice(i,0,keep);rePhotos();push(true);toast(err.message);}});return;}
 });
 
+/* ── press, hold and drag a tile to reorder (mouse and touch) */
+let hold=null,drag=null,justDragged=false;
+function tileAt(x,y){const el=document.elementFromPoint(x,y);return el&&el.closest('#tiles .tile[data-open]');}
+$('body').addEventListener('pointerdown',e=>{
+  const t=e.target.closest('#tiles .tile[data-open]');if(!t||cur!=null||e.button>0)return;
+  hold={t,x:e.clientX,y:e.clientY,id:e.pointerId,timer:setTimeout(()=>startDrag(e.pointerId),320)};
+  t.classList.add('holding');
+});
+function cancelHold(){if(!hold)return;clearTimeout(hold.timer);hold.t.classList.remove('holding');hold=null;}
+function startDrag(){
+  if(!hold)return;const t=hold.t,r=t.getBoundingClientRect();
+  const g=t.cloneNode(true);g.classList.remove('holding');g.classList.add('drag-ghost');g.style.width=r.width+'px';g.style.height=r.height+'px';g.style.left=r.left+'px';g.style.top=r.top+'px';
+  document.body.appendChild(g);t.classList.remove('holding');t.classList.add('slot');document.body.classList.add('dragging');
+  drag={t,g,dx:hold.x-r.left,dy:hold.y-r.top};hold=null;
+  if(navigator.vibrate)try{navigator.vibrate(12);}catch(e){}
+}
+document.addEventListener('pointermove',e=>{
+  if(hold&&!drag){if(Math.hypot(e.clientX-hold.x,e.clientY-hold.y)>8)cancelHold();return;}
+  if(!drag)return;
+  drag.g.style.left=(e.clientX-drag.dx)+'px';drag.g.style.top=(e.clientY-drag.dy)+'px';
+  const over=tileAt(e.clientX,e.clientY);
+  if(over&&over!==drag.t){const box=$('tiles'),list=[...box.querySelectorAll('.tile[data-open]')];
+    const a=list.indexOf(drag.t),b=list.indexOf(over);box.insertBefore(drag.t,b>a?over.nextSibling:over);}
+  const bd=$('body').getBoundingClientRect();   // scroll the list when dragging near its edges
+  if(e.clientY<bd.top+60)$('body').scrollTop-=12;else if(e.clientY>bd.bottom-60)$('body').scrollTop+=12;
+});
+function endDrag(){
+  cancelHold();if(!drag)return;
+  const order=[...$('tiles').querySelectorAll('.tile[data-open]')].map(x=>+x.dataset.open);
+  drag.g.remove();document.body.classList.remove('dragging');drag=null;justDragged=true;setTimeout(()=>justDragged=false,50);
+  if(order.some((v,i)=>v!==i)){D.sections=order.map(i=>S()[i]);mark();}
+  const y=$('body').scrollTop;board();$('body').scrollTop=y;
+}
+document.addEventListener('pointerup',endDrag);document.addEventListener('pointercancel',endDrag);
+document.addEventListener('touchmove',e=>{if(drag||hold&&false)e.preventDefault();},{passive:false});
+$('body').addEventListener('contextmenu',e=>{if(e.target.closest('#tiles .tile[data-open]'))e.preventDefault();});
+
 /* ── confirm (closes only with × or Back) */
 let onGo=null;
 function ask(title,body,go,fn){$('mTitle').textContent=title;$('mBody').textContent=body;$('mGo').textContent=go;onGo=fn;$('modal').classList.add('show');}
@@ -424,7 +557,7 @@ async function restore(){
 window.addEventListener('beforeunload',e=>{if(dirty||upQ.length){e.preventDefault();e.returnValue='';}});
 
 if(!E.editable||!E.doc){$('split').innerHTML='<div class="empty">This proposal doesn\'t have editable sections yet.</div>';}
-else{load();board();if(dirty)toast('Unpublished edits restored');$('frame').src='/proposal/'+encodeURIComponent(SLUG)+'?edit=1';loadPhotos();}
+else{load();if(SLUG==='1329goucher'&&D.hero&&D.hero.lead==='Welcome back to'&&D.hero.name==='Goucher.'){D.hero.lead='Hi';D.hero.name='Maria,';dirty=true;keepDraft();}board();if(dirty)toast('Unpublished edits restored');$('frame').src='/proposal/'+encodeURIComponent(SLUG)+'?edit=1';loadPhotos();}
 </script>
 </body>
 </html>

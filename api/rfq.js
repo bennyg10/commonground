@@ -371,7 +371,7 @@ function sanitizeDoc(d) {
         id: uid(x.id, 's'), name: T(x.name, 120) || 'New section', desc: T(x.desc, 600), type: verify ? 'verify' : 'priced',
         ins: ['fire', 'pre', 'elective', 'none'].includes(x.ins) ? x.ins : 'none',
         lines: verify ? [] : arr(x.lines, 40, (l) => (l && typeof l === 'object' ? {
-          id: uid(l.id, 'l'), name: T(l.name, 240), qty: num(l.qty, 1e7), unit: T(l.unit, 24) || 'LS', rate: num(l.rate, 1e8), allow: !!l.allow,
+          id: uid(l.id, 'l'), name: T(l.name, 240), qty: num(l.qty, 1e7), unit: T(l.unit, 24) || 'LS', rate: num(l.rate, 1e8), allow: !!l.allow, calc: T(l.calc, 3000),
         } : null)),
         items: strs(x.items, 30, 300), points: strs(x.points, 20, 300),
       };
