@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Edit proposal · Common Ground</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F4EFE7;--paper:#FBF8F2;--sand:#F1EBE1;--line:#E6DDCF;--line2:#D8CCBA;--ink:#2E2924;--ink2:#6A6054;--ink3:#9C9183;--brown:#6D604F;--brown-dk:#4F4538;--moss:#5E7048;--clay:#A0543E;--orange:#ED732F;--orange-ink:#B5531A}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 'DM Sans',system-ui,sans-serif;-webkit-font-smoothing:antialiased;padding-bottom:120px}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+a{color:inherit}
+.topbar{position:sticky;top:0;z-index:20;background:rgba(244,239,231,.94);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.topbar-in{max-width:820px;margin:0 auto;display:flex;align-items:center;gap:10px;padding:12px 20px}
+.back{display:inline-flex;align-items:center;gap:2px;height:40px;padding:0 12px 0 6px;border-radius:20px;color:var(--brown);font-weight:600;font-size:15px;text-decoration:none}
+.back:hover{background:var(--sand)}
+.back svg,.ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.sp{flex:1}
+.brand{font-family:Bungee;font-size:13px;color:var(--brown);letter-spacing:.02em}
+.view{display:inline-flex;align-items:center;gap:6px;height:38px;padding:0 14px;border:1px solid var(--line2);border-radius:19px;font-weight:600;font-size:14px;color:var(--brown);text-decoration:none;background:var(--paper)}
+.view svg{width:16px;height:16px}
+.wrap{max-width:820px;margin:0 auto;padding:26px 20px 0}
+.eyebrow{font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--brown)}
+h1{font-family:Bungee;font-weight:400;font-size:28px;line-height:1.15;margin:8px 0 8px}
+.lede{color:var(--ink2);font-size:15px;max-width:560px}
+.status{margin-top:10px;font-size:13px;color:var(--ink3)}
+.list{margin-top:24px;display:grid;gap:10px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.card.open{border-color:var(--line2);box-shadow:0 1px 0 var(--line)}
+.head{display:grid;grid-template-columns:34px 1fr auto 24px;gap:10px;align-items:center;width:100%;text-align:left;padding:16px 16px}
+.num{font-size:13px;font-weight:700;color:var(--orange-ink);font-variant-numeric:tabular-nums}
+.nm{font-weight:600;font-size:16px;line-height:1.3;min-width:0}
+.nm small{display:block;font-weight:500;font-size:12px;color:var(--ink3);margin-top:2px;letter-spacing:.02em}
+.pr{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pr.tbd{font-weight:600;font-size:13px;color:var(--ink3)}
+.chev{width:20px;height:20px;fill:none;stroke:var(--ink3);stroke-width:2;transition:transform .2s}
+.card.open .chev{transform:rotate(180deg)}
+.body{display:none;padding:2px 16px 18px;border-top:1px solid var(--line)}
+.card.open .body{display:block}
+.lb{display:block;font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--ink3);margin:16px 0 6px}
+.f{width:100%;border:1px solid var(--line2);border-radius:10px;background:#fff;padding:12px 14px;font:inherit;font-size:16px;color:var(--ink);outline:none}
+.f:focus{border-color:var(--brown)}
+textarea.f{resize:none;overflow:hidden;line-height:1.6;min-height:96px}
+.price{position:relative;max-width:240px}
+.price input{padding-left:28px;text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.price::before{content:'$';position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--ink3)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line2);border-radius:20px;padding:8px 14px;font-size:14px;color:var(--ink2);background:var(--paper);min-height:40px}
+.chip.on{background:var(--brown);border-color:var(--brown);color:#FBF8F2}
+.hint{font-size:13px;color:var(--ink3);margin-top:6px}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}
+.act{display:inline-flex;align-items:center;gap:6px;height:38px;padding:0 14px;border:1px solid var(--line2);border-radius:19px;font-size:14px;font-weight:600;color:var(--brown)}
+.act svg{width:16px;height:16px}
+.act:disabled{opacity:.35;cursor:default}
+.act.del{color:var(--clay);border-color:#E3CFC6;margin-left:auto}
+.add{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:16px;border:1.5px dashed var(--line2);border-radius:14px;color:var(--brown);font-weight:600;margin-top:10px}
+.foot-links{margin-top:28px;display:flex;gap:18px;flex-wrap:wrap}
+.lnk{font-size:14px;font-weight:600;color:var(--brown);text-decoration:underline;text-underline-offset:3px}
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--paper);border-top:1px solid var(--line2);padding:12px 20px calc(12px + env(safe-area-inset-bottom))}
+.bar-in{max-width:820px;margin:0 auto;display:flex;align-items:center;gap:14px}
+.tot{font-size:12px;color:var(--ink3);line-height:1.3}
+.tot b{display:block;font-size:22px;color:var(--ink);font-variant-numeric:tabular-nums}
+.btn{display:inline-flex;align-items:center;gap:8px;height:50px;padding:0 26px;border-radius:25px;background:var(--brown-dk);color:#FBF8F2;font-weight:700;font-size:16px}
+.btn:disabled{background:var(--line2);color:var(--paper);cursor:default}
+.saved{font-size:14px;color:var(--moss);font-weight:600}
+.empty{margin-top:30px;padding:24px;border:1px solid var(--line);border-radius:14px;background:var(--paper);color:var(--ink2)}
+.modal{position:fixed;inset:0;z-index:50;background:rgba(46,41,36,.45);display:none;align-items:center;justify-content:center;padding:20px}
+.modal.show{display:flex}
+.m-box{background:var(--paper);border-radius:16px;max-width:420px;width:100%;padding:24px;position:relative}
+.m-x{position:absolute;right:10px;top:10px;width:40px;height:40px;border-radius:20px;font-size:22px;color:var(--ink3)}
+.m-title{font-weight:700;font-size:18px;margin-bottom:8px;padding-right:30px}
+.m-body{color:var(--ink2);font-size:15px}
+.m-acts{display:flex;justify-content:flex-end;gap:10px;margin-top:20px}
+.btn-ghost{height:44px;padding:0 18px;border:1px solid var(--line2);border-radius:22px;font-weight:600;color:var(--brown)}
+.btn-sm{height:44px;padding:0 18px;border-radius:22px;background:var(--clay);color:#FBF8F2;font-weight:700}
+.toast{position:fixed;left:50%;bottom:96px;transform:translate(-50%,8px);background:var(--ink);color:var(--paper);font-size:14px;padding:10px 16px;border-radius:20px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:60;max-width:calc(100% - 40px);text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+@media (max-width:520px){h1{font-size:23px}.head{grid-template-columns:28px 1fr auto 20px;gap:8px;padding:14px}.btn{padding:0 20px}.brand{display:none}}
+</style>
+</head>
+<body>
+<header class="topbar"><div class="topbar-in">
+  <a class="back" id="backLink" href="#"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>Proposal</a>
+  <span class="sp"></span><span class="brand">CommonGround</span>
+  <a class="view" id="viewLink" href="#" target="_blank" rel="noopener">View<svg class="ic" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a>
+</div></header>
+
+<main class="wrap" id="main">
+  <div class="eyebrow">Client proposal · GC edit</div>
+  <h1>Edit the sections</h1>
+  <p class="lede">Rename, reprice and reword each section, or add and remove them. The contract total and payment milestones follow. Nothing changes for your client until you press Save.</p>
+  <div class="status" id="status"></div>
+  <div class="list" id="list"></div>
+  <button class="add" id="addBtn" type="button"><svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Add a section</button>
+  <div class="foot-links"><button class="lnk" id="resetBtn" type="button">Restore the original sections</button></div>
+</main>
+
+<div class="bar"><div class="bar-in">
+  <div class="tot">Contract total<b id="tot">$0</b></div>
+  <span class="sp"></span><span class="saved" id="savedNote" hidden>Saved</span>
+  <button class="btn" id="saveBtn" type="button" disabled>Save</button>
+</div></div>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+  <div class="m-box">
+    <button class="m-x" id="mX" aria-label="Close">×</button>
+    <div class="m-title" id="mTitle"></div>
+    <div class="m-body" id="mBody"></div>
+    <div class="m-acts"><button class="btn-ghost" id="mBack" type="button">Back</button><button class="btn-sm" id="mGo" type="button"></button></div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+const E=window.CG_PEDIT||{}, SLUG=E.slug||'';
+const $=id=>document.getElementById(id);
+const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=v=>'$'+Math.round(+v||0).toLocaleString('en-US');
+const TYPES=[['fixed','Fixed price'],['allow','Allowance'],['verify','Change order only']];
+const TAGS=[['fire','Fire-related'],['pre','Pre-existing'],['elective','Elective'],['none','No tag']];
+const DRAFT='cg_pedit_'+SLUG;
+let tt;function toast(t){const e=$('toast');e.textContent=t;e.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('show'),2600);}
+$('backLink').href=$('viewLink').href='/proposal/'+encodeURIComponent(SLUG);
+
+let D=[],openId=null,dirty=false,saving=false;
+const clone=x=>JSON.parse(JSON.stringify(x||[]));
+function load(){
+  let draft=null;try{draft=JSON.parse(localStorage.getItem(DRAFT)||'null');}catch(e){}
+  if(draft&&draft.base===(E.updatedAt||'')&&Array.isArray(draft.divs)){D=draft.divs;dirty=true;}
+  else D=clone(E.divs);
+}
+function keepDraft(){try{localStorage.setItem(DRAFT,JSON.stringify({base:E.updatedAt||'',divs:D}));}catch(e){}}
+function dropDraft(){try{localStorage.removeItem(DRAFT);}catch(e){}}
+function mark(){dirty=true;keepDraft();$('saveBtn').disabled=false;$('savedNote').hidden=true;totals();}
+function totals(){$('tot').textContent=money(D.filter(d=>d.status!=='verify').reduce((s,d)=>s+(+d.price||0),0));}
+function nums(){let k=0;D.forEach(d=>d.n=d.status==='verify'?'—':String(++k).padStart(2,'0'));}
+function fit(t){t.style.height='auto';t.style.height=Math.max(96,t.scrollHeight+2)+'px';}
+function status(){
+  $('status').textContent=E.updatedAt?'Last saved '+new Date(E.updatedAt).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})+(E.by?' by '+E.by:''):'Showing the original sections. Your first save makes them editable from here on.';
+}
+function render(){
+  nums();
+  $('list').innerHTML=D.map((d,i)=>{
+    const on=d.id===openId;
+    return '<div class="card'+(on?' open':'')+'" data-id="'+esc(d.id)+'">'+
+     '<button class="head" type="button" data-toggle="'+esc(d.id)+'" aria-expanded="'+on+'"><span class="num">'+esc(d.n)+'</span><span class="nm">'+esc(d.name||'New section')+'<small>'+esc((TYPES.find(t=>t[0]===d.status)||TYPES[0])[1])+'</small></span>'+
+     (d.status==='verify'?'<span class="pr tbd">Change order</span>':'<span class="pr" data-pr="'+i+'">'+money(d.price)+'</span>')+
+     '<svg class="chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>'+
+     (on?'<div class="body">'+
+      '<label class="lb" for="n'+i+'">Section name</label><input class="f" id="n'+i+'" data-i="'+i+'" data-k="name" value="'+esc(d.name)+'" maxlength="120">'+
+      '<label class="lb" for="d'+i+'">Short description</label><textarea class="f" id="d'+i+'" data-i="'+i+'" data-k="desc" maxlength="400" style="min-height:72px">'+esc(d.desc)+'</textarea>'+
+      '<div class="lb">Pricing</div><div class="chips">'+TYPES.map(([v,l])=>'<button type="button" class="chip'+(d.status===v?' on':'')+'" data-set="status" data-v="'+v+'" data-i="'+i+'">'+l+'</button>').join('')+'</div>'+
+      (d.status==='verify'?'<p class="hint">Shows as "By change order" with no price, and stays out of the total.</p>':
+       '<label class="lb" for="p'+i+'">Client price</label><div class="price"><input class="f" id="p'+i+'" data-i="'+i+'" data-k="price" inputmode="numeric" value="'+esc(d.price||'')+'" placeholder="0"></div>')+
+      '<div class="lb">Tag</div><div class="chips">'+TAGS.map(([v,l])=>'<button type="button" class="chip'+((d.ins||'none')===v?' on':'')+'" data-set="ins" data-v="'+v+'" data-i="'+i+'">'+l+'</button>').join('')+'</div>'+
+      '<label class="lb" for="it'+i+'">What\'s included</label><textarea class="f" id="it'+i+'" data-i="'+i+'" data-k="items" placeholder="• One point per line">'+esc((d.items||[]).map(x=>'• '+x).join('\n'))+'</textarea><p class="hint">One point per line. Enter starts the next one.</p>'+
+      '<div class="acts"><button class="act" type="button" data-move="-1" data-i="'+i+'"'+(i===0?' disabled':'')+'><svg class="ic" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg>Move up</button>'+
+      '<button class="act" type="button" data-move="1" data-i="'+i+'"'+(i===D.length-1?' disabled':'')+'><svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></svg>Move down</button>'+
+      '<button class="act del" type="button" data-del="'+i+'"><svg class="ic" viewBox="0 0 24 24"><path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12"/></svg>Remove</button></div>'+
+     '</div>':'')+'</div>';
+  }).join('');
+  document.querySelectorAll('#list textarea').forEach(fit);
+  totals();
+}
+function openCard(id,focus){openId=openId===id&&!focus?null:id;render();if(openId){const c=document.querySelector('.card[data-id="'+CSS.escape(openId)+'"]');c&&c.scrollIntoView({block:'nearest',behavior:'smooth'});if(focus){const n=c&&c.querySelector('[data-k=name]');n&&n.focus();}}}
+
+$('list').addEventListener('input',e=>{
+  const t=e.target,i=+t.dataset.i,k=t.dataset.k;if(isNaN(i)||!k)return;const d=D[i];
+  if(k==='price'){const v=t.value.replace(/[^0-9.]/g,'');d.price=v?Math.round(+v):0;const pr=document.querySelector('[data-pr="'+i+'"]');pr&&(pr.textContent=money(d.price));}
+  else if(k==='items'){d.items=t.value.split('\n').map(x=>x.replace(/^[•\-\s]+/,'').trim()).filter(Boolean);fit(t);}
+  else{d[k]=t.value;if(t.tagName==='TEXTAREA')fit(t);if(k==='name'){const nm=t.closest('.card').querySelector('.nm');nm.firstChild.textContent=t.value||'New section';}}
+  mark();
+});
+$('list').addEventListener('keydown',e=>{
+  const t=e.target;if(t.dataset.k!=='items'||e.key!=='Enter'||e.shiftKey)return;
+  e.preventDefault();const a=t.selectionStart,b=t.selectionEnd;t.value=t.value.slice(0,a)+'\n• '+t.value.slice(b);t.selectionStart=t.selectionEnd=a+3;t.dispatchEvent(new Event('input',{bubbles:true}));
+});
+$('list').addEventListener('focusin',e=>{const t=e.target;if(t.dataset.k==='items'&&!t.value){t.value='• ';}});
+$('list').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.toggle){openCard(b.dataset.toggle);return;}
+  const i=+b.dataset.i;
+  if(b.dataset.set){D[i][b.dataset.set]=b.dataset.v;if(b.dataset.set==='status'&&b.dataset.v==='verify')D[i].price=0;mark();render();return;}
+  if(b.dataset.move){const j=i+(+b.dataset.move);if(j<0||j>=D.length)return;[D[i],D[j]]=[D[j],D[i]];mark();render();return;}
+  if(b.dataset.del!=null){const d=D[+b.dataset.del];ask('Remove "'+(d.name||'this section')+'"?','It comes off the proposal when you save. Its walkthrough photos stay in the walkthrough.','Remove',()=>{D.splice(+b.dataset.del,1);openId=null;mark();render();});}
+});
+$('addBtn').onclick=()=>{const id='s'+Date.now().toString(36);const vi=D.findIndex(d=>d.status==='verify');const d={id,name:'',desc:'',status:'fixed',ins:'none',price:0,items:[]};vi<0?D.push(d):D.splice(vi,0,d);mark();openCard(id,true);};
+
+/* confirm modal: closes only with × or Back */
+let onGo=null;
+function ask(title,body,go,fn){$('mTitle').textContent=title;$('mBody').textContent=body;$('mGo').textContent=go;onGo=fn;$('modal').classList.add('show');}
+function closeAsk(){$('modal').classList.remove('show');onGo=null;}
+$('mX').onclick=$('mBack').onclick=closeAsk;
+$('mGo').onclick=()=>{const f=onGo;closeAsk();f&&f();};
+
+$('resetBtn').onclick=()=>ask('Restore the original sections?','This puts back the sections, prices and wording the proposal launched with. Your edits are replaced for your client right away.','Restore',async()=>{
+  try{const r=await fetch('/api/rfq',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'propdoc-reset',slug:SLUG})});const j=await r.json();if(!r.ok)throw new Error(j.error||'Error');
+    D=j.divs||clone(E.original);E.updatedAt='';E.by='';dropDraft();dirty=false;$('saveBtn').disabled=true;openId=null;render();status();toast('Original sections restored');}
+  catch(err){toast(err.message||'Could not restore. Try again.');}
+});
+
+$('saveBtn').onclick=async()=>{
+  if(saving)return;
+  const bad=D.find(d=>!String(d.name||'').trim());if(bad){openId=bad.id;render();toast('Give every section a name.');return;}
+  saving=true;const b=$('saveBtn');b.disabled=true;b.textContent='Saving…';
+  try{
+    const r=await fetch('/api/rfq',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'propdoc-save',slug:SLUG,divs:D})});
+    const j=await r.json().catch(()=>({}));
+    if(r.status===401){toast('Signed out. Sign in again; your edits are kept on this device.');setTimeout(()=>location.reload(),1800);return;}
+    if(!r.ok||!j.ok)throw new Error(j.error||'Could not save. Try again.');
+    D=j.doc.divs;E.updatedAt=j.doc.updatedAt;E.by=j.doc.by;dropDraft();dirty=false;render();status();
+    $('savedNote').hidden=false;toast('Saved. Your client sees it now.');
+  }catch(err){toast(err.message);b.disabled=false;}
+  finally{saving=false;b.textContent='Save';}
+};
+window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue='';}});
+
+if(!E.editable){$('main').innerHTML='<div class="empty">This proposal doesn\'t have editable sections yet.</div>';document.querySelector('.bar').hidden=true;}
+else{load();render();status();if(dirty){$('saveBtn').disabled=false;toast('Unsaved edits restored');}}
+</script>
+</body>
+</html>

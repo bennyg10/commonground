@@ -1,0 +1,134 @@
+{
+ "divs": [
+  {
+   "id": "gc",
+   "n": "01",
+   "name": "General Conditions",
+   "desc": "Mobilization, site protection, supervision and temporary facilities.",
+   "status": "fixed",
+   "ins": "fire",
+   "price": 18000,
+   "items": [
+    "Full-time supervision for the duration",
+    "Floor, glazing and finish protection throughout",
+    "Dumpsters, temporary power and sanitation",
+    "Daily site cleanup and weekly progress reports in Common Ground"
+   ]
+  },
+  {
+   "id": "dw",
+   "n": "02",
+   "name": "Drywall Restoration",
+   "desc": "Removal and replacement of smoke-affected drywall, with insulation behind it where needed.",
+   "status": "fixed",
+   "ins": "fire",
+   "price": 18900,
+   "items": [
+    "Remove drywall that can't be cleaned to clearance",
+    "HEPA vacuum of exposed cavities and framing",
+    "New board, tape and finish to match the existing texture"
+   ]
+  },
+  {
+   "id": "ip",
+   "n": "03",
+   "name": "Interior Painting",
+   "desc": "Odor-blocking primer and finish coats on walls and ceilings across all three levels.",
+   "status": "fixed",
+   "ins": "fire",
+   "price": 22931,
+   "items": [
+    "Surface cleaning and prep",
+    "Shellac-based or odor-sealing primer on smoke-affected surfaces",
+    "Two finish coats, colors matched to existing or selected with you"
+   ]
+  },
+  {
+   "id": "fl",
+   "n": "04",
+   "name": "Flooring & Carpentry",
+   "desc": "Oak floors cleaned and refinished; trim and millwork repaired.",
+   "status": "fixed",
+   "ins": "fire",
+   "price": 9940,
+   "items": [
+    "Oak floor deep clean, screen and recoat",
+    "Trim and millwork cleaning, repair and touch-up",
+    "Cabinet interiors and exteriors cleaned"
+   ]
+  },
+  {
+   "id": "ex",
+   "n": "05",
+   "name": "Exterior Restoration",
+   "desc": "Stucco, copper cladding, glazing and exterior finishes cleaned and restored.",
+   "status": "fixed",
+   "ins": "fire",
+   "price": 25489,
+   "items": [
+    "Low-pressure wash of stucco and exterior surfaces",
+    "Copper vault cleaning with copper-safe methods to preserve the patina",
+    "Sliding-wall tracks, seals and screens cleaned or replaced",
+    "Exterior repaint where staining remains after cleaning"
+   ]
+  },
+  {
+   "id": "sa",
+   "n": "06",
+   "name": "Systems Audits",
+   "desc": "HVAC, electrical and plumbing inspected and cleaned, with findings documented.",
+   "status": "allow",
+   "ins": "fire",
+   "price": 9788,
+   "items": [
+    "HVAC duct cleaning and coil inspection, MERV-13 filtration",
+    "Electrical fixtures and devices checked for heat damage; detectors replaced",
+    "Domestic water flush and test",
+    "Any repairs found are priced separately with your approval"
+   ]
+  },
+  {
+   "id": "cl",
+   "n": "07",
+   "name": "Cleaning & Closeout",
+   "desc": "Whole-house ash and soot cleaning, independent clearance testing and final punch.",
+   "status": "fixed",
+   "ins": "fire",
+   "price": 16950,
+   "items": [
+    "HEPA vacuum and damp-wipe of every surface, top-down",
+    "Independent clearance testing before final finishes",
+    "Final detail clean and punch-list walkthrough",
+    "Documentation package for your insurer"
+   ]
+  },
+  {
+   "id": "pm",
+   "n": "08",
+   "name": "Project Management",
+   "desc": "Scheduling, trade coordination, insurance documentation and your Common Ground project page.",
+   "status": "fixed",
+   "ins": "fire",
+   "price": 8460,
+   "items": [
+    "Single point of contact from start to finish",
+    "Trade scheduling and coordination",
+    "Photo logs and reporting for your adjuster"
+   ]
+  },
+  {
+   "id": "cc0",
+   "n": "—",
+   "name": "Concealed Conditions",
+   "desc": "Hazardous materials, structural damage or contamination hidden inside walls, attics or soil.",
+   "status": "verify",
+   "ins": "fire",
+   "price": 0,
+   "items": [
+    "Not included in the contract value",
+    "If found, we stop, document it, and price it by change order",
+    "Nothing proceeds without your written approval"
+   ]
+  }
+ ]
+}

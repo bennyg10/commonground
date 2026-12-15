@@ -335,6 +335,25 @@ async function proposalPhotos(slug) {
   return out;
 }
 
+// ── editable client proposal: cg:propdoc:<slug> = { divs:[{id,n,name,desc,status,ins,price,items[]}], updatedAt, by }
+// the GC edits it at /proposal/<slug>/edit; /proposal/<slug> renders it (pages that read CG_PROP.divs)
+function sanitizeDivs(list) {
+  let k = 0;
+  return (Array.isArray(list) ? list : []).slice(0, 30).map((d, i) => {
+    const status = ['fixed', 'allow', 'verify'].includes(d.status) ? d.status : 'fixed';
+    const ins = ['fire', 'pre', 'elective', 'none'].includes(d.ins) ? d.ins : 'none';
+    const id = clean(String(d.id || ''), 20).replace(/[^a-z0-9-]/gi, '') || ('s' + Date.now().toString(36) + i);
+    return {
+      id, n: status === 'verify' ? '—' : String(++k).padStart(2, '0'),
+      name: clean(d.name, 120) || 'New section', desc: clean(d.desc, 400), status, ins,
+      price: status === 'verify' ? 0 : Math.max(0, Math.min(1e7, Math.round(num(d.price)))),
+      items: (Array.isArray(d.items) ? d.items : []).slice(0, 20).map((x) => clean(String(x).replace(/^[•\-\s]+/, ''), 240)).filter(Boolean),
+    };
+  }).filter((d, i, a) => a.findIndex((x) => x.id === d.id) === i);
+}
+function propdocSeed(slug) { try { return JSON.parse(readPage(`propdoc-seed-${slug}.json`)); } catch (e) { return null; } }
+async function loadPropdoc(slug) { return (await getJSON(`cg:propdoc:${slug}`)) || null; }
+
 async function requireAdmin(req, res) {
   if (!storageReady()) { res.status(503).json({ error: 'storage_not_configured' }); return null; }
   const u = await currentUser(req);
@@ -358,7 +377,7 @@ export default async function handler(req, res) {
     if (req.method === 'GET' && !action) {
       // old name-based links → the address
       if (slug && urlSlug !== pubSlug) {
-        const to = view === 'proposal' ? `/proposal/${pubSlug}` : view === 'manage' ? `/rfq/${pubSlug}/manage` : view === 'walk' ? `/walk/${pubSlug}` : `/rfq/${pubSlug}`;
+        const to = view === 'propedit' ? `/proposal/${pubSlug}/edit` : view === 'proposal' ? `/proposal/${pubSlug}` : view === 'manage' ? `/rfq/${pubSlug}/manage` : view === 'walk' ? `/walk/${pubSlug}` : `/rfq/${pubSlug}`;
         res.setHeader('Location', to); return res.status(308).end();
       }
       if (view === 'proposal') {
@@ -367,10 +386,11 @@ export default async function handler(req, res) {
         await trackUsage();
         const photos = storageReady() ? await proposalPhotos(slug) : {};
         const ps = storageReady() ? await proposalSections(slug).catch(() => null) : null;
-        return sendHtml(res, inject(html, 'CG_PROP', { slug: pubSlug, photos, sections: ps && ps.sections, contingency: ps ? ps.contingency : 0, respond: storageReady() }));
+        const doc = storageReady() ? await loadPropdoc(slug).catch(() => null) : null;
+        return sendHtml(res, inject(html, 'CG_PROP', { slug: pubSlug, photos, sections: ps && ps.sections, contingency: ps ? ps.contingency : 0, divs: doc && doc.divs && doc.divs.length ? doc.divs : undefined, respond: storageReady() }));
       }
-      if (view === 'manage' || view === 'index' || view === 'walk') {
-        const next = view === 'index' ? '/rfq' : view === 'walk' ? `/walk/${pubSlug}` : `/rfq/${pubSlug}/manage`;
+      if (view === 'manage' || view === 'index' || view === 'walk' || view === 'propedit') {
+        const next = view === 'index' ? '/rfq' : view === 'walk' ? `/walk/${pubSlug}` : view === 'propedit' ? `/proposal/${pubSlug}/edit` : `/rfq/${pubSlug}/manage`;
         if (canonicalRedirect(req, res, next)) return;
         const loginData = (message, extra) => Object.assign({ project: '', role: '', invite: '', message: message || '', storage: storageReady(), next, adminPage: true }, extra || {});
         if (!storageReady()) return sendHtml(res, inject(readPage('login.html'), 'CG_LOGIN', loginData('The database isn\'t connected yet.')));
@@ -381,6 +401,10 @@ export default async function handler(req, res) {
         if (!u.admin) return sendHtml(res, inject(readPage('login.html'), 'CG_LOGIN', loginData('Quote requests are managed by the platform admin.', { adminExists, signedIn: publicUser(u) })), 403);
         if ((view === 'manage' || view === 'walk') && slug) await loadConfig(slug); // seeds a bundled RFQ the first time it's opened
         if (view === 'walk') return sendHtml(res, inject(readPage('walk.html'), 'CG_WALK', { me: publicUser(u), slug: pubSlug }));
+        if (view === 'propedit') {
+          const seed = propdocSeed(slug), doc = await loadPropdoc(slug);
+          return sendHtml(res, inject(readPage('proposal-edit.html'), 'CG_PEDIT', { me: publicUser(u), slug: pubSlug, divs: doc ? doc.divs : seed ? sanitizeDivs(seed.divs) : null, original: seed ? sanitizeDivs(seed.divs) : null, updatedAt: doc ? doc.updatedAt : '', by: doc ? doc.by : '', editable: !!(doc || seed) }));
+        }
         return sendHtml(res, inject(readPage('rfq-manage.html'), 'CG_RFQM', { me: publicUser(u), slug: view === 'manage' ? pubSlug : '' }));
       }
       if (canonicalRedirect(req, res, `/rfq/${pubSlug}`)) return;
@@ -527,6 +551,20 @@ export default async function handler(req, res) {
 
     // ── GC console (platform admin)
     const me = await requireAdmin(req, res);
+    if (!me) return;
+    if (action === 'propdoc-save') {
+      if (!propdocSeed(slug) && !(await loadPropdoc(slug))) return res.status(404).json({ error: 'This proposal isn\'t editable yet.' });
+      const divs = sanitizeDivs(b.divs);
+      if (!divs.length) return res.status(400).json({ error: 'Keep at least one section.' });
+      const doc = { divs, updatedAt: nowIso(), by: me.name || me.identifier || '' };
+      await setJSON(`cg:propdoc:${slug}`, doc);
+      return res.status(200).json({ ok: true, doc });
+    }
+    if (action === 'propdoc-reset') {
+      await redis(['DEL', `cg:propdoc:${slug}`]);
+      const seed = propdocSeed(slug);
+      return res.status(200).json({ ok: true, divs: seed ? sanitizeDivs(seed.divs) : [] });
+    }
     if (!me) return;
 
     if (req.method === 'GET' && action === 'admin-list') {
