@@ -316,17 +316,21 @@ function cleanItem(it, prev) {
   return o;
 }
 const photoUrl = (slug, id, size) => `/api/rfq?action=photo&slug=${encodeURIComponent(slug)}&id=${encodeURIComponent(id)}&size=${size}`;
-async function proposalPhotos(slug) {
-  const w = await getJSON(`cg:walk:${slug}`);
-  if (!w) return {};
-  const areas = Object.fromEntries((w.areas || []).map((a) => [a.id, a.name]));
-  const out = {};
-  // a photo with no section takes its room's most-used section
+// a photo with no section takes its room's most-used section
+function walkRoomDivs(w) {
   const roomDiv = {};
   for (const a of w.areas || []) {
     const c = {}; for (const x of w.items || []) if (x.area === a.id && x.div) c[x.div] = (c[x.div] || 0) + 1;
     roomDiv[a.id] = Object.keys(c).sort((p, q) => c[q] - c[p])[0] || '';
   }
+  return roomDiv;
+}
+async function proposalPhotos(slug) {
+  const w = await getJSON(`cg:walk:${slug}`);
+  if (!w) return {};
+  const areas = Object.fromEntries((w.areas || []).map((a) => [a.id, a.name]));
+  const out = {};
+  const roomDiv = walkRoomDivs(w);
   for (const it of w.items || []) {
     const div = it.div || roomDiv[it.area];
     if (it.type !== 'photo' || !it.inProposal || !div) continue;
@@ -623,6 +627,12 @@ export default async function handler(req, res) {
       await setJSON(`cg:proplayout:${slug}`, layout);
       return res.status(200).json({ ok: true, layout });
     }
+    if (req.method === 'GET' && action === 'prop-photos') {
+      const w = await loadWalk(slug), roomDiv = walkRoomDivs(w);
+      const areas = Object.fromEntries(w.areas.map((a) => [a.id, a.name]));
+      const photos = w.items.filter((it) => it.type === 'photo').map((it) => ({ id: it.id, div: it.div || roomDiv[it.area] || '', area: areas[it.area] || '', caption: it.caption || '', inProposal: !!it.inProposal, thumb: photoUrl(slug, it.id, 'thumb'), full: photoUrl(slug, it.id, 'full') }));
+      return res.status(200).json({ ok: true, photos });
+    }
     if (req.method === 'GET' && action === 'walk-get') {
       const cfg = await loadConfig(slug);
       const w = await loadWalk(slug);
@@ -688,7 +698,12 @@ export default async function handler(req, res) {
       if (!thumb || !B64_RE.test(thumb) || thumb.length > THUMB_MAX_B64) return res.status(400).json({ error: 'Thumbnail is too large or unreadable.' });
       const w = await loadWalk(slug);
       if (w.items.length >= WALK_MAX_ITEMS) return res.status(400).json({ error: 'This walkthrough is full.' });
-      const area = clean(String(b.area || ''), 40);
+      let area = clean(String(b.area || ''), 40);
+      if (!area && b.fromProposal) {
+        let a = w.areas.find((x) => x.name === 'Added in the proposal');
+        if (!a) { a = { id: 'a' + token(4), name: 'Added in the proposal' }; w.areas.push(a); }
+        area = a.id;
+      }
       if (!w.areas.some((a) => a.id === area)) return res.status(400).json({ error: 'Pick a room or area first.' });
       const id = 'p' + token(6);
       await redis(['SET', `cg:wph:${slug}:${id}:full`, full]);
