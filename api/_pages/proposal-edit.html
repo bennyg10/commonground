@@ -208,10 +208,10 @@ function board(){
   $('tTitle').textContent=(D.address||{}).line1||'Edit proposal';$('tStep').textContent='';
   const n=nums();
   $('body').innerHTML='<div class="eyebrow">Client proposal</div><h1>Tap a section.</h1><p class="lede">Change the work, the price lines and the wording. The proposal updates as you type.</p>'+
-    '<div class="pub'+(dirty?' unsaved':'')+'">'+(dirty?'Unpublished changes. Your client still sees the last version.':E.updatedAt?'Published '+new Date(E.updatedAt).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})+(E.by?' by '+esc(E.by):''):'This is the proposal as it launched.')+'</div>'+
+    '<div class="pub'+(dirty?' unsaved':'')+'">'+(!E.canPublish?'Try anything. Your client sees nothing until you sign in and publish.':dirty?'Unpublished changes. Your client still sees the last version.':E.updatedAt?'Published '+new Date(E.updatedAt).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})+(E.by?' by '+esc(E.by):''):'This is the proposal as it launched.')+'</div>'+
     '<div class="tiles">'+S().map((s,i)=>'<button type="button" class="tile'+(s.type==='verify'?' co':'')+'" data-open="'+i+'"><span class="tile-n">'+esc(n[i])+'</span><svg class="ti" viewBox="0 0 24 24">'+iconFor(s)+'</svg><span class="tile-name">'+esc(s.name||'New section')+'</span><span class="tile-meta">'+(s.type==='verify'?'By change order':'<b>'+money(secAmt(s))+'</b> · '+(s.lines||[]).length+' price'+((s.lines||[]).length===1?'':'s'))+'</span></button>').join('')+
     '<button type="button" class="tile add" id="addTile"><svg class="ti" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span class="tile-name">Add a section</span><span class="tile-meta">Work we didn\'t list</span></button></div>'+
-    (E.updatedAt||dirty?'<button type="button" class="restore" id="restoreBtn">Restore the launch version</button>':'');
+    (E.canPublish&&(E.updatedAt||dirty)?'<button type="button" class="restore" id="restoreBtn">Restore the launch version</button>':'');
   $('body').scrollTop=0;foot();push(true);
 }
 /* ── one section, one screen */
@@ -247,7 +247,7 @@ function section(i,focusName){
 }
 function fit(t){t.style.height='auto';t.style.height=(t.scrollHeight+2)+'px';}
 function foot(){
-  if(cur==null){$('totLbl').textContent='Contract total';$('tot').textContent=money(total());$('mainBtn').textContent=saving?'Publishing…':'Publish';$('mainBtn').disabled=!dirty||saving;}
+  if(cur==null){$('totLbl').textContent='Contract total';$('tot').textContent=money(total());$('mainBtn').textContent=!E.canPublish?'Sign in to publish':saving?'Publishing…':'Publish';$('mainBtn').disabled=E.canPublish?(!dirty||saving):false;}
   else{const s=S()[cur],nx=S()[cur+1];$('totLbl').textContent='Section total';$('tot').textContent=s.type==='verify'?'Change order':money(secAmt(s));
     $('mainBtn').disabled=false;$('mainBtn').innerHTML=(nx?'Next: '+esc(nx.name||'section'):'All sections')+' <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';}
 }
@@ -309,6 +309,7 @@ $('mGo').onclick=()=>{const f=onGo;closeAsk();f&&f();};
 /* ── publish */
 const post=body=>fetch('/api/rfq',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.assign({slug:SLUG},body))}).then(async r=>{const j=await r.json().catch(()=>({}));if(r.status===401)throw Object.assign(new Error('Signed out. Sign in again; your edits stay on this device.'),{signedOut:1});if(!r.ok||j.ok===false)throw new Error(j.error||'Something went wrong. Try again.');return j;});
 async function publish(){
+  if(!E.canPublish){if(dirty)keepDraft();location.href='/proposal/'+encodeURIComponent(SLUG)+'/edit?signin=1';return;}
   if(saving||!dirty)return;
   const bad=S().findIndex(s=>!String(s.name||'').trim());if(bad>=0){section(bad,true);toast('Give this section a name.');return;}
   saving=true;foot();

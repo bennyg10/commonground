@@ -415,6 +415,14 @@ export default async function handler(req, res) {
         const doc = storageReady() ? await loadPropdoc(slug).catch(() => null) : null;
         return sendHtml(res, inject(html, 'CG_PROP', { slug: pubSlug, photos, sections: ps && ps.sections, contingency: ps ? ps.contingency : 0, doc: doc && doc.doc ? doc.doc : undefined, respond: storageReady() }));
       }
+      // demo copy only (Vercel preview hosts): open the editor without sign-in; the live site keeps the sign-in gate
+      if (view === 'propedit' && !q.signin && process.env.VERCEL_ENV === 'preview') {
+        if (canonicalRedirect(req, res, `/proposal/${pubSlug}/edit`)) return;
+        const seed = propdocSeed(slug), doc = storageReady() ? await loadPropdoc(slug).catch(() => null) : null;
+        const u = storageReady() ? await currentUser(req).catch(() => null) : null;
+        const cfg = storageReady() ? await loadConfig(slug).catch(() => null) : null;
+        return sendHtml(res, inject(readPage('proposal-edit.html'), 'CG_PEDIT', { me: u ? publicUser(u) : null, canPublish: !!(u && u.admin), slug: pubSlug, doc: doc ? doc.doc : seed ? sanitizeDoc(seed.doc) : null, original: seed ? sanitizeDoc(seed.doc) : null, updatedAt: doc ? doc.updatedAt : '', by: doc ? doc.by : '', editable: !!(doc || seed), houseSf: cfg ? (cfg.houseSf || (slug === '1329goucher' ? 3400 : 0)) : 0 }));
+      }
       if (view === 'manage' || view === 'index' || view === 'walk' || view === 'propedit') {
         const next = view === 'index' ? '/rfq' : view === 'walk' ? `/walk/${pubSlug}` : view === 'propedit' ? `/proposal/${pubSlug}/edit` : `/rfq/${pubSlug}/manage`;
         if (canonicalRedirect(req, res, next)) return;
