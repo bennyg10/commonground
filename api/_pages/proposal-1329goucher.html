@@ -285,7 +285,8 @@ body{background:var(--bg)}
 .cg-pen:hover{background:#6D604F;color:#FBF8F2;border-color:#6D604F}
 .cg-pen.inl{position:relative;top:auto;right:auto;margin-left:10px;vertical-align:middle;width:30px;height:30px}
 .cg-penwrap{position:relative}
-.acc .cg-pen{top:12px;right:52px}
+.cg-editing #lineList .acc,.cg-editing #objCard,.cg-editing .total-card,.cg-editing #termCards .term-card,.cg-editing #acceptBox{margin-right:46px;overflow:visible}
+.cg-pen.out{top:10px;right:-44px}
 .cg-addsec{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:16px;margin:4px 0 14px;border:1.5px dashed #D8CCBA;border-radius:14px;background:transparent;color:#6D604F;font:inherit;font-weight:600;cursor:pointer}
 </style>
 </head>
@@ -665,21 +666,22 @@ $('mGo').onclick=async()=>{
 const PEN='<svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>';
 function pens(){
   if(!EDIT)return;
-  const put=(el,block,id,inl)=>{if(!el||el.querySelector(':scope > .cg-pen'))return;const b=document.createElement('button');b.type='button';b.className='cg-pen'+(inl?' inl':'');b.innerHTML=PEN;b.dataset.block=block;if(id)b.dataset.id=id;b.setAttribute('aria-label','Edit');
-    if(!inl)el.classList.add('cg-penwrap');el.appendChild(b);};
+  document.body.classList.add('cg-editing');
+  const put=(el,block,id,inl)=>{if(!el||el.querySelector(':scope > .cg-pen'))return;const b=document.createElement('button');b.type='button';b.className='cg-pen'+(inl===true?' inl':inl==='out'?' out':'');b.innerHTML=PEN;b.dataset.block=block;if(id)b.dataset.id=id;b.setAttribute('aria-label','Edit');
+    if(inl!==true)el.classList.add('cg-penwrap');el.appendChild(b);};
   put(document.querySelector('.hero'),'hero');
   put(document.querySelector('.address-block'),'address');
   put($('factsGrid')&&$('factsGrid').previousElementSibling,'facts',null,true);
-  put($('objCard'),'objective');
+  put($('objCard'),'objective',null,'out');
   put($('obsTitle'),'obs',null,true);
   put($('invTitle'),'invest',null,true);
-  document.querySelectorAll('#lineList .acc').forEach(a=>put(a,'section',a.dataset.id));
+  document.querySelectorAll('#lineList .acc').forEach(a=>put(a,'section',a.dataset.id,'out'));
   if(!$('cgAddSec')){const b=document.createElement('button');b.type='button';b.id='cgAddSec';b.className='cg-addsec';b.dataset.block='addsec';b.innerHTML='+ Add a section';$('lineList').after(b);}
-  put(document.querySelector('.total-card'),'invest');
+  put(document.querySelector('.total-card'),'invest',null,'out');
   put($('schTitle'),'schedule',null,true);
   put($('payTitle'),'payments',null,true);
-  document.querySelectorAll('#termCards .term-card').forEach((c,i)=>put(c,'terms',String(i)));
-  put($('acceptBox'),'accept');
+  document.querySelectorAll('#termCards .term-card').forEach((c,i)=>put(c,'terms',String(i),'out'));
+  put($('acceptBox'),'accept',null,'out');
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-block]');if(!b||!EDIT)return;e.preventDefault();e.stopPropagation();
   window.parent.postMessage({type:'cg-edit',block:b.dataset.block,id:b.dataset.id||null},location.origin);},true);
