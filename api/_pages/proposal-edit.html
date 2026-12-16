@@ -139,6 +139,7 @@ select.f{appearance:none;-webkit-appearance:none;background:var(--paper) url("da
 .all-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:12px}.all-row .chips{margin-top:0}
 .mk{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--line)}
 .mk>div:first-of-type{flex:1;min-width:0}
+.pc input.own{border-color:var(--orange);color:var(--orange-ink)}
 .mk b{display:block;font-size:15px;line-height:1.3}.mk span{font-size:13px;color:var(--ink2);font-variant-numeric:tabular-nums}
 .mk span strong{color:var(--ink)}
 .sum{margin-top:22px;border-top:1px solid var(--line2)}
@@ -518,6 +519,7 @@ $('body').addEventListener('input',e=>{
 });
 $('body').addEventListener('change',e=>{const t=e.target;if(t.dataset.unitIn&&cur!=null){setP(S()[cur],t.dataset.k,t.value.trim().slice(0,24)||'LS');mark();rerow();}});
 $('body').addEventListener('keydown',e=>{
+  if(e.key==='Enter'&&(e.target.dataset.mkall!=null||e.target.dataset.mk!=null||e.target.dataset.fee!=null)){e.preventDefault();e.target.blur();clientScreen(true);toast('Applied');return;}
   const t=e.target;if(t.dataset.unitIn&&e.key==='Enter'){t.blur();return;}
   if(!t.dataset.lines||e.key!=='Enter'||e.shiftKey)return;
   e.preventDefault();const a=t.selectionStart,b=t.selectionEnd;t.value=t.value.slice(0,a)+'\n• '+t.value.slice(b);t.selectionStart=t.selectionEnd=a+3;t.dispatchEvent(new Event('input',{bubbles:true}));
@@ -735,7 +737,7 @@ function clientScreen(keep){
   vpaint('<h1 style="margin-top:0">Client version.</h1><p class="lede">Every section, with your percentage built into the price. Your client only sees the final numbers.</p>'+
     '<div class="blk"><div class="blk-h"><b>Add to every section</b></div><div class="all-row"><div class="pc lg"><input class="f" data-mkall inputmode="decimal" value="'+esc(all||'')+'" placeholder="0" aria-label="Percent added to every section"></div><div class="chips">'+[10,15,20,25].map(n=>'<button type="button" class="chip'+(+all===n?' on':'')+'" data-allp="'+n+'">'+n+'%</button>').join('')+'</div></div></div>'+
     '<div class="blk"><div class="blk-h"><b>Section by section</b><span>Type one to override</span></div>'+work.map(({s,i})=>s.type==='verify'?'<div class="mk"><button type="button" class="pen" data-pensec="'+i+'" aria-label="Edit '+esc(s.name)+'">'+PEN_SVG+'</button><div><b>'+esc(s.name)+'</b><span>By change order</span></div></div>':
-      '<div class="mk"><button type="button" class="pen" data-pensec="'+i+'" aria-label="Edit '+esc(s.name)+'">'+PEN_SVG+'</button><div><b>'+esc(s.name||'New section')+'</b><span data-mkout="'+i+'"></span></div><div class="pc"><input class="f" data-mk="'+i+'" inputmode="decimal" value="'+esc(s.mk!=null?s.mk:'')+'" placeholder="'+esc(+all||0)+'" aria-label="Percent for '+esc(s.name)+'"></div></div>').join('')+'</div>'+
+      '<div class="mk"><button type="button" class="pen" data-pensec="'+i+'" aria-label="Edit '+esc(s.name)+'">'+PEN_SVG+'</button><div><b>'+esc(s.name||'New section')+'</b><span data-mkout="'+i+'"></span></div><div class="pc"><input class="f'+(s.mk!=null&&+s.mk!==(+all||0)?' own':'')+'" data-mk="'+i+'" inputmode="decimal" value="'+esc(s.mk!=null?s.mk:(+all||''))+'" placeholder="0" aria-label="Percent for '+esc(s.name)+'"></div></div>').join('')+'</div>'+
     '<div class="blk"><div class="blk-h"><b>Management and business expense</b><span>% of the whole job</span></div>'+
       fees.map(({s,i})=>'<div class="mk"><button type="button" class="pen" data-pensec="'+i+'" aria-label="Edit '+esc(s.name)+'">'+PEN_SVG+'</button><div><b>'+esc(s.name||'New section')+'</b><span data-mkout="'+i+'"></span><button type="button" class="lnk" data-unfee="'+i+'" style="display:block;margin-top:4px">'+((s.lines||[]).length?'Use a set price':'Remove')+'</button></div><div class="pc"><input class="f" data-fee="'+i+'" inputmode="decimal" value="'+esc(s.fee.pct||'')+'" placeholder="0" aria-label="Percent of the job for '+esc(s.name)+'"></div></div>').join('')+
       could.map(({s,i})=>'<div class="mk"><div><b>'+esc(s.name)+'</b><span>Set price of '+money(secAmt(s))+'</span></div><button type="button" class="vb" data-mkfee="'+i+'">Price as a %</button></div>').join('')+
@@ -879,8 +881,9 @@ function vmain(){
 }
 function vinput(t){
   const pv=()=>{const n=t.value.replace(/[^0-9.]/g,'');return n===''?null:Math.min(500,+n||0);};
-  if(t.dataset.mkall!=null){const n=pv();if(n)D.mk=n;else delete D.mk;document.querySelectorAll('[data-mk]').forEach(x=>x.placeholder=n||0);document.querySelectorAll('[data-allp]').forEach(x=>x.classList.toggle('on',+x.dataset.allp===n));mkWarn();}
-  else if(t.dataset.mk!=null){const s=S()[+t.dataset.mk],n=pv();if(n==null)delete s.mk;else s.mk=n;mkWarn();}
+  if(t.dataset.mkall!=null){const n=pv();if(n)D.mk=n;else delete D.mk;S().forEach(s=>{delete s.mk;});
+    document.querySelectorAll('[data-mk]').forEach(x=>{x.value=n||'';x.classList.remove('own');});document.querySelectorAll('[data-allp]').forEach(x=>x.classList.toggle('on',+x.dataset.allp===n));mkWarn();}
+  else if(t.dataset.mk!=null){const s=S()[+t.dataset.mk],n=pv();if(n==null||n===(+D.mk||0))delete s.mk;else s.mk=n;t.classList.toggle('own',s.mk!=null);mkWarn();}
   else if(t.dataset.fee!=null)S()[+t.dataset.fee].fee={pct:pv()||0};
   else if(t.dataset.vname!=null){VE.v.name=t.value;vprev();return;}
   else if(t.dataset.vnote!=null){VE.v.note=t.value;fit(t);vprev();return;}
@@ -891,7 +894,7 @@ function mkWarn(){$('mkWarn').hidden=!S().some(s=>s.type!=='verify'&&!s.fee&&(s.
 async function vdo(body,msg){try{const j=await vapi(body);VERS=j.versions;VERS.some(x=>x.kind===VE.kind)?verList(VE.kind):board();toast(msg);}catch(err){toast(err.message);}}
 function vclick(b){
   const d=b.dataset,v=VE&&VE.v;
-  if(d.allp){D.mk=+D.mk===+d.allp?undefined:+d.allp;if(!D.mk)delete D.mk;mark();clientScreen(true);return;}
+  if(d.allp){D.mk=+D.mk===+d.allp?undefined:+d.allp;if(!D.mk)delete D.mk;S().forEach(s=>{delete s.mk;});mark();clientScreen(true);return;}
   if(d.mkfee!=null){const s=S()[+d.mkfee];s.fee={pct:10};mark();clientScreen(true);return;}
   if(d.unfee!=null){const s=S()[+d.unfee];if((s.lines||[]).length)delete s.fee;else S().splice(+d.unfee,1);mark();clientScreen(true);return;}
   if(d.addfee){const vi=S().findIndex(s=>s.type==='verify');S().splice(vi<0?S().length:vi,0,{id:rid2('s'),name:'Management & Business Expense',desc:'Scheduling, coordination, insurance and running the job.',type:'priced',ins:'none',fee:{pct:10},lines:[],items:[],points:[]});mark();clientScreen(true);return;}
