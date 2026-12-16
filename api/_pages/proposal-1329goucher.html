@@ -279,6 +279,14 @@ body{background:var(--bg)}
 .sub-meta{font-size:12px;color:var(--fg3);margin-top:1px}
 .sub-amt{font-size:14px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--fg)}
 .sub-amt.tbd{font-weight:500;color:var(--fg3);font-size:12px}
+/* editor preview only: a pencil on every block */
+.cg-pen{position:absolute;top:10px;right:10px;z-index:5;width:34px;height:34px;border-radius:17px;border:1px solid #D8CCBA;background:#FBF8F2;color:#6D604F;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 1px 3px rgba(46,41,36,.12);padding:0}
+.cg-pen svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.cg-pen:hover{background:#6D604F;color:#FBF8F2;border-color:#6D604F}
+.cg-pen.inl{position:relative;top:auto;right:auto;margin-left:10px;vertical-align:middle;width:30px;height:30px}
+.cg-penwrap{position:relative}
+.acc .cg-pen{top:12px;right:52px}
+.cg-addsec{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:16px;margin:4px 0 14px;border:1.5px dashed #D8CCBA;border-radius:14px;background:transparent;color:#6D604F;font:inherit;font-weight:600;cursor:pointer}
 </style>
 </head>
 <body>
@@ -654,7 +662,28 @@ $('mGo').onclick=async()=>{
   else showCall(name,day,slot);
 };
 
-function renderAll(){derive();renderStatic();renderObs();renderLines();}
+const PEN='<svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>';
+function pens(){
+  if(!EDIT)return;
+  const put=(el,block,id,inl)=>{if(!el||el.querySelector(':scope > .cg-pen'))return;const b=document.createElement('button');b.type='button';b.className='cg-pen'+(inl?' inl':'');b.innerHTML=PEN;b.dataset.block=block;if(id)b.dataset.id=id;b.setAttribute('aria-label','Edit');
+    if(!inl)el.classList.add('cg-penwrap');el.appendChild(b);};
+  put(document.querySelector('.hero'),'hero');
+  put(document.querySelector('.address-block'),'address');
+  put($('factsGrid')&&$('factsGrid').previousElementSibling,'facts',null,true);
+  put($('objCard'),'objective');
+  put($('obsTitle'),'obs',null,true);
+  put($('invTitle'),'invest',null,true);
+  document.querySelectorAll('#lineList .acc').forEach(a=>put(a,'section',a.dataset.id));
+  if(!$('cgAddSec')){const b=document.createElement('button');b.type='button';b.id='cgAddSec';b.className='cg-addsec';b.dataset.block='addsec';b.innerHTML='+ Add a section';$('lineList').after(b);}
+  put(document.querySelector('.total-card'),'invest');
+  put($('schTitle'),'schedule',null,true);
+  put($('payTitle'),'payments',null,true);
+  document.querySelectorAll('#termCards .term-card').forEach((c,i)=>put(c,'terms',String(i)));
+  put($('acceptBox'),'accept');
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-block]');if(!b||!EDIT)return;e.preventDefault();e.stopPropagation();
+  window.parent.postMessage({type:'cg-edit',block:b.dataset.block,id:b.dataset.id||null},location.origin);},true);
+function renderAll(){derive();renderStatic();renderObs();renderLines();pens();}
 renderAll();
 /* live preview: the editor posts the record on every change */
 if(EDIT){
