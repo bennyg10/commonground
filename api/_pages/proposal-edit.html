@@ -77,6 +77,16 @@ body.dragging,body.dragging *{cursor:grabbing!important}
 .hdr-card .v{font-weight:700;font-size:16px}
 .hdr-card .v em{font-style:normal;color:var(--orange-ink)}
 .hdr-card svg{width:18px;height:18px;fill:none;stroke:var(--ink3);stroke-width:2;margin-left:auto;flex-shrink:0}
+.tg-h{display:flex;align-items:baseline;gap:8px;margin:22px 0 8px;font-size:15px;font-weight:700}
+.tg-h b{font-size:12px;color:var(--orange-ink)}
+.erows{background:var(--paper);border:1px solid var(--line2);border-radius:14px;overflow:hidden}
+.erow{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:12px 14px;border-top:1px solid var(--line)}
+.erow:first-child{border-top:0}
+.erow:hover{background:var(--sand)}
+.erow span{flex:1;min-width:0}
+.erow b{display:block;font-size:15px;font-weight:600}
+.erow small{display:block;font-size:13px;color:var(--ink3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.erow svg{width:16px;height:16px;fill:none;stroke:var(--brown);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
 .restore{margin-top:22px;font-size:13px;font-weight:600;color:var(--ink3);text-decoration:underline;text-underline-offset:3px}
 /* one section, one screen */
 .name-in{width:100%;border:0;border-bottom:1px solid var(--line2);background:transparent;font:inherit;font-family:Bungee;font-size:22px;line-height:1.2;padding:4px 0 10px;outline:none;color:var(--ink)}
@@ -420,14 +430,23 @@ function board(){
   const n=nums();
   $('body').innerHTML='<div class="eyebrow">Master sheet</div><h1>Tap a section.</h1><p class="lede">Your prices and wording, in one place. Only you see this page.</p>'+
     '<div class="pub'+(dirty?' unsaved':'')+'">'+(E.demo?'Demo: try everything. It stays in this browser, and nothing is sent or published.':!E.canPublish?'Try anything. Your client sees nothing until you sign in and publish.':dirty?'Unpublished changes. Your client still sees the last version.':E.updatedAt?'Published '+new Date(E.updatedAt).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})+(E.by?' by '+esc(E.by):''):'This is the proposal as it launched.')+'</div>'+
-    '<div class="grp">Send a version</div><div class="vers" id="vers">'+versCards()+'</div><div class="grp">Edit the sheet</div>'+
-    (moving?'':'<button type="button" class="hdr-card" style="margin-top:10px" id="hdrCard"><div><div class="k">Greeting</div><div class="v">'+esc((D.hero||{}).lead||'')+' <em>'+esc((D.hero||{}).name||'')+'</em></div></div><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>')+
+    '<div class="grp">Send a version</div><div class="vers" id="vers">'+versCards()+'</div><div class="grp">Edit the sheet</div>'+tabGroup('01','Your Home',['hero','address','facts','objective','obs'])+tabGroup('02','Investment',['invest'])+
     '<div class="drag-hint"><svg viewBox="0 0 24 24"><path d="M7 4v16M3 8l4-4 4 4M17 20V4M13 16l4 4 4-4"/></svg>Press and hold a tile, then drag it to reorder.</div>'+
     '<div class="tiles" id="tiles">'+S().map((s,i)=>'<'+(moving?'div':'button type="button"')+' class="tile'+(s.type==='verify'?' co':'')+'"'+(moving?'':' data-open="'+i+'"')+'><span class="tile-n">'+esc(n[i])+'</span><svg class="ti" viewBox="0 0 24 24">'+iconFor(s)+'</svg><span class="tile-name">'+esc(s.name||'New section')+'</span><span class="tile-meta">'+(s.type==='verify'?'By change order':isFee(s)?'<b>'+(+s.fee.pct||0)+'%</b> of the job':'<b>'+money(secAmt(s))+'</b> · '+(s.lines||[]).length+' price'+((s.lines||[]).length===1?'':'s'))+'</span>'+
       (moving?'<span class="mv"><button type="button" data-mv="'+i+'" data-d="-1" aria-label="Move earlier"'+(i?'':' disabled')+'><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button><button type="button" data-mv="'+i+'" data-d="1" aria-label="Move later"'+(i<S().length-1?'':' disabled')+'><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button></span></div>':'</button>')).join('')+
-    (moving?'':'<button type="button" class="tile tile-add" id="addTile"><svg class="ti" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span class="tile-name">Add a section</span><span class="tile-meta">Work we didn\'t list</span></button>')+'</div>'+
+    (moving?'':'<button type="button" class="tile tile-add" id="addTile"><svg class="ti" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span class="tile-name">Add a section</span><span class="tile-meta">Work we didn\'t list</span></button>')+'</div>'+tabGroup('03','Schedule & Terms',['schedule','payments','terms','accept'])+
     (E.canPublish&&(E.updatedAt||dirty)?'<button type="button" class="restore" id="restoreBtn">Restore the launch version</button>':'');
   $('body').scrollTop=0;foot();push(true);
+}
+/* every part of the proposal, by tab, on the master sheet */
+function blkSum(b){const D_=D,pl=(n,w)=>n+' '+w+(n===1?'':'s');
+  switch(b){case 'hero':return ((D_.hero||{}).lead||'')+' '+((D_.hero||{}).name||'');case 'address':return (D_.address||{}).line1||'';case 'facts':return pl((D_.facts||[]).length,'tile');
+    case 'objective':return (D_.objective||{}).title||'';case 'obs':return (D_.obs||{}).title||'';case 'invest':return (D_.invest||{}).title||'';
+    case 'schedule':return ((D_.schedule||{}).title||'')+' · '+pl(((D_.schedule||{}).steps||[]).length,'step');
+    case 'payments':{const p=D_.payments||{};return (p.down?money(p.down)+' down · ':'')+pl((p.milestones||[]).length,'milestone');}
+    case 'terms':return pl((D_.terms||[]).length,'card');case 'accept':return (D_.accept||{}).title||'';}return '';}
+function tabGroup(n,name,blocks){
+  return '<div class="tg-h"><b>'+n+'</b>'+esc(name)+'</div><div class="erows">'+blocks.map(b=>'<button type="button" class="erow" data-stk="'+b+'"><span><b>'+esc(BLOCKS[b])+'</b><small>'+esc(blkSum(b))+'</small></span>'+PEN_SVG+'</button>').join('')+'</div>';
 }
 /* ── one section, one screen */
 function rowHtml(x,i,s){
@@ -534,6 +553,7 @@ $('body').addEventListener('click',e=>{
   if(cur===-6){blockClick(b);return;}
   if(cur!=null&&cur<-1){vclick(b);return;}
   if(b.id==='hdrCard'){header();return;}
+  if(b.dataset.stk){openStack(b.dataset.stk);return;}
   if(b.id==='reorderBtn'){moving=!moving;board();return;}
   if(b.dataset.mv!=null&&cur==null){const i=+b.dataset.mv,j=i+(+b.dataset.d);if(j<0||j>=S().length)return;[S()[i],S()[j]]=[S()[j],S()[i]];mark();const y=$('body').scrollTop;board();$('body').scrollTop=y;return;}
   if(b.dataset.open!=null){if(justDragged)return;section(+b.dataset.open);return;}
