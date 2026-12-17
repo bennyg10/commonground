@@ -527,7 +527,6 @@ function goTab(id,scroll){
     const y=cw.getBoundingClientRect().top+window.scrollY-((top?top.offsetHeight:0)+tabs.offsetHeight);
     window.scrollTo({top:Math.max(0,y),behavior:'smooth'});
   }
-  if(location.hash!=='#'+id)history.replaceState(null,'','#'+id);
 }
 document.querySelectorAll('.tab-btn').forEach(b=>b.onclick=()=>goTab(b.dataset.tab));
 document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>goTab(b.dataset.go));
@@ -717,7 +716,7 @@ function goApprove(){goTab('terms',false);const b=document.getElementById('accep
   requestAnimationFrame(()=>{const top=document.querySelector('.topbar'),tabs=document.querySelector('.tabs-wrap');
     const y=b.getBoundingClientRect().top+window.scrollY-((top?top.offsetHeight:0)+(tabs?tabs.offsetHeight:0)+16);
     window.scrollTo({top:Math.max(0,y),behavior:'auto'});b.classList.add('land');setTimeout(()=>b.classList.remove('land'),2400);});}
-const h=location.hash.slice(1);if(h==='approve')goApprove();else if(['home','invest','terms'].includes(h))goTab(h,false);
+const h=location.hash.slice(1);if(h==='approve')goApprove();else{goTab('home',false);if(h)history.replaceState(null,'',location.pathname+location.search);}
 try{const a=JSON.parse(localStorage.getItem('cg_prop_ok_'+SLUG)||localStorage.getItem('goucher_approved')||'null');if(a)showApproved(a.name,a.ts);}catch(e){}
 </script>
 </body>
