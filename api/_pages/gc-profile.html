@@ -53,7 +53,7 @@ section{margin-top:44px}
 .pc .tx{padding:12px 14px 14px}
 .pc .t{font-weight:600;font-size:15px;line-height:1.35}
 .pc .m{font-size:13px;color:var(--ink3);margin-top:2px}
-.cta{margin-top:44px;text-align:center}
+.cta{margin-top:44px;text-align:center}.cta-k{font-family:var(--brand);font-size:18px;letter-spacing:.03em;margin-bottom:12px}
 .cta a{display:inline-flex;align-items:center;gap:8px;background:var(--stone-dk);color:var(--paper);text-decoration:none;font-weight:600;font-size:15px;padding:14px 22px;border-radius:12px}
 .lb{position:fixed;inset:0;background:rgba(46,41,36,.72);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
 .lb.open{display:flex}
@@ -125,7 +125,7 @@ section{margin-top:44px}
     <div class="grid" id="grid"></div>
   </section>
 
-  <div class="cta" id="ctaWrap" hidden><a id="cta" href="#">Back to your proposal →</a></div>
+  <div class="cta" id="ctaWrap" hidden><div class="cta-k">Ready to move forward?</div><a id="cta" href="#">Approve or schedule a call →</a></div>
 </div>
 <div class="lb" id="lb"><button class="x" id="lbx" aria-label="Close">×</button><div class="box"><img id="lbimg" alt=""><div class="bt"><div class="title" id="lbt" style="font-size:18px"></div><div class="sub" id="lbd" style="margin:0"></div></div></div></div>
 <script>
@@ -144,7 +144,7 @@ const A=G.attach||null;let attached=false;
 (function(){if(A&&A.from){try{const k='cg_via_'+A.from;const r=document.referrer?new URL(document.referrer):null;
     attached=sessionStorage.getItem(k)==='1'||!!(r&&r.origin===location.origin&&r.pathname==='/proposal/'+A.from);
     if(attached)sessionStorage.setItem(k,'1');}catch(e){}}
-  if(attached){['back','cta'].forEach(id=>$(id).href='/proposal/'+A.from);$('back').hidden=false;$('ctaWrap').hidden=false;}
+  if(attached){$('back').href='/proposal/'+A.from;$('cta').href='/proposal/'+A.from+'#approve';$('back').hidden=false;$('ctaWrap').hidden=false;}
   else if(location.search&&P.handle){try{history.replaceState(null,'','/'+P.handle+location.hash);}catch(e){}}
 })();
 const ini=(P.name||P.company||'?').split(/\s+/).map(w=>w[0]||'').join('').slice(0,2).toUpperCase();

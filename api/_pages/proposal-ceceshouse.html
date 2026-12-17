@@ -282,6 +282,7 @@ body{background:var(--bg)}
 .total-grand{border-top-color:var(--border2)!important}
 .total-row{border-bottom-color:var(--border)!important}
 ::selection{background:rgba(109,96,79,.18)}
+.accept.land{box-shadow:0 0 0 2px #ED732F;transition:box-shadow .4s}
 </style>
 </head>
 <body>
@@ -682,7 +683,12 @@ $('mGo').onclick=async()=>{
 };
 
 renderObs();renderLines();
-const h=location.hash.slice(1);if(['home','invest','terms'].includes(h))goTab(h,false);
+/* #approve lands on the Approve / Schedule Call box (used by the builder profile's call to action) */
+function goApprove(){goTab('terms',false);const b=document.getElementById('acceptBox');if(!b)return;
+  requestAnimationFrame(()=>{const top=document.querySelector('.topbar'),tabs=document.querySelector('.tabs-wrap');
+    const y=b.getBoundingClientRect().top+window.scrollY-((top?top.offsetHeight:0)+(tabs?tabs.offsetHeight:0)+16);
+    window.scrollTo({top:Math.max(0,y),behavior:'auto'});b.classList.add('land');setTimeout(()=>b.classList.remove('land'),2400);});}
+const h=location.hash.slice(1);if(h==='approve')goApprove();else if(['home','invest','terms'].includes(h))goTab(h,false);
 try{const a=JSON.parse(localStorage.getItem('cg_prop_ok_'+SLUG)||'null');if(a)showApproved(a.name,a.ts);}catch(e){}
 </script>
 </body>

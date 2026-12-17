@@ -290,6 +290,9 @@ body{background:var(--bg)}
 .cg-editing #lineList .acc,.cg-editing #objCard,.cg-editing .total-card,.cg-editing #termCards .term-card,.cg-editing #acceptBox{margin-right:46px;overflow:visible}
 .cg-pen.out{top:10px;right:-44px}
 .cg-addsec{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:16px;margin:4px 0 14px;border:1.5px dashed #D8CCBA;border-radius:14px;background:transparent;color:#6D604F;font:inherit;font-weight:600;cursor:pointer}
+.accept.land{box-shadow:0 0 0 2px #ED732F;transition:box-shadow .4s}
+.builder-card{display:flex;align-items:center;gap:12px;margin-top:22px;padding:12px 14px;background:var(--s2);border:1px solid var(--border);border-radius:14px;text-decoration:none;color:var(--fg);max-width:560px;position:relative}.builder-av{width:42px;height:42px;border-radius:50%;background:var(--lime-dk);color:var(--s2);display:flex;align-items:center;justify-content:center;font-family:var(--font-brand);font-size:15px;flex-shrink:0}.builder-tx{display:flex;flex-direction:column;min-width:0;flex:1}.builder-k{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--fg3)}.builder-n{font-weight:600;font-size:15px}.builder-go{font-size:13px;font-weight:600;color:#B5531A;white-space:nowrap}
+@media (max-width:520px){.builder-go{display:none}.builder-card::after{content:'›';font-size:22px;color:#B5531A}}
 </style>
 </head>
 <body>
@@ -304,6 +307,7 @@ body{background:var(--bg)}
   <div class="hero-eyebrow" id="heroEyebrow"></div>
   <h1 class="hero-greeting"><span id="heroLead"></span> <span class="name" id="heroName"></span></h1>
   <p class="hero-intro" id="heroIntro"></p>
+  <a class="builder-card" href="/trujillo?from=1329goucher"><span class="builder-av">JT</span><span class="builder-tx"><span class="builder-k">Your builder</span><span class="builder-n">Javier Trujillo · Trujillo Construction</span></span><span class="builder-go">See his work →</span></a>
 </div>
 
 <div class="tabs-wrap">
@@ -698,7 +702,12 @@ if(EDIT){
   });
   window.parent.postMessage({type:'cg-ready'},location.origin);
 }
-const h=location.hash.slice(1);if(['home','invest','terms'].includes(h))goTab(h,false);
+/* #approve lands on the Approve / Schedule Call box (used by the builder profile's call to action) */
+function goApprove(){goTab('terms',false);const b=document.getElementById('acceptBox');if(!b)return;
+  requestAnimationFrame(()=>{const top=document.querySelector('.topbar'),tabs=document.querySelector('.tabs-wrap');
+    const y=b.getBoundingClientRect().top+window.scrollY-((top?top.offsetHeight:0)+(tabs?tabs.offsetHeight:0)+16);
+    window.scrollTo({top:Math.max(0,y),behavior:'auto'});b.classList.add('land');setTimeout(()=>b.classList.remove('land'),2400);});}
+const h=location.hash.slice(1);if(h==='approve')goApprove();else if(['home','invest','terms'].includes(h))goTab(h,false);
 try{const a=JSON.parse(localStorage.getItem('cg_prop_ok_'+SLUG)||localStorage.getItem('goucher_approved')||'null');if(a)showApproved(a.name,a.ts);}catch(e){}
 </script>
 </body>

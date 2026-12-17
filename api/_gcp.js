@@ -29,6 +29,7 @@ function readSeed(h) {
 // slug = the proposal's URL slug (address); lead = group names that match that project, in order.
 const ATTACHED = {
   '16821sunset': { handle: 'trujillo', lead: ['Driveways & slabs', 'Steps & stairs', 'Outdoor showers'] },
+  '1329goucher': { handle: 'trujillo', lead: ['Foundations', 'Driveways & slabs', 'Steps & stairs', 'More concrete work'] },
 };
 export async function attachment(slug, handle) {
   slug = String(slug || '').toLowerCase();
@@ -60,7 +61,20 @@ export async function getProfile(h) {
     // a newer built-in seed (seedRev) replaces the content once; link, owner and history stay
     const seed = readSeed(h);
     if (seed && (seed.seedRev || 1) > (p.seedRev || 1)) {
-      p = Object.assign(sanitize(Object.assign({}, seed, { handle: h }), true), { owner: p.owner || '', createdAt: p.createdAt, updatedAt: new Date().toISOString(), seedRev: seed.seedRev });
+      const keep = { owner: p.owner || '', createdAt: p.createdAt, updatedAt: new Date().toISOString(), seedRev: seed.seedRev };
+      if (seed.patch) {
+        // a patch seed changes only what it names, so edits made on the platform stay
+        const next = Object.assign({}, p), pt = seed.patch;
+        if (Array.isArray(pt.stats)) next.stats = pt.stats;
+        (pt.upsertGroups || []).slice().reverse().forEach((g) => {
+          const gs = (next.groups || []).slice(); const i = gs.findIndex((x) => x.name === g.name);
+          if (i >= 0) gs[i] = g; else gs.unshift(g);
+          next.groups = gs;
+        });
+        p = Object.assign(sanitize(next, true), keep);
+      } else {
+        p = Object.assign(sanitize(Object.assign({}, seed, { handle: h }), true), keep);
+      }
       await setJSON(`cg:gcp:${h}`, p);
     }
   }
