@@ -355,7 +355,6 @@ body{background:var(--bg)}
     <div class="filter-row" id="filterRow">
       <button class="filter-btn active" data-f="all">All</button>
       <button class="filter-btn" data-f="allow">Allowances</button>
-      <button class="filter-btn" data-f="fire">Fire-related</button>
       <button class="filter-btn" data-f="elective">Elective</button>
     </div>
 
@@ -566,7 +565,7 @@ function renderLines(){
     const price=d.status==='verify'?'<div class="acc-price tbd">By change order</div>':'<div class="acc-price">'+money(d.price)+'</div>';
     return '<div class="acc'+(open.has(d.id)?' open':'')+'" data-id="'+esc(d.id)+'"><div class="acc-head" role="button" tabindex="0" aria-expanded="'+open.has(d.id)+'">'+
       '<div class="acc-num">'+esc(d.n)+'</div><div class="acc-main"><div class="acc-name">'+esc(d.name)+'</div><div class="acc-desc">'+esc(d.desc)+'</div>'+
-      '<div class="acc-meta">'+(d.status==='fixed'?'':'<span class="tag '+ST[d.status][0]+'">'+ST[d.status][1]+'</span>')+(INS[d.ins]?'<span class="tag '+INS[d.ins][0]+'">'+INS[d.ins][1]+'</span>':'')+(n?'<span class="acc-photos-chip">'+CAM+n+' photo'+(n===1?'':'s')+'</span>':'')+'</div></div>'+
+      '<div class="acc-meta">'+(d.status==='fixed'?'':'<span class="tag '+ST[d.status][0]+'">'+ST[d.status][1]+'</span>')+(INS[d.ins]&&d.ins!=='fire'?'<span class="tag '+INS[d.ins][0]+'">'+INS[d.ins][1]+'</span>':'')+(n?'<span class="acc-photos-chip">'+CAM+n+' photo'+(n===1?'':'s')+'</span>':'')+'</div></div>'+
       '<div class="acc-side">'+price+'<svg class="chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></div></div>'+
       '<div class="acc-body">'+bodyHtml(d)+(d.status==='verify'?'':photoGrid(d))+'</div></div>';
   }).join(''):'<div class="notice">Nothing in this category on this project.</div>';
