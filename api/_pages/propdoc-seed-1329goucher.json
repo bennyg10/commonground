@@ -265,28 +265,28 @@
    }
   ],
   "schedule": {
-   "title": "About 10–12 weeks",
-   "sub": "Testing results and insurance approvals set the pace of the first two weeks. After that, work runs in overlapping phases rather than waiting in line.",
+   "title": "About 10 weeks",
+   "sub": "Work starts on day one with the exterior. Interior trades follow in overlapping phases, so nothing waits in line.",
    "steps": [
     {
-     "when": "Weeks 1–2",
-     "name": "Testing, protection & mobilization",
-     "desc": "Hygienist sampling, containment set up, contents protected or packed out, permits filed where needed."
+     "when": "Weeks 1–3",
+     "name": "Exterior restoration",
+     "desc": "Crews start on the exterior right away: stucco, glazing and exterior finishes."
     },
     {
-     "when": "Weeks 2–5",
-     "name": "Remediation & selective demolition",
-     "desc": "HEPA cleaning top-down, drywall removal where needed, duct cleaning."
+     "when": "Weeks 2–6",
+     "name": "Drywall, HVAC & concrete",
+     "desc": "Drywall replacement, the new HVAC system and the concrete platforms, running side by side."
     },
     {
-     "when": "Weeks 5–10",
-     "name": "Restoration",
-     "desc": "Drywall, paint, floor refinishing, exterior and copper care, glazing reseal."
+     "when": "Weeks 5–9",
+     "name": "Paint & floors",
+     "desc": "Interior painting, floor refinishing, trim and millwork."
     },
     {
-     "when": "Weeks 10–12",
-     "name": "Clearance & closeout",
-     "desc": "Final clean, independent clearance testing, punch list, documentation package for your insurer."
+     "when": "Week 10",
+     "name": "Final clean, clearance testing & walkthrough",
+     "desc": "Final cleaning, the closing clearance test, punch list and a walkthrough with you."
     }
    ]
   },
@@ -298,23 +298,23 @@
    "downNote": "California limit for home improvement contracts",
    "milestones": [
     {
-     "name": "Mobilization & testing complete",
-     "desc": "Containment up, baseline results in",
+     "name": "Exterior restoration complete",
+     "desc": "Stucco, glazing and exterior finishes done",
      "pct": 15
     },
     {
-     "name": "Remediation complete",
-     "desc": "Cleaning and drywall removal finished",
+     "name": "Drywall, HVAC & concrete complete",
+     "desc": "New drywall, HVAC system and concrete platforms in",
      "pct": 30
     },
     {
-     "name": "Restoration substantially complete",
-     "desc": "Drywall, paint, floors, exterior",
+     "name": "Paint & floors complete",
+     "desc": "Interior paint, floors, trim and millwork",
      "pct": 40
     },
     {
-     "name": "Clearance & final punch",
-     "desc": "Passing clearance report delivered",
+     "name": "Final clean & clearance",
+     "desc": "Passing clearance test and final walkthrough",
      "pct": 15
     }
    ],
