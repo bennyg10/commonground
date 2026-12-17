@@ -263,6 +263,20 @@ body.filedrag #tiles .tile-add,body.filedrag .vers,body.filedrag .hdr-card{opaci
 .nx{overflow:hidden;text-overflow:ellipsis;min-width:0;margin-left:-8px}
 @media (max-width:480px){.nx{display:none}}
 @media (max-width:560px){.calc,.calc.lump{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.calc .calc-x{display:none}.calc .qty{grid-column:1/-1}.t-step{display:none}.t-title{text-align:left}}
+.bcard{display:flex;align-items:center;gap:12px;width:100%;background:var(--paper);border:1px solid var(--line2);border-radius:14px;padding:12px 14px;margin-top:10px;text-align:left}
+.bcard .av,.gcrow .av{width:44px;height:44px;border-radius:50%;background:var(--brown-dk);color:var(--paper);display:flex;align-items:center;justify-content:center;font-family:'Bungee',sans-serif;font-size:15px;flex-shrink:0;overflow:hidden}
+.bcard .av img,.gcrow .av img{width:100%;height:100%;object-fit:cover}
+.bcard .tx,.gcrow .tx{flex:1;min-width:0;display:flex;flex-direction:column}.bcard b,.gcrow b{font-size:15px}.bcard small,.gcrow small{font-size:13px;color:var(--ink2);line-height:1.4}
+.bcard .go{font-size:13px;font-weight:600;color:var(--orange-ink);white-space:nowrap}
+.gcrow{display:flex;align-items:center;gap:12px;width:100%;background:var(--paper);border:1px solid var(--line2);border-radius:14px;padding:12px 14px;margin-top:10px;text-align:left}
+.gcrow.on{border-color:var(--brown-dk);box-shadow:0 0 0 1px var(--brown-dk)}
+.gcrow .rd{width:20px;height:20px;border-radius:50%;border:1.5px solid var(--line2);flex-shrink:0}.gcrow.on .rd{border:6px solid var(--brown-dk)}
+.chipl{display:flex;flex-wrap:wrap;gap:5px;margin-top:5px}.chipl span{font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;padding:2px 8px;border-radius:12px;border:1px solid var(--line2);color:var(--brown)}
+.chipl .new{color:var(--orange-ink);border-color:rgba(237,115,47,.45);background:rgba(237,115,47,.1)}.chipl .ok{color:var(--moss);border-color:rgba(94,112,72,.3)}
+.lead{display:flex;align-items:center;gap:10px;width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);margin-top:8px;text-align:left;font-size:14px}
+.lead .bx{width:20px;height:20px;border-radius:6px;border:1.5px solid var(--line2);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:var(--paper)}
+.lead.on .bx{background:var(--brown-dk);border-color:var(--brown-dk)}.lead small{margin-left:auto;color:var(--ink3);font-size:12px}
+.invl{font-size:14px;font-weight:600;color:var(--brown-dk);word-break:break-all;margin-top:8px}
 </style>
 </head>
 <body>
@@ -430,7 +444,7 @@ function board(){
   const n=nums();
   $('body').innerHTML='<div class="eyebrow">Master sheet</div><h1>Tap a section.</h1><p class="lede">Your prices and wording, in one place. Only you see this page.</p>'+
     '<div class="pub'+(dirty?' unsaved':'')+'">'+(E.demo?'Demo: try everything. It stays in this browser, and nothing is sent or published.':!E.canPublish?'Try anything. Your client sees nothing until you sign in and publish.':dirty?'Unpublished changes. Your client still sees the last version.':E.updatedAt?'Published '+new Date(E.updatedAt).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})+(E.by?' by '+esc(E.by):''):'This is the proposal as it launched.')+'</div>'+
-    '<div class="grp">Send a version</div><div class="vers" id="vers">'+versCards()+'</div><div class="grp">Edit the sheet</div>'+tabGroup('01','Your Home',['hero','address','facts','objective','obs'])+tabGroup('02','Investment',['invest'])+
+    '<div class="grp">Send a version</div><div class="vers" id="vers">'+versCards()+'</div><div class="grp">Your builder</div><div id="bldr">'+bldrCard()+'</div><div class="grp">Edit the sheet</div>'+tabGroup('01','Your Home',['hero','address','facts','objective','obs'])+tabGroup('02','Investment',['invest'])+
     '<div class="drag-hint"><svg viewBox="0 0 24 24"><path d="M7 4v16M3 8l4-4 4 4M17 20V4M13 16l4 4 4-4"/></svg>Press and hold a tile, then drag it to reorder.</div>'+
     '<div class="tiles" id="tiles">'+S().map((s,i)=>'<'+(moving?'div':'button type="button"')+' class="tile'+(s.type==='verify'?' co':'')+'"'+(moving?'':' data-open="'+i+'"')+'><span class="tile-n">'+esc(n[i])+'</span><svg class="ti" viewBox="0 0 24 24">'+iconFor(s)+'</svg><span class="tile-name">'+esc(s.name||'New section')+'</span><span class="tile-meta">'+(s.type==='verify'?'By change order':isFee(s)?'<b>'+(+s.fee.pct||0)+'%</b> of the job':'<b>'+money(secAmt(s))+'</b> · '+(s.lines||[]).length+' price'+((s.lines||[]).length===1?'':'s'))+'</span>'+
       (moving?'<span class="mv"><button type="button" data-mv="'+i+'" data-d="-1" aria-label="Move earlier"'+(i?'':' disabled')+'><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button><button type="button" data-mv="'+i+'" data-d="1" aria-label="Move later"'+(i<S().length-1?'':' disabled')+'><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button></span></div>':'</button>')).join('')+
@@ -549,6 +563,7 @@ $('body').addEventListener('focusin',e=>{const t=e.target;if(t.dataset.lines&&!t
 $('body').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
   if(b.dataset.ver){openVer(b.dataset.ver);return;}
+  if(b.dataset.bldr){GC.pick=null;builderScreen();return;}
   if(b.dataset.pensec!=null){openStack('section',S()[+b.dataset.pensec].id);return;}
   if(cur===-6){blockClick(b);return;}
   if(cur!=null&&cur<-1){vclick(b);return;}
@@ -711,6 +726,60 @@ function endDrag(){
 document.addEventListener('pointerup',endDrag);document.addEventListener('pointercancel',endDrag);
 document.addEventListener('touchmove',e=>{if(drag||hold&&false)e.preventDefault();},{passive:false});
 $('body').addEventListener('contextmenu',e=>{if(e.target.closest('#tiles .tile[data-open]'))e.preventDefault();});
+
+
+/* ── Your builder: the GC your client sees on this proposal (picked from every GC profile on the platform) ── */
+let GC={list:[],attach:null,pick:null,lead:[],loaded:false};
+const BKEY='cg_bdemo_'+SLUG,JOIN=location.origin+'/join-gc';
+const gIni=g=>(g.name||g.company||g.handle||'?').split(/\s+/).map(w=>w[0]||'').join('').slice(0,2).toUpperCase();
+const gAv=g=>'<span class="av">'+(g.avatar?'<img src="'+esc(g.avatar)+'" alt="">':esc(gIni(g)))+'</span>';
+const gWho=g=>[g.name,g.company].filter(Boolean).join(' · ')||g.handle;
+async function loadGcs(){
+  try{const r=await fetch('/api/rfq?action=gcp-list&slug='+encodeURIComponent(SLUG),{credentials:'same-origin'}),j=await r.json();
+    if(r.ok&&j.ok){GC.list=j.profiles||[];GC.attach=j.attach||null;}}catch(e){}
+  if(E.demo){try{const d=JSON.parse(localStorage.getItem(BKEY)||'null');if(d)GC.attach=d.handle?d:null;}catch(e){}}
+  GC.loaded=true;if(cur==null&&$('bldr'))$('bldr').innerHTML=bldrCard();sendBuilder();
+}
+const curGc=()=>GC.attach&&GC.list.find(g=>g.handle===GC.attach.handle);
+function bldrCard(){
+  const g=curGc();
+  if(!GC.loaded)return '<p class="hint">Loading builders…</p>';
+  return '<button type="button" class="bcard" data-bldr="1">'+(g?gAv(g)+'<span class="tx"><b>'+esc(gWho(g))+'</b><small>'+(g.published?((GC.attach.lead||[]).length?'On this proposal. Leads with '+esc(GC.attach.lead.slice(0,2).join(' and '))+'.':'On this proposal.'):'Picked, but their page isn\u2019t turned on yet, so your client doesn\u2019t see it.')+'</small></span><span class="go">Change</span>'
+    :'<span class="av" style="background:var(--sand);color:var(--brown)">+</span><span class="tx"><b>Pick a builder</b><small>'+(GC.list.length?plur(GC.list.length,'GC')+' on the platform. Your client sees their work, then comes back to Approve.':'No GCs yet. Send the invite link to get some.')+'</small></span><span class="go">Open</span>')+'</button>';
+}
+function sendBuilder(){const g=curGc();try{$('frame').contentWindow.postMessage({type:'cg-builder',builder:g&&g.published?{handle:g.handle,name:g.name,company:g.company,avatar:g.avatar}:null},location.origin);}catch(e){}}
+function builderScreen(keep){
+  cur=-7;VE={kind:'builder',back:board};setPv(false);vhead('Your builder');
+  if(GC.pick===null){GC.pick=GC.attach?GC.attach.handle:'';GC.lead=GC.attach?GC.attach.lead.slice():[];}
+  const g=GC.list.find(x=>x.handle===GC.pick);
+  const row=x=>'<button type="button" class="gcrow'+(x.handle===GC.pick?' on':'')+'" data-gc="'+esc(x.handle)+'"><span class="rd"></span>'+gAv(x)+'<span class="tx"><b>'+esc(gWho(x))+'</b><small>'+esc([x.city,x.works?plur(x.works,'photo'):'No photos yet'].filter(Boolean).join(' · '))+'</small><span class="chipl">'+
+    (x.submittedAt?'<span class="new">Sent in '+new Date(x.submittedAt).toLocaleDateString('en-US',{month:'short',day:'numeric'})+'</span>':'')+(x.verified?'<span class="ok">Verified</span>':'')+(x.published?'':'<span>Draft</span>')+'</span></span></button>';
+  vpaint('<h1 style="margin-top:0">Your builder.</h1><p class="lede">The GC your client sees on this proposal. One tap shows their work, the jobs most like this one first, and one button brings your client back to Approve.</p>'+
+    '<div class="blk"><div class="blk-h"><b>Every GC on the platform</b><span>'+plur(GC.list.length,'profile')+'</span></div>'+GC.list.map(row).join('')+
+      '<button type="button" class="gcrow'+(GC.pick===''?' on':'')+'" data-gc=""><span class="rd"></span><span class="tx"><b>No builder on this proposal</b><small>The proposal shows no builder card.</small></span></button></div>'+
+    (g?'<div class="blk"><div class="blk-h"><b>Lead with</b><span>Work most like this job</span></div><p class="hint">These show first under \u201cBuilt like your project\u201d. The rest of their work follows.</p>'+
+      ((g.groups||[]).length?g.groups.map(x=>'<button type="button" class="lead'+(GC.lead.includes(x.name)?' on':'')+'" data-lead="'+esc(x.name)+'"><span class="bx">\u2713</span>'+esc(x.name)+'<small>'+plur(x.n,'photo')+'</small></button>').join(''):'<p class="hint">No work groups on their page yet.</p>')+
+      (g.published?'':'<p class="warn">Their page isn\u2019t turned on yet. Your client won\u2019t see the card until they publish it or send it in.</p>')+
+      '<div class="vacts"><a class="vb" href="/'+esc(g.handle)+'" target="_blank" rel="noopener">See their profile</a></div></div>':'')+
+    '<div class="blk"><div class="blk-h"><b>Invite a builder</b></div><p class="hint">Send this to any GC. They build a free profile with their best work and send it in. It shows up here, ready to pick.</p><div class="invl">'+esc(JOIN.replace(/^https?:\/\//,''))+'</div>'+
+      '<div class="vacts"><button type="button" class="vb" data-inv="copy">Copy link</button><a class="vb" href="sms:?&body='+encodeURIComponent('Build your free builder profile on Common Ground so I can put you on projects: '+JOIN)+'">Text it</a><a class="vb" href="mailto:?subject='+encodeURIComponent('Your builder profile on Common Ground')+'&body='+encodeURIComponent('Hi,\n\nBuild your free builder profile on Common Ground (about 10 minutes, your best work grouped by type) and send it in. That way I can put you in front of clients on upcoming projects.\n\n'+JOIN+'\n')+'">Email it</a></div></div>',keep);
+}
+function gcClick(b){
+  const d=b.dataset;
+  if(d.gc!=null){if(GC.pick!==d.gc){GC.pick=d.gc;const g=GC.list.find(x=>x.handle===d.gc);GC.lead=g?(g.groups||[]).slice(0,3).map(x=>x.name):[];if(GC.attach&&GC.attach.handle===d.gc)GC.lead=GC.attach.lead.slice();}builderScreen(true);return;}
+  if(d.lead!=null){const i=GC.lead.indexOf(d.lead);i>=0?GC.lead.splice(i,1):GC.lead.push(d.lead);const g=GC.list.find(x=>x.handle===GC.pick);GC.lead=(g.groups||[]).map(x=>x.name).filter(n=>GC.lead.includes(n));b.classList.toggle('on');return;}
+  if(d.inv==='copy'){copy(JOIN,'Invite link copied. Send it to any GC.');return;}
+}
+async function gcSave(){
+  saving=true;foot();
+  const body={action:'gcp-attach-save',handle:GC.pick||'',lead:GC.pick?GC.lead:[]};
+  try{
+    if(E.demo){localStorage.setItem(BKEY,JSON.stringify({handle:body.handle,lead:body.lead}));GC.attach=body.handle?{handle:body.handle,lead:body.lead}:null;}
+    else{const j=await post(body);GC.attach=j.attach;}
+    saving=false;GC.pick=null;sendBuilder();board();
+    toast(GC.attach?(E.demo?'Demo: saved in this browser only.':'Saved. Your client sees him on the proposal now.'):'No builder on this proposal.');
+  }catch(e){saving=false;foot();toast(e.message);}
+}
 
 /* ── versions of this sheet: the client's (percentages built in), and one per GC or sub (only what you pick) ── */
 let VERS=[],VE=null;   // VE = what the open version screen is working on
@@ -887,6 +956,7 @@ function review(id,keep){
 
 function vfoot(){
   const B=$('mainBtn');B.disabled=!!saving;
+  if(cur===-7){const g=GC.pick?GC.list.find(x=>x.handle===GC.pick):null;$('totLbl').textContent='Your builder';$('tot').textContent=g?(g.name||g.handle):'None';B.textContent=saving?'Saving…':'Save builder';B.disabled=!!saving;return;}
   if(cur===-2){$('totLbl').textContent='Client total';$('tot').textContent=money(clientTotal());B.textContent=E.demo?'Done':!E.canPublish?'Sign in to publish':saving?'Publishing…':dirty?'Publish to client':'Published';if(E.canPublish&&!dirty)B.disabled=true;}
   else if(cur===-3){$('totLbl').textContent='Master total';$('tot').textContent=money(total());B.textContent=VE.kind==='sub'?'New sub version':'New GC version';}
   else if(cur===-4){const n=pickable().filter(s=>picked(VE.v.pick,s).length),t=n.reduce((a,s)=>a+picked(VE.v.pick,s).reduce((q,x)=>q+lineAmt(x),0),0);$('totLbl').textContent=plur(n.length,'section');$('tot').textContent=money(t);B.textContent=saving?'Saving…':VE.v.id?'Update his page':'Create his link';}
@@ -894,6 +964,7 @@ function vfoot(){
 }
 function vmain(){
   if(saving)return;
+  if(cur===-7){gcSave();return;}
   if(cur===-2){E.demo?board():publish();return;}
   if(cur===-3){verForm(VE.kind);return;}
   if(cur===-4){verSave();return;}
@@ -913,6 +984,7 @@ function vinput(t){
 function mkWarn(){$('mkWarn').hidden=!S().some(s=>s.type!=='verify'&&!s.fee&&(s.mk!=null?+s.mk:+D.mk||0)>0&&(s.lines||[]).some(x=>x.allow));}
 async function vdo(body,msg){try{const j=await vapi(body);VERS=j.versions;VERS.some(x=>x.kind===VE.kind)?verList(VE.kind):board();toast(msg);}catch(err){toast(err.message);}}
 function vclick(b){
+  if(cur===-7){gcClick(b);return;}
   const d=b.dataset,v=VE&&VE.v;
   if(d.allp){D.mk=+D.mk===+d.allp?undefined:+d.allp;if(!D.mk)delete D.mk;S().forEach(s=>{delete s.mk;});mark();clientScreen(true);return;}
   if(d.mkfee!=null){const s=S()[+d.mkfee];s.fee={pct:10};mark();clientScreen(true);return;}
@@ -1044,7 +1116,7 @@ async function restore(){
 window.addEventListener('beforeunload',e=>{if(dirty||upQ.length){e.preventDefault();e.returnValue='';}});
 
 if(!E.editable||!E.doc){$('split').innerHTML='<div class="empty">This proposal doesn\'t have editable sections yet.</div>';}
-else{load();if(SLUG==='1329goucher'&&D.schedule&&(D.schedule.steps||[]).some(x=>/testing, protection/i.test(x.name||''))){D.schedule={"title": "About 10 weeks", "sub": "Work starts on day one with the exterior. Interior trades follow in overlapping phases, so nothing waits in line.", "steps": [{"when": "Weeks 1–3", "name": "Exterior restoration", "desc": "Crews start on the exterior right away: stucco, glazing and exterior finishes."}, {"when": "Weeks 2–6", "name": "Drywall, HVAC & concrete", "desc": "Drywall replacement, the new HVAC system and the concrete platforms, running side by side."}, {"when": "Weeks 5–9", "name": "Paint & floors", "desc": "Interior painting, floor refinishing, trim and millwork."}, {"when": "Week 10", "name": "Final clean, clearance testing & walkthrough", "desc": "Final cleaning, the closing clearance test, punch list and a walkthrough with you."}]};const MS=[["Exterior restoration complete", "Stucco, glazing and exterior finishes done"], ["Drywall, HVAC & concrete complete", "New drywall, HVAC system and concrete platforms in"], ["Paint & floors complete", "Interior paint, floors, trim and millwork"], ["Final clean & clearance", "Passing clearance test and final walkthrough"]];((D.payments||{}).milestones||[]).forEach((m,k)=>{if(MS[k]&&/mobilization|remediation|restoration substantially|clearance & final/i.test(m.name||'')){m.name=MS[k][0];m.desc=MS[k][1];}});dirty=true;keepDraft();}if(SLUG==='1329goucher'&&D.objective&&(D.objective.pillars||[]).some(p=>/copper cladding/i.test(p.desc||''))){D.objective.pillars=[];D.objective.sub="We'll take your home from fire-affected to clean, repaired and refinished, following the scope and price in this proposal.";dirty=true;keepDraft();}if(SLUG==='1329goucher'&&D.hero&&D.hero.lead==='Welcome back to'&&D.hero.name==='Goucher.'){D.hero.lead='Hi';D.hero.name='Maria,';dirty=true;keepDraft();}board();if(dirty)toast('Unpublished edits restored');$('frame').src='/proposal/'+encodeURIComponent(SLUG)+'?edit=1';loadPhotos();loadVers();}
+else{load();if(SLUG==='1329goucher'&&D.schedule&&(D.schedule.steps||[]).some(x=>/testing, protection/i.test(x.name||''))){D.schedule={"title": "About 10 weeks", "sub": "Work starts on day one with the exterior. Interior trades follow in overlapping phases, so nothing waits in line.", "steps": [{"when": "Weeks 1–3", "name": "Exterior restoration", "desc": "Crews start on the exterior right away: stucco, glazing and exterior finishes."}, {"when": "Weeks 2–6", "name": "Drywall, HVAC & concrete", "desc": "Drywall replacement, the new HVAC system and the concrete platforms, running side by side."}, {"when": "Weeks 5–9", "name": "Paint & floors", "desc": "Interior painting, floor refinishing, trim and millwork."}, {"when": "Week 10", "name": "Final clean, clearance testing & walkthrough", "desc": "Final cleaning, the closing clearance test, punch list and a walkthrough with you."}]};const MS=[["Exterior restoration complete", "Stucco, glazing and exterior finishes done"], ["Drywall, HVAC & concrete complete", "New drywall, HVAC system and concrete platforms in"], ["Paint & floors complete", "Interior paint, floors, trim and millwork"], ["Final clean & clearance", "Passing clearance test and final walkthrough"]];((D.payments||{}).milestones||[]).forEach((m,k)=>{if(MS[k]&&/mobilization|remediation|restoration substantially|clearance & final/i.test(m.name||'')){m.name=MS[k][0];m.desc=MS[k][1];}});dirty=true;keepDraft();}if(SLUG==='1329goucher'&&D.objective&&(D.objective.pillars||[]).some(p=>/copper cladding/i.test(p.desc||''))){D.objective.pillars=[];D.objective.sub="We'll take your home from fire-affected to clean, repaired and refinished, following the scope and price in this proposal.";dirty=true;keepDraft();}if(SLUG==='1329goucher'&&D.hero&&D.hero.lead==='Welcome back to'&&D.hero.name==='Goucher.'){D.hero.lead='Hi';D.hero.name='Maria,';dirty=true;keepDraft();}board();if(dirty)toast('Unpublished edits restored');$('frame').onload=()=>sendBuilder();$('frame').src='/proposal/'+encodeURIComponent(SLUG)+'?edit=1';loadPhotos();loadVers();loadGcs();}
 </script>
 </body>
 </html>

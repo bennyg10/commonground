@@ -3,6 +3,7 @@ import {
   storageReady, redis, getJSON, setJSON, clean, validProject, ROLES, normalizeIdentifier,
   hashPassword, verifyPassword, passwordProblem, token, createSession, destroySession,
   currentUser, publicUser, rateLimited, ip, trackUsage, monthKey, PROJECTS, indexUser, siteOrigin, projectPath, listProjects, notify, roleSlug,
+  sendEmail, emailLayout, escHtml,
 } from './_lib.js';
 import { ensureProfile, getProfile, sanitize, canEditProfile, handleProblem, renameProfile } from './_gcp.js';
 
@@ -218,10 +219,30 @@ export default async function handler(req, res) {
       const want = next.handle || p.handle;
       const prob = await handleProblem(want, p.handle);
       if (prob) return res.status(400).json({ error: 'handle', message: prob });
-      const saved = Object.assign({}, next, { handle: p.handle, owner: p.owner || '', createdAt: p.createdAt, updatedAt: new Date().toISOString(), seedRev: p.seedRev });
+      const saved = Object.assign({}, next, { handle: p.handle, owner: p.owner || '', createdAt: p.createdAt, updatedAt: new Date().toISOString(), seedRev: p.seedRev, submittedAt: p.submittedAt || '' });
       if (want !== p.handle) await renameProfile(saved, want);
       else await setJSON(`cg:gcp:${p.handle}`, saved);
       return res.status(200).json({ ok: true, profile: Object.assign({}, saved, { handle: want }) });
+    }
+
+    // ── GC public profile: send it in to Common Ground (from the /join-gc invite) → turns it on, tells Ben
+    if (action === 'gcp-submit') {
+      const u = await currentUser(req);
+      if (!u) return res.status(401).json({ error: 'sign_in_required' });
+      const p = await getProfile(clean(b.handle, 40));
+      if (!canEditProfile(u, p)) return res.status(403).json({ error: 'not_allowed' });
+      if (await rateLimited(`cg:rl:gcp-submit:${u.identifier}`, 10, 3600)) return res.status(429).json({ error: 'too_many', message: 'Already sent. We\u2019ll be in touch.' });
+      const first = !p.submittedAt;
+      p.submittedAt = new Date().toISOString(); p.published = true; p.updatedAt = p.submittedAt;
+      await setJSON(`cg:gcp:${p.handle}`, p);
+      const url = origin(req) + '/' + p.handle;
+      const who = [p.name, p.company].filter(Boolean).join(' · ') || p.handle;
+      await sendEmail({ to: (process.env.CG_GCP_NOTIFY || 'bmgordon10@gmail.com').split(',').map((x) => x.trim()).filter(Boolean),
+        subject: (first ? 'New GC profile: ' : 'GC profile updated: ') + who,
+        html: emailLayout('GC profile', `<p style="margin:0 0 10px;font-size:15px;color:#FDFFFE">${escHtml(who)} ${first ? 'sent in a profile' : 'sent in an updated profile'}${p.city ? ' (' + escHtml(p.city) + ')' : ''}.</p><p style="margin:0;font-size:14px;color:rgba(253,255,254,.65)">They show up in Your builder on every master sheet, ready to pick for a project.</p>`, { url, label: 'See his profile' }),
+        text: `${who} ${first ? 'sent in a profile' : 'updated his profile'}: ${url}`,
+        replyTo: (p.contact || {}).email || undefined }).catch(() => {});
+      return res.status(200).json({ ok: true, submittedAt: p.submittedAt });
     }
 
     if (action === 'logout') {

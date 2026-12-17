@@ -16,6 +16,7 @@ import path from 'node:path';
 import {
   storageReady, redis, getJSON, setJSON, clean, currentUser, publicUser, rateLimited, ip, token, trackUsage,
   sendEmail, emailLayout, emailReady, escHtml, siteOrigin, canonicalRedirect, internalSlug, publicSlug } from './_lib.js';
+import { attachedTo, saveAttachment, builderFor, listProfiles, getProfile } from './_gcp.js';
 
 const DEFAULT_NOTIFY = ['bmgordon10@gmail.com'];
 const SLUG_RE = /^[a-z0-9][a-z0-9-]{1,60}$/;
@@ -462,7 +463,7 @@ export default async function handler(req, res) {
         const photos = storageReady() ? await proposalPhotos(slug) : {};
         const ps = storageReady() ? await proposalSections(slug).catch(() => null) : null;
         const doc = storageReady() ? await loadPropdoc(slug).catch(() => null) : null;
-        return sendHtml(res, inject(html, 'CG_PROP', { slug: pubSlug, photos, sections: ps && ps.sections, contingency: ps ? ps.contingency : 0, doc: doc && doc.doc ? clientDoc(doc.doc) : undefined, respond: storageReady() }));
+        return sendHtml(res, inject(html, 'CG_PROP', { slug: pubSlug, photos, sections: ps && ps.sections, contingency: ps ? ps.contingency : 0, doc: doc && doc.doc ? clientDoc(doc.doc) : undefined, respond: storageReady(), builder: storageReady() ? await builderFor(pubSlug).catch(() => null) : null }));
       }
       // a GC / sub version as he will see it: the page reads its content from the editor around it (or, in the demo, from this browser)
       if (view === 'version') return sendHtml(res, readPage('rfq.html').replace('</head>', `<script>window.CG_VSLUG=${safeJSON(pubSlug)};\n${readPage('version-view.js')}</script>\n</head>`));
@@ -634,9 +635,26 @@ export default async function handler(req, res) {
       return res.status(200).json({ ok: true, ref: bid.id.toUpperCase(), total: bid.total, emailed: !!(mail && mail.ok) });
     }
 
+    // ── master sheet "Your builder": the GC directory (admin; open on preview hosts for the demo)
+    if (req.method === 'GET' && action === 'gcp-list') {
+      if (process.env.VERCEL_ENV !== 'preview') { const u = await currentUser(req); if (!u || !u.admin) return res.status(u ? 403 : 401).json({ error: 'admin_only' }); }
+      return res.status(200).json({ ok: true, profiles: await listProfiles(), attach: await attachedTo(pubSlug) });
+    }
+
     // ── GC console (platform admin)
     const me = await requireAdmin(req, res);
     if (!me) return;
+    if (action === 'gcp-attach-save') {
+      if (!SLUG_RE.test(pubSlug)) return res.status(400).json({ error: 'bad_slug' });
+      const h = clean(String(b.handle || ''), 40).toLowerCase();
+      if (!h) { await saveAttachment(pubSlug, '', []); return res.status(200).json({ ok: true, attach: null, builder: null }); }
+      const p = await getProfile(h);
+      if (!p) return res.status(404).json({ error: 'That builder isn\u2019t on the platform.' });
+      const names = (p.groups || []).map((g) => g.name);
+      const lead = (Array.isArray(b.lead) ? b.lead : []).map((x) => clean(String(x), 60)).filter((x) => names.includes(x)).slice(0, 8);
+      await saveAttachment(pubSlug, h, lead);
+      return res.status(200).json({ ok: true, attach: { handle: h, lead }, builder: await builderFor(pubSlug) });
+    }
     if (action === 'propdoc-save') {
       if (!propdocSeed(slug) && !(await loadPropdoc(slug))) return res.status(404).json({ error: 'This proposal isn\'t editable yet.' });
       const clean_ = sanitizeDoc(b.doc);

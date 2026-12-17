@@ -102,6 +102,13 @@ export default async function handler(req, res) {
     return res.status(200).send(Buffer.from(b64, 'base64'));
   }
 
+  // ── invite for any GC: set up a profile and send it in (/join-gc, public)
+  if (view === 'gcjoin') {
+    if (canonicalRedirect(req, res, '/join-gc')) return;
+    const u = storageReady() ? await currentUser(req).catch(() => null) : null;
+    return send(res, inject(readPage('gc-join.html'), 'CG_JOIN', { me: u ? { name: u.name, accountType: u.accountType || '' } : null }));
+  }
+
   // ── GC profile editor (/profile; admins can open anyone's with ?h=<handle>)
   if (view === 'profile') {
     if (canonicalRedirect(req, res, '/profile' + (q.h ? '?h=' + encodeURIComponent(clean(q.h, 40)) : ''))) return;
@@ -114,7 +121,7 @@ export default async function handler(req, res) {
     if (!p) return redirect(res, '/dashboard');
     if (!canEditProfile(u, p)) return redirect(res, '/dashboard');
     const prof = Object.assign({}, p); delete prof.owner;
-    return send(res, inject(readPage('profile.html'), 'CG_PROFILE', { profile: prof, admin: !!u.admin, adminEdit }));
+    return send(res, inject(readPage('profile.html'), 'CG_PROFILE', { profile: prof, admin: !!u.admin, adminEdit, join: !!q.join }));
   }
 
   // ── which project? (?project=<id> from fixed rewrites, ?path=<url path> from the catch-all)

@@ -10,7 +10,7 @@ import path from 'node:path';
 import { redis, getJSON, setJSON, clean, RESERVED_PATHS, BUILTIN, projectIdFromPath } from './_lib.js';
 
 const RESERVED = new Set(RESERVED_PATHS.concat(['profile', 'gc', 'rfq', 'walk', 'proposal', 'start', 'tramonto-rfq', 'coolidge-rfq',
-  'tramonto-proposal', 'login', 'logout', 'settings', 'pricing', 'about', 'terms', 'privacy', 'contact', 'gcs', 'pros']));
+  'tramonto-proposal', 'join-gc', 'join', 'login', 'logout', 'settings', 'pricing', 'about', 'terms', 'privacy', 'contact', 'gcs', 'pros']));
 const HANDLE_RE = /^[a-z0-9][a-z0-9-]{2,39}$/;
 export const slugify = (s) => String(s || '').toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '')
   .replace(/&/g, ' and ').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40).replace(/-+$/, '');
@@ -31,12 +31,44 @@ const ATTACHED = {
   '16821sunset': { handle: 'trujillo', lead: ['Driveways & slabs', 'Steps & stairs', 'Outdoor showers'] },
   '1329goucher': { handle: 'trujillo', lead: ['Foundations', 'Driveways & slabs', 'Steps & stairs', 'More concrete work'] },
 };
-export async function attachment(slug, handle) {
+// the builder a proposal links (the master sheet's "Your builder" saves cg:gcp-attach:<slug>; a saved
+// record — even an empty one, meaning "no builder" — wins over the code map)
+export async function attachedTo(slug) {
   slug = String(slug || '').toLowerCase();
   if (!/^[a-z0-9][a-z0-9-]{1,63}$/.test(slug)) return null;
-  const a = (await getJSON(`cg:gcp-attach:${slug}`)) || ATTACHED[slug];
+  const rec = await getJSON(`cg:gcp-attach:${slug}`);
+  const a = rec || ATTACHED[slug];
+  if (!a || !a.handle) return null;
+  return { handle: a.handle, lead: Array.isArray(a.lead) ? a.lead.slice(0, 8).map((x) => clean(String(x), 60)).filter(Boolean) : [] };
+}
+export async function attachment(slug, handle) {
+  const a = await attachedTo(slug);
   if (!a || a.handle !== handle) return null;
-  return { from: slug, lead: Array.isArray(a.lead) ? a.lead.slice(0, 8).map((x) => clean(String(x), 60)) : [] };
+  return { from: String(slug).toLowerCase(), lead: a.lead };
+}
+export async function saveAttachment(slug, handle, lead) {
+  await setJSON(`cg:gcp-attach:${slug}`, { handle: handle || '', lead: handle ? lead : [], updatedAt: new Date().toISOString() });
+}
+// the "Your builder" card on a client proposal (only a published profile; clients can't open drafts)
+export async function builderFor(slug) {
+  const a = await attachedTo(slug);
+  const p = a && await getProfile(a.handle);
+  if (!p || p.published === false) return null;
+  return { handle: p.handle, name: p.name, company: p.company, avatar: p.avatar };
+}
+// every GC profile, for the master sheet's directory (newly sent-in first)
+export async function listProfiles() {
+  const hs = new Set([...((await redis(['SMEMBERS', 'cg:gcps'])) || []), ...Object.keys(SEEDS)]);
+  const out = [];
+  for (const h of hs) {
+    const p = await getProfile(h).catch(() => null);
+    if (!p) continue;
+    out.push({ handle: p.handle, name: p.name, company: p.company, city: p.city, avatar: p.avatar, published: p.published !== false,
+      verified: !!p.verified, topGc: !!p.topGc, submittedAt: p.submittedAt || '', hasOwner: !!p.owner,
+      groups: (p.groups || []).map((g) => ({ name: g.name, n: g.items.length, img: (g.items[0] || {}).img || '' })),
+      works: (p.groups || []).reduce((a, g) => a + g.items.length, 0) + (p.portfolio || []).length });
+  }
+  return out.sort((a, b) => (b.submittedAt || '').localeCompare(a.submittedAt || '') || (a.name || a.handle).localeCompare(b.name || b.handle));
 }
 
 export async function handleProblem(h, ownHandle) {

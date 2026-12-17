@@ -57,6 +57,7 @@ textarea{resize:vertical;min-height:90px}
 .msg{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90vw;z-index:40}
 .msg.on{opacity:1}
 .err{color:var(--clay);font-size:13px;margin-top:6px}
+.send{border-color:rgba(237,115,47,.45);background:#FDF6EF}.send p{color:var(--ink2);font-size:14px}
 .stat-row{display:grid;grid-template-columns:110px 1fr auto;gap:8px;margin-bottom:8px}
 @media (max-width:520px){.wrap{padding:22px 12px 90px}.card{padding:16px}.items{grid-template-columns:1fr 1fr}.ghost.hide-s{display:none}}
 </style>
@@ -71,6 +72,12 @@ textarea{resize:vertical;min-height:90px}
 <div class="wrap">
   <h1 id="h1">Your profile</h1>
   <p class="lede">Your public page on Common Ground. Send the link on its own, or attach it to a proposal so the client can see your work and come right back.</p>
+
+  <div class="card send" id="sendCard" hidden>
+    <div class="ch">Send it to Common Ground</div>
+    <p id="sendTx"></p>
+    <button class="save" id="sendBtn" style="margin-top:12px">Send my profile</button>
+  </div>
 
   <div class="card">
     <div class="ch">Your link</div>
@@ -204,20 +211,42 @@ $('portfolio').addEventListener('click',e=>{const t=e.target.closest('button');i
   else if(t.dataset.rm!=null){P.portfolio.splice(+t.dataset.rm,1);portfolio();mark();}});
 portfolio();
 
+// send it in (shown to GCs who came from the /join-gc invite, or who haven't sent it yet)
+function sendState(){const c=$('sendCard');if(D.adminEdit||(!D.join&&!P.submittedAt)){c.hidden=true;return;}
+  c.hidden=false;const sent=P.submittedAt?new Date(P.submittedAt).toLocaleDateString('en-US',{month:'short',day:'numeric'}):'';
+  $('sendTx').textContent=sent?'Sent '+sent+'. We\u2019ll reach out when a project fits. Changes you save show on your page right away, and you can send it again after a big update.':'Add a few photos of your best work, grouped by type, then send it in. We look it over and reach out when a project fits what you do. Sending it also turns your page on.';
+  $('sendBtn').textContent=sent?'Send it again':'Send my profile';}
+sendState();
+$('sendBtn').onclick=async()=>{
+  const works=(P.groups||[]).reduce((a,g)=>a+(g.items||[]).length,0)+(P.portfolio||[]).length;
+  if(!works&&!confirm('Your page has no photos yet. Send it anyway?'))return;
+  $('sendBtn').disabled=true;
+  try{
+    if(dirty){const ok=await doSave(true);if(!ok)return;}
+    const r=await fetch('/api/auth',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'gcp-submit',handle:P.handle||orig})});
+    const j=await r.json().catch(()=>({}));
+    if(!r.ok){toast(j.message||'Couldn\u2019t send it. Try again.');return;}
+    P.submittedAt=j.submittedAt;P.published=true;$('published').checked=true;sendState();toast('Sent. Thanks! We\u2019ll be in touch.');
+  }catch(e){toast('Couldn\u2019t send it. Check your connection.');}
+  finally{$('sendBtn').disabled=false;}
+};
+
 // save
-$('save').onclick=async()=>{
+$('save').onclick=()=>doSave(false);
+async function doSave(quiet){
   $('handleErr').hidden=true;$('save').disabled=true;
   const empty=P.groups.filter(g=>!g.items.length).length;
   try{const r=await fetch('/api/auth',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'gcp-save',handle:orig,profile:P})});
     const j=await r.json().catch(()=>({}));
-    if(!r.ok){if(j.error==='handle'){$('handleErr').textContent=j.message;$('handleErr').hidden=false;$('handle').focus();}toast(j.message||'Couldn’t save. Try again.');return;}
+    if(!r.ok){if(j.error==='handle'){$('handleErr').textContent=j.message;$('handleErr').hidden=false;$('handle').focus();}toast(j.message||'Couldn’t save. Try again.');return false;}
     dirty=false;
-    if(j.profile.handle!==orig){location.replace('/profile'+(D.adminEdit?'?h='+encodeURIComponent(j.profile.handle):''));return;}
+    if(j.profile.handle!==orig&&!quiet){location.replace('/profile'+(D.adminEdit?'?h='+encodeURIComponent(j.profile.handle):D.join?'?join=1':''));return true;}
     P=Object.assign(P,{handle:j.profile.handle});viewLink();
-    toast(empty?'Saved. Groups with no photos aren’t shown.':'Saved');
-  }catch(e){toast('Couldn’t save. Check your connection.');}
+    if(!quiet)toast(empty?'Saved. Groups with no photos aren’t shown.':'Saved');
+    return true;
+  }catch(e){toast('Couldn’t save. Check your connection.');return false;}
   finally{$('save').disabled=false;}
-};
+}
 </script>
 </body>
 </html>
