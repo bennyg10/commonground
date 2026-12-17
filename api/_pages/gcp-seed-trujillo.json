@@ -13,7 +13,7 @@
  ],
  "stats": [
   {
-   "n": "27",
+   "n": "28",
    "l": "Projects in 2026"
   },
   {
@@ -26,6 +26,16 @@
   }
  ],
  "groups": [
+  {
+   "name": "Foundations",
+   "items": [
+    {
+     "img": "/assets/gc-trujillo/f1.jpg",
+     "t": "Foundation forms set for the pour",
+     "d": "Footing forms braced and strung to line across the pad, ready for rebar and the pour."
+    }
+   ]
+  },
   {
    "name": "Driveways & slabs",
    "items": [
@@ -182,5 +192,33 @@
  "published": true,
  "verified": true,
  "topGc": true,
- "seedRev": 2
+ "seedRev": 3,
+ "patch": {
+  "stats": [
+   {
+    "n": "28",
+    "l": "Projects in 2026"
+   },
+   {
+    "n": "17",
+    "l": "Years active"
+   },
+   {
+    "n": "4.9",
+    "l": "Avg rating"
+   }
+  ],
+  "upsertGroups": [
+   {
+    "name": "Foundations",
+    "items": [
+     {
+      "img": "/assets/gc-trujillo/f1.jpg",
+      "t": "Foundation forms set for the pour",
+      "d": "Footing forms braced and strung to line across the pad, ready for rebar and the pour."
+     }
+    ]
+   }
+  ]
+ }
 }
