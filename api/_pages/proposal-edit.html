@@ -1024,7 +1024,7 @@ async function restore(){
 window.addEventListener('beforeunload',e=>{if(dirty||upQ.length){e.preventDefault();e.returnValue='';}});
 
 if(!E.editable||!E.doc){$('split').innerHTML='<div class="empty">This proposal doesn\'t have editable sections yet.</div>';}
-else{load();if(SLUG==='1329goucher'&&D.hero&&D.hero.lead==='Welcome back to'&&D.hero.name==='Goucher.'){D.hero.lead='Hi';D.hero.name='Maria,';dirty=true;keepDraft();}board();if(dirty)toast('Unpublished edits restored');$('frame').src='/proposal/'+encodeURIComponent(SLUG)+'?edit=1';loadPhotos();loadVers();}
+else{load();if(SLUG==='1329goucher'&&D.objective&&(D.objective.pillars||[]).some(p=>/copper cladding/i.test(p.desc||''))){D.objective.pillars=[];D.objective.sub="We'll take your home from fire-affected to clean, repaired and refinished, following the scope and price in this proposal.";dirty=true;keepDraft();}if(SLUG==='1329goucher'&&D.hero&&D.hero.lead==='Welcome back to'&&D.hero.name==='Goucher.'){D.hero.lead='Hi';D.hero.name='Maria,';dirty=true;keepDraft();}board();if(dirty)toast('Unpublished edits restored');$('frame').src='/proposal/'+encodeURIComponent(SLUG)+'?edit=1';loadPhotos();loadVers();}
 </script>
 </body>
 </html>

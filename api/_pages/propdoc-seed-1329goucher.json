@@ -47,24 +47,8 @@
   "objective": {
    "eyebrow": "The Objective",
    "title": "Clean it, prove it, restore it.",
-   "sub": "The house came through the fire standing, but ash, soot and smoke get into everything: surfaces, ductwork, insulation, soil. Our job is to remove that contamination, verify it with independent testing, then return an Ehrlich house to the condition it was designed for.",
-   "pillars": [
-    {
-     "icon": "flask",
-     "name": "Test before and after",
-     "desc": "An independent industrial hygienist sets the cleaning protocol up front and signs off on clearance at the end. That way \"clean\" means a measured result."
-    },
-    {
-     "icon": "shield",
-     "name": "Protect the architecture",
-     "desc": "Copper cladding, oak floors and the glass sliding walls get material-specific cleaning. They are not treated like ordinary drywall and carpet."
-    },
-    {
-     "icon": "grid",
-     "name": "Insurance-ready line items",
-     "desc": "Every line is tagged fire-related, pre-existing or elective, so you can hand this straight to your adjuster."
-    }
-   ]
+   "sub": "We'll take your home from fire-affected to clean, repaired and refinished, following the scope and price in this proposal.",
+   "pillars": []
   },
   "obs": {
    "title": "What we documented",
