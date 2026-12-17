@@ -27,6 +27,31 @@
  ],
  "groups": [
   {
+   "name": "Remodels",
+   "items": [
+    {
+     "img": "/assets/gc-trujillo/r1.jpg",
+     "t": "Wall opened up for a remodel",
+     "d": "Interior wall taken down to the studs to open the room to the next one."
+    }
+   ]
+  },
+  {
+   "name": "Decks & fences",
+   "items": [
+    {
+     "img": "/assets/gc-trujillo/d1.jpg",
+     "t": "Wood deck with railings and wide steps",
+     "d": "Deck, railings and a wide set of steps at the back door, finished to bring out the grain."
+    },
+    {
+     "img": "/assets/gc-trujillo/d2.jpg",
+     "t": "Horizontal wood fence",
+     "d": "Tall horizontal board fence along a side yard, with straight, even rows."
+    }
+   ]
+  },
+  {
    "name": "Foundations",
    "items": [
     {
@@ -192,7 +217,7 @@
  "published": true,
  "verified": true,
  "topGc": true,
- "seedRev": 3,
+ "seedRev": 4,
  "patch": {
   "stats": [
    {
@@ -210,12 +235,27 @@
   ],
   "upsertGroups": [
    {
-    "name": "Foundations",
+    "name": "Remodels",
     "items": [
      {
-      "img": "/assets/gc-trujillo/f1.jpg",
-      "t": "Foundation forms set for the pour",
-      "d": "Footing forms braced and strung to line across the pad, ready for rebar and the pour."
+      "img": "/assets/gc-trujillo/r1.jpg",
+      "t": "Wall opened up for a remodel",
+      "d": "Interior wall taken down to the studs to open the room to the next one."
+     }
+    ]
+   },
+   {
+    "name": "Decks & fences",
+    "items": [
+     {
+      "img": "/assets/gc-trujillo/d1.jpg",
+      "t": "Wood deck with railings and wide steps",
+      "d": "Deck, railings and a wide set of steps at the back door, finished to bring out the grain."
+     },
+     {
+      "img": "/assets/gc-trujillo/d2.jpg",
+      "t": "Horizontal wood fence",
+      "d": "Tall horizontal board fence along a side yard, with straight, even rows."
      }
     ]
    }
