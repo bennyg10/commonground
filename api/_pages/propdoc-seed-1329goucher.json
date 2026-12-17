@@ -157,7 +157,7 @@
    {
     "id": "ex",
     "name": "Exterior Restoration",
-    "desc": "Stucco, copper cladding, glazing and exterior finishes cleaned and restored.",
+    "desc": "Stucco, glazing and exterior finishes cleaned, restored and painted.",
     "type": "priced",
     "ins": "fire",
     "lines": [
@@ -285,8 +285,8 @@
     },
     {
      "when": "Week 10",
-     "name": "Final clean, clearance testing & walkthrough",
-     "desc": "Final cleaning, the closing clearance test, punch list and a walkthrough with you."
+     "name": "Punch list & final walkthrough",
+     "desc": "Punch list, touch-ups and a final walkthrough with you."
     }
    ]
   },
@@ -313,8 +313,8 @@
      "pct": 40
     },
     {
-     "name": "Final clean & clearance",
-     "desc": "Passing clearance test and final walkthrough",
+     "name": "Punch list & final walkthrough",
+     "desc": "Punch list complete and final walkthrough with you",
      "pct": 15
     }
    ],
