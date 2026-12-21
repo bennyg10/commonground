@@ -108,6 +108,18 @@ img{max-width:100%}
 .hw-prog-nowdue-head{font-size:9px;text-transform:uppercase;letter-spacing:.14em;font-weight:700;color:var(--amb);padding:8px 12px;border-bottom:1px solid var(--am30);background:var(--am15)}
 .hw-prog-nowdue-item{display:flex;justify-content:space-between;align-items:center;padding:7px 12px;font-size:12px;color:var(--ink);border-bottom:1px solid rgba(138,105,20,.08)}
 .hw-prog-nowdue-total{display:flex;justify-content:space-between;align-items:center;padding:9px 12px;font-size:13px;font-weight:700;color:var(--amb)}
+.hw-prog-co-tag{color:var(--amb);font-weight:600}
+.hw-prog-co{margin-top:12px;border-radius:var(--r);border:1px solid var(--am30);background:var(--d3);overflow:hidden}
+.hw-prog-co-head{display:flex;justify-content:space-between;align-items:center;font-size:9px;text-transform:uppercase;letter-spacing:.14em;font-weight:700;color:var(--amb);padding:8px 12px;background:var(--am15);border-bottom:1px solid var(--am30)}
+.hw-prog-co-head span:last-child{font-size:12px;letter-spacing:0}
+.hw-prog-co-body{padding:8px 12px 10px}
+.hw-prog-co-title{font-size:12px;font-weight:600;color:var(--ink);margin-bottom:4px}
+.hw-prog-co-row{display:flex;justify-content:space-between;font-size:11px;color:var(--w70);padding:3px 0}
+.hw-prog-paid{margin-top:12px;border-radius:var(--r);background:var(--ok15);border:1px solid var(--ok30);overflow:hidden}
+.hw-prog-paid-head{font-size:9px;text-transform:uppercase;letter-spacing:.14em;font-weight:700;color:var(--ok);padding:8px 12px;border-bottom:1px solid var(--ok30)}
+.hw-prog-paid .hw-prog-nowdue-item{border-bottom-color:rgba(46,125,79,.10)}
+.hw-prog-paid-credit{color:var(--ok);font-weight:600}
+.hw-prog-paid-total{display:flex;justify-content:space-between;align-items:center;padding:9px 12px;font-size:13px;font-weight:700;color:var(--ink)}
 
 /* ── TOC ── */
 .hw-toc{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:20px}
@@ -348,40 +360,57 @@ img{max-width:100%}
       </div>
     </div>
 
-    <!-- NEXT UP -->
+    <!-- COMPLETED: PHASE 2 -->
+    <div class="hw-prog-phase hw-prog-done">
+      <div class="hw-prog-phase-head">
+        <div class="hw-prog-phase-badge hw-prog-badge-done">✓ Completed</div>
+        <div class="hw-prog-phase-label">Phase 2 — Backyard Excavation &amp; Drainage</div>
+      </div>
+      <div class="hw-prog-items">
+        <div class="hw-prog-item">
+          <div class="hw-prog-item-icon hw-prog-icon-done">✓</div>
+          <div class="hw-prog-item-info">
+            <div class="hw-prog-item-name">Backyard Soil Removal &amp; Hauling</div>
+            <div class="hw-prog-item-note">1 load hauled · backyard cleared for soil</div>
+          </div>
+          <div class="hw-prog-item-cost hw-prog-cost-done">$1,200</div>
+        </div>
+        <div class="hw-prog-item">
+          <div class="hw-prog-item-icon hw-prog-icon-done">✓</div>
+          <div class="hw-prog-item-info">
+            <div class="hw-prog-item-name">Drain Head Inspection &amp; Install</div>
+            <div class="hw-prog-item-note">3 drain heads · placement and flow verified</div>
+          </div>
+          <div class="hw-prog-item-cost hw-prog-cost-done">$240</div>
+        </div>
+        <div class="hw-prog-item">
+          <div class="hw-prog-item-icon hw-prog-icon-done">✓</div>
+          <div class="hw-prog-item-info">
+            <div class="hw-prog-item-name">Site Labor</div>
+            <div class="hw-prog-item-note">Full crew · backyard excavation, grading &amp; site prep</div>
+          </div>
+          <div class="hw-prog-item-cost hw-prog-cost-done">$1,200</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- NEXT UP: PHASE 3 -->
     <div class="hw-prog-phase hw-prog-next">
       <div class="hw-prog-phase-head">
         <div class="hw-prog-phase-badge hw-prog-badge-next">↓ Up Next</div>
-        <div class="hw-prog-phase-label">Phase 2 — Backyard &amp; Ground Works</div>
+        <div class="hw-prog-phase-label">Phase 3 — Irrigation, Soil &amp; Sod</div>
       </div>
       <div class="hw-prog-items">
 
-        <div class="hw-prog-section-label">Excavation</div>
+        <div class="hw-prog-section-label">Irrigation</div>
         <div class="hw-prog-item">
           <div class="hw-prog-item-icon hw-prog-icon-next">○</div>
           <div class="hw-prog-item-info">
-            <div class="hw-prog-item-name">Backyard Soil Removal &amp; Hauling</div>
-            <div class="hw-prog-item-note">1 load · $1,200/load</div>
+            <div class="hw-prog-item-name">Irrigation Valve Install</div>
+            <div class="hw-prog-item-note">4 valves · $1,500/valve · hose bibs, back flow preventer, drip &amp; pop-ups</div>
+            <div class="hw-prog-item-note hw-prog-co-tag">Includes Change Order 01 · 4th valve</div>
           </div>
-          <div class="hw-prog-item-cost">$1,200</div>
-        </div>
-
-        <div class="hw-prog-section-label">Drainage &amp; Irrigation</div>
-        <div class="hw-prog-item">
-          <div class="hw-prog-item-icon hw-prog-icon-next">○</div>
-          <div class="hw-prog-item-info">
-            <div class="hw-prog-item-name">Drain Head Inspection &amp; Install</div>
-            <div class="hw-prog-item-note">3 drain heads · verify placement and flow</div>
-          </div>
-          <div class="hw-prog-item-cost">$240</div>
-        </div>
-        <div class="hw-prog-item">
-          <div class="hw-prog-item-icon hw-prog-icon-next">○</div>
-          <div class="hw-prog-item-info">
-            <div class="hw-prog-item-name">Irrigation Valve Inspection &amp; Install</div>
-            <div class="hw-prog-item-note">3 valves · hose bibs, back flow preventer, drip &amp; pop-ups</div>
-          </div>
-          <div class="hw-prog-item-cost">$4,500</div>
+          <div class="hw-prog-item-cost">$6,000</div>
         </div>
 
         <div class="hw-prog-section-label">Soil &amp; Lawn</div>
@@ -402,35 +431,29 @@ img{max-width:100%}
           <div class="hw-prog-item-cost">$750</div>
         </div>
 
-        <div class="hw-prog-section-label">Labor</div>
-        <div class="hw-prog-item">
-          <div class="hw-prog-item-icon hw-prog-icon-next">○</div>
-          <div class="hw-prog-item-info">
-            <div class="hw-prog-item-name">Site Labor</div>
-            <div class="hw-prog-item-note">Full crew · backyard excavation, grading &amp; site prep</div>
-          </div>
-          <div class="hw-prog-item-cost">$1,200</div>
-        </div>
-
         <div class="hw-prog-subtotal">
-          <div class="hw-prog-subtotal-label">Phase 2 Estimated Cost</div>
-          <div class="hw-prog-subtotal-val">$8,490</div>
+          <div class="hw-prog-subtotal-label">Phase 3 Estimated Cost</div>
+          <div class="hw-prog-subtotal-val">$7,350</div>
         </div>
 
-        <div class="hw-prog-nowdue">
-          <div class="hw-prog-nowdue-head">Now Due</div>
-          <div class="hw-prog-nowdue-item">
-            <span>Backyard Soil Removal &amp; Hauling</span><span>$1,200</span>
+        <!-- CHANGE ORDER -->
+        <div class="hw-prog-co">
+          <div class="hw-prog-co-head"><span>Change Order 01</span><span>+$1,500</span></div>
+          <div class="hw-prog-co-body">
+            <div class="hw-prog-co-title">Additional irrigation valve</div>
+            <div class="hw-prog-co-row"><span>Original scope · 3 valves</span><span>$4,500</span></div>
+            <div class="hw-prog-co-row"><span>Updated scope · 4 valves</span><span>$6,000</span></div>
           </div>
-          <div class="hw-prog-nowdue-item">
-            <span>Drain Head Inspection &amp; Install</span><span>$240</span>
-          </div>
-          <div class="hw-prog-nowdue-item">
-            <span>Site Labor (50%)</span><span>$600</span>
-          </div>
-          <div class="hw-prog-nowdue-total">
-            <span>Total Now Due</span><span>$2,040</span>
-          </div>
+        </div>
+
+        <!-- PAYMENT APPLIED -->
+        <div class="hw-prog-paid">
+          <div class="hw-prog-paid-head">Payment Received · Applied to Irrigation Valves</div>
+          <div class="hw-prog-nowdue-item"><span>Irrigation valves (4)</span><span>$6,000</span></div>
+          <div class="hw-prog-nowdue-item hw-prog-paid-credit"><span>Payment received</span><span>−$3,500</span></div>
+          <div class="hw-prog-nowdue-item"><span>Valves balance</span><span>$2,500</span></div>
+          <div class="hw-prog-nowdue-item"><span>Soil &amp; sod</span><span>$1,350</span></div>
+          <div class="hw-prog-paid-total"><span>Remaining for Phase 3</span><span>$3,850</span></div>
         </div>
       </div>
     </div>
