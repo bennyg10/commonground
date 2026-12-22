@@ -82,6 +82,10 @@
       "destination": "/api/tramonto-proposal"
     },
     {
+      "source": "/tramonto-design",
+      "destination": "/api/tramonto-proposal?view=design"
+    },
+    {
       "source": "/coolidge-rfq",
       "destination": "/coolidge-rfq/index.html"
     },

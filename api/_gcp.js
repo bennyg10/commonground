@@ -9,7 +9,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { redis, getJSON, setJSON, clean, RESERVED_PATHS, BUILTIN, projectIdFromPath } from './_lib.js';
 
-const RESERVED = new Set(RESERVED_PATHS.concat(['profile', 'gc', 'rfq', 'walk', 'proposal', 'start', 'tramonto-rfq', 'coolidge-rfq',
+const RESERVED = new Set(RESERVED_PATHS.concat(['profile', 'gc', 'rfq', 'walk', 'proposal', 'start', 'tramonto-rfq', 'tramonto-design', 'coolidge-rfq',
   'tramonto-proposal', 'join-gc', 'join', 'login', 'logout', 'settings', 'pricing', 'about', 'terms', 'privacy', 'contact', 'gcs', 'pros']));
 const HANDLE_RE = /^[a-z0-9][a-z0-9-]{2,39}$/;
 export const slugify = (s) => String(s || '').toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '')
