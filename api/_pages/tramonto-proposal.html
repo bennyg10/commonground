@@ -285,6 +285,61 @@ img{max-width:100%}
 .site-footer strong{color:var(--w50)}
 
 /* ── RESPONSIVE ── */
+/* ── YARDS (Design Concept) ── */
+.yard-tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:12px}
+.yard-tile{background:var(--d3);border:1px solid var(--w08);border-radius:var(--r);overflow:hidden;text-align:left;cursor:pointer;padding:0;font-family:inherit;color:inherit;transition:box-shadow .2s,border-color .2s}
+.yard-tile:hover{border-color:var(--w15)}
+.yard-tile.on{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
+.yard-tile-head{height:74px;display:flex;align-items:flex-end;padding:10px 12px;position:relative}
+.yard-tile-head img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.yard-tile-head:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 30%,rgba(0,0,0,.45))}
+.yard-tile-phase{position:relative;z-index:1;font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:rgba(255,255,255,.92)}
+.yard-tile-body{padding:10px 12px 12px}
+.yard-tile-name{font-family:"Bungee",sans-serif;font-size:13px;color:var(--ink);letter-spacing:-.01em}
+.yard-tile-total{font-size:11px;color:var(--w50);margin-top:2px;font-variant-numeric:tabular-nums}
+.yard-panel{background:var(--d3);border:1px solid var(--w08);border-radius:var(--r);overflow:hidden;margin-bottom:14px}
+.yard-panel[hidden]{display:none}
+.yard-panel-img{display:block;width:100%;padding:0;border:0;cursor:zoom-in;background:var(--d5)}
+.yard-panel-img img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover}
+.yard-panel-body{padding:16px 18px 18px}
+.yard-panel-eyebrow{font-size:9px;text-transform:uppercase;letter-spacing:.12em;color:var(--lime);font-weight:700}
+.yard-panel-title{font-family:"Bungee",sans-serif;font-size:17px;color:var(--ink);letter-spacing:-.02em;margin:4px 0 2px}
+.yard-panel-sub{font-size:12px;color:var(--w50);font-style:italic;line-height:1.5}
+.yard-changes{list-style:none;margin:12px 0 0;padding:0}
+.yard-changes li{display:flex;gap:10px;align-items:center;font-size:12px;color:var(--ink);padding:7px 0;border-top:1px solid var(--w06)}
+.yard-changes b{width:18px;height:18px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:11px}
+.yard-changes .minus b{background:var(--dl15);color:var(--del)}
+.yard-changes .plus b{background:var(--ok15);color:var(--ok)}
+.yard-changes .same b{background:var(--w06);color:var(--w50)}
+.yard-mats{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.yard-ctas{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;padding-top:14px;border-top:1px solid var(--w08)}
+.yard-cta{font-family:inherit;font-size:12px;font-weight:600;color:var(--ink);background:var(--d2);border:1px solid var(--w15);border-radius:20px;padding:8px 14px;cursor:pointer}
+.yard-cta:hover{background:var(--d5)}
+.yard-cta.ghost{background:none;border-color:transparent;color:var(--w50);text-decoration:underline}
+.pl-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px 14px;align-items:baseline;padding:11px 18px;border-bottom:1px solid var(--w06)}
+.pl-name{font-size:13px;font-weight:600;color:var(--ink);line-height:1.3}
+.pl-bot{grid-column:1;font-size:11px;font-style:italic;color:var(--w50);line-height:1.35}
+.pl-qty{font-size:11px;color:var(--w50);text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.pl-total{font-size:13px;font-weight:700;color:var(--ink);text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;min-width:74px}
+.pl-total.pending{font-size:11px;font-weight:600;color:var(--amb)}
+.pl-empty{padding:16px 18px;font-size:12px;color:var(--w50)}
+.pl-note{padding:10px 18px;font-size:10px;color:var(--amb);border-bottom:1px solid var(--w06);line-height:1.5}
+.pl-share{font-size:11px;color:var(--w50);font-variant-numeric:tabular-nums}
+.pl-share b{color:var(--ink)}
+.zone-pres-footer.grand{background:var(--d2)}
+.lb{position:fixed;inset:0;z-index:200;background:rgba(20,18,12,.94);display:none;flex-direction:column;align-items:center;justify-content:center;padding:60px 12px 24px}
+.lb.on{display:flex}
+.lb img{max-width:100%;max-height:calc(100vh - 140px);border-radius:8px}
+.lb-x{position:absolute;top:14px;right:14px;width:42px;height:42px;border-radius:50%;background:rgba(255,255,255,.14);color:#fff;font-size:24px;line-height:42px;border:0;cursor:pointer}
+@media(max-width:560px){
+  .yard-tiles{gap:7px}
+  .yard-tile-head{height:58px;padding:8px}
+  .yard-tile-body{padding:8px 9px 10px}
+  .yard-tile-name{font-size:11px}
+  .yard-tile-total{font-size:10px}
+  .pl-row{padding:10px 14px;gap:4px 10px}
+  .pl-total{min-width:64px}
+}
 @media(max-width:600px){
   .hw-toc{grid-template-columns:1fr}
   .concept-grid{grid-template-columns:1fr}
@@ -490,61 +545,9 @@ img{max-width:100%}
     <span class="hw-section-title">Design Concept</span>
   </div>
 
-  <div class="concept-grid">
-    <div class="concept-card">
-      <div class="concept-card-img" style="background:linear-gradient(135deg,#2A3A10,#3D5020)">🌿</div>
-      <div class="concept-card-body">
-        <div class="concept-card-title">Mediterranean Coastal</div>
-        <div class="concept-card-desc">Lush, layered plantings inspired by coastal hillsides — soft textures, cool greens, and fragrant herbs throughout.</div>
-      </div>
-    </div>
-    <div class="concept-card">
-      <div class="concept-card-img" style="background:linear-gradient(135deg,#8A6914,#B08020)">🌸</div>
-      <div class="concept-card-body">
-        <div class="concept-card-title">Year-Round Color</div>
-        <div class="concept-card-desc">Iceberg Roses, Heather, and seasonal annuals deliver continuous bloom through every season.</div>
-      </div>
-    </div>
-    <div class="concept-card">
-      <div class="concept-card-img" style="background:linear-gradient(135deg,#1A3030,#2A4040)">🏡</div>
-      <div class="concept-card-body">
-        <div class="concept-card-title">Private Retreat</div>
-        <div class="concept-card-desc">Dense rear plantings of Podocarpus and Climbing Roses create a secluded, resort-like backyard oasis.</div>
-      </div>
-    </div>
-    <div class="concept-card">
-      <div class="concept-card-img" style="background:linear-gradient(135deg,#2E4A18,#3A5A20)">🌱</div>
-      <div class="concept-card-body">
-        <div class="concept-card-title">Low Water, High Impact</div>
-        <div class="concept-card-desc">Russian Sage, Rosemary, and Fescue bring drama while thriving in the local climate with minimal irrigation.</div>
-      </div>
-    </div>
-  </div>
-
-  <div class="card" style="margin-bottom:20px">
-    <div class="card-head"><span class="card-icon">🌿</span><span class="card-title">Plant Palette</span><span class="card-sub">Selected for this property</span></div>
-    <div class="card-body">
-      <div style="display:flex;flex-wrap:wrap;gap:7px">
-        <span class="tag">Foxtail Agave "Blue Boy"</span>
-        <span class="tag">Lacey Blue Russian Sage</span>
-        <span class="tag">Elijah Blue Fescue</span>
-        <span class="tag">Iceberg Rose (shrub)</span>
-        <span class="tag">Little Ollie® Dwarf Olive</span>
-        <span class="tag">Itsy Bitsy White Heather</span>
-        <span class="tag">Coast Rosemary</span>
-        <span class="tag">Improved Meyer Lemon</span>
-        <span class="tag">Podocarpus</span>
-        <span class="tag">Camellia "Nuccio's Gem"</span>
-        <span class="tag">Foxtail Fern</span>
-        <span class="tag">Fragrant Sweet Box</span>
-        <span class="tag">Grassland Sedge</span>
-        <span class="tag">Iceberg Climbing Rose</span>
-        <span class="tag">Tuscan Blue Rosemary</span>
-        <span class="tag">Shade Annuals (Seasonal)</span>
-        <span class="tag">Pottery Barn Sienna Outdoor Planter</span>
-      </div>
-    </div>
-  </div>
+  <div class="yard-tiles" id="hw-yard-tiles" role="tablist" aria-label="Areas of the property"></div>
+  <div class="yard-panel" id="hw-yard-panel" hidden></div>
+  <div id="hw-plant-panel"></div>
 
   <div class="card" style="margin-bottom:20px">
     <div class="card-head"><span class="card-icon">🪨</span><span class="card-title">Hardscape Elements</span></div>
@@ -654,6 +657,8 @@ img{max-width:100%}
 
 </main>
 
+<div class="lb" id="hw-lb" role="dialog" aria-modal="true"><button class="lb-x" id="hw-lb-x" aria-label="Close">×</button><img id="hw-lb-img" alt=""></div>
+
 <script>
 // ── PROPOSAL DATA (homeowner-visible clientPrice only) ──
 var propData={items:[
@@ -731,10 +736,31 @@ var workCats=[
 ];
 
 var itemMap={};
-propData.items.forEach(function(it){itemMap[it.id]=it;});
+// ── PLANT PRICING from the master sheet (/tramonto-project/edit): client sell prices only ──
+var CG_PLANTS=window.CG_PLANTS||null;
+function applyPlants(P){
+  if(!P||!P.yards) return;
+  CG_PLANTS=P;
+  var front=P.yards.filter(function(y){return y.id==='front';})[0];
+  if(!front) return;
+  var rest=propData.items.filter(function(it){return !/^p-|^fy-/.test(it.id);});
+  var ids=[], fresh=[];
+  front.lines.forEach(function(l){
+    var id='fy-'+l.id; ids.push(id);
+    fresh.push({id:id,name:l.name,cat:'Plants',qty:l.qty,unit:l.size||'ea',clientPrice:l.unit||0,
+      desc:l.bot,spec:l.pending?(l.qty+' × '+(l.size||'')+' · Price pending'):(l.qty+' × '+(l.size?l.size+' @ ':'')+fmt(l.unit))});
+  });
+  PLANT_IDS=ids; propData.items=fresh.concat(rest);
+  PLANT_BUFFER=0;
+  workCats[0].groups[0].itemIds=PLANT_IDS;
+  workCats[0].groups[0].label='Front yard plants';
+  itemMap={}; propData.items.forEach(function(it){itemMap[it.id]=it;});
+}
+if(CG_PLANTS) applyPlants(CG_PLANTS);
+itemMap={}; propData.items.forEach(function(it){itemMap[it.id]=it;});
 
 function $i(id){return document.getElementById(id);}
-function fmt(n){return'$'+Math.round(n).toLocaleString();}
+function fmt(n){var c=Math.round(n*100)/100;return'$'+(c%1?c.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}):Math.round(c).toLocaleString('en-US'));}
 function fmtRange(lo,hi){return Math.round(lo)===Math.round(hi)?fmt(lo):fmt(lo)+' – '+fmt(hi);}
 function lineTotal(it){return it.clientPrice*(it.qty||1);}
 function isPlant(it){return PLANT_IDS.indexOf(it.id)!==-1;}
@@ -782,7 +808,7 @@ function buildZoneCards(){
         +'<div class="zone-pres-items">'+tags+'</div>'
         +'<div class="zone-pres-footer">'
         +'<span class="zone-pres-footer-label">Subtotal</span>'
-        +'<span class="zone-pres-footer-price">'+fmt(t)+(z.label==='Planting'?' – '+fmt(t*(1+PLANT_BUFFER)):'')+'</span>'
+        +'<span class="zone-pres-footer-price">'+fmtRange(t,z.label==='Planting'?t*(1+PLANT_BUFFER):t)+'</span>'
         +'</div></div>';
     });
     zb.innerHTML=html;
@@ -880,7 +906,7 @@ function buildBreakdown(){
           +'</div>';
       });
     });
-    if(cat.id==='planting'&&catPlantBase>0){
+    if(cat.id==='planting'&&catPlantBase>0&&PLANT_BUFFER>0){
       bodyHtml+='<div class="hw-plant-note">* Plant total shown at base cost. A 15% material buffer is included in the grand total range to account for plant availability and market variation.</div>';
     }
     bodyHtml+='<div class="hw-cat-footer">'
@@ -903,7 +929,7 @@ function buildBreakdown(){
   html+='<div class="hw-breakdown-total">'
     +'<div>'
     +'<div class="hw-breakdown-total-label">Total Investment</div>'
-    +'<div class="hw-breakdown-total-note">Range reflects 15% plant material buffer</div>'
+    +(PLANT_BUFFER>0?'<div class="hw-breakdown-total-note">Range reflects 15% plant material buffer</div>':(CG_PLANTS&&CG_PLANTS.pending?'<div class="hw-breakdown-total-note">'+CG_PLANTS.pending+' plant'+(CG_PLANTS.pending>1?'s':'')+' priced soon, not yet included</div>':''))
     +'</div>'
     +'<span class="hw-breakdown-total-val">'+fmtRange(totals.grandLow,totals.grandHigh)+'</span>'
     +'</div>';
@@ -926,6 +952,89 @@ function filterBreakdown(){
     var show=hwActiveFilter==='all'||hwActiveFilter===el.dataset.filter;
     el.classList.toggle('hidden',!show);
   });
+}
+
+// ── YARDS: Front / Back / Side, each with its own plant list and share of the grand total ──
+var hwYard=null;
+var YARD_BG={front:'linear-gradient(135deg,#2A3A10,#3D5020)',back:'linear-gradient(135deg,#6D604F,#8A7A60)',side:'linear-gradient(135deg,#1A3030,#2A4040)'};
+function escH(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+function buildYards(){
+  var tiles=$i('hw-yard-tiles'); if(!tiles||!CG_PLANTS) return;
+  var P=CG_PLANTS;
+  tiles.innerHTML=P.yards.map(function(y){
+    var head=y.img?'<img src="'+escH(y.img)+'" alt="">':'';
+    return '<button class="yard-tile'+(hwYard===y.id?' on':'')+'" role="tab" aria-selected="'+(hwYard===y.id)+'" onclick="hwPickYard(\''+y.id+'\')">'
+      +'<div class="yard-tile-head" style="background:'+(YARD_BG[y.id]||YARD_BG.side)+'">'+head+'<span class="yard-tile-phase">'+escH(y.phase)+'</span></div>'
+      +'<div class="yard-tile-body"><div class="yard-tile-name">'+escH(y.name)+'</div>'
+      +'<div class="yard-tile-total">'+(y.lines.length?fmt(y.total):'Coming later')+'</div></div></button>';
+  }).join('');
+  buildYardPanel(); buildPlantPanel();
+}
+function hwPickYard(id){
+  hwYard=(id==='all')?null:id;
+  buildYards();
+  var el=hwYard?$i('hw-yard-panel'):$i('hw-yard-tiles');
+  if(el) el.scrollIntoView({behavior:'smooth',block:'start'});
+}
+function buildYardPanel(){
+  var el=$i('hw-yard-panel'); if(!el) return;
+  var y=hwYard&&CG_PLANTS.yards.filter(function(x){return x.id===hwYard;})[0];
+  if(!y){el.hidden=true;el.innerHTML='';return;}
+  var others=CG_PLANTS.yards.filter(function(x){return x.id!==y.id;});
+  el.hidden=false;
+  el.innerHTML=(y.img?'<button class="yard-panel-img" onclick="hwLightbox(\''+escH(y.img)+'\')" aria-label="View full size"><img src="'+escH(y.img)+'" alt="'+escH(y.name)+' rendering"></button>':'')
+    +'<div class="yard-panel-body">'
+    +'<div class="yard-panel-eyebrow">'+escH(y.name)+' · '+escH(y.phase)+'</div>'
+    +'<div class="yard-panel-title">'+escH(y.title)+'</div>'
+    +'<div class="yard-panel-sub">'+escH(y.sub)+'</div>'
+    +(y.changes&&y.changes.length?'<ul class="yard-changes">'+y.changes.map(function(c){return '<li class="'+c[0]+'"><b>'+(c[0]==='minus'?'−':c[0]==='plus'?'+':'=')+'</b><span>'+escH(c[1])+'</span></li>';}).join('')+'</ul>':'')
+    +(y.materials&&y.materials.length?'<div class="yard-mats">'+y.materials.map(function(m){return '<span class="tag-amber">'+escH(m)+'</span>';}).join('')+'</div>':'')
+    +'<div class="yard-ctas">'+others.map(function(o){return '<button class="yard-cta" onclick="hwPickYard(\''+o.id+'\')">See the '+escH(o.name.toLowerCase())+' →</button>';}).join('')
+    +'<button class="yard-cta ghost" onclick="hwPickYard(\'all\')">All plants</button></div>'
+    +'</div>';
+}
+function buildPlantPanel(){
+  var el=$i('hw-plant-panel'); if(!el||!CG_PLANTS) return;
+  var P=CG_PLANTS, y=hwYard&&P.yards.filter(function(x){return x.id===hwYard;})[0];
+  var head='<div class="zone-pres-header" style="background:'+(y?(YARD_BG[y.id]||YARD_BG.side):YARD_BG.front)+'">'
+    +'<div class="zone-pres-num" style="color:rgba(255,255,255,.55)">'+(y?'Plant list · '+escH(y.name):'Plant list · All yards')+'</div>'
+    +'<div class="zone-pres-title">'+(y?escH(y.name):'Planting')+'</div></div>';
+  var body='', foot='';
+  var grandFoot='<div class="zone-pres-footer grand"><span class="zone-pres-footer-label">Grand total · all yards</span><span class="zone-pres-footer-price">'+fmt(P.grand)+'</span></div>';
+  if(!y){
+    var tags=[]; P.yards.forEach(function(yy){yy.lines.forEach(function(l){tags.push('<span class="tag" style="font-size:10px">'+escH(l.name)+'</span>');});});
+    body='<div class="zone-pres-items">'+tags.join('')+'</div>';
+    foot=grandFoot;
+  } else {
+    var pend=y.lines.filter(function(l){return l.pending;});
+    body=y.lines.length?y.lines.map(function(l){
+      return '<div class="pl-row"><div class="pl-name">'+escH(l.name)+'</div>'
+        +'<div class="pl-qty">'+l.qty+(l.size?' × '+escH(l.size):'')+(l.pending?'':'<br>'+fmt(l.unit)+(l.qty>1?' ea':''))+'</div>'
+        +'<div class="pl-total'+(l.pending?' pending':'')+'">'+(l.pending?'Price pending':fmt(l.total))+'</div>'
+        +(l.bot?'<div class="pl-bot">'+escH(l.bot)+'</div>':'')+'</div>';
+    }).join(''):'<div class="pl-empty">'+escH(y.sub)+'</div>';
+    if(pend.length) body+='<div class="pl-note">'+pend.map(function(l){return escH(l.name);}).join(' and ')+': price coming soon, not yet in the totals.</div>';
+    var share=P.grand>0?Math.round(y.total/P.grand*100):0;
+    foot='<div class="zone-pres-footer"><span class="zone-pres-footer-label">'+escH(y.name)+'</span>'
+      +'<span class="pl-share"><b class="zone-pres-footer-price" style="font-size:16px">'+fmt(y.total)+'</b> &nbsp;'+share+'% of '+fmt(P.grand)+'</span></div>'+grandFoot;
+  }
+  el.innerHTML='<div class="zone-pres">'+head+body+foot+'</div>';
+}
+function hwLightbox(src){var lb=$i('hw-lb');$i('hw-lb-img').src=src;lb.classList.add('on');document.body.style.overflow='hidden';}
+document.addEventListener('click',function(e){if(e.target&&e.target.id==='hw-lb-x'){$i('hw-lb').classList.remove('on');document.body.style.overflow='';}});
+
+// live preview from the master sheet editor (same origin only)
+if(/[?&]edit=1/.test(location.search)){
+  window.addEventListener('message',function(e){
+    if(e.origin!==location.origin||!e.data||e.data.type!=='cg-plants') return;
+    applyPlants(e.data.plants); buildZoneCards(); buildBreakdown(); filterBreakdown(); buildYards(); hwHeroNote();
+  });
+  try{ parent.postMessage({type:'cg-plants-ready'},location.origin); }catch(e){}
+}
+function hwHeroNote(){
+  var n=document.querySelector('.hw-hero-price-note'); if(!n) return;
+  n.textContent=PLANT_BUFFER>0?'Includes 15% plant material buffer · Valid 30 days · Materials subject to market pricing'
+    :('Valid 30 days · Materials subject to market pricing'+(CG_PLANTS&&CG_PLANTS.pending?' · '+CG_PLANTS.pending+' plant'+(CG_PLANTS.pending>1?'s':'')+' priced soon':''));
 }
 
 // ── ACCEPT ──
@@ -979,6 +1088,9 @@ document.addEventListener('DOMContentLoaded',function(){
 buildZoneCards();
 buildFilterBar();
 buildBreakdown();
+buildYards();
+hwHeroNote();
+if(/[#&]yard=(front|back|side)/.test(location.hash)) hwPickYard(location.hash.match(/yard=(front|back|side)/)[1]);
 </script>
 </body>
 </html>

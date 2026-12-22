@@ -29,6 +29,16 @@
   },
   "redirects": [
     {
+      "source": "/tramonto-proposal",
+      "destination": "/tramonto-project",
+      "permanent": true
+    },
+    {
+      "source": "/tramonto-design",
+      "destination": "/tramonto-project",
+      "permanent": false
+    },
+    {
       "source": "/anita",
       "destination": "/141nanita",
       "permanent": false
@@ -78,12 +88,12 @@
       "destination": "/api/page?project=coolidge&role=:role"
     },
     {
-      "source": "/tramonto-proposal",
-      "destination": "/api/tramonto-proposal"
+      "source": "/tramonto-project/edit",
+      "destination": "/api/tramonto-proposal?view=edit"
     },
     {
-      "source": "/tramonto-design",
-      "destination": "/api/tramonto-proposal?view=design"
+      "source": "/tramonto-project",
+      "destination": "/api/tramonto-proposal"
     },
     {
       "source": "/coolidge-rfq",

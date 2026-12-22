@@ -1,0 +1,54 @@
+{
+  "seedRev": 1,
+  "source": "Tramonto_Plant_Pricing.xlsx (Dec 21, 2026)",
+  "globalMarkup": 0.10,
+  "yards": [
+    {
+      "id": "front",
+      "name": "Front yard",
+      "phase": "Next phase",
+      "title": "Ivory sandstone path",
+      "sub": "Desdemona roses, lavender and ornamental grasses",
+      "img": "/assets/tramonto-front-revised.jpg",
+      "changes": [
+        ["minus", "No statement tree"],
+        ["minus", "No bougainvillea and no trellises"],
+        ["plus", "Drip irrigation, with separate watering for the roses"]
+      ],
+      "materials": ["Ivory sandstone pebbles", "Dark flexible landscape edging", "Organic planting soil", "2 natural rounded boulders", "Drip irrigation"],
+      "lines": [
+        { "id": "lantana", "name": "White lantana", "bot": "Lantana spp. (white cultivar TBD)", "size": "5 gal", "qty": 10, "cost": 39.99, "method": "", "pct": null, "note": "User confirmed white lantana price; container size per schedule." },
+        { "id": "fescue", "name": "Elijah Blue fescue", "bot": "Festuca glauca 'Elijah Blue'", "size": "5 gal", "qty": 16, "cost": 9.99, "method": "", "pct": null, "note": "User confirmed large blue fescue; confirm Elijah Blue cultivar." },
+        { "id": "anouk", "name": "Anouk Supreme lavender", "bot": "Lavandula stoechas 'Anouk Supreme'", "size": "1 gal", "qty": 12, "cost": 12.5, "method": "", "pct": null, "note": "C&S Nursery receipt; exact size and variety." },
+        { "id": "hidcote", "name": "Hidcote English lavender", "bot": "Lavandula angustifolia 'Hidcote'", "size": "5 gal", "qty": 18, "cost": null, "method": "", "pct": null, "note": "Unit price needed; other lavenders are not substitutes." },
+        { "id": "lomandra", "name": "Platinum Beauty lomandra", "bot": "Lomandra longifolia (Platinum Beauty)", "size": "5 gal", "qty": 6, "cost": 45, "method": "", "pct": null, "note": "C&S Nursery receipt; exact size and variety." },
+        { "id": "rose", "name": "Desdemona English rose", "bot": "Rosa 'Desdemona' (David Austin)", "size": "TBD", "qty": 5, "cost": null, "method": "Margin", "pct": 0.15, "note": "Unit price and container size needed. 15% gross margin override." }
+      ]
+    },
+    {
+      "id": "back",
+      "name": "Back yard",
+      "phase": "Current phase",
+      "title": "Fresh soil & a new lawn",
+      "sub": "Marathon II sod over an organic soil blend, on the new irrigation",
+      "img": "",
+      "changes": [],
+      "materials": ["Fresh organic soil blend", "Marathon II sod"],
+      "lines": [
+        { "id": "soil", "name": "Fresh Organic Soil Blend", "bot": "~10 yards @ $60/yd", "size": "", "qty": 1, "fixed": 600, "note": "Ground Works line on the proposal." },
+        { "id": "sod", "name": "Sod — Marathon II", "bot": "500 sq ft @ $1.20/sq ft", "size": "", "qty": 1, "fixed": 750, "note": "Ground Works line on the proposal." }
+      ]
+    },
+    {
+      "id": "side",
+      "name": "Side yard",
+      "phase": "Later phase",
+      "title": "Design to come",
+      "sub": "Side yard excavation and soil removal are held for a later phase. We'll design it with you then.",
+      "img": "",
+      "changes": [],
+      "materials": [],
+      "lines": []
+    }
+  ]
+}
