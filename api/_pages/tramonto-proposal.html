@@ -810,7 +810,8 @@ var hwActiveFilter='all';
 function buildZoneCards(){
   var totals=calcTotals();
   var el=$i('hw-grand-total');
-  if(el) el.textContent=fmtRange(totals.grandLow,totals.grandHigh);
+  var coSum=(typeof HW_CHANGE_ORDERS!=='undefined')?HW_CHANGE_ORDERS.reduce(function(a,c){return a+c.amount;},0):0;
+  if(el) el.textContent=fmtRange(totals.grandLow+coSum,totals.grandHigh+coSum);
 
   var zonesMeta=[
     {label:'Planting',    icon:'🌿',bg:'linear-gradient(135deg,#2A3A10,#3D5020)',items:PLANT_IDS},
@@ -1064,7 +1065,7 @@ if(/[?&]edit=1/.test(location.search)){
 function hwHeroNote(){
   var n=document.querySelector('.hw-hero-price-note'); if(!n) return;
   n.textContent=PLANT_BUFFER>0?'Includes 15% plant material buffer · Valid 30 days · Materials subject to market pricing'
-    :('Valid 30 days · Materials subject to market pricing'+(CG_PLANTS&&CG_PLANTS.pending?' · '+CG_PLANTS.pending+' plant'+(CG_PLANTS.pending>1?'s':'')+' priced soon':''));
+    :('Includes Change Order 01 (+$1,500) · Valid 30 days · Materials subject to market pricing'+(CG_PLANTS&&CG_PLANTS.pending?' · '+CG_PLANTS.pending+' plant'+(CG_PLANTS.pending>1?'s':'')+' priced soon':''));
 }
 
 // ── PAID TO DATE: payments against the grand total (client prices only) ──
