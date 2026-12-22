@@ -285,6 +285,28 @@ img{max-width:100%}
 .site-footer strong{color:var(--w50)}
 
 /* ── RESPONSIVE ── */
+/* ── PAID TO DATE ── */
+.pay-card{background:var(--d3);border:1px solid var(--w08);border-radius:var(--r);overflow:hidden;margin-bottom:20px}
+.pay-head{background:linear-gradient(135deg,#2A3A10,#3D5020);padding:18px 18px 16px;color:#fff}
+.pay-eyebrow{font-size:9px;text-transform:uppercase;letter-spacing:.14em;font-weight:700;color:rgba(255,255,255,.6)}
+.pay-big{display:flex;align-items:baseline;gap:8px;margin-top:6px;flex-wrap:wrap}
+.pay-big b{font-family:"Bungee",sans-serif;font-weight:400;font-size:28px;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.pay-big span{font-size:13px;color:rgba(255,255,255,.75);font-variant-numeric:tabular-nums}
+.pay-bar{height:8px;border-radius:8px;background:rgba(255,255,255,.18);margin-top:14px;overflow:hidden}
+.pay-bar i{display:block;height:100%;border-radius:8px;background:#C9D88A;transition:width .6s ease}
+.pay-legend{display:flex;justify-content:space-between;font-size:11px;color:rgba(255,255,255,.8);margin-top:7px;font-variant-numeric:tabular-nums}
+.pay-rows{padding:4px 0}
+.pay-row{display:flex;justify-content:space-between;gap:12px;padding:10px 18px;font-size:13px;color:var(--ink);border-bottom:1px solid var(--w06);font-variant-numeric:tabular-nums}
+.pay-row>span:first-child{flex:1;min-width:0}
+.pay-row>span:last-child{flex-shrink:0;white-space:nowrap;text-align:right}
+.pay-row small{display:block;font-size:11px;color:var(--w50);margin-top:1px}
+.pay-row.sub{font-weight:700}
+.pay-row.credit span:last-child{color:var(--ok);font-weight:600}
+.pay-label{font-size:9px;text-transform:uppercase;letter-spacing:.12em;font-weight:700;color:var(--w50);padding:14px 18px 4px}
+.pay-foot{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;background:var(--d2);font-weight:700;font-size:14px;color:var(--ink)}
+.pay-foot b{font-size:20px;color:var(--lime);font-variant-numeric:tabular-nums}
+.pay-note{padding:10px 18px 14px;font-size:10px;color:var(--w50);line-height:1.5}
+
 /* ── YARDS (Design Concept) ── */
 .yard-tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:12px}
 .yard-tile{background:var(--d3);border:1px solid var(--w08);border-radius:var(--r);overflow:hidden;text-align:left;cursor:pointer;padding:0;font-family:inherit;color:inherit;transition:box-shadow .2s,border-color .2s}
@@ -649,6 +671,14 @@ img{max-width:100%}
       </div>
     </div>
   </div>
+
+  <!-- SECTION IV: PAID TO DATE -->
+  <div class="hw-divider"></div>
+  <div id="hw-s4" class="hw-section-head">
+    <span class="hw-section-num">IV</span>
+    <span class="hw-section-title">Paid to Date</span>
+  </div>
+  <div class="pay-card" id="hw-paid"></div>
 
   <footer class="site-footer">
     <strong>Tramonto Landscape Proposal</strong> · Prepared by Trujillo Construction via CommonGround<br>
@@ -1027,7 +1057,7 @@ document.addEventListener('click',function(e){if(e.target&&e.target.id==='hw-lb-
 if(/[?&]edit=1/.test(location.search)){
   window.addEventListener('message',function(e){
     if(e.origin!==location.origin||!e.data||e.data.type!=='cg-plants') return;
-    applyPlants(e.data.plants); buildZoneCards(); buildBreakdown(); filterBreakdown(); buildYards(); hwHeroNote();
+    applyPlants(e.data.plants); buildZoneCards(); buildBreakdown(); filterBreakdown(); buildYards(); hwHeroNote(); buildPaid();
   });
   try{ parent.postMessage({type:'cg-plants-ready'},location.origin); }catch(e){}
 }
@@ -1035,6 +1065,37 @@ function hwHeroNote(){
   var n=document.querySelector('.hw-hero-price-note'); if(!n) return;
   n.textContent=PLANT_BUFFER>0?'Includes 15% plant material buffer · Valid 30 days · Materials subject to market pricing'
     :('Valid 30 days · Materials subject to market pricing'+(CG_PLANTS&&CG_PLANTS.pending?' · '+CG_PLANTS.pending+' plant'+(CG_PLANTS.pending>1?'s':'')+' priced soon':''));
+}
+
+// ── PAID TO DATE: payments against the grand total (client prices only) ──
+var HW_CHANGE_ORDERS=[{label:'Change Order 01',sub:'4th irrigation valve',amount:1500}];
+var HW_PAYMENTS=[
+  {date:'Dec 20, 2026',label:'Irrigation valves',amount:3500},
+  {date:'Dec 4, 2026',label:'Backyard soil removal, drain heads, excavation labor',amount:2040},
+  {date:'Nov 24, 2026',label:'Phase 1 · container and front yard excavation',amount:2000}
+];
+function buildPaid(){
+  var el=$i('hw-paid'); if(!el) return;
+  var base=calcTotals().grandLow;
+  var co=HW_CHANGE_ORDERS.reduce(function(a,c){return a+c.amount;},0);
+  var grand=Math.round((base+co)*100)/100;
+  var paid=HW_PAYMENTS.reduce(function(a,p){return a+p.amount;},0);
+  var left=Math.round((grand-paid)*100)/100;
+  var pct=grand>0?Math.min(100,Math.round(paid/grand*100)):0;
+  var pend=CG_PLANTS&&CG_PLANTS.pending?CG_PLANTS.pending:0;
+  el.innerHTML='<div class="pay-head"><div class="pay-eyebrow">Paid to date</div>'
+    +'<div class="pay-big"><b>'+fmt(paid)+'</b><span>of '+fmt(grand)+'</span></div>'
+    +'<div class="pay-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+pct+'"><i style="width:'+pct+'%"></i></div>'
+    +'<div class="pay-legend"><span>'+pct+'% paid</span><span>'+fmt(left)+' remaining</span></div></div>'
+    +'<div class="pay-label">Grand total</div><div class="pay-rows">'
+    +'<div class="pay-row"><span>Project scope<small>Section II total</small></span><span>'+fmt(base)+'</span></div>'
+    +HW_CHANGE_ORDERS.map(function(c){return '<div class="pay-row"><span>'+c.label+'<small>'+c.sub+'</small></span><span>+'+fmt(c.amount)+'</span></div>';}).join('')
+    +'<div class="pay-row sub"><span>Grand total</span><span>'+fmt(grand)+'</span></div></div>'
+    +'<div class="pay-label">Payments received</div><div class="pay-rows">'
+    +HW_PAYMENTS.map(function(p){return '<div class="pay-row credit"><span>'+p.label+'<small>'+p.date+'</small></span><span>−'+fmt(p.amount)+'</span></div>';}).join('')
+    +'<div class="pay-row sub"><span>Total paid</span><span>'+fmt(paid)+'</span></div></div>'
+    +'<div class="pay-foot"><span>Balance remaining</span><b>'+fmt(left)+'</b></div>'
+    +(pend?'<div class="pay-note">'+pend+' plant'+(pend>1?'s are':' is')+' still being priced and will be added to the grand total.</div>':'');
 }
 
 // ── ACCEPT ──
@@ -1090,6 +1151,7 @@ buildFilterBar();
 buildBreakdown();
 buildYards();
 hwHeroNote();
+buildPaid();
 if(/[#&]yard=(front|back|side)/.test(location.hash)) hwPickYard(location.hash.match(/yard=(front|back|side)/)[1]);
 </script>
 </body>
