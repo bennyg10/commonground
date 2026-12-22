@@ -1002,7 +1002,7 @@ function buildPlantPanel(){
   var body='', foot='';
   var grandFoot='<div class="zone-pres-footer grand"><span class="zone-pres-footer-label">Grand total · all yards</span><span class="zone-pres-footer-price">'+fmt(P.grand)+'</span></div>';
   if(!y){
-    var tags=[]; P.yards.forEach(function(yy){yy.lines.forEach(function(l){tags.push('<span class="tag" style="font-size:10px">'+escH(l.name)+'</span>');});});
+    var tags=[]; P.yards.forEach(function(yy){yy.lines.forEach(function(l){if(/delivery/i.test(l.name))return;tags.push('<span class="tag" style="font-size:10px">'+escH(l.name)+'</span>');});});
     body='<div class="zone-pres-items">'+tags.join('')+'</div>';
     foot=grandFoot;
   } else {
