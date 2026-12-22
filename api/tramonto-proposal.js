@@ -10,7 +10,6 @@ function page(view) {
   const file = view === 'design' ? 'tramonto-design.html' : 'tramonto-proposal.html';
   return readFileSync(join(process.cwd(), 'api', '_pages', file), 'utf8');
 }
-const TREES = { 'meyer-lemon': 'Meyer lemon', 'jacaranda': 'Young jacaranda', 'acacia': 'Acacia' };
 
 const NOTIFY_EMAIL = 'bmgordon10@gmail.com';
 const PROJECT_NAME = 'Tramonto Landscape Proposal';
@@ -31,30 +30,29 @@ export default async function handler(req, res) {
 
     const ts = new Date().toLocaleString('en-US', { timeZone: 'America/Los_Angeles', dateStyle: 'full', timeStyle: 'short' });
 
-    // Statement-tree choice from /tramonto-design
-    if (body?.kind === 'tree') {
-      const tree = TREES[String(body?.tree || '')];
-      if (!tree) return res.status(400).json({ ok: false, error: 'Unknown tree.' });
+    // Revised front design from /tramonto-design: approve, or send a note
+    if (body?.kind === 'design') {
+      const mode = body?.mode === 'approve' ? 'approve' : 'note';
       const note = clean(body?.note || '', 1000);
-      let emailResult = { skipped: true };
+      if (mode === 'note' && !note) return res.status(400).json({ ok: false, error: 'Note is required.' });
       if (emailReady()) {
         try {
-          emailResult = await sendEmail({
+          await sendEmail({
             to: NOTIFY_EMAIL,
-            subject: `🌳 Tree chosen: ${tree} — Tramonto front landscape`,
+            subject: mode === 'approve' ? '✅ Front design approved — Tramonto' : '✏️ Front design note — Tramonto',
             html: emailLayout(
-              'Tramonto · Statement tree',
-              `<p style="margin:0 0 14px"><strong>${escHtml(name)}</strong> chose the <strong>${escHtml(tree)}</strong> as the front-garden statement tree.</p>
+              'Tramonto · Revised front landscape',
+              `<p style="margin:0 0 14px"><strong>${escHtml(name)}</strong> ${mode === 'approve' ? 'approved the revised front landscape design (67 plants, no statement tree).' : 'sent a note on the revised front landscape design.'}</p>
                ${note ? `<p style="margin:0 0 14px">Their note: ${escHtml(note)}</p>` : ''}
-               <p style="margin:0 0 14px;font-size:13px;color:#9BA5A3">Chosen: ${escHtml(ts)} PT</p>`,
+               <p style="margin:0 0 14px;font-size:13px;color:#9BA5A3">${escHtml(ts)} PT</p>`,
               { label: 'Open the design page', url: 'https://buildcommonground.io/tramonto-design' },
-              `<p style="margin:0;font-size:12px">Confirm the nursery specimen with the client before ordering.</p>`
+              `<p style="margin:0;font-size:12px">Verify spacing, rose container size, irrigation and material takeoffs on site before ordering.</p>`
             ),
-            text: `${name} chose the ${tree} for the Tramonto front garden.${note ? '\nNote: ' + note : ''}\nChosen: ${ts} PT`,
+            text: `${name} ${mode === 'approve' ? 'approved' : 'sent a note on'} the revised Tramonto front design.${note ? '\nNote: ' + note : ''}\n${ts} PT`,
           });
-        } catch (err) { console.error('[tramonto] tree email error:', err); emailResult = { error: String(err) }; }
+        } catch (err) { console.error('[tramonto] design email error:', err); }
       }
-      return res.status(200).json({ ok: true, name, tree, ts });
+      return res.status(200).json({ ok: true, name, mode, ts });
     }
 
     // Send email and return result for debugging

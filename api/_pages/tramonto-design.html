@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Choose your statement tree · Tramonto · Common Ground</title>
+<title>Your revised front garden · Tramonto · Common Ground</title>
 <meta name="robots" content="noindex">
 <link rel="icon" href="/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -40,6 +40,14 @@ img{display:block;max-width:100%}
 .hero p{font-size:16px;color:var(--fg2);line-height:1.75;max-width:580px}
 .hero p strong{color:var(--fg);font-weight:600}
 
+/* change list */
+.changes{list-style:none}
+.changes li{display:flex;gap:12px;padding:12px 0;border-top:1px solid var(--border);font-size:14px}
+.changes li:first-child{border-top:0}
+.changes b{flex-shrink:0;width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700}
+.changes .minus b{background:rgba(160,84,62,.1);color:#A0543E}
+.changes .plus b{background:var(--ok-bg);color:var(--ok)}
+.changes .same b{background:var(--stone-bg);color:var(--stone)}
 /* option picker */
 .picker{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:8px 0 14px}
 .pick{background:var(--paper);border:1px solid var(--border);border-radius:12px;padding:0;overflow:hidden;text-align:left;transition:border-color .2s,box-shadow .2s}
@@ -130,53 +138,66 @@ img{display:block;max-width:100%}
   <span class="topbar-sep">·</span>
   <span class="topbar-proj">Tramonto · Front landscape</span>
   <span class="topbar-sp"></span>
-  <span class="topbar-status">Design selection</span>
+  <span class="topbar-status">Revised design</span>
 </header>
 
 <main class="wrap">
 
   <section class="hero">
-    <div class="eyebrow">Front landscape · Your choice</div>
-    <h1>Choose your <em>statement tree.</em></h1>
-    <p>Your front garden is set: the curved path, the planting and the stone stay exactly the same. <strong>Only the tree changes.</strong> Tap each option to see it in place, then let us know which one feels like home.</p>
+    <div class="eyebrow">Front landscape · Revised</div>
+    <h1>Your revised <em>front garden.</em></h1>
+    <p>We've updated the design with your edits: an ivory sandstone path through Desdemona roses, lavender and ornamental grasses. <strong>Take a look, and approve it when it feels right.</strong></p>
   </section>
 
-  <div class="picker" id="picker" role="tablist" aria-label="Tree options"></div>
-
-  <article class="stage" id="stage" aria-live="polite">
+  <article class="stage">
     <button class="stage-img" id="stageImgBtn" aria-label="View full size">
-      <img id="stageImg" alt="">
-      <span class="stage-tag" id="stageTag"></span>
+      <img id="stageImg" src="/assets/tramonto-front-revised.jpg" alt="Revised Tramonto front landscape rendering">
+      <span class="stage-tag">Front landscape 01</span>
     </button>
     <div class="stage-body">
-      <div class="stage-num" id="stageNum"></div>
-      <div class="stage-name" id="stageName"></div>
-      <div class="stage-bot" id="stageBot"></div>
-      <p class="stage-desc" id="stageDesc"></p>
-      <p class="stage-note" id="stageNote"></p>
+      <div class="stage-num">Revised rendering</div>
+      <div class="stage-name">Ivory sandstone path</div>
+      <div class="stage-bot">Desdemona roses, lavender and ornamental grasses</div>
+      <p class="stage-note">The rendering is illustrative; quantities are preliminary.</p>
     </div>
   </article>
 
   <section class="sec">
-    <div class="sec-eyebrow">The same in every option</div>
-    <h2>Your planting</h2>
-    <p class="sec-lead">755 sq ft of garden · 70 plants, one of them your statement tree.</p>
-    <div class="card" id="plants"></div>
-    <p class="fine">Quantities are preliminary. We confirm mature spacing, tree clearance, container sizes and irrigation zones before anything is ordered.</p>
+    <div class="sec-eyebrow">Your edits</div>
+    <h2>What changed</h2>
+    <div class="card">
+      <ul class="changes">
+        <li class="minus"><b>−</b><div>No statement tree</div></li>
+        <li class="minus"><b>−</b><div>No bougainvillea and no trellises</div></li>
+        <li class="plus"><b>+</b><div>Drip irrigation, with separate watering for the roses</div></li>
+        <li class="same"><b>=</b><div>Everything else carries forward: the same plants and quantities, with nothing added in their place</div></li>
+      </ul>
+    </div>
   </section>
 
   <section class="sec">
-    <div class="sec-eyebrow">Also included</div>
-    <h2>Materials</h2>
+    <div class="sec-eyebrow">Plant schedule</div>
+    <h2>Your planting</h2>
+    <p class="sec-lead">755 sq ft gross site area · 67 plants.</p>
+    <div class="card" id="plants"></div>
+    <p class="fine">Quantities are preliminary. We verify mature spacing, the rose container size, irrigation and material takeoffs on site before anything is ordered.</p>
+  </section>
+
+  <section class="sec">
+    <div class="sec-eyebrow">Materials &amp; installation</div>
+    <h2>Also included</h2>
     <div class="chips" style="margin-top:12px">
       <span class="chip">Ivory sandstone pebbles</span>
-      <span class="chip">Dark flexible edging</span>
+      <span class="chip">Dark flexible landscape edging</span>
       <span class="chip">Organic planting soil</span>
-      <span class="chip">2 rounded boulders</span>
-      <span class="chip">2 black bougainvillea trellises</span>
+      <span class="chip">2 natural rounded boulders</span>
+      <span class="chip">Drip irrigation</span>
       <span class="chip">Existing curved concrete entry &amp; driveway stay</span>
     </div>
     <div class="chips" style="margin-top:10px">
+      <span class="chip out">Statement tree</span>
+      <span class="chip out">Bougainvillea</span>
+      <span class="chip out">Trellises</span>
       <span class="chip out">Landscape lighting</span>
       <span class="chip out">Raised garden bed</span>
     </div>
@@ -185,24 +206,25 @@ img{display:block;max-width:100%}
 
   <section class="decide" id="decide">
     <div id="decideForm">
-      <h2 id="decideTitle">Your pick</h2>
-      <p>We'll confirm the nursery specimen with you before we order. You can still change your mind until then.</p>
+      <h2>Approve this design</h2>
+      <p>Once you approve, we'll verify everything on site and confirm plants and sizes with you before we order. Want something changed? Leave a note instead and we'll revise it.</p>
       <div class="field">
         <label for="nm">Your name</label>
         <input id="nm" autocomplete="name" placeholder="Roxana or Ramtin">
       </div>
       <div class="field">
         <label for="nt">Anything we should know? (optional)</label>
-        <textarea id="nt" placeholder="e.g. we love the purple blooms, keep it away from the window…"></textarea>
+        <textarea id="nt" placeholder="e.g. more lavender near the door, keep the boulders lower…"></textarea>
       </div>
-      <button class="btn" id="go"></button>
+      <button class="btn" id="go">Approve this design</button>
+      <button class="again" id="ask" style="display:block;margin:12px auto 0">Send my note without approving</button>
       <div class="err" id="err"></div>
     </div>
     <div class="done" id="done">
       <div class="done-mark">✓</div>
       <h2 id="doneTitle"></h2>
-      <p>Thank you. We have your choice and will reach out to confirm the specimen before we order.</p>
-      <button class="again" id="again">Change my choice</button>
+      <p id="doneText"></p>
+      <button class="again" id="again">Send another note</button>
     </div>
   </section>
 
@@ -212,102 +234,60 @@ img{display:block;max-width:100%}
 <div class="lb" id="lb" role="dialog" aria-modal="true">
   <button class="lb-x" id="lbX" aria-label="Close">×</button>
   <img id="lbImg" alt="">
-  <div class="lb-cap" id="lbCap"></div>
+  <div class="lb-cap">Revised front landscape</div>
 </div>
 
 <script>
 (function(){
-  var TREES = [
-    { id:'meyer-lemon', num:'01', name:'Meyer lemon', short:'Meyer lemon', bot:'Citrus × meyeri',
-      img:'/assets/tramonto-tree-meyer-lemon.jpg',
-      desc:'Evergreen foliage and edible fruit.',
-      note:'Concept variation; minor planting and perspective differences are illustrative only.' },
-    { id:'jacaranda', num:'02', name:'Young jacaranda', short:'Jacaranda', bot:'Jacaranda mimosifolia',
-      img:'/assets/tramonto-tree-jacaranda.jpg', tag:'Master layout',
-      desc:'Green juvenile foliage shown; purple flowers develop seasonally as the tree matures.',
-      note:'This is the approved master rendering. Its path and planting layout guide the installation for every option.' },
-    { id:'acacia', num:'03', name:'Acacia', short:'Acacia', bot:'Acacia covenyi',
-      img:'/assets/tramonto-tree-acacia.jpg',
-      desc:'Silvery foliage and an airy form.',
-      note:'Illustrative acacia concept, not an exact depiction of A. covenyi; we confirm the nursery specimen with you.' }
-  ];
   var PLANTS = [
     ['White lantana','Lantana, white cultivar to be chosen','5 gal',10],
     ['Elijah Blue fescue',"Festuca glauca 'Elijah Blue'",'5 gal',16],
     ['Anouk Supreme lavender',"Lavandula stoechas 'Anouk Supreme'",'1 gal',12],
     ['Hidcote English lavender',"Lavandula angustifolia 'Hidcote'",'5 gal',18],
-    ['Platinum Beauty lomandra',"Lomandra longifolia 'Roma13'",'5 gal',6],
-    ['Desdemona English rose',"Rosa 'Auskind' (David Austin)",'Size TBD',5],
-    ['Red bougainvillea','Bougainvillea, red cultivar to be chosen','5 gal',2]
+    ['Platinum Beauty lomandra','Lomandra longifolia (Platinum Beauty)','5 gal',6],
+    ['Desdemona English rose',"Rosa 'Desdemona' (David Austin)",'Size TBD',5]
   ];
-  var KEY = 'cg_tramonto_tree';
-  var cur = 1;                                   // the master layout opens first
-  try { var saved = JSON.parse(localStorage.getItem(KEY) || 'null'); if (saved && saved.idx != null) cur = saved.idx; } catch(e) {}
+  var KEY = 'cg_tramonto_design';
   function $(id){ return document.getElementById(id); }
   function esc(s){ return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
+  $('plants').innerHTML = PLANTS.map(function(p){
+    return '<div class="row"><div><div class="row-name">'+esc(p[0])+'</div><div class="row-bot">'+esc(p[1])+'</div></div><div class="row-qty">× '+p[3]+'<small>'+esc(p[2])+'</small></div></div>';
+  }).join('') + '<div class="row total"><div class="row-name">Total plants</div><div class="row-qty">'+PLANTS.reduce(function(a,p){return a+p[3];},0)+'</div></div>';
 
-  $('picker').innerHTML = TREES.map(function(t,i){
-    return '<button class="pick" role="tab" data-i="'+i+'" aria-label="'+esc(t.name)+'"><img src="'+t.img+'" alt="" loading="'+(i===cur?'eager':'lazy')+'">'
-      + '<div class="pick-body"><div class="pick-num">'+t.num+'</div><div class="pick-name">'+esc(t.short)+'</div></div></button>';
-  }).join('');
-  document.querySelectorAll('.pick').forEach(function(b){ b.onclick = function(){ show(+b.getAttribute('data-i'), true); }; });
-
-  function plantsHTML(){
-    var t = TREES[cur];
-    return PLANTS.map(function(p){
-      return '<div class="row"><div><div class="row-name">'+esc(p[0])+'</div><div class="row-bot">'+esc(p[1])+'</div></div><div class="row-qty">× '+p[3]+'<small>'+esc(p[2])+'</small></div></div>';
-    }).join('')
-    + '<div class="row tree"><div><div class="row-name">Statement tree · '+esc(t.name)+'</div><div class="row-bot">'+esc(t.bot)+'</div></div><div class="row-qty">× 1<small>Size TBD</small></div></div>'
-    + '<div class="row total"><div class="row-name">Total plants</div><div class="row-qty">70</div></div>';
-  }
-
-  function show(i, scroll){
-    cur = i; var t = TREES[i];
-    document.querySelectorAll('.pick').forEach(function(b,j){ b.classList.toggle('on', j===i); b.setAttribute('aria-selected', j===i); });
-    $('stageImg').src = t.img; $('stageImg').alt = t.name + ' in the Tramonto front garden';
-    $('stageTag').textContent = t.tag || 'Option ' + t.num;
-    $('stageNum').textContent = 'Option ' + t.num;
-    $('stageName').textContent = t.name;
-    $('stageBot').textContent = t.bot;
-    $('stageDesc').textContent = t.desc;
-    $('stageNote').textContent = t.note;
-    $('plants').innerHTML = plantsHTML();
-    $('decideTitle').textContent = 'Your pick: ' + t.name;
-    $('go').textContent = 'Choose the ' + t.short.toLowerCase();
-    if (scroll && window.innerWidth < 900) $('stage').scrollIntoView({behavior:'smooth', block:'start'});
-  }
-
-  // lightbox (× only)
-  $('stageImgBtn').onclick = function(){ var t=TREES[cur]; $('lbImg').src=t.img; $('lbCap').textContent=t.num+' · '+t.name; $('lb').classList.add('on'); document.body.style.overflow='hidden'; };
+  $('stageImgBtn').onclick = function(){ $('lbImg').src=$('stageImg').src; $('lb').classList.add('on'); document.body.style.overflow='hidden'; };
   $('lbX').onclick = function(){ $('lb').classList.remove('on'); document.body.style.overflow=''; };
 
-  function showDone(name){
+  function showDone(mode){
     $('decideForm').style.display='none'; $('done').style.display='block';
-    $('doneTitle').textContent = 'You chose the ' + (name || TREES[cur].short.toLowerCase()) + '.';
+    $('doneTitle').textContent = mode==='approve' ? 'Design approved.' : 'Note sent.';
+    $('doneText').textContent = mode==='approve'
+      ? 'Thank you. We have your approval and will confirm plants and sizes with you before we order.'
+      : 'Thank you. We have your note and will follow up with a revision.';
   }
-  $('again').onclick = function(){ $('done').style.display='none'; $('decideForm').style.display='block'; $('picker').scrollIntoView({behavior:'smooth'}); };
+  $('again').onclick = function(){ $('done').style.display='none'; $('decideForm').style.display='block'; $('nt').value=''; $('nt').focus(); };
 
-  $('go').onclick = async function(){
-    var name = $('nm').value.trim(), err = $('err');
+  async function send(mode){
+    var name = $('nm').value.trim(), note = $('nt').value.trim(), err = $('err');
     err.style.display='none';
-    if (!name) { err.textContent='Please add your name so we know who chose.'; err.style.display='block'; $('nm').focus(); return; }
-    var t = TREES[cur], btn = $('go');
+    if (!name) { err.textContent='Please add your name so we know who it’s from.'; err.style.display='block'; $('nm').focus(); return; }
+    if (mode==='note' && !note) { err.textContent='Add your note above first.'; err.style.display='block'; $('nt').focus(); return; }
+    var btn = mode==='approve' ? $('go') : $('ask'), label = btn.textContent;
     btn.disabled = true; btn.textContent = 'Sending…';
     try {
       var r = await fetch('/api/tramonto-proposal', { method:'POST', headers:{'Content-Type':'application/json'},
-        body: JSON.stringify({ kind:'tree', name:name, tree:t.id, treeName:t.name, note:$('nt').value.trim() }) });
+        body: JSON.stringify({ kind:'design', mode:mode, name:name, note:note }) });
       if (!r.ok) throw new Error('HTTP '+r.status);
-      try { localStorage.setItem(KEY, JSON.stringify({ idx:cur, name:name, at:Date.now() })); } catch(e) {}
-      showDone(t.short.toLowerCase());
+      if (mode==='approve') { try { localStorage.setItem(KEY, JSON.stringify({ approved:true, name:name, at:Date.now() })); } catch(e) {} }
+      showDone(mode);
     } catch(e) {
       err.textContent = 'That didn’t send. Please check your connection and try again; nothing you entered was lost.';
       err.style.display='block';
     }
-    btn.disabled = false; btn.textContent = 'Choose the ' + t.short.toLowerCase();
-  };
-
-  show(cur, false);
-  try { var s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s && s.name) { $('nm').value = s.name; showDone(TREES[s.idx].short.toLowerCase()); } } catch(e) {}
+    btn.disabled = false; btn.textContent = label;
+  }
+  $('go').onclick = function(){ send('approve'); };
+  $('ask').onclick = function(){ send('note'); };
+  try { var s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s && s.approved) { $('nm').value = s.name || ''; showDone('approve'); } } catch(e) {}
 })();
 </script>
 </body>
