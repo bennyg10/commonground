@@ -808,6 +808,7 @@ function calcTotals(){
 var hwActiveFilter='all';
 
 function buildZoneCards(){
+  if(CG_PLANTS&&Array.isArray(CG_PLANTS.changeOrders)) HW_CHANGE_ORDERS=CG_PLANTS.changeOrders;
   var totals=calcTotals();
   var el=$i('hw-grand-total');
   var coSum=(typeof HW_CHANGE_ORDERS!=='undefined')?HW_CHANGE_ORDERS.reduce(function(a,c){return a+c.amount;},0):0;
@@ -1065,7 +1066,7 @@ if(/[?&]edit=1/.test(location.search)){
 function hwHeroNote(){
   var n=document.querySelector('.hw-hero-price-note'); if(!n) return;
   n.textContent=PLANT_BUFFER>0?'Includes 15% plant material buffer · Valid 30 days · Materials subject to market pricing'
-    :('Includes Change Order 01 (+$1,500) · Valid 30 days · Materials subject to market pricing'+(CG_PLANTS&&CG_PLANTS.pending?' · '+CG_PLANTS.pending+' plant'+(CG_PLANTS.pending>1?'s':'')+' priced soon':''));
+    :((HW_CHANGE_ORDERS.length?'Includes '+HW_CHANGE_ORDERS.map(function(c){return c.label+' ('+(c.amount<0?'−':'+')+fmt(Math.abs(c.amount))+')';}).join(', ')+' · ':'')+'Valid 30 days · Materials subject to market pricing'+(CG_PLANTS&&CG_PLANTS.pending?' · '+CG_PLANTS.pending+' plant'+(CG_PLANTS.pending>1?'s':'')+' priced soon':''));
 }
 
 // ── PAID TO DATE: payments against the grand total (client prices only) ──
@@ -1076,6 +1077,8 @@ var HW_PAYMENTS=[
   {date:'Nov 24, 2026',label:'Phase 1 · container and front yard excavation',amount:2000}
 ];
 function buildPaid(){
+  if(CG_PLANTS&&Array.isArray(CG_PLANTS.changeOrders)) HW_CHANGE_ORDERS=CG_PLANTS.changeOrders;
+  if(CG_PLANTS&&Array.isArray(CG_PLANTS.payments)) HW_PAYMENTS=CG_PLANTS.payments;
   var el=$i('hw-paid'); if(!el) return;
   var base=calcTotals().grandLow;
   var co=HW_CHANGE_ORDERS.reduce(function(a,c){return a+c.amount;},0);
@@ -1090,12 +1093,13 @@ function buildPaid(){
     +'<div class="pay-legend"><span>'+pct+'% paid</span><span>'+fmt(left)+' remaining</span></div></div>'
     +'<div class="pay-label">Grand total</div><div class="pay-rows">'
     +'<div class="pay-row"><span>Project scope<small>Section II total</small></span><span>'+fmt(base)+'</span></div>'
-    +HW_CHANGE_ORDERS.map(function(c){return '<div class="pay-row"><span>'+c.label+'<small>'+c.sub+'</small></span><span>+'+fmt(c.amount)+'</span></div>';}).join('')
+    +HW_CHANGE_ORDERS.map(function(c){return '<div class="pay-row"><span>'+escH(c.label)+(c.sub?'<small>'+escH(c.sub)+'</small>':'')+'</span><span>'+(c.amount<0?'−':'+')+fmt(Math.abs(c.amount))+'</span></div>';}).join('')
     +'<div class="pay-row sub"><span>Grand total</span><span>'+fmt(grand)+'</span></div></div>'
     +'<div class="pay-label">Payments received</div><div class="pay-rows">'
-    +HW_PAYMENTS.map(function(p){return '<div class="pay-row credit"><span>'+p.label+'<small>'+p.date+'</small></span><span>−'+fmt(p.amount)+'</span></div>';}).join('')
+    +HW_PAYMENTS.map(function(p){return '<div class="pay-row credit"><span>'+escH(p.label)+(p.date?'<small>'+escH(p.date)+'</small>':'')+'</span><span>−'+fmt(p.amount)+'</span></div>';}).join('')
     +'<div class="pay-row sub"><span>Total paid</span><span>'+fmt(paid)+'</span></div></div>'
     +'<div class="pay-foot"><span>Balance remaining</span><b>'+fmt(left)+'</b></div>'
+    +(window.parent!==window?(function(){try{parent.postMessage({type:'cg-totals',scope:base,co:co,grand:grand,paid:paid,left:left,pct:pct,pending:pend},location.origin);}catch(e){}return '';})():'')
     +(pend?'<div class="pay-note">'+pend+' plant'+(pend>1?'s are':' is')+' still being priced and will be added to the grand total.</div>':'');
 }
 

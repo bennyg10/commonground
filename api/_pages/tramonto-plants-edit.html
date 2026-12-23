@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Tramonto · Plant pricing master sheet · Common Ground</title>
+<title>Tramonto · Project master · Common Ground</title>
 <meta name="robots" content="noindex">
 <link rel="icon" href="/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -67,6 +67,32 @@ h1{font-family:var(--font-brand);font-weight:400;font-size:20px;letter-spacing:.
 .calc .pend{color:var(--warn);font-weight:600}
 .add{width:100%;padding:11px;border:1px dashed var(--line2);border-radius:12px;color:var(--stone-dk);font-weight:600;background:var(--paper)}
 .empty{color:var(--fg3);font-size:13px;padding:6px 2px 12px}
+.mtabs{display:flex;gap:4px;background:var(--s3);border-radius:12px;padding:4px;margin:4px 0 16px}
+.mtab{flex:1;padding:9px 6px;border-radius:9px;font-size:13px;font-weight:600;color:var(--fg2)}
+.mtab.on{background:var(--paper);color:var(--fg);box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.pane[hidden]{display:none}
+.sum{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:14px}
+.sum .stat b{font-size:18px}
+.prog{height:8px;border-radius:8px;background:var(--s3);overflow:hidden;margin:2px 0 16px}
+.prog i{display:block;height:100%;background:var(--stone);border-radius:8px}
+.fun{display:flex;align-items:center;gap:12px;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:8px}
+.fun-txt{flex:1;min-width:0}
+.fun-txt b{display:block;font-size:14px}
+.fun-txt>span{display:block;font-size:12px;color:var(--fg2)}
+.fun-txt a{font-size:11px;color:var(--fg3);word-break:break-all}
+.fun-act{display:flex;gap:6px;flex-shrink:0}
+.mini{padding:7px 11px;border-radius:8px;border:1px solid var(--line2);background:var(--bg);font-size:12px;font-weight:600;color:var(--stone-dk);text-decoration:none}
+.tag{display:inline-block;font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:2px 7px;border-radius:10px;margin-left:6px;vertical-align:2px}
+.tag.client{background:var(--ok-bg);color:var(--ok)}
+.tag.private{background:var(--warn-bg);color:var(--warn)}
+.tag.trade{background:var(--stone-bg);color:var(--stone-dk)}
+.prow{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.6fr) 110px 28px;gap:6px;align-items:center;margin-bottom:6px}
+.prow .txt{border:1px solid var(--line2);background:var(--bg);padding:9px 10px}
+.prow .num{width:100%}
+.phead{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.6fr) 110px 28px;gap:6px;font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--fg3);margin:2px 0 4px}
+.ptot{display:flex;justify-content:space-between;font-weight:700;padding:8px 2px 2px;border-top:1px solid var(--line);margin-top:6px;font-variant-numeric:tabular-nums}
+h2{font-size:15px;margin:2px 0 8px}
+@media(max-width:520px){.prow,.phead{grid-template-columns:minmax(0,1fr) 92px 28px}.prow .c-date,.phead .c-date{grid-column:1/-1}.phead .c-date{display:none}}
 .bar{position:fixed;left:0;bottom:0;width:min(560px,100%);padding:12px 18px calc(12px + env(safe-area-inset-bottom));background:rgba(251,248,242,.96);border-top:1px solid var(--line);display:flex;gap:10px;align-items:center;z-index:30}
 .bar .msg{flex:1;font-size:12px;color:var(--fg2)}
 .btn{padding:12px 18px;border-radius:11px;background:var(--stone-dk);color:#FBF8F2;font-weight:600}
@@ -91,15 +117,41 @@ h1{font-family:var(--font-brand);font-weight:400;font-size:20px;letter-spacing:.
 <body>
 <header class="top">
   <span class="brand">Common Ground</span>
-  <span class="proj">· Tramonto · Plant pricing</span>
+  <span class="proj">· Tramonto · Project master</span>
   <span class="sp"></span>
   <div class="seg" id="seg"><button class="on" data-v="edit">Edit</button><button data-v="preview">Preview</button></div>
   <span class="pill" id="mode">Master sheet</span>
 </header>
 <div class="split">
   <section class="left">
-    <div class="lbl">Master sheet · GC only</div>
-    <h1>Tramonto plant pricing</h1>
+    <div class="lbl">Project master · GC only</div>
+    <h1>Tramonto</h1>
+    <p class="lead">17475 Tramonto Dr · every funnel for this project in one place.</p>
+    <div class="mtabs" id="mtabs"><button class="mtab on" data-p="overview">Overview</button><button class="mtab" data-p="plants">Plant pricing</button><button class="mtab" data-p="pay">Payments</button></div>
+
+    <section class="pane" id="p-overview">
+      <div class="sum" id="sum"></div>
+      <div class="prog"><i id="sum-bar" style="width:0"></i></div>
+      <h2>Funnels</h2>
+      <div id="funnels"></div>
+      <p class="note">Client links are what the homeowners see. Private links are for you only.</p>
+    </section>
+
+    <section class="pane" id="p-pay" hidden>
+      <p class="lead">Change orders add to the grand total. Payments count toward Paid to Date on the client page.</p>
+      <h2>Change orders</h2>
+      <div class="phead"><span class="c-date">Name</span><span>Detail</span><span>Amount</span><span></span></div>
+      <div id="cos"></div>
+      <button class="add" id="add-co" style="margin-top:4px">+ Add a change order</button>
+      <h2 style="margin-top:20px">Payments received</h2>
+      <div class="phead"><span class="c-date">Date</span><span>What it paid for</span><span>Amount</span><span></span></div>
+      <div id="pays"></div>
+      <button class="add" id="add-pay" style="margin-top:4px">+ Add a payment</button>
+      <div class="ptot"><span>Total paid</span><span id="paid-total"></span></div>
+      <p class="note">Also update the progress block and your balance sheet when money changes.</p>
+    </section>
+
+    <section class="pane" id="p-plants" hidden>
     <p class="lead">Enter costs and your markup. The client page shows sell prices only, never your cost or percentage.</p>
 
     <div class="card gm">
@@ -113,8 +165,9 @@ h1{font-family:var(--font-brand);font-weight:400;font-size:20px;letter-spacing:.
     <button class="add" id="add">+ Add a line</button>
     <p class="note" style="margin-top:14px">Markup: sell = cost × (1 + %). Margin: sell = cost ÷ (1 − %); a 15% margin is about a 17.6% markup. Sell prices round to cents before × quantity, same as the spreadsheet.</p>
     <p class="note"><button class="link" id="restore">Restore the launch version (from Tramonto_Plant_Pricing.xlsx)</button></p>
+    </section>
   </section>
-  <section class="right"><iframe id="pv" src="/tramonto-project?edit=1#yard=front" title="Client page preview"></iframe></section>
+  <section class="right"><iframe id="pv" src="/tramonto-project?edit=1" title="Client page preview"></iframe></section>
 </div>
 <div class="bar"><span class="msg" id="msg"></span><button class="btn" id="pub">Publish to client page</button></div>
 
@@ -149,7 +202,9 @@ h1{font-family:var(--font-brand);font-weight:400;font-size:20px;letter-spacing:.
       return { id:y.id, name:y.name, phase:y.phase, title:y.title, sub:y.sub, img:y.img, changes:y.changes, materials:y.materials, lines:lines,
         total:r2(lines.reduce(function(a,l){return a+(l.total||0);},0)), pending:lines.filter(function(l){return l.pending;}).length };
     });
-    return { yards:yards, grand:r2(yards.reduce(function(a,y){return a+y.total;},0)), pending:yards.reduce(function(a,y){return a+y.pending;},0) };
+    return { yards:yards, grand:r2(yards.reduce(function(a,y){return a+y.total;},0)), pending:yards.reduce(function(a,y){return a+y.pending;},0),
+      changeOrders:(data.changeOrders||[]).map(function(c){return {label:c.label,sub:c.sub,amount:n(c.amount)||0};}),
+      payments:(data.payments||[]).map(function(p){return {date:p.date,label:p.label,amount:n(p.amount)||0};}) };
   }
 
   function save(){ try { localStorage.setItem(KEY, JSON.stringify({ base:base, data:data })); } catch(e){} }
@@ -217,7 +272,7 @@ h1{font-family:var(--font-brand);font-weight:400;font-size:20px;letter-spacing:.
     $('add').textContent = '+ Add a line to the '+y.name.toLowerCase();
     bind(); sendPreview();
   }
-  function changed(){ save(); stats(); tabs(); sendPreview(); dirty(true); }
+  function changed(){ save(); stats(); tabs(); sendPreview(); dirty(true); var sp=$('sum-profit'); if(sp) sp.textContent=money(plantProfit()); }
   function bind(){
     var y = yard();
     $('lines').querySelectorAll('[data-k]').forEach(function(el){
@@ -248,6 +303,77 @@ h1{font-family:var(--font-brand);font-weight:400;font-size:20px;letter-spacing:.
   };
   $('restore').onclick = function(){ if (!T.original) return; data = clone(T.original); save(); render(); dirty(true); };
 
+  // ── master: overview + payments ──
+  if (!data.changeOrders) data.changeOrders = clone((T.original||{}).changeOrders||[]);
+  if (!data.payments) data.payments = clone((T.original||{}).payments||[]);
+  var TOT = null;
+  window.addEventListener('message', function(e){ if (e.origin===location.origin && e.data && e.data.type==='cg-totals'){ TOT=e.data; overview(); } });
+  var BAL = 'https://claude.ai/artifact/Y4MKkip4q32D1Y6BRnR2sa';
+  var FUN = [
+    { name:'Client project page', tag:'client', desc:'Design, scope, progress and Paid to Date for Roxana & Ramtin', url:'/tramonto-project' },
+    { name:'Nursery RFQ', tag:'trade', desc:'Plant bid request for nurseries; bids are emailed to you', url:'/tramonto-rfq' },
+    { name:'Plant pricing', tag:'private', desc:'Costs, markup and margin by yard', tab:'plants' },
+    { name:'Payments & change orders', tag:'private', desc:'What the client has paid against the grand total', tab:'pay' },
+    { name:'Balance sheet', tag:'private', desc:'Your private money view (Claude doc)', url:BAL, ext:true }
+  ];
+  function abs(u){ return /^https?:/.test(u) ? u : location.origin.replace(/\/\/[^/]*vercel\.app/,'//www.buildcommonground.io') + u; }
+  function overview(){
+    var paid = (data.payments||[]).reduce(function(a,p){return a+(n(p.amount)||0);},0);
+    var grand = TOT ? TOT.grand : null, left = grand===null ? null : r2(grand-paid);
+    var pct = grand ? Math.min(100, Math.round(paid/grand*100)) : 0;
+    $('sum').innerHTML =
+      '<div class="stat"><span class="lbl">Grand total</span><b>'+money(grand)+'</b>'+(TOT&&TOT.pending?'<span class="note">+ '+TOT.pending+' plants unpriced</span>':'')+'</div>'
+     +'<div class="stat"><span class="lbl">Paid</span><b>'+money(r2(paid))+'</b><span class="note">'+pct+'%</span></div>'
+     +'<div class="stat"><span class="lbl">Balance</span><b>'+money(left)+'</b></div>'
+     +'<div class="stat"><span class="lbl">Plant profit</span><b id="sum-profit">'+money(plantProfit())+'</b></div>';
+    $('sum-bar').style.width = pct+'%';
+    $('funnels').innerHTML = FUN.map(function(f,i){
+      var link = f.url ? abs(f.url) : '';
+      return '<div class="fun"><div class="fun-txt"><b>'+esc(f.name)+'<span class="tag '+f.tag+'">'+(f.tag==='client'?'Client':f.tag==='trade'?'Nurseries':'Private')+'</span></b><span>'+esc(f.desc)+'</span>'
+        +(link?'<a href="'+esc(link)+'" target="_blank" rel="noopener">'+esc(link.replace(/^https:\/\//,''))+'</a>':'')+'</div>'
+        +'<div class="fun-act">'+(f.tab?'<button class="mini" data-go="'+f.tab+'">Edit</button>':'<a class="mini" href="'+esc(link)+'" target="_blank" rel="noopener">Open</a>'+(f.ext?'':'<button class="mini" data-copy="'+esc(link)+'">Copy</button>'))+'</div></div>';
+    }).join('');
+    $('funnels').querySelectorAll('[data-go]').forEach(function(b){ b.onclick=function(){ go(b.getAttribute('data-go')); }; });
+    $('funnels').querySelectorAll('[data-copy]').forEach(function(b){ b.onclick=function(){ try{ navigator.clipboard.writeText(b.getAttribute('data-copy')); b.textContent='Copied'; setTimeout(function(){b.textContent='Copy';},1400);}catch(e){} }; });
+  }
+  function plantProfit(){
+    var p=0; data.yards.forEach(function(y){ y.lines.forEach(function(l){ var u=sell(l); if (n(l.fixed)===null && u!==null) p+=r2((u-n(l.cost))*l.qty); }); }); return r2(p);
+  }
+  function rowsHTML(list, kind){
+    return list.map(function(r,i){
+      return '<div class="prow">'
+        +(kind==='pay'?'<input class="txt c-date" data-l="'+kind+'" data-i="'+i+'" data-k="date" value="'+esc(r.date)+'" placeholder="Date" aria-label="Date">':'<input class="txt c-date" data-l="'+kind+'" data-i="'+i+'" data-k="label" value="'+esc(r.label)+'" aria-label="Name">')
+        +(kind==='pay'?'<input class="txt" data-l="'+kind+'" data-i="'+i+'" data-k="label" value="'+esc(r.label)+'" aria-label="What it paid for">':'<input class="txt" data-l="'+kind+'" data-i="'+i+'" data-k="sub" value="'+esc(r.sub)+'" aria-label="Detail">')
+        +'<input class="num" type="number" step="0.01" data-l="'+kind+'" data-i="'+i+'" data-k="amount" value="'+(r.amount==null?'':r.amount)+'" aria-label="Amount">'
+        +'<button class="x" data-rm="'+kind+'" data-i="'+i+'" aria-label="Remove">×</button></div>';
+    }).join('') || '<p class="empty">None yet.</p>';
+  }
+  function payPane(){
+    $('cos').innerHTML = rowsHTML(data.changeOrders,'co');
+    $('pays').innerHTML = rowsHTML(data.payments,'pay');
+    $('paid-total').textContent = money(r2(data.payments.reduce(function(a,p){return a+(n(p.amount)||0);},0)));
+    document.querySelectorAll('#p-pay [data-k]').forEach(function(el){
+      el.addEventListener('input', function(){
+        var list = el.getAttribute('data-l')==='co' ? data.changeOrders : data.payments, r = list[+el.getAttribute('data-i')], k = el.getAttribute('data-k');
+        r[k] = k==='amount' ? n(el.value) : el.value;
+        $('paid-total').textContent = money(r2(data.payments.reduce(function(a,p){return a+(n(p.amount)||0);},0)));
+        save(); sendPreview(); dirty(true);
+      });
+    });
+    document.querySelectorAll('#p-pay [data-rm]').forEach(function(b){ b.onclick=function(){ (b.getAttribute('data-rm')==='co'?data.changeOrders:data.payments).splice(+b.getAttribute('data-i'),1); save(); payPane(); sendPreview(); dirty(true); }; });
+  }
+  $('add-co').onclick=function(){ data.changeOrders.push({id:'co'+Date.now(),label:'Change Order 0'+(data.changeOrders.length+1),sub:'',amount:0}); save(); payPane(); dirty(true); };
+  $('add-pay').onclick=function(){ var d=new Date(); data.payments.unshift({id:'p'+Date.now(),date:d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}),label:'',amount:null}); save(); payPane(); dirty(true); var f=document.querySelector('#pays input[data-k="label"]'); if(f) f.focus(); };
+  function go(p){
+    document.querySelectorAll('.mtab').forEach(function(t){ t.classList.toggle('on', t.getAttribute('data-p')===p); });
+    ['overview','plants','pay'].forEach(function(x){ $('p-'+x).hidden = x!==p; });
+    $('add').style.display = p==='plants' ? '' : 'none';
+    if (p==='overview') overview(); if (p==='pay') payPane();
+    try { var w=$('pv').contentWindow; if (p==='pay') w.document.getElementById('hw-s4').scrollIntoView({behavior:'smooth'}); else if (p==='plants') { w.hwPickYard && w.hwPickYard(yardId); } else w.scrollTo({top:0,behavior:'smooth'}); } catch(e){}
+    try { history.replaceState(null,'','#'+p); } catch(e){}
+  }
+  document.querySelectorAll('.mtab').forEach(function(t){ t.onclick=function(){ go(t.getAttribute('data-p')); }; });
+
   // publish
   var isDirty=false;
   function dirty(v){ isDirty=v; msg(); }
@@ -276,6 +402,7 @@ h1{font-family:var(--font-brand);font-weight:400;font-size:20px;letter-spacing:.
   window.addEventListener('beforeunload', function(e){ if (isDirty && T.canPublish) { e.preventDefault(); e.returnValue=''; } });
 
   render(); dirty(false);
+  go(/^#(plants|pay)$/.test(location.hash) ? location.hash.slice(1) : 'overview');
   try { var d2 = JSON.parse(localStorage.getItem(KEY)||'null'); if (d2 && d2.base===base && JSON.stringify(d2.data)!==JSON.stringify(T.data)) dirty(true); } catch(e){}
 })();
 </script>

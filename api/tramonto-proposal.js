@@ -2,7 +2,7 @@
 // Tramonto client project page (/tramonto-project; /tramonto-proposal redirects here), its plant-pricing
 // master sheet (/tramonto-project/edit), and the client's form posts.
 // GET                → project page, with window.CG_PLANTS = client plant prices (never costs or markups)
-// GET ?view=edit     → plant pricing master sheet (admin; preview hosts open it without sign-in, read-only)
+// GET ?view=edit     → Tramonto project master (all funnels: overview, plant pricing, payments) (admin; preview hosts open it without sign-in, read-only)
 // POST {name}        → proposal acceptance (unchanged)
 // POST {kind:'design', mode, name, note} → front design approval / note
 // POST {kind:'plants-save', data} → admin: publish plant pricing
@@ -49,6 +49,10 @@ export function sanitizePlants(d) {
     });
     out.yards.push(yard);
   });
+  // money on the client page: change orders + payments received (client amounts, shown to the homeowner)
+  const money = (v) => Math.max(-1e7, Math.min(1e7, r2(num(v) ?? 0)));
+  if (Array.isArray(d?.changeOrders)) out.changeOrders = d.changeOrders.slice(0, 30).map((c, i) => ({ id: s(c.id, 20).replace(/[^a-z0-9-]/gi, '') || `co${i}`, label: s(c.label, 80), sub: s(c.sub, 160), amount: money(c.amount) })).filter((c) => c.label);
+  if (Array.isArray(d?.payments)) out.payments = d.payments.slice(0, 60).map((p, i) => ({ id: s(p.id, 20).replace(/[^a-z0-9-]/gi, '') || `p${i}`, date: s(p.date, 40), label: s(p.label, 120), amount: money(p.amount) })).filter((p) => p.label || p.amount);
   return out;
 }
 // what the client sees: sell prices only
@@ -61,7 +65,9 @@ export function clientPlants(d) {
     return { id: y.id, name: y.name, phase: y.phase, title: y.title, sub: y.sub, img: y.img, changes: y.changes, materials: y.materials, lines,
       total: r2(lines.reduce((a, l) => a + (l.total || 0), 0)), pending: lines.filter((l) => l.pending).length };
   });
-  return { yards, grand: r2(yards.reduce((a, y) => a + y.total, 0)), pending: yards.reduce((a, y) => a + y.pending, 0) };
+  return { yards, grand: r2(yards.reduce((a, y) => a + y.total, 0)), pending: yards.reduce((a, y) => a + y.pending, 0),
+    changeOrders: (d.changeOrders || []).map((c) => ({ label: c.label, sub: c.sub, amount: c.amount })),
+    payments: (d.payments || []).map((p) => ({ date: p.date, label: p.label, amount: p.amount })) };
 }
 const plantsSeed = () => sanitizePlants(JSON.parse(readPage('tramonto-plants-seed.json')));
 async function loadPlants() {
@@ -69,7 +75,11 @@ async function loadPlants() {
   if (!storageReady()) return { data: seed, updatedAt: '', by: '' };
   const saved = await getJSON(PLANTS_KEY).catch(() => null);
   if (!saved || !saved.data || (saved.data.seedRev || 0) < seed.seedRev) return { data: seed, updatedAt: '', by: '' };
-  return { data: sanitizePlants(saved.data), updatedAt: saved.updatedAt || '', by: saved.by || '' };
+  const data = sanitizePlants(saved.data);
+  // records published before payments lived here take them from the seed
+  if (!data.changeOrders) data.changeOrders = seed.changeOrders || [];
+  if (!data.payments) data.payments = seed.payments || [];
+  return { data, updatedAt: saved.updatedAt || '', by: saved.by || '' };
 }
 
 export default async function handler(req, res) {
@@ -102,6 +112,9 @@ export default async function handler(req, res) {
       if (!u) return res.status(401).json({ ok: false, error: 'sign_in_required' });
       if (!u.admin) return res.status(403).json({ ok: false, error: 'admin_only' });
       const data = sanitizePlants(body.data || {});
+      const seedNow = plantsSeed();
+      if (!data.changeOrders) data.changeOrders = seedNow.changeOrders || [];
+      if (!data.payments) data.payments = seedNow.payments || [];
       data.seedRev = Math.max(data.seedRev, plantsSeed().seedRev);
       const rec = { data, updatedAt: new Date().toISOString(), by: u.name || u.identifier || 'admin' };
       await setJSON(PLANTS_KEY, rec);

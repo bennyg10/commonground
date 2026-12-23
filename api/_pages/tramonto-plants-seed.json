@@ -153,5 +153,33 @@
       "materials": [],
       "lines": []
     }
+  ],
+  "changeOrders": [
+    {
+      "id": "co1",
+      "label": "Change Order 01",
+      "sub": "4th irrigation valve",
+      "amount": 1500
+    }
+  ],
+  "payments": [
+    {
+      "id": "pay3",
+      "date": "Dec 20, 2026",
+      "label": "Irrigation valves",
+      "amount": 3500
+    },
+    {
+      "id": "pay2",
+      "date": "Dec 4, 2026",
+      "label": "Backyard soil removal, drain heads, excavation labor",
+      "amount": 2040
+    },
+    {
+      "id": "pay1",
+      "date": "Nov 24, 2026",
+      "label": "Phase 1 · container and front yard excavation",
+      "amount": 2000
+    }
   ]
 }
