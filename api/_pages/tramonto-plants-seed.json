@@ -181,5 +181,373 @@
       "label": "Phase 1 · container and front yard excavation",
       "amount": 2000
     }
-  ]
+  ],
+  "page": {
+    "hero": {
+      "eyebrow": "Project Underway · Trujillo Construction · Started November 2026",
+      "line1": "For Roxana & Ramtin.",
+      "line2": "Your Outdoor Space, Defined.",
+      "sub1": "Mediterranean Coastal · Lush & Layered · Private Retreat",
+      "sub2": "Full property transformation across 3 zones"
+    },
+    "phases": [
+      {
+        "id": "ph1",
+        "status": "done",
+        "title": "Phase 1 — Front Yard Site Prep",
+        "sub": "",
+        "subtotalLabel": "",
+        "groups": [
+          {
+            "label": "",
+            "items": [
+              {
+                "name": "Front Yard Excavation & Soil Removal",
+                "note": "1 container hauled · site cleared and ready for soil",
+                "tag": "",
+                "price": "$1,200"
+              },
+              {
+                "name": "Front Yard Excavation Labor",
+                "note": "Site crew · clearing & prep",
+                "tag": "",
+                "price": "$800"
+              },
+              {
+                "name": "Rose Transplant — Temporary Containers",
+                "note": "Existing roses protected and staged for reinstallation",
+                "tag": "",
+                "price": "Saved"
+              }
+            ]
+          }
+        ],
+        "boxes": []
+      },
+      {
+        "id": "ph2",
+        "status": "done",
+        "title": "Phase 2 — Backyard Excavation",
+        "sub": "",
+        "subtotalLabel": "",
+        "groups": [
+          {
+            "label": "",
+            "items": [
+              {
+                "name": "Backyard Soil Removal & Hauling",
+                "note": "1 load hauled · backyard cleared for soil",
+                "tag": "",
+                "price": "$1,200"
+              },
+              {
+                "name": "Backyard Excavation Labor",
+                "note": "Full crew · backyard excavation, grading & site prep",
+                "tag": "",
+                "price": "$1,200"
+              },
+              {
+                "name": "Irrigation Line Inspection",
+                "note": "All existing lines found broken · new lines approved with the owners",
+                "tag": "",
+                "price": "Checked"
+              }
+            ]
+          }
+        ],
+        "boxes": []
+      },
+      {
+        "id": "ph3",
+        "status": "next",
+        "title": "Phase 3 — Irrigation, Soil & Sod",
+        "sub": "Readies the backyard for the new lawn and the front yard for planting",
+        "subtotalLabel": "Phase 3 Estimated Cost",
+        "groups": [
+          {
+            "label": "Irrigation",
+            "items": [
+              {
+                "name": "Irrigation Valves & New Lines",
+                "note": "4 valves · $1,500/valve · new drip & pop-up lines replace the broken ones · hose bibs, back flow preventer",
+                "tag": "Includes Change Order 01 · 4th valve",
+                "price": "$6,000"
+              }
+            ]
+          },
+          {
+            "label": "Drainage",
+            "items": [
+              {
+                "name": "Drain Head Inspection & Install",
+                "note": "3 drain heads · verify placement and flow · paid Dec 4",
+                "tag": "",
+                "price": "$240"
+              }
+            ]
+          },
+          {
+            "label": "Soil & Lawn",
+            "items": [
+              {
+                "name": "Fresh Organic Soil Blend",
+                "note": "Front & backyard · ~10 yards @ $60/yd",
+                "tag": "",
+                "price": "$600"
+              },
+              {
+                "name": "Sod — Marathon II",
+                "note": "Backyard · 500 sqft @ $1.20/sqft",
+                "tag": "",
+                "price": "$750"
+              }
+            ]
+          }
+        ],
+        "boxes": [
+          {
+            "kind": "co",
+            "title": "Change Order 01",
+            "right": "+$1,500",
+            "sub": "Additional irrigation valve",
+            "rows": [
+              {
+                "label": "Original scope · 3 valves",
+                "value": "$4,500",
+                "credit": false
+              },
+              {
+                "label": "Updated scope · 4 valves",
+                "value": "$6,000",
+                "credit": false
+              }
+            ],
+            "totalLabel": "",
+            "totalValue": ""
+          },
+          {
+            "kind": "paid",
+            "title": "Payment Received · Applied to Irrigation Valves",
+            "right": "",
+            "sub": "",
+            "rows": [
+              {
+                "label": "Irrigation valves (4)",
+                "value": "$6,000",
+                "credit": false
+              },
+              {
+                "label": "Payment received",
+                "value": "−$3,500",
+                "credit": true
+              },
+              {
+                "label": "Valves balance",
+                "value": "$2,500",
+                "credit": false
+              },
+              {
+                "label": "Drain heads · paid Dec 4",
+                "value": "$0",
+                "credit": true
+              },
+              {
+                "label": "Soil & sod",
+                "value": "$1,350",
+                "credit": false
+              }
+            ],
+            "totalLabel": "Remaining for Phase 3",
+            "totalValue": "$3,850"
+          }
+        ]
+      }
+    ],
+    "timeline": [
+      {
+        "title": "Pre-Construction",
+        "sub": "Site walk, material ordering, crew scheduling · 1 week"
+      },
+      {
+        "title": "Demo & Site Prep",
+        "sub": "Removal, grading, layout · 3–4 days"
+      },
+      {
+        "title": "Hardscape Installation",
+        "sub": "Curbing, gravel, edging, boulders · 3–5 days"
+      },
+      {
+        "title": "Planting & Irrigation",
+        "sub": "All plants, drip system, timer setup · 2–3 days"
+      },
+      {
+        "title": "Final Walkthrough",
+        "sub": "Client walk, punch list, care instructions"
+      }
+    ],
+    "warranties": [
+      {
+        "icon": "💧",
+        "label": "Drip Irrigation — parts & labor",
+        "period": "1 year from completion"
+      },
+      {
+        "icon": "🌱",
+        "label": "Ground cover, shrubs & vines",
+        "period": "90 days with active maintenance contract"
+      },
+      {
+        "icon": "🌳",
+        "label": "Trees & large specimens (5 gal+)",
+        "period": "1 year with active maintenance contract"
+      }
+    ],
+    "footer": {
+      "title": "Tramonto Landscape Proposal",
+      "by": "Prepared by Trujillo Construction via CommonGround",
+      "note": "Valid 30 days from issue date · Material costs subject to market pricing"
+    },
+    "scope": [
+      {
+        "id": "sp-haul-front",
+        "cat": "site-prep",
+        "name": "Soil Removal & Hauling — Front Yard",
+        "qty": 1,
+        "unit": "ea",
+        "price": 1200,
+        "desc": "Remove and haul 6\" of existing soil from the front yard. Additional loads billed at $1,200/load if conditions require.",
+        "spec": "$1,200/load · 1 load · Additional loads: $1,200 ea"
+      },
+      {
+        "id": "sp-haul-back",
+        "cat": "site-prep",
+        "name": "Soil Removal & Hauling — Backyard",
+        "qty": 1,
+        "unit": "ea",
+        "price": 1200,
+        "desc": "Remove and haul 6\" of existing soil from the backyard. Additional loads billed at $1,200/load if conditions require.",
+        "spec": "$1,200/load · 1 load · Additional loads: $1,200 ea"
+      },
+      {
+        "id": "sp-side-ph2",
+        "cat": "site-prep",
+        "name": "Side Yard Excavation & Soil Removal",
+        "qty": 1,
+        "unit": "ls",
+        "price": 0,
+        "desc": "Side yard excavation and soil removal held for Phase 2 development.",
+        "spec": "Phase 2 — not included in current scope"
+      },
+      {
+        "id": "sp-grading",
+        "cat": "site-prep",
+        "name": "Grading & Site Preparation Labor",
+        "qty": 1,
+        "unit": "ls",
+        "price": 1500,
+        "desc": "2–3 man crew for full property grading, slope correction, and drainage prep across front yard and backyard. Note: although soil removal for the side yards is held for Phase 2, initial excavation and site prep for those areas is included in this scope to ensure proper drainage and grade continuity across the full property.",
+        "spec": "Full grading crew · All zones"
+      },
+      {
+        "id": "gw-soil",
+        "cat": "ground-works",
+        "name": "Fresh Organic Soil Blend",
+        "qty": 1,
+        "unit": "ls",
+        "price": 600,
+        "desc": "Perfect blend of organic soil with fundamental nutrients to most effectively feed your plants. Regular amendments recommended — we provide a monthly plant service that includes our supercharged organic plant food.",
+        "spec": "$60/yard · est. 10 yards"
+      },
+      {
+        "id": "gw-sod",
+        "cat": "ground-works",
+        "name": "Sod — Marathon II",
+        "qty": 1,
+        "unit": "ls",
+        "price": 750,
+        "desc": "",
+        "spec": "$1.20/sqft · 500 sqft"
+      },
+      {
+        "id": "gw-gravel",
+        "cat": "ground-works",
+        "name": "Gravel",
+        "qty": 1,
+        "unit": "ls",
+        "price": 675,
+        "desc": "",
+        "spec": "480 sqft · ~5 cu yd @ $135/cu yd (3\" coverage)"
+      },
+      {
+        "id": "gw-irrigation",
+        "cat": "ground-works",
+        "name": "Irrigation Valves",
+        "qty": 3,
+        "unit": "ea",
+        "price": 1500,
+        "desc": "Each valve includes hose bibs, Y-strainer, back flow preventer, pressure reducer, drip line and pop-ups.",
+        "spec": "$1,500/ea · 3 valves"
+      },
+      {
+        "id": "gw-drain",
+        "cat": "ground-works",
+        "name": "Drain Heads",
+        "qty": 3,
+        "unit": "ea",
+        "price": 80,
+        "desc": "",
+        "spec": "$80/ea · 3 drain heads"
+      },
+      {
+        "id": "sf-step",
+        "cat": "site-finishing",
+        "name": "Precast Stepping Stone",
+        "qty": 7,
+        "unit": "ea",
+        "price": 30,
+        "desc": "",
+        "spec": "$30 ea · 7 pavers"
+      },
+      {
+        "id": "sf-curb",
+        "cat": "site-finishing",
+        "name": "Stone Curb Edge",
+        "qty": 1,
+        "unit": "ls",
+        "price": 1800,
+        "desc": "Includes cement base for proper foundation, rebar, the bricks themselves, and labor.",
+        "spec": "$37.50/ft · 48 linear ft"
+      },
+      {
+        "id": "pl-labor",
+        "cat": "planting",
+        "name": "Installation Labor",
+        "qty": 1,
+        "unit": "ls",
+        "price": 2000,
+        "desc": "Planting crew labor for all plant installation, soil amendment, and cleanup.",
+        "spec": "Full installation crew"
+      },
+      {
+        "id": "gw-labor",
+        "cat": "ground-works",
+        "name": "Ground Works Labor",
+        "qty": 1,
+        "unit": "ls",
+        "price": 2000,
+        "desc": "Skilled labor for hardscape, irrigation, drainage, grading, and site work.",
+        "spec": "Full ground works crew"
+      },
+      {
+        "id": "gw-proj-mgmt",
+        "cat": "site-finishing",
+        "name": "Project Management & Site Coordination",
+        "qty": 1,
+        "unit": "ls",
+        "price": 3000,
+        "desc": "Scheduling, vendor coordination, material procurement, permit tracking, delivery logistics, and site supervision throughout the project.",
+        "spec": "End-to-end project oversight"
+      }
+    ]
+  }
 }

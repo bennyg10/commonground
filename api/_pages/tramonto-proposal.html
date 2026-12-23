@@ -285,6 +285,14 @@ img{max-width:100%}
 .site-footer strong{color:var(--w50)}
 
 /* ── RESPONSIVE ── */
+/* ── EDIT PENCILS (only inside the project master preview) ── */
+[data-ed]{position:relative}
+.ed-pen{position:absolute;top:8px;right:8px;z-index:5;font-family:inherit;font-size:11px;font-weight:700;letter-spacing:.04em;padding:6px 11px;border-radius:20px;border:1px solid rgba(0,0,0,.12);background:#FBF8F2;color:#4F4538;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.ed-pen:hover{background:#fff}
+.hw-section-head .ed-pen{top:50%;transform:translateY(-50%);right:0}
+.ed-flash{animation:edflash 1.2s ease}
+@keyframes edflash{0%{box-shadow:0 0 0 3px rgba(237,115,47,.7)}100%{box-shadow:0 0 0 3px rgba(237,115,47,0)}}
+
 /* ── PAID TO DATE ── */
 .pay-card{background:var(--d3);border:1px solid var(--w08);border-radius:var(--r);overflow:hidden;margin-bottom:20px}
 .pay-head{background:linear-gradient(135deg,#2A3A10,#3D5020);padding:18px 18px 16px;color:#fff}
@@ -388,11 +396,11 @@ img{max-width:100%}
 <main class="page">
 
   <!-- HERO -->
-  <div class="hw-hero">
-    <div class="hw-hero-eyebrow">🟢 Project Underway · Trujillo Construction · Started November 2026</div>
-    <div class="hw-hero-greeting">For Roxana &amp; Ramtin.</div>
-    <div class="hw-hero-greeting">Your Outdoor Space, Defined.</div>
-    <div class="hw-hero-sub">Mediterranean Coastal · Lush &amp; Layered · Private Retreat<br>Full property transformation across 3 zones</div>
+  <div class="hw-hero" data-ed="hero">
+    <div class="hw-hero-eyebrow">🟢 <span id="hw-h-eyebrow">Project Underway · Trujillo Construction · Started November 2026</span></div>
+    <div class="hw-hero-greeting" id="hw-h-line1">For Roxana &amp; Ramtin.</div>
+    <div class="hw-hero-greeting" id="hw-h-line2">Your Outdoor Space, Defined.</div>
+    <div class="hw-hero-sub"><span id="hw-h-sub1">Mediterranean Coastal · Lush &amp; Layered · Private Retreat</span><br><span id="hw-h-sub2">Full property transformation across 3 zones</span></div>
     <div class="hw-hero-price">
       <div class="hw-hero-price-label">Total Investment</div>
       <div class="hw-hero-price-val" id="hw-grand-total">—</div>
@@ -401,152 +409,7 @@ img{max-width:100%}
   </div>
 
   <!-- PROJECT PROGRESS -->
-  <div class="hw-progress">
-
-    <!-- COMPLETED -->
-    <div class="hw-prog-phase hw-prog-done">
-      <div class="hw-prog-phase-head">
-        <div class="hw-prog-phase-badge hw-prog-badge-done">✓ Completed</div>
-        <div class="hw-prog-phase-label">Phase 1 — Front Yard Site Prep</div>
-      </div>
-      <div class="hw-prog-items">
-        <div class="hw-prog-item">
-          <div class="hw-prog-item-icon hw-prog-icon-done">✓</div>
-          <div class="hw-prog-item-info">
-            <div class="hw-prog-item-name">Front Yard Excavation &amp; Soil Removal</div>
-            <div class="hw-prog-item-note">1 container hauled · site cleared and ready for soil</div>
-          </div>
-          <div class="hw-prog-item-cost hw-prog-cost-done">$1,200</div>
-        </div>
-        <div class="hw-prog-item">
-          <div class="hw-prog-item-icon hw-prog-icon-done">✓</div>
-          <div class="hw-prog-item-info">
-            <div class="hw-prog-item-name">Front Yard Excavation Labor</div>
-            <div class="hw-prog-item-note">Site crew · clearing &amp; prep</div>
-          </div>
-          <div class="hw-prog-item-cost hw-prog-cost-done">$800</div>
-        </div>
-        <div class="hw-prog-item">
-          <div class="hw-prog-item-icon hw-prog-icon-done">✓</div>
-          <div class="hw-prog-item-info">
-            <div class="hw-prog-item-name">Rose Transplant — Temporary Containers</div>
-            <div class="hw-prog-item-note">Existing roses protected and staged for reinstallation</div>
-          </div>
-          <div class="hw-prog-item-cost hw-prog-cost-done" style="color:var(--ok)">Saved</div>
-        </div>
-      </div>
-    </div>
-
-    <!-- COMPLETED: PHASE 2 -->
-    <div class="hw-prog-phase hw-prog-done">
-      <div class="hw-prog-phase-head">
-        <div class="hw-prog-phase-badge hw-prog-badge-done">✓ Completed</div>
-        <div class="hw-prog-phase-label">Phase 2 — Backyard Excavation</div>
-      </div>
-      <div class="hw-prog-items">
-        <div class="hw-prog-item">
-          <div class="hw-prog-item-icon hw-prog-icon-done">✓</div>
-          <div class="hw-prog-item-info">
-            <div class="hw-prog-item-name">Backyard Soil Removal &amp; Hauling</div>
-            <div class="hw-prog-item-note">1 load hauled · backyard cleared for soil</div>
-          </div>
-          <div class="hw-prog-item-cost hw-prog-cost-done">$1,200</div>
-        </div>
-        <div class="hw-prog-item">
-          <div class="hw-prog-item-icon hw-prog-icon-done">✓</div>
-          <div class="hw-prog-item-info">
-            <div class="hw-prog-item-name">Backyard Excavation Labor</div>
-            <div class="hw-prog-item-note">Full crew · backyard excavation, grading &amp; site prep</div>
-          </div>
-          <div class="hw-prog-item-cost hw-prog-cost-done">$1,200</div>
-        </div>
-        <div class="hw-prog-item">
-          <div class="hw-prog-item-icon hw-prog-icon-done">✓</div>
-          <div class="hw-prog-item-info">
-            <div class="hw-prog-item-name">Irrigation Line Inspection</div>
-            <div class="hw-prog-item-note">All existing lines found broken · new lines approved with the owners</div>
-          </div>
-          <div class="hw-prog-item-cost hw-prog-cost-done" style="color:var(--ok);text-decoration:none">Checked</div>
-        </div>
-      </div>
-    </div>
-
-    <!-- NEXT UP: PHASE 3 -->
-    <div class="hw-prog-phase hw-prog-next">
-      <div class="hw-prog-phase-head">
-        <div class="hw-prog-phase-badge hw-prog-badge-next">↓ Up Next</div>
-        <div class="hw-prog-phase-label">Phase 3 — Irrigation, Soil &amp; Sod<div class="hw-prog-item-note" style="font-weight:400">Readies the backyard for the new lawn and the front yard for planting</div></div>
-      </div>
-      <div class="hw-prog-items">
-
-        <div class="hw-prog-section-label">Irrigation</div>
-        <div class="hw-prog-item">
-          <div class="hw-prog-item-icon hw-prog-icon-next">○</div>
-          <div class="hw-prog-item-info">
-            <div class="hw-prog-item-name">Irrigation Valves &amp; New Lines</div>
-            <div class="hw-prog-item-note">4 valves · $1,500/valve · new drip &amp; pop-up lines replace the broken ones · hose bibs, back flow preventer</div>
-            <div class="hw-prog-item-note hw-prog-co-tag">Includes Change Order 01 · 4th valve</div>
-          </div>
-          <div class="hw-prog-item-cost">$6,000</div>
-        </div>
-
-        <div class="hw-prog-section-label">Drainage</div>
-        <div class="hw-prog-item">
-          <div class="hw-prog-item-icon hw-prog-icon-next">○</div>
-          <div class="hw-prog-item-info">
-            <div class="hw-prog-item-name">Drain Head Inspection &amp; Install</div>
-            <div class="hw-prog-item-note">3 drain heads · verify placement and flow · paid Dec 4</div>
-          </div>
-          <div class="hw-prog-item-cost">$240</div>
-        </div>
-
-        <div class="hw-prog-section-label">Soil &amp; Lawn</div>
-        <div class="hw-prog-item">
-          <div class="hw-prog-item-icon hw-prog-icon-next">○</div>
-          <div class="hw-prog-item-info">
-            <div class="hw-prog-item-name">Fresh Organic Soil Blend</div>
-            <div class="hw-prog-item-note">Front &amp; backyard · ~10 yards @ $60/yd</div>
-          </div>
-          <div class="hw-prog-item-cost">$600</div>
-        </div>
-        <div class="hw-prog-item">
-          <div class="hw-prog-item-icon hw-prog-icon-next">○</div>
-          <div class="hw-prog-item-info">
-            <div class="hw-prog-item-name">Sod — Marathon II</div>
-            <div class="hw-prog-item-note">Backyard · 500 sqft @ $1.20/sqft</div>
-          </div>
-          <div class="hw-prog-item-cost">$750</div>
-        </div>
-
-        <div class="hw-prog-subtotal">
-          <div class="hw-prog-subtotal-label">Phase 3 Estimated Cost</div>
-          <div class="hw-prog-subtotal-val">$7,590</div>
-        </div>
-
-        <!-- CHANGE ORDER -->
-        <div class="hw-prog-co">
-          <div class="hw-prog-co-head"><span>Change Order 01</span><span>+$1,500</span></div>
-          <div class="hw-prog-co-body">
-            <div class="hw-prog-co-title">Additional irrigation valve</div>
-            <div class="hw-prog-co-row"><span>Original scope · 3 valves</span><span>$4,500</span></div>
-            <div class="hw-prog-co-row"><span>Updated scope · 4 valves</span><span>$6,000</span></div>
-          </div>
-        </div>
-
-        <!-- PAYMENT APPLIED -->
-        <div class="hw-prog-paid">
-          <div class="hw-prog-paid-head">Payment Received · Applied to Irrigation Valves</div>
-          <div class="hw-prog-nowdue-item"><span>Irrigation valves (4)</span><span>$6,000</span></div>
-          <div class="hw-prog-nowdue-item hw-prog-paid-credit"><span>Payment received</span><span>−$3,500</span></div>
-          <div class="hw-prog-nowdue-item"><span>Valves balance</span><span>$2,500</span></div>
-          <div class="hw-prog-nowdue-item hw-prog-paid-credit"><span>Drain heads · paid Dec 4</span><span>$0</span></div>
-          <div class="hw-prog-nowdue-item"><span>Soil &amp; sod</span><span>$1,350</span></div>
-          <div class="hw-prog-paid-total"><span>Remaining for Phase 3</span><span>$3,850</span></div>
-        </div>
-      </div>
-    </div>
-
-  </div>
+  <div class="hw-progress" id="hw-progress"></div>
 
   <!-- TOC -->
   <div class="hw-toc">
@@ -562,7 +425,7 @@ img{max-width:100%}
   </div>
 
   <!-- SECTION I: DESIGN CONCEPT -->
-  <div id="hw-s1" class="hw-section-head">
+  <div id="hw-s1" class="hw-section-head" data-ed="plants">
     <span class="hw-section-num">I</span>
     <span class="hw-section-title">Design Concept</span>
   </div>
@@ -590,7 +453,7 @@ img{max-width:100%}
 
   <!-- SECTION II: SCOPE & COST -->
   <div class="hw-divider"></div>
-  <div id="hw-s2" class="hw-section-head">
+  <div id="hw-s2" class="hw-section-head" data-ed="scope">
     <span class="hw-section-num">II</span>
     <span class="hw-section-title">Scope &amp; Cost</span>
   </div>
@@ -620,22 +483,14 @@ img{max-width:100%}
     <div class="pay-row"><div class="pay-num">4</div><div class="pay-label">Final balance — walkthrough &amp; sign-off</div><div class="pay-pct">20%</div><div class="pay-amt" id="pay-4">—</div></div>
   </div>
 
-  <div class="card" style="margin-bottom:14px">
+  <div class="card" style="margin-bottom:14px" data-ed="timeline">
     <div class="card-head"><span class="card-icon">🗓</span><span class="card-title">Estimated Timeline</span></div>
-    <div style="padding:14px 16px">
-      <div class="tl-row"><div class="tl-dot">1</div><div class="tl-content"><div class="tl-title">Pre-Construction</div><div class="tl-sub">Site walk, material ordering, crew scheduling · 1 week</div></div></div>
-      <div class="tl-row"><div class="tl-dot">2</div><div class="tl-content"><div class="tl-title">Demo &amp; Site Prep</div><div class="tl-sub">Removal, grading, layout · 3–4 days</div></div></div>
-      <div class="tl-row"><div class="tl-dot">3</div><div class="tl-content"><div class="tl-title">Hardscape Installation</div><div class="tl-sub">Curbing, gravel, edging, boulders · 3–5 days</div></div></div>
-      <div class="tl-row"><div class="tl-dot">4</div><div class="tl-content"><div class="tl-title">Planting &amp; Irrigation</div><div class="tl-sub">All plants, drip system, timer setup · 2–3 days</div></div></div>
-      <div class="tl-row"><div class="tl-dot" style="background:var(--ok15);border-color:var(--ok30);color:var(--ok)">✓</div><div class="tl-content"><div class="tl-title">Final Walkthrough</div><div class="tl-sub">Client walk, punch list, care instructions</div></div></div>
-    </div>
+    <div style="padding:14px 16px" id="hw-timeline"></div>
   </div>
 
-  <div class="card" style="margin-bottom:14px">
+  <div class="card" style="margin-bottom:14px" data-ed="warranties">
     <div class="card-head"><span class="card-icon">🛡️</span><span class="card-title">Warranties</span></div>
-    <div class="warranty-row"><span class="warranty-icon">💧</span><div><div class="warranty-label">Drip Irrigation — parts &amp; labor</div><div class="warranty-period">1 year from completion</div></div></div>
-    <div class="warranty-row"><span class="warranty-icon">🌱</span><div><div class="warranty-label">Ground cover, shrubs &amp; vines</div><div class="warranty-period">90 days with active maintenance contract</div></div></div>
-    <div class="warranty-row"><span class="warranty-icon">🌳</span><div><div class="warranty-label">Trees &amp; large specimens (5 gal+)</div><div class="warranty-period">1 year with active maintenance contract</div></div></div>
+    <div id="hw-warranties"></div>
   </div>
 
   <!-- SECTION III: ACCEPT -->
@@ -674,15 +529,15 @@ img{max-width:100%}
 
   <!-- SECTION IV: PAID TO DATE -->
   <div class="hw-divider"></div>
-  <div id="hw-s4" class="hw-section-head">
+  <div id="hw-s4" class="hw-section-head" data-ed="pay">
     <span class="hw-section-num">IV</span>
     <span class="hw-section-title">Paid to Date</span>
   </div>
   <div class="pay-card" id="hw-paid"></div>
 
-  <footer class="site-footer">
-    <strong>Tramonto Landscape Proposal</strong> · Prepared by Trujillo Construction via CommonGround<br>
-    Valid 30 days from issue date · Material costs subject to market pricing
+  <footer class="site-footer" data-ed="footer">
+    <strong id="hw-f-title">Tramonto Landscape Proposal</strong> · <span id="hw-f-by">Prepared by Trujillo Construction via CommonGround</span><br>
+    <span id="hw-f-note">Valid 30 days from issue date · Material costs subject to market pricing</span>
   </footer>
 
 </main>
@@ -768,6 +623,74 @@ var workCats=[
 var itemMap={};
 // ── PLANT PRICING from the master sheet (/tramonto-project/edit): client sell prices only ──
 var CG_PLANTS=window.CG_PLANTS||null;
+// ── PAGE TEXT from the project master: hero, progress, scope lines, timeline, warranties, footer ──
+var BASE_ITEMS=JSON.parse(JSON.stringify(propData.items));
+var BASE_CATS=JSON.parse(JSON.stringify(workCats));
+var CAT_LABEL={'planting':'Planting','site-prep':'Site Prep','ground-works':'Ground Works','site-finishing':'Site Finishing'};
+function applyPageScope(PG){
+  if(!PG||!Array.isArray(PG.scope)) return;
+  var plants=propData.items.filter(function(it){return /^p-|^fy-/.test(it.id);});
+  var scope=PG.scope.map(function(x){
+    var b=BASE_ITEMS.filter(function(it){return it.id===x.id;})[0]||{};
+    var it={}; for(var k in b) it[k]=b[k];
+    it.id=x.id; it.name=x.name; it.qty=x.qty; it.unit=x.unit; it.clientPrice=x.price; it.desc=x.desc; it.spec=x.spec; it.cat=CAT_LABEL[x.cat]||it.cat; it.catId=x.cat;
+    return it;
+  });
+  propData.items=plants.concat(scope);
+  workCats=JSON.parse(JSON.stringify(BASE_CATS));
+  var have={}; scope.forEach(function(it){have[it.id]=1;});
+  workCats.forEach(function(c){
+    c.groups.forEach(function(g,gi){ if(!(c.id==='planting'&&gi===0)) g.itemIds=g.itemIds.filter(function(id){return have[id];}); });
+    var added=scope.filter(function(it){return /^x-/.test(it.id)&&it.catId===c.id;}).map(function(it){return it.id;});
+    if(added.length) c.groups.push({label:'Added',itemIds:added});
+    c.groups=c.groups.filter(function(g,gi){return (c.id==='planting'&&gi===0)||g.itemIds.length;});
+  });
+}
+function hwT(id,v){var e=$i(id); if(e&&v!=null) e.textContent=v;}
+function buildPageText(){
+  var PG=CG_PLANTS&&CG_PLANTS.page; if(!PG) return;
+  var h=PG.hero||{}; hwT('hw-h-eyebrow',h.eyebrow); hwT('hw-h-line1',h.line1); hwT('hw-h-line2',h.line2); hwT('hw-h-sub1',h.sub1); hwT('hw-h-sub2',h.sub2);
+  var f=PG.footer||{}; hwT('hw-f-title',f.title); hwT('hw-f-by',f.by); hwT('hw-f-note',f.note);
+  var pr=$i('hw-progress');
+  if(pr) pr.innerHTML=(PG.phases||[]).map(function(ph,pi){
+    var done=ph.status==='done', badge=done?'<div class="hw-prog-phase-badge hw-prog-badge-done">✓ Completed</div>':ph.status==='next'?'<div class="hw-prog-phase-badge hw-prog-badge-next">↓ Up Next</div>':'<div class="hw-prog-phase-badge hw-prog-badge-next" style="opacity:.7">Later</div>';
+    var sum=0;
+    var body=(ph.groups||[]).map(function(g){
+      return (g.label?'<div class="hw-prog-section-label">'+escH(g.label)+'</div>':'')+g.items.map(function(it){
+        var m=/^\s*\$([\d,]+(\.\d+)?)\s*$/.exec(it.price||''); if(m) sum+=Number(m[1].replace(/,/g,''));
+        var cost=done?(m?'<div class="hw-prog-item-cost hw-prog-cost-done">'+escH(it.price)+'</div>':'<div class="hw-prog-item-cost" style="color:var(--ok)">'+escH(it.price)+'</div>'):'<div class="hw-prog-item-cost">'+escH(it.price)+'</div>';
+        return '<div class="hw-prog-item"><div class="hw-prog-item-icon '+(done?'hw-prog-icon-done">✓':'hw-prog-icon-next">○')+'</div><div class="hw-prog-item-info"><div class="hw-prog-item-name">'+escH(it.name)+'</div>'
+          +(it.note?'<div class="hw-prog-item-note">'+escH(it.note)+'</div>':'')+(it.tag?'<div class="hw-prog-item-note hw-prog-co-tag">'+escH(it.tag)+'</div>':'')+'</div>'+(it.price?cost:'')+'</div>';
+      }).join('');
+    }).join('');
+    if(ph.subtotalLabel&&!done) body+='<div class="hw-prog-subtotal"><div class="hw-prog-subtotal-label">'+escH(ph.subtotalLabel)+'</div><div class="hw-prog-subtotal-val">'+fmt(sum)+'</div></div>';
+    body+=(ph.boxes||[]).map(function(b){
+      if(b.kind==='co') return '<div class="hw-prog-co"><div class="hw-prog-co-head"><span>'+escH(b.title)+'</span><span>'+escH(b.right)+'</span></div><div class="hw-prog-co-body">'+(b.sub?'<div class="hw-prog-co-title">'+escH(b.sub)+'</div>':'')
+        +b.rows.map(function(r){return '<div class="hw-prog-co-row"><span>'+escH(r.label)+'</span><span>'+escH(r.value)+'</span></div>';}).join('')+(b.totalLabel?'<div class="hw-prog-co-row" style="font-weight:700;color:var(--ink)"><span>'+escH(b.totalLabel)+'</span><span>'+escH(b.totalValue)+'</span></div>':'')+'</div></div>';
+      return '<div class="hw-prog-paid"><div class="hw-prog-paid-head">'+escH(b.title)+'</div>'
+        +b.rows.map(function(r){return '<div class="hw-prog-nowdue-item'+(r.credit?' hw-prog-paid-credit':'')+'"><span>'+escH(r.label)+'</span><span>'+escH(r.value)+'</span></div>';}).join('')
+        +(b.totalLabel?'<div class="hw-prog-paid-total"><span>'+escH(b.totalLabel)+'</span><span>'+escH(b.totalValue)+'</span></div>':'')+'</div>';
+    }).join('');
+    return '<div class="hw-prog-phase '+(done?'hw-prog-done':'hw-prog-next')+'" data-ed="phase:'+pi+'"><div class="hw-prog-phase-head">'+badge+'<div class="hw-prog-phase-label">'+escH(ph.title)
+      +(ph.sub?'<div class="hw-prog-item-note" style="font-weight:400">'+escH(ph.sub)+'</div>':'')+'</div></div><div class="hw-prog-items">'+body+'</div></div>';
+  }).join('');
+  var tl=$i('hw-timeline'), T=PG.timeline||[];
+  if(tl) tl.innerHTML=T.map(function(t,i){var last=i===T.length-1;
+    return '<div class="tl-row"><div class="tl-dot"'+(last?' style="background:var(--ok15);border-color:var(--ok30);color:var(--ok)"':'')+'>'+(last?'✓':(i+1))+'</div><div class="tl-content"><div class="tl-title">'+escH(t.title)+'</div><div class="tl-sub">'+escH(t.sub)+'</div></div></div>';}).join('');
+  var wr=$i('hw-warranties');
+  if(wr) wr.innerHTML=(PG.warranties||[]).map(function(w){return '<div class="warranty-row"><span class="warranty-icon">'+escH(w.icon||'')+'</span><div><div class="warranty-label">'+escH(w.label)+'</div><div class="warranty-period">'+escH(w.period)+'</div></div></div>';}).join('');
+  if(HW_EDIT) addPens();
+}
+var HW_EDIT=/[?&]edit=1/.test(location.search)&&window.parent!==window;
+function addPens(){
+  document.querySelectorAll('[data-ed]').forEach(function(el){
+    if(el.querySelector(':scope > .ed-pen')) return;
+    var b=document.createElement('button'); b.className='ed-pen'; b.type='button'; b.textContent='Edit';
+    b.onclick=function(e){e.stopPropagation(); try{parent.postMessage({type:'cg-edit',sec:el.getAttribute('data-ed')},location.origin);}catch(x){}};
+    el.appendChild(b);
+  });
+}
+if(CG_PLANTS&&CG_PLANTS.page) applyPageScope(CG_PLANTS.page);
 function applyPlants(P){
   if(!P||!P.yards) return;
   CG_PLANTS=P;
@@ -819,6 +742,9 @@ function buildZoneCards(){
     {label:'Site Works',  icon:'🚧',bg:'linear-gradient(135deg,#8A6914,#A07820)',items:['sp-haul-front','sp-haul-back','sp-grading','sp-side-ph2','gw-soil','gw-sod','gw-gravel','gw-drain','gw-irrigation']},
     {label:'Site Finish', icon:'✨',bg:'linear-gradient(135deg,#1A3030,#2A4040)',items:['sf-step','sf-curb']}
   ];
+  var addBy=function(cat){return propData.items.filter(function(it){return /^x-/.test(it.id)&&it.catId===cat&&!/labor|management/i.test(it.name);}).map(function(it){return it.id;});};
+  zonesMeta[1].items=zonesMeta[1].items.concat(addBy('site-prep'),addBy('ground-works'));
+  zonesMeta[2].items=zonesMeta[2].items.concat(addBy('site-finishing'));
   var zoneTotals={};
   zonesMeta.forEach(function(z){
     var t=0;
@@ -1059,7 +985,7 @@ document.addEventListener('click',function(e){if(e.target&&e.target.id==='hw-lb-
 if(/[?&]edit=1/.test(location.search)){
   window.addEventListener('message',function(e){
     if(e.origin!==location.origin||!e.data||e.data.type!=='cg-plants') return;
-    applyPlants(e.data.plants); buildZoneCards(); buildBreakdown(); filterBreakdown(); buildYards(); hwHeroNote(); buildPaid();
+    CG_PLANTS=e.data.plants; if(CG_PLANTS.page) applyPageScope(CG_PLANTS.page); applyPlants(e.data.plants); buildPageText(); buildZoneCards(); buildBreakdown(); filterBreakdown(); buildYards(); hwHeroNote(); buildPaid();
   });
   try{ parent.postMessage({type:'cg-plants-ready'},location.origin); }catch(e){}
 }
@@ -1154,9 +1080,11 @@ document.addEventListener('DOMContentLoaded',function(){
 buildZoneCards();
 buildFilterBar();
 buildBreakdown();
+buildPageText();
 buildYards();
 hwHeroNote();
 buildPaid();
+if(HW_EDIT){addPens(); window.addEventListener('message',function(e){ if(e.origin!==location.origin||!e.data||e.data.type!=='cg-goto') return; var el=document.querySelector('[data-ed="'+e.data.sec+'"]'); if(el){el.scrollIntoView({behavior:'smooth',block:'start'}); el.classList.remove('ed-flash'); void el.offsetWidth; el.classList.add('ed-flash');} });}
 if(/[#&]yard=(front|back|side)/.test(location.hash)) hwPickYard(location.hash.match(/yard=(front|back|side)/)[1]);
 </script>
 </body>

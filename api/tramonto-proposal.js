@@ -53,7 +53,31 @@ export function sanitizePlants(d) {
   const money = (v) => Math.max(-1e7, Math.min(1e7, r2(num(v) ?? 0)));
   if (Array.isArray(d?.changeOrders)) out.changeOrders = d.changeOrders.slice(0, 30).map((c, i) => ({ id: s(c.id, 20).replace(/[^a-z0-9-]/gi, '') || `co${i}`, label: s(c.label, 80), sub: s(c.sub, 160), amount: money(c.amount) })).filter((c) => c.label);
   if (Array.isArray(d?.payments)) out.payments = d.payments.slice(0, 60).map((p, i) => ({ id: s(p.id, 20).replace(/[^a-z0-9-]/gi, '') || `p${i}`, date: s(p.date, 40), label: s(p.label, 120), amount: money(p.amount) })).filter((p) => p.label || p.amount);
+  if (d?.page && typeof d.page === 'object') out.page = sanitizePage(d.page);
   return out;
+}
+// the client page's own text: hero, progress phases, scope lines (client prices), timeline, warranties, footer
+const CATS = ['planting', 'site-prep', 'ground-works', 'site-finishing'];
+export function sanitizePage(pg) {
+  const s = (v, n) => clean(typeof v === 'string' ? v : String(v ?? ''), n);
+  const arr = (v, n) => (Array.isArray(v) ? v.slice(0, n) : []);
+  const id = (v, f) => s(v, 30).replace(/[^a-z0-9-]/gi, '') || f;
+  const h = pg.hero || {};
+  return {
+    hero: { eyebrow: s(h.eyebrow, 160), line1: s(h.line1, 80), line2: s(h.line2, 80), sub1: s(h.sub1, 160), sub2: s(h.sub2, 160) },
+    phases: arr(pg.phases, 12).map((ph, i) => ({
+      id: id(ph.id, `ph${i}`), status: ['done', 'next', 'later'].includes(ph.status) ? ph.status : 'later',
+      title: s(ph.title, 120), sub: s(ph.sub, 240), subtotalLabel: s(ph.subtotalLabel, 80),
+      groups: arr(ph.groups, 10).map((g) => ({ label: s(g.label, 60), items: arr(g.items, 30).map((it) => ({ name: s(it.name, 120), note: s(it.note, 300), tag: s(it.tag, 120), price: s(it.price, 30) })).filter((it) => it.name) })),
+      boxes: arr(ph.boxes, 4).map((b) => ({ kind: b.kind === 'paid' ? 'paid' : 'co', title: s(b.title, 120), right: s(b.right, 30), sub: s(b.sub, 160),
+        rows: arr(b.rows, 12).map((r) => ({ label: s(r.label, 120), value: s(r.value, 30), credit: !!r.credit })).filter((r) => r.label), totalLabel: s(b.totalLabel, 80), totalValue: s(b.totalValue, 30) })),
+    })).filter((ph) => ph.title),
+    scope: arr(pg.scope, 80).map((it, i) => ({ id: id(it.id, `x-${i}`), cat: CATS.includes(it.cat) ? it.cat : 'ground-works', name: s(it.name, 120),
+      qty: Math.max(0, Math.min(100000, num(it.qty) ?? 1)), unit: s(it.unit, 20), price: Math.max(0, Math.min(1e7, r2(num(it.price) ?? 0))), desc: s(it.desc, 600), spec: s(it.spec, 160) })).filter((it) => it.name && !/^(p-|fy-)/.test(it.id)),
+    timeline: arr(pg.timeline, 12).map((t) => ({ title: s(t.title, 80), sub: s(t.sub, 160) })).filter((t) => t.title),
+    warranties: arr(pg.warranties, 10).map((w) => ({ icon: s(w.icon, 8), label: s(w.label, 120), period: s(w.period, 120) })).filter((w) => w.label),
+    footer: { title: s(pg.footer?.title, 80), by: s(pg.footer?.by, 120), note: s(pg.footer?.note, 200) },
+  };
 }
 // what the client sees: sell prices only
 export function clientPlants(d) {
@@ -67,7 +91,7 @@ export function clientPlants(d) {
   });
   return { yards, grand: r2(yards.reduce((a, y) => a + y.total, 0)), pending: yards.reduce((a, y) => a + y.pending, 0),
     changeOrders: (d.changeOrders || []).map((c) => ({ label: c.label, sub: c.sub, amount: c.amount })),
-    payments: (d.payments || []).map((p) => ({ date: p.date, label: p.label, amount: p.amount })) };
+    payments: (d.payments || []).map((p) => ({ date: p.date, label: p.label, amount: p.amount })), page: d.page || null };
 }
 const plantsSeed = () => sanitizePlants(JSON.parse(readPage('tramonto-plants-seed.json')));
 async function loadPlants() {
@@ -79,6 +103,7 @@ async function loadPlants() {
   // records published before payments lived here take them from the seed
   if (!data.changeOrders) data.changeOrders = seed.changeOrders || [];
   if (!data.payments) data.payments = seed.payments || [];
+  if (!data.page) data.page = seed.page || null;
   return { data, updatedAt: saved.updatedAt || '', by: saved.by || '' };
 }
 
@@ -115,6 +140,7 @@ export default async function handler(req, res) {
       const seedNow = plantsSeed();
       if (!data.changeOrders) data.changeOrders = seedNow.changeOrders || [];
       if (!data.payments) data.payments = seedNow.payments || [];
+      if (!data.page) data.page = seedNow.page || null;
       data.seedRev = Math.max(data.seedRev, plantsSeed().seedRev);
       const rec = { data, updatedAt: new Date().toISOString(), by: u.name || u.identifier || 'admin' };
       await setJSON(PLANTS_KEY, rec);

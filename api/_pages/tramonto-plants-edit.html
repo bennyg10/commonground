@@ -18,7 +18,7 @@
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%}
 body{font-family:var(--font);background:var(--bg);color:var(--fg);font-size:14px;line-height:1.5;-webkit-text-size-adjust:100%}
-button,input,select{font-family:var(--font);font-size:inherit;color:inherit}
+button,input,select,textarea{font-family:var(--font);font-size:inherit;color:inherit}
 button{cursor:pointer;border:none;background:none}
 .top{height:56px;display:flex;align-items:center;gap:10px;padding:0 18px;border-bottom:1px solid var(--line);background:var(--paper);position:sticky;top:0;z-index:20}
 .brand{font-family:var(--font-brand);font-size:14px;letter-spacing:.04em}
@@ -71,6 +71,25 @@ h1{font-family:var(--font-brand);font-weight:400;font-size:20px;letter-spacing:.
 .mtab{flex:1;padding:9px 6px;border-radius:9px;font-size:13px;font-weight:600;color:var(--fg2)}
 .mtab.on{background:var(--paper);color:var(--fg);box-shadow:0 1px 2px rgba(0,0,0,.06)}
 .pane[hidden]{display:none}
+.pcard{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:12px;scroll-margin-top:70px}
+.pcard.flash{animation:fl 1.2s ease}
+@keyframes fl{0%{box-shadow:0 0 0 3px rgba(237,115,47,.6)}100%{box-shadow:0 0 0 3px rgba(237,115,47,0)}}
+.pcard h3{font-size:14px;margin-bottom:8px;display:flex;align-items:center;gap:8px}
+.pcard h3 .sp{flex:1}
+.fld{margin-bottom:8px}
+.fld label{display:block;font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--fg3);margin-bottom:3px}
+.fld input,.fld textarea,.fld select{width:100%;padding:9px 10px;border:1px solid var(--line2);border-radius:9px;background:var(--bg)}
+.fld textarea{min-height:64px;resize:vertical;line-height:1.45}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.g4{display:grid;grid-template-columns:minmax(0,2fr) 70px 70px 100px;gap:8px}
+.sub-card{border:1px solid var(--line);border-radius:11px;padding:10px 12px;margin:8px 0;background:var(--bg)}
+.sub-card .sub-card{background:var(--paper)}
+.sub-h{display:flex;align-items:center;gap:8px;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--fg2);margin-bottom:6px}
+.sub-h .sp{flex:1}
+.lnk{font-size:12px;font-weight:600;color:var(--stone-dk);text-decoration:underline;padding:4px 0}
+.lnk.del{color:var(--clay)}
+.chk{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--fg2)}
+@media(max-width:520px){.g4{grid-template-columns:minmax(0,1fr) 64px 64px}.g4 .f-price{grid-column:1/-1}}
 .sum{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:14px}
 .sum .stat b{font-size:18px}
 .prog{height:8px;border-radius:8px;background:var(--s3);overflow:hidden;margin:2px 0 16px}
@@ -127,7 +146,7 @@ h2{font-size:15px;margin:2px 0 8px}
     <div class="lbl">Project master · GC only</div>
     <h1>Tramonto</h1>
     <p class="lead">17475 Tramonto Dr · every funnel for this project in one place.</p>
-    <div class="mtabs" id="mtabs"><button class="mtab on" data-p="overview">Overview</button><button class="mtab" data-p="plants">Plant pricing</button><button class="mtab" data-p="pay">Payments</button></div>
+    <div class="mtabs" id="mtabs"><button class="mtab on" data-p="overview">Overview</button><button class="mtab" data-p="page">Page</button><button class="mtab" data-p="plants">Plants</button><button class="mtab" data-p="pay">Payments</button></div>
 
     <section class="pane" id="p-overview">
       <div class="sum" id="sum"></div>
@@ -135,6 +154,11 @@ h2{font-size:15px;margin:2px 0 8px}
       <h2>Funnels</h2>
       <div id="funnels"></div>
       <p class="note">Client links are what the homeowners see. Private links are for you only.</p>
+    </section>
+
+    <section class="pane" id="p-page" hidden>
+      <p class="lead">Everything the homeowners read on their page. Tap Edit on any part of the page on the right to jump here.</p>
+      <div id="pg"></div>
     </section>
 
     <section class="pane" id="p-pay" hidden>
@@ -204,7 +228,7 @@ h2{font-size:15px;margin:2px 0 8px}
     });
     return { yards:yards, grand:r2(yards.reduce(function(a,y){return a+y.total;},0)), pending:yards.reduce(function(a,y){return a+y.pending;},0),
       changeOrders:(data.changeOrders||[]).map(function(c){return {label:c.label,sub:c.sub,amount:n(c.amount)||0};}),
-      payments:(data.payments||[]).map(function(p){return {date:p.date,label:p.label,amount:n(p.amount)||0};}) };
+      payments:(data.payments||[]).map(function(p){return {date:p.date,label:p.label,amount:n(p.amount)||0};}), page:data.page||null };
   }
 
   function save(){ try { localStorage.setItem(KEY, JSON.stringify({ base:base, data:data })); } catch(e){} }
@@ -301,7 +325,7 @@ h2{font-size:15px;margin:2px 0 8px}
     save(); render(); dirty(true);
     var all=$('lines').querySelectorAll('.txt.name'); if (all.length) { all[all.length-1].focus(); all[all.length-1].select(); }
   };
-  $('restore').onclick = function(){ if (!T.original) return; data = clone(T.original); save(); render(); dirty(true); };
+  $('restore').onclick = function(){ if (!T.original) return; data = clone(T.original); PGS = data.page; save(); render(); if (!$('p-page').hidden) pagePane(); dirty(true); };
 
   // ── master: overview + payments ──
   if (!data.changeOrders) data.changeOrders = clone((T.original||{}).changeOrders||[]);
@@ -312,6 +336,7 @@ h2{font-size:15px;margin:2px 0 8px}
   var FUN = [
     { name:'Client project page', tag:'client', desc:'Design, scope, progress and Paid to Date for Roxana & Ramtin', url:'/tramonto-project' },
     { name:'Nursery RFQ', tag:'trade', desc:'Plant bid request for nurseries; bids are emailed to you', url:'/tramonto-rfq' },
+    { name:'Page content', tag:'private', desc:'Hero, progress phases, scope & cost lines, timeline, warranties', tab:'page' },
     { name:'Plant pricing', tag:'private', desc:'Costs, markup and margin by yard', tab:'plants' },
     { name:'Payments & change orders', tag:'private', desc:'What the client has paid against the grand total', tab:'pay' },
     { name:'Balance sheet', tag:'private', desc:'Your private money view (Claude doc)', url:BAL, ext:true }
@@ -364,11 +389,102 @@ h2{font-size:15px;margin:2px 0 8px}
   }
   $('add-co').onclick=function(){ data.changeOrders.push({id:'co'+Date.now(),label:'Change Order 0'+(data.changeOrders.length+1),sub:'',amount:0}); save(); payPane(); dirty(true); };
   $('add-pay').onclick=function(){ var d=new Date(); data.payments.unshift({id:'p'+Date.now(),date:d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}),label:'',amount:null}); save(); payPane(); dirty(true); var f=document.querySelector('#pays input[data-k="label"]'); if(f) f.focus(); };
+  // ── Page tab: the client page's own text ──
+  if (!data.page) data.page = clone((T.original||{}).page||{});
+  var PGS = data.page;
+  var CATN = {'planting':'Planting','site-prep':'Site Prep','ground-works':'Ground Works','site-finishing':'Site Finishing'};
+  function at(path){ var o=PGS; path.split('.').forEach(function(k){ o = o==null ? o : o[k]; }); return o; }
+  function setAt(path,v){ var ks=path.split('.'), o=PGS; for (var i=0;i<ks.length-1;i++) o=o[ks[i]]; o[ks[ks.length-1]]=v; }
+  function F(label,path,opt){ opt=opt||{}; var v=at(path); v=v==null?'':v;
+    if (opt.area) return '<div class="fld'+(opt.cls?' '+opt.cls:'')+'"><label>'+label+'</label><textarea data-p="'+path+'">'+esc(v)+'</textarea></div>';
+    if (opt.sel) return '<div class="fld'+(opt.cls?' '+opt.cls:'')+'"><label>'+label+'</label><select data-p="'+path+'">'+opt.sel.map(function(o){return '<option value="'+o[0]+'"'+(o[0]===v?' selected':'')+'>'+o[1]+'</option>';}).join('')+'</select></div>';
+    return '<div class="fld'+(opt.cls?' '+opt.cls:'')+'"><label>'+label+'</label><input'+(opt.num?' type="number" step="0.01" data-num="1"':'')+' data-p="'+path+'" value="'+esc(v)+'"'+(opt.ph?' placeholder="'+esc(opt.ph)+'"':'')+'></div>'; }
+  function A(txt,act,path,del){ return '<button class="lnk'+(del?' del':'')+'" data-act="'+act+'" data-path="'+path+'">'+txt+'</button>'; }
+  function pagePane(){
+    var h='';
+    h+='<div class="pcard" id="ed-hero" data-sec="hero"><h3>Hero</h3>'+F('Top line','hero.eyebrow')+'<div class="g2">'+F('Headline 1','hero.line1')+F('Headline 2','hero.line2')+'</div>'+F('Sub line 1','hero.sub1')+F('Sub line 2','hero.sub2')+'<p class="note">The total under it comes from the scope, plants and change orders.</p></div>';
+    h+='<div class="pcard" id="ed-progress" data-sec="phase:0"><h3>Progress<span class="sp"></span>'+A('+ Phase','add-phase','phases')+'</h3>';
+    (PGS.phases||[]).forEach(function(ph,pi){ var P='phases.'+pi;
+      h+='<div class="sub-card" id="ed-phase:'+pi+'" data-sec="phase:'+pi+'"><div class="sub-h">Phase '+(pi+1)+'<span class="sp"></span>'+(pi?A('Move up','up',P):'')+' '+A('Remove','rm',P,1)+'</div>'
+        +'<div class="g2">'+F('Status',P+'.status',{sel:[['done','Completed'],['next','Up next'],['later','Later']]})+F('Subtotal label',P+'.subtotalLabel',{ph:'Blank = no subtotal'})+'</div>'
+        +F('Title',P+'.title')+F('Under the title',P+'.sub');
+      (ph.groups||[]).forEach(function(g,gi){ var G=P+'.groups.'+gi;
+        h+='<div class="sub-card"><div class="sub-h">Group<span class="sp"></span>'+A('Remove group','rm',G,1)+'</div>'+F('Label',G+'.label',{ph:'Blank = no label'});
+        (g.items||[]).forEach(function(it,ii){ var Ii=G+'.items.'+ii;
+          h+='<div class="sub-card"><div class="sub-h">Line<span class="sp"></span>'+A('Remove','rm',Ii,1)+'</div><div class="g2">'+F('Name',Ii+'.name')+F('Price or status',Ii+'.price',{ph:'$1,200 · Saved · Checked'})+'</div>'+F('Note',Ii+'.note')+F('Highlight',Ii+'.tag',{ph:'Optional, shown in amber'})+'</div>';
+        });
+        h+=A('+ Line','add-item',G+'.items')+'</div>';
+      });
+      h+=A('+ Group','add-group',P+'.groups');
+      (ph.boxes||[]).forEach(function(b,bi){ var B=P+'.boxes.'+bi;
+        h+='<div class="sub-card"><div class="sub-h">'+(b.kind==='paid'?'Payment box':'Change order box')+'<span class="sp"></span>'+A('Remove','rm',B,1)+'</div><div class="g2">'+F('Title',B+'.title')+F(b.kind==='paid'?'Kind':'Amount (right)',b.kind==='paid'?B+'.kind':B+'.right',b.kind==='paid'?{sel:[['paid','Payment (green)'],['co','Change order (amber)']]}:{})+'</div>'+(b.kind==='co'?F('Detail',B+'.sub'):'');
+        (b.rows||[]).forEach(function(r,ri){ var R=B+'.rows.'+ri;
+          h+='<div class="g2" style="align-items:end">'+F('Row',R+'.label')+'<div style="display:flex;gap:8px;align-items:end">'+F('Value',R+'.value',{cls:'grow'})+'<label class="chk" style="margin-bottom:16px"><input type="checkbox" data-p="'+R+'.credit"'+(r.credit?' checked':'')+'>Green</label>'+A('×','rm',R,1)+'</div></div>';
+        });
+        h+=A('+ Row','add-row',B+'.rows')+'<div class="g2">'+F('Total label',B+'.totalLabel')+F('Total value',B+'.totalValue')+'</div></div>';
+      });
+      h+=' '+A('+ Payment box','add-paid',P+'.boxes')+' '+A('+ Change order box','add-cobox',P+'.boxes')+'</div>';
+    });
+    h+='</div>';
+    h+='<div class="pcard" id="ed-scope" data-sec="scope"><h3>Scope &amp; cost</h3><p class="note" style="margin:-4px 0 8px">Client prices. Plants come from the Plants tab.</p>';
+    Object.keys(CATN).forEach(function(c){
+      h+='<div class="sub-card"><div class="sub-h">'+CATN[c]+'<span class="sp"></span>'+A('+ Line','add-scope',c)+'</div>';
+      (PGS.scope||[]).forEach(function(it,i){ if (it.cat!==c) return; var S='scope.'+i;
+        h+='<div class="sub-card"><div class="sub-h">'+esc(it.name||'Line')+'<span class="sp"></span><span style="font-weight:600;text-transform:none;letter-spacing:0">'+money(r2((n(it.qty)||0)*(n(it.price)||0)))+'</span> '+A('Remove','rm',S,1)+'</div>'
+          +'<div class="g4">'+F('Name',S+'.name')+F('Qty',S+'.qty',{num:1})+F('Unit',S+'.unit')+F('Price / unit',S+'.price',{num:1,cls:'f-price'})+'</div>'+F('Spec line',S+'.spec')+F('Description',S+'.desc',{area:1})+'</div>';
+      });
+      h+='</div>';
+    });
+    h+='</div>';
+    h+='<div class="pcard" id="ed-timeline" data-sec="timeline"><h3>Timeline<span class="sp"></span>'+A('+ Step','add-tl','timeline')+'</h3>';
+    (PGS.timeline||[]).forEach(function(t,i){ h+='<div class="g2" style="align-items:end">'+F('Step '+(i+1),'timeline.'+i+'.title')+'<div style="display:flex;gap:8px;align-items:end">'+F('Detail','timeline.'+i+'.sub',{cls:'grow'})+A('×','rm','timeline.'+i,1)+'</div></div>'; });
+    h+='</div>';
+    h+='<div class="pcard" id="ed-warranties" data-sec="warranties"><h3>Warranties<span class="sp"></span>'+A('+ Warranty','add-w','warranties')+'</h3>';
+    (PGS.warranties||[]).forEach(function(w,i){ h+='<div class="g2" style="align-items:end">'+F('Covers','warranties.'+i+'.label')+'<div style="display:flex;gap:8px;align-items:end">'+F('For how long','warranties.'+i+'.period',{cls:'grow'})+A('×','rm','warranties.'+i,1)+'</div></div>'; });
+    h+='</div>';
+    h+='<div class="pcard" id="ed-footer" data-sec="footer"><h3>Footer</h3>'+F('Title','footer.title')+F('Prepared by','footer.by')+F('Fine print','footer.note')+'</div>';
+    $('pg').innerHTML=h;
+    $('pg').querySelectorAll('.grow').forEach(function(e){ e.style.flex='1'; });
+  }
+  $('pg').addEventListener('input', function(e){
+    var el=e.target, p=el.getAttribute('data-p'); if(!p) return;
+    var v = el.type==='checkbox' ? el.checked : (el.getAttribute('data-num') ? (n(el.value)===null?0:n(el.value)) : el.value);
+    setAt(p, v); save(); sendPreview(); dirty(true);
+  });
+  $('pg').addEventListener('change', function(e){ var el=e.target; if (el.tagName==='SELECT' || el.type==='checkbox'){ var p=el.getAttribute('data-p'); setAt(p, el.type==='checkbox'?el.checked:el.value); save(); pagePane(); sendPreview(); dirty(true); } });
+  $('pg').addEventListener('focusin', function(e){ var c=e.target.closest('[data-sec]'); if(c) try{ $('pv').contentWindow.postMessage({type:'cg-goto',sec:c.getAttribute('data-sec')},location.origin); }catch(x){} });
+  $('pg').addEventListener('click', function(e){
+    var b=e.target.closest('[data-act]'); if(!b) return;
+    var act=b.getAttribute('data-act'), path=b.getAttribute('data-path'), y=window.scrollY;
+    var ks=path.split('.'), last=ks.pop(), parent=ks.length?at(ks.join('.')):PGS;
+    if (act==='rm'){ parent.splice(+last,1); }
+    else if (act==='up'){ var i=+last; var t=parent[i-1]; parent[i-1]=parent[i]; parent[i]=t; }
+    else { var list = at(path); if (!list){ setAt(path, []); list = at(path); }
+      if (act==='add-phase') list.push({id:'ph'+Date.now(),status:'later',title:'New phase',sub:'',subtotalLabel:'',groups:[{label:'',items:[{name:'New line',note:'',tag:'',price:''}]}],boxes:[]});
+      if (act==='add-group') list.push({label:'',items:[{name:'New line',note:'',tag:'',price:''}]});
+      if (act==='add-item') list.push({name:'New line',note:'',tag:'',price:''});
+      if (act==='add-row') list.push({label:'New row',value:'',credit:false});
+      if (act==='add-paid') list.push({kind:'paid',title:'Payment Received',right:'',sub:'',rows:[],totalLabel:'',totalValue:''});
+      if (act==='add-cobox') list.push({kind:'co',title:'Change Order',right:'',sub:'',rows:[],totalLabel:'',totalValue:''});
+      if (act==='add-tl') list.push({title:'New step',sub:''});
+      if (act==='add-w') list.push({icon:'',label:'New warranty',period:''});
+    }
+    if (act==='add-scope'){ PGS.scope.push({id:'x-'+Date.now().toString(36),cat:path,name:'New line',qty:1,unit:'ls',price:0,desc:'',spec:''}); }
+    save(); pagePane(); sendPreview(); dirty(true); window.scrollTo(0,y);
+  });
+  window.addEventListener('message', function(e){
+    if (e.origin!==location.origin || !e.data || e.data.type!=='cg-edit') return;
+    var sec=e.data.sec;
+    if (sec==='plants'){ go('plants'); return; } if (sec==='pay'){ go('pay'); return; }
+    go('page'); if (window.matchMedia('(max-width:999px)').matches){ document.body.classList.remove('preview'); $('seg').querySelectorAll('button').forEach(function(x){x.classList.toggle('on',x.getAttribute('data-v')==='edit');}); }
+    var el=document.getElementById('ed-'+sec) || document.getElementById('ed-'+sec.split(':')[0]);
+    if (el){ el.scrollIntoView({behavior:'smooth',block:'start'}); el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); var f=el.querySelector('input,textarea'); if(f) setTimeout(function(){ f.focus({preventScroll:true}); },350); }
+  });
   function go(p){
     document.querySelectorAll('.mtab').forEach(function(t){ t.classList.toggle('on', t.getAttribute('data-p')===p); });
-    ['overview','plants','pay'].forEach(function(x){ $('p-'+x).hidden = x!==p; });
+    ['overview','page','plants','pay'].forEach(function(x){ $('p-'+x).hidden = x!==p; });
     $('add').style.display = p==='plants' ? '' : 'none';
-    if (p==='overview') overview(); if (p==='pay') payPane();
+    if (p==='overview') overview(); if (p==='pay') payPane(); if (p==='page') pagePane();
     try { var w=$('pv').contentWindow; if (p==='pay') w.document.getElementById('hw-s4').scrollIntoView({behavior:'smooth'}); else if (p==='plants') { w.hwPickYard && w.hwPickYard(yardId); } else w.scrollTo({top:0,behavior:'smooth'}); } catch(e){}
     try { history.replaceState(null,'','#'+p); } catch(e){}
   }
@@ -402,7 +518,7 @@ h2{font-size:15px;margin:2px 0 8px}
   window.addEventListener('beforeunload', function(e){ if (isDirty && T.canPublish) { e.preventDefault(); e.returnValue=''; } });
 
   render(); dirty(false);
-  go(/^#(plants|pay)$/.test(location.hash) ? location.hash.slice(1) : 'overview');
+  go(/^#(page|plants|pay)$/.test(location.hash) ? location.hash.slice(1) : 'overview');
   try { var d2 = JSON.parse(localStorage.getItem(KEY)||'null'); if (d2 && d2.base===base && JSON.stringify(d2.data)!==JSON.stringify(T.data)) dirty(true); } catch(e){}
 })();
 </script>
