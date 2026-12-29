@@ -132,6 +132,18 @@
       "destination": "/api/rfq?slug=:slug&view=progress"
     },
     {
+      "source": "/progress/:slug([a-z0-9][a-z0-9-]{1,60})/:trade([a-z0-9][a-z0-9-]{0,30})",
+      "destination": "/api/rfq?slug=:slug&view=progress&trade=:trade"
+    },
+    {
+      "source": "/preconstruction-progress/:slug([a-z0-9][a-z0-9-]{1,60})",
+      "destination": "/api/rfq?slug=:slug&view=progress&stage=pre"
+    },
+    {
+      "source": "/preconstruction-progress/:slug([a-z0-9][a-z0-9-]{1,60})/:trade([a-z0-9][a-z0-9-]{0,30})",
+      "destination": "/api/rfq?slug=:slug&view=progress&stage=pre&trade=:trade"
+    },
+    {
       "source": "/proposal/:slug([a-z0-9][a-z0-9-]{1,60})/version",
       "destination": "/api/rfq?slug=:slug&view=version"
     },

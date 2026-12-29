@@ -570,11 +570,15 @@ async function pmThreads(slug, items) {
   return { msgs: out, seen };
 }
 const pmLog = (slug, it, by, text) => redis(['RPUSH', PM_MSG(slug, it), JSON.stringify({ id: token(6), at: nowIso(), by, type: 'log', text: T(text, 600) })]);
+// before approval the project lives at /preconstruction-progress/<address>, after it at /progress/<address>; the trade on the end names the view
+const pmStage = (r) => (r.approvedAt ? 'progress' : 'preconstruction-progress');
+const pmTrade = (p) => (!p ? '' : p.role === 'gc' ? 'gc' : p.role === 'sub' ? (String(p.trade || 'sub').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'sub') : '');
+const pmPath = (r, slug, p) => `/${pmStage(r)}/${publicSlug(slug)}` + (pmTrade(p) ? `/${pmTrade(p)}` : '');
 function pmLinks(req, r, slug, who) {
-  const base = `${siteOrigin(req)}/progress/${publicSlug(slug)}`, L = {};
+  const base = `${siteOrigin(req)}/${pmStage(r)}/${publicSlug(slug)}`, L = {};
   for (const p of r.data.people) {
-    if (p.role === 'sub' && p.key) L[p.id] = `${base}?s=${p.key}`;
-    if (p.role === 'gc' && p.key && who.tier === 1) L[p.id] = `${base}?g=${p.key}`;
+    if (p.role === 'sub' && p.key) L[p.id] = `${base}/${pmTrade(p)}?s=${p.key}`;
+    if (p.role === 'gc' && p.key && who.tier === 1) L[p.id] = `${base}/gc?g=${p.key}`;
   }
   L.client = base;
   return L;
@@ -610,11 +614,17 @@ export default async function handler(req, res) {
         res.setHeader('Location', to); return res.status(308).end();
       }
       if (view === 'progress') {
-        if (canonicalRedirect(req, res, `/progress/${pubSlug}` + (q.s ? `?s=${encodeURIComponent(q.s)}` : q.g ? `?g=${encodeURIComponent(q.g)}` : q.k ? `?k=${encodeURIComponent(q.k)}` : ''))) return;
         const r = await loadPm(slug);
         if (!r) return sendHtml(res, '<h1>Project not found</h1>', 404);
+        const qs = q.s ? `?s=${encodeURIComponent(q.s)}` : q.g ? `?g=${encodeURIComponent(q.g)}` : q.k ? `?k=${encodeURIComponent(q.k)}` : '';
         let who = storageReady() ? await pmWho(req, r, String(q.g || ''), String(q.s || '')) : { role: 'client', me: null };
-        const demo = process.env.VERCEL_ENV === 'preview' && who.role === 'client';
+        const demoHost = process.env.VERCEL_ENV === 'preview' && who.role === 'client';
+        // one address per stage and view: pre-approval links move to /progress by themselves once the homeowner approves
+        const want = demoHost ? `/${pmStage(r)}/${pubSlug}` + (q.trade ? `/${clean(String(q.trade), 30).toLowerCase()}` : '') : pmPath(r, slug, who.role === 'client' || who.me && who.me.role === 'pm' ? null : who.me);
+        const have = `/${q.stage === 'pre' ? 'preconstruction-progress' : 'progress'}/${urlSlug}` + (q.trade ? `/${clean(String(q.trade), 30).toLowerCase()}` : '');
+        if (canonicalRedirect(req, res, want + qs)) return;
+        if (have !== want) { res.setHeader('Location', want + qs); return res.status(302).end(); }
+        const demo = demoHost;
         if (who.role === 'client' && !demo) {
           const key = storageReady() ? await redis(['GET', `cg:propkey:${slug}`]).catch(() => null) : null;
           if (key && String(q.k || '') !== key) return sendHtml(res, PRIVATE_PAGE, 403);
@@ -622,7 +632,7 @@ export default async function handler(req, res) {
         await trackUsage();
         if (demo) who = { role: 'gc', tier: 1, demo: true, me: r.data.people.find((x) => x.role === 'pm') };
         const data = pmPublic(r, who), th = who.role === 'client' ? { msgs: {}, seen: {} } : await pmThreads(slug, pmItems(data));
-        return sendHtml(res, inject(readPage('progress.html'), 'CG_PM', { slug: pubSlug, role: who.role, demo: !!who.demo, admin: !!who.admin, me: who.me ? { id: who.me.id, name: who.me.name, company: who.me.company, role: who.me.role, trade: who.me.trade, tier: who.me.tier } : null,
+        return sendHtml(res, inject(readPage('progress.html'), 'CG_PM', { slug: pubSlug, stage: pmStage(r), solo: demo ? clean(String(q.trade || ''), 30).toLowerCase() : '', role: who.role, demo: !!who.demo, admin: !!who.admin, me: who.me ? { id: who.me.id, name: who.me.name, company: who.me.company, role: who.me.role, trade: who.me.trade, tier: who.me.tier } : null,
           g: who.role === 'gc' && !who.admin && !who.demo ? String(q.g || '') : '', s: who.role === 'sub' ? String(q.s || '') : '',
           tier: who.tier || 0, activity: who.tier === 1 && !who.demo ? ((await redis(['LRANGE', PM_ACT(slug), '0', '39']).catch(() => [])) || []).map((x) => { try { return JSON.parse(x); } catch (e) { return null; } }).filter(Boolean) : [],
           docs: who.role === 'client' ? [] : (await pmDocsList(slug)).filter((x) => pmItems(data).some((i) => i.id === x.item) && (who.role === 'gc' || x.byId === who.me.id)).map((x) => pmDocPublic(x, who.role === 'gc')),

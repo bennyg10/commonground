@@ -536,7 +536,7 @@ document.addEventListener('keydown',e=>{if(e.target.id==='msgIn'&&e.key==='Enter
 
 /* ── start */
 if(DEMO){$('demoBar').hidden=false;
-  const solo=(location.search.match(/[?&]as=(master|gc|hvac|client)\b/)||[])[1];
+  const T2A={gc:'gc',hvac:'hvac',homeowner:'client',client:'client',master:'master'},solo=T2A[PM.solo]||(location.search.match(/[?&]as=(master|gc|hvac|client)\b/)||[])[1];
   if(solo){$('seg').style.display='none';$('seg').previousElementSibling.textContent=({master:'Master',gc:'GC',hvac:'HVAC',client:'Homeowner'})[solo]+' view';}
   setDemoRole(solo||'master');}
 render();
