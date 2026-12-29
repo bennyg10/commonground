@@ -123,6 +123,8 @@ button.it:hover{background:rgba(255,255,255,.45)}
 .pform{margin-top:6px}
 #propPick{margin-top:0;max-width:100%;overflow:hidden}#propPick span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 h1 .acc{color:#ED732F}
+.back-prop{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-top:28px;border:1px solid var(--line);background:var(--s2);border-radius:14px;padding:16px}
+.back-prop .cta{margin-top:0}
 .pfoot{margin:40px 0 0;padding:26px 0 calc(40px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);display:flex;flex-direction:column;gap:4px;text-align:center;align-items:center}
 .pfoot .brand{font-size:14px;margin-bottom:4px}
 .foot{color:var(--fg3);font-size:12.5px;padding:40px 0 60px}
@@ -392,6 +394,7 @@ function joinScreen(pj){
   if(prior.length&&!JOIN_NEW)return h+'<div class="ag">'+prior.map(p=>'<button class="ag-r" data-cont="'+esc(p.id)+'"><span style="flex:1"><span class="ag-t" style="display:block"><b>'+esc(p.company)+'</b></span><span class="it-s" style="display:block">'+esc(p.name)+'</span></span>'+SVG.chev+'</button>').join('')+'</div><button class="cta ghost" id="joinNew" style="margin-top:12px">+ Quote as another company</button><p class="hint">Demo: each company you add quotes separately, the way several HVAC companies would from the one link.</p>'+footHtml(pj);
   return h+'<div class="pc" style="max-width:460px"><label class="fl" for="jN" style="margin-top:0">Your name</label><input class="f" id="jN" placeholder="First and last name" autocomplete="name"><label class="fl" for="jC">Company</label><input class="f" id="jC" placeholder="Your company" autocomplete="organization"><label class="fl" for="jP">Mobile</label><input class="f" id="jP" inputmode="tel" placeholder="So the GC can reach you" autocomplete="tel"><label class="fl" for="jE">Email</label><input class="f" id="jE" inputmode="email" placeholder="you@company.com" autocomplete="email"><div class="row"><button class="cta" id="joinGo">Start quoting</button></div><p class="hint">This browser remembers you, so the same link brings you back.</p></div>'+footHtml(pj);
 }
+const propBack=()=>'<div class="back-prop"><div><div class="eyebrow" style="margin-bottom:2px">Your proposal</div><div class="it-s">The scope, investment, schedule and terms.</div></div><a class="cta" href="/proposal/'+encodeURIComponent(SLUG)+'">View your proposal '+SVG.arrow+'</a></div>';
 const footHtml=pj=>'<footer class="pfoot"><div class="brand">Common<span>Ground</span></div><div class="it-s" data-nt>'+esc([pj.address,pj.city].filter(Boolean).join(' · '))+'</div><div class="it-s">One place for the whole job.</div></footer>';
 async function joinGo(){if(PM.previewAs){toast('This is your preview. Text the link to the company.');return;}const nm=val('jN'),co=val('jC');if(!nm||!co||!val('jE')||!val('jP')){toast('Add your name, company, email and mobile');return;}
   const j=await call('pm-join',{trade:SLOT.path||tradeOf(SLOT),name:nm,company:co,phone:val('jP'),email:val('jE')});if(!j.ok)return;
@@ -403,7 +406,7 @@ function render(){
   if(ROLE==='join'){$('main').innerHTML=joinScreen(D.project||FULL.project||{});return;}
   const pj=D.project||{},all=items(),now=all.filter(i=>i.status==='now'&&!isLocked(i._ph));
   if(ROLE==='client'){const lead=all.find(i=>i.forHome&&i.status==='now');if(lead){
-    $('main').innerHTML=briefHtml(lead,pj)+'<div class="h2">Your project</div><p class="sub2">'+(APPROVED?'Your project is approved. Here\'s every phase, what\'s done and what\'s next.':'Every phase of your project. Approve the proposal to start construction.')+'</p><div class="phases">'+D.phases.map(ph=>'<div class="ph '+ph.status+'"><div class="ph-h"><span class="badge '+ph.status+'">'+ST[ph.status]+'</span><span class="ph-n">'+esc(ph.name)+'</span></div><div class="items">'+ph.items.map(i=>itemRow(i,ph)).join('')+'</div></div>').join('')+'</div>'+footHtml(pj);return;}}
+    $('main').innerHTML=briefHtml(lead,pj)+'<div class="h2">Your project</div><p class="sub2">'+(APPROVED?'Your project is approved. Here\'s every phase, what\'s done and what\'s next.':'Every phase of your project. Approve the proposal to start construction.')+'</p><div class="phases">'+D.phases.map(ph=>'<div class="ph '+ph.status+'"><div class="ph-h"><span class="badge '+ph.status+'">'+ST[ph.status]+'</span><span class="ph-n">'+esc(ph.name)+'</span></div><div class="items">'+ph.items.map(i=>itemRow(i,ph)).join('')+'</div></div>').join('')+'</div>'+propBack()+footHtml(pj);return;}}
   let h='<section class="hero"><div class="eyebrow">'+esc(pj.title||'Project')+'</div><h1 data-nt>'+esc(pj.address||'')+'</h1><div class="city" data-nt>'+esc(pj.city||'')+'</div>';
   if(ROLE==='sub'){h+='<p class="lede">You\'re on this project as <b>'+esc(ME.trade||'a trade')+'</b>. You see the items shared with you, and everything said about them is kept here, with names and times.</p>';
     if(ME.bidFor){if(DEMO&&!bidOpen(ME)&&ME.status!=='hired')ME=Object.assign({},ME,{status:'passed'});const B2={viewed:['Quoting','You\'re quoting this. Join the walkthrough, ask the GC anything, then upload your proposal.'],proposal:['Proposal in','Your proposal is in. The GC is reviewing it.'],hired:['Hired','You\'re hired on this project. This is your page for the whole job.'],passed:['Not selected','The GC went with another company for this one. Thanks for quoting.']}[ME.status||'viewed'];
@@ -444,6 +447,7 @@ function render(){
   if(ROLE==='gc'&&TIER===1){
     h+='<div class="h2">Reported to you</div><p class="sub2">What your Tier 2 GC and the subs did on the job, newest first.</p>'+(ACT.length?'<div class="ag">'+ACT.slice(0,25).map(a=>'<'+(a.item?'button data-open="'+esc(a.item)+'"':'div')+' class="ag-r" style="cursor:'+(a.item?'pointer':'default')+'"><span style="flex:1"><span class="ag-t" style="display:block"><b>'+esc(a.by.name)+'</b> '+esc(a.text)+'</span><span class="it-s" style="display:block">'+esc(pt(a.at))+'</span></span>'+(a.item?SVG.chev:'')+'</'+(a.item?'button':'div')+'>').join('')+'</div>':'<div class="empty">Nothing yet. When your GC edits an item, ticks a line or posts, or a sub replies, it shows up here.</div>');
   }
+  if(ROLE==='client')h+=propBack();
   h+='<p class="foot">Common Ground · '+esc(pj.address||'')+(PM.updatedAt&&!DEMO?' · Updated '+esc(pt(PM.updatedAt)):'')+'</p>';
   $('main').innerHTML=h;
 }
