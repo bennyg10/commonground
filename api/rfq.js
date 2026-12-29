@@ -589,6 +589,7 @@ async function pmTranslate(texts) {
   const crypto = await import('node:crypto'), h = (t) => crypto.createHash('sha1').update(t).digest('hex').slice(0, 20);
   const keys = texts.map(h), got = (await redis(['HMGET', 'cg:tr:es', ...keys]).catch(() => [])) || [], out = texts.map((t, i) => got[i] || null);
   const miss = texts.map((t, i) => (out[i] ? -1 : i)).filter((i) => i >= 0);
+  if (miss.length && !process.env.ANTHROPIC_API_KEY) out.why = 'no_key';
   if (miss.length && process.env.ANTHROPIC_API_KEY) {
     for (let k = 0; k < miss.length; k += 60) {
       const part = miss.slice(k, k + 60), src = part.map((i) => texts[i]);
@@ -598,6 +599,7 @@ async function pmTranslate(texts) {
           body: JSON.stringify({ model: process.env.CG_AI_MODEL || 'claude-sonnet-5', max_tokens: 6000, messages: [{ role: 'user', content: `Translate each string in this JSON array from English to clear, natural Latin American Spanish for construction crews and homeowners in Los Angeles. Keep names of people and companies, street addresses, brand and product names, model numbers, units (ft, BTU, ton, MB), prices and dates' numbers exactly as written. Keep any leading or trailing punctuation. Use "tú". Reply with ONLY a JSON array of the same length, in the same order.\n${JSON.stringify(src)}` }] }),
         });
         const j = await resp.json().catch(() => ({})), text = (j.content || []).filter((c) => c.type === 'text').map((c) => c.text).join(''), m = text.match(/\[[\s\S]*\]/);
+        if (!resp.ok) out.why = `ai_${resp.status}:${T((j.error && j.error.type) || '', 40)}`;
         const arr2 = m ? JSON.parse(m[0]) : null;
         if (Array.isArray(arr2) && arr2.length === src.length) {
           const kv = [];
@@ -783,7 +785,8 @@ export default async function handler(req, res) {
       const texts = (Array.isArray(b.texts) ? b.texts : []).slice(0, 150).map((t) => T(t, 600)).filter(Boolean);
       if (!texts.length) return res.status(200).json({ ok: true, es: [] });
       if (await rateLimited(`cg:rl:pmtr:${ip(req)}`, 80, 3600)) return res.status(429).json({ ok: false, error: 'Too many translations. Try again shortly.' });
-      return res.status(200).json({ ok: true, en: texts, es: await pmTranslate(texts) });
+      const es = await pmTranslate(texts);
+      return res.status(200).json({ ok: true, en: texts, es, why: es.why || undefined });
     }
 
     // ── project page: GC saves, anyone on an item posts to its thread, checks agenda lines, marks it seen
