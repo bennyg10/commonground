@@ -31,6 +31,11 @@ a{color:inherit}
 .topbar-brand{font-family:var(--font-brand);font-size:15px;letter-spacing:.04em}
 .topbar-brand span{color:var(--lime)}
 .topbar-spacer{flex:1}
+.lang{display:flex;border:1px solid var(--border);border-radius:18px;padding:2px;background:#FBF8F2}
+.lang button{height:28px;min-width:34px;border-radius:14px;font-size:12px;font-weight:700;letter-spacing:.05em;color:var(--fg3);background:none;border:0;cursor:pointer;font-family:inherit}
+.lang button.on{background:var(--lime);color:#FBF8F2}
+@media (max-width:420px){.topbar-status{display:none}}
+.cg-editing .lang{display:none}
 .topbar-status{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--warn);background:var(--warn-bg);border:1px solid rgba(156,114,54,.25);padding:4px 10px;border-radius:20px}
 
 .hero{padding:52px max(24px,env(safe-area-inset-left,0px)) 40px;max-width:680px;margin:0 auto;position:relative}
@@ -365,12 +370,13 @@ body{background:var(--bg)}
 <div class="topbar">
   <div class="topbar-brand">Common<span>Ground</span></div>
   <div class="topbar-spacer"></div>
+  <div class="lang" id="langSw" role="group" aria-label="Language / Idioma / Γλώσσα" data-nt><button type="button" data-lang="en" lang="en">EN</button><button type="button" data-lang="es" lang="es">ES</button><button type="button" data-lang="el" lang="el">ΕΛ</button></div>
   <div class="topbar-status" id="topStatus"></div>
 </div>
 
 <div class="hero">
   <div class="hero-eyebrow" id="heroEyebrow"></div>
-  <h1 class="hero-greeting"><span id="heroLead"></span> <span class="name" id="heroName"></span></h1>
+  <h1 class="hero-greeting"><span id="heroLead"></span> <span class="name" id="heroName" data-nt></span></h1>
   <p class="hero-intro" id="heroIntro"></p>
   <a class="builder-card" id="builderCard" hidden></a>
 </div>
@@ -834,6 +840,40 @@ function goApprove(){goTab('terms',false);const b=document.getElementById('accep
     window.scrollTo({top:Math.max(0,y),behavior:'auto'});b.classList.add('land');setTimeout(()=>b.classList.remove('land'),2400);});}
 const h=location.hash.slice(1);if(h==='approve')goApprove();else{goTab('home',false);if(h)history.replaceState(null,'',location.pathname+location.search);}
 if(!(CG_PROP&&CG_PROP.demo))try{const a=JSON.parse(localStorage.getItem('cg_prop_ok_'+SLUG)||localStorage.getItem('goucher_approved')||'null');if(a)showApproved(a.name,a.ts);}catch(e){}
+</script>
+<script>
+/* EN / ES / ΕΛ: the page's text goes through CG's shared translation (cached for everyone); names, the address and prices stay as written */
+(function(){
+  const LANGS=['en','es','el'],SLUG=(window.CG_PROP&&CG_PROP.slug)||'1329goucher',EDITING=/[?&]edit=1/.test(location.search);
+  let LANG='en';try{const q=new URLSearchParams(location.search).get('lang');LANG=LANGS.includes(q)?q:(LANGS.includes(localStorage.getItem('cg_lang'))?localStorage.getItem('cg_lang'):(/^es\b/i.test(navigator.language||'')?'es':/^el\b/i.test(navigator.language||'')?'el':'en'));}catch(e){}
+  if(EDITING)LANG='en';
+  const TRS={es:{},el:{}};['es','el'].forEach(l=>{try{TRS[l]=JSON.parse(localStorage.getItem('cg_tr_'+l)||'{}')||{};}catch(e){}});
+  const SRC=new WeakMap(),MINE=new WeakMap(),SKIP='[data-nt],script,style,textarea,input,select,option,.topbar-brand,.lang';
+  let WANT=new Set(),NOTR=new Set(),busy=0,t=null;
+  function pass(){
+    const TR=TRS[LANG]||{},w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentElement&&n.parentElement.closest(SKIP)?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT});let n;
+    while((n=w.nextNode())){
+      let src=SRC.get(n);if(MINE.get(n)!==n.nodeValue){src=n.nodeValue;SRC.set(n,src);}   // the page re-rendered this text: it's English again
+      const k=src.trim();if(!k||!/[A-Za-z]{2}/.test(k))continue;
+      if(LANG==='en'){if(n.nodeValue!==src){n.nodeValue=src;MINE.set(n,src);}continue;}
+      const es=TR[k];if(es){const out=src.replace(k,es);if(n.nodeValue!==out){MINE.set(n,out);n.nodeValue=out;}}else if(!NOTR.has(k))WANT.add(k);
+    }
+    if(LANG!=='en'&&WANT.size&&!busy){clearTimeout(t);t=setTimeout(fetchAll,150);}
+  }
+  async function fetchAll(){
+    const all=[...WANT];WANT=new Set();const L=LANG,parts=[];for(let i=0;i<all.length;i+=40)parts.push(all.slice(i,i+40));
+    busy=parts.length;
+    await Promise.all(parts.map(async texts=>{try{const r=await fetch('/api/rfq',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'pm-tr',slug:SLUG,texts,lang:L})});const j=await r.json();
+      if(j.ok)(j.en||[]).forEach((x,i)=>{if(j.es[i])TRS[L][x]=j.es[i];else NOTR.add(x);});else texts.forEach(x=>NOTR.add(x));}catch(e){texts.forEach(x=>NOTR.add(x));}busy--;}));
+    try{localStorage.setItem('cg_tr_'+L,JSON.stringify(TRS[L]));}catch(e){}
+    pass();if(NOTR.size)setTimeout(()=>{NOTR.clear();pass();},90000);
+  }
+  let raf=0;new MutationObserver(()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(pass);}).observe(document.body,{childList:true,subtree:true,characterData:true});
+  function set(l,save){LANG=l;NOTR.clear();if(save)try{localStorage.setItem('cg_lang',l);}catch(e){}document.documentElement.lang=l;document.querySelectorAll('#langSw button').forEach(b=>b.classList.toggle('on',b.dataset.lang===l));pass();}
+  const sw=document.getElementById('langSw');if(EDITING)sw.style.display='none';
+  sw.addEventListener('click',e=>{const b=e.target.closest('[data-lang]');if(b&&b.dataset.lang!==LANG)set(b.dataset.lang,true);});
+  set(LANG,false);
+})();
 </script>
 </body>
 </html>

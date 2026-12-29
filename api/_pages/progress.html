@@ -23,6 +23,15 @@ a{color:inherit}
 .lang{display:flex;border:1px solid var(--line2);border-radius:18px;padding:2px;background:var(--s2)}
 .lang button{height:28px;min-width:38px;border-radius:14px;font-size:12px;font-weight:700;letter-spacing:.05em;color:var(--fg3)}
 .lang button.on{background:var(--brown);color:var(--s2)}
+.pick{position:fixed;inset:0;z-index:100;background:rgba(46,41,36,.45);display:flex;align-items:center;justify-content:center;padding:20px}
+.pick-in{background:var(--bg);border-radius:18px;padding:26px 22px 20px;width:100%;max-width:340px;text-align:center;box-shadow:0 20px 60px rgba(46,41,36,.25)}
+.pick-in .brand{font-size:16px;margin-bottom:12px;display:block}
+.pick-in p{color:var(--fg2);line-height:1.6;margin-bottom:16px}
+.pick-in button{display:block;width:100%;padding:14px;border-radius:12px;border:1px solid var(--line2);background:var(--s2);font-weight:700;font-size:16px;margin-top:8px}
+.pick-in button:hover{border-color:var(--brown)}
+.pick-in small{display:block;color:var(--fg3);font-size:11.5px;margin-top:14px;line-height:1.5}
+.lang button{min-width:34px}
+@media (max-width:420px){.top .pill{display:none}}
 .pill{font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;padding:4px 10px;border-radius:20px;border:1px solid var(--line2);color:var(--fg2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:58vw}
 .demo{background:var(--fg);color:var(--s2)}
 .demo .wrap{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding-top:9px;padding-bottom:9px;font-size:13px}
@@ -199,20 +208,22 @@ textarea.f{min-height:84px;resize:vertical;line-height:1.5}
 </head>
 <body>
 <div class="demo" id="demoBar" hidden><div class="wrap"><b>Demo</b><span>View as</span><div class="seg" id="seg"><button data-as="master">Master</button><button data-as="gc">GC</button><button data-as="hvac">HVAC</button><button data-as="client">Homeowner</button></div><span class="sp"></span><span style="opacity:.7">Nothing is saved or sent.</span><button class="reset" id="resetDemo">Reset</button></div></div>
-<header class="top"><div class="wrap"><a class="brand" href="/">Common<span>Ground</span></a><span class="sp"></span><div class="lang" role="group" aria-label="Language / Idioma" data-nt><button type="button" data-lang="en" lang="en">EN</button><button type="button" data-lang="es" lang="es">ES</button></div><span class="pill" id="rolePill"></span></div></header>
+<header class="top"><div class="wrap"><a class="brand" href="/">Common<span>Ground</span></a><span class="sp"></span><div class="lang" role="group" aria-label="Language / Idioma" data-nt><button type="button" data-lang="en" lang="en">EN</button><button type="button" data-lang="es" lang="es">ES</button><button type="button" data-lang="el" lang="el">ΕΛ</button></div><span class="pill" id="rolePill"></span></div></header>
 <main class="wrap" id="main"></main>
-<section class="scr" id="scr" aria-modal="true" role="dialog"><div class="scr-top"><div class="wrap"><button class="back" id="scrBack"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg><span id="backTxt">Back</span></button><div class="scr-t" id="scrT"></div><div class="lang" role="group" aria-label="Language / Idioma" data-nt><button type="button" data-lang="en" lang="en">EN</button><button type="button" data-lang="es" lang="es">ES</button></div></div></div><div class="wrap" id="scrBody"></div></section>
+<section class="scr" id="scr" aria-modal="true" role="dialog"><div class="scr-top"><div class="wrap"><button class="back" id="scrBack"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg><span id="backTxt">Back</span></button><div class="scr-t" id="scrT"></div><div class="lang" role="group" aria-label="Language / Idioma" data-nt><button type="button" data-lang="en" lang="en">EN</button><button type="button" data-lang="es" lang="es">ES</button><button type="button" data-lang="el" lang="el">ΕΛ</button></div></div></div><div class="wrap" id="scrBody"></div></section>
 <div class="toast" id="toast"></div>
 <input type="file" id="fileIn" accept="application/pdf,image/*" hidden>
 <script>
 const PM=window.CG_PM||{},SLUG=PM.slug||'',$=id=>document.getElementById(id);
-let LANG=(()=>{try{const q=new URLSearchParams(location.search).get('lang');if(q==='es'||q==='en')return q;const s=localStorage.getItem('cg_lang');if(s)return s;}catch(e){}return /^es\b/i.test(navigator.language||'')?'es':'en';})();
+const LANGS=['en','es','el'];let PICKED=false;
+let LANG=(()=>{try{const q=new URLSearchParams(location.search).get('lang');if(LANGS.includes(q)){PICKED=true;return q;}const s=localStorage.getItem('cg_lang');if(LANGS.includes(s)){PICKED=true;return s;}}catch(e){}const n=navigator.language||'';return /^es\b/i.test(n)?'es':/^el\b/i.test(n)?'el':'en';})();
+const LOC=()=>LANG==='es'?'es-US':LANG==='el'?'el-GR':'en-US';
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const SVG={clip:'<svg viewBox="0 0 24 24"><path d="M21 11.5l-8.6 8.6a5 5 0 0 1-7.1-7.1l8.6-8.6a3.5 3.5 0 0 1 5 5l-8.6 8.6a2 2 0 0 1-2.8-2.8l7.9-7.9"/></svg>',up:'<svg viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"/></svg>',spark:'<svg viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/></svg>',chev:'<svg class="chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>',check:'<svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg>',lock:'<svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>',arrow:'<svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>'};
 const ST={done:'✓ Completed',now:'In progress',next:'Up next'},IST={done:'Done',now:'In progress',next:'Up next'};
 const TYPES={note:'Note',question:'Question',decision:'Decision',todo:'To-do',proposal:'Proposal'};
-const pt=iso=>{try{return new Date(iso).toLocaleString(LANG==='es'?'es-US':'en-US',{timeZone:'America/Los_Angeles',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})+' PT';}catch(e){return '';}};
-const day=iso=>{try{return new Date(iso).toLocaleDateString(LANG==='es'?'es-US':'en-US',{timeZone:'America/Los_Angeles',month:'long',day:'numeric'});}catch(e){return '';}};
+const pt=iso=>{try{return new Date(iso).toLocaleString(LOC(),{timeZone:'America/Los_Angeles',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})+' PT';}catch(e){return '';}};
+const day=iso=>{try{return new Date(iso).toLocaleDateString(LOC(),{timeZone:'America/Los_Angeles',month:'long',day:'numeric'});}catch(e){return '';}};
 const uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
 const clone=o=>JSON.parse(JSON.stringify(o));
 function toast(t){const e=$('toast');e.textContent=t;e.classList.add('show');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('show'),2600);}
@@ -337,7 +348,7 @@ const accent=(t,w0)=>{const w=w0||(SLOT&&SLOT.trade);const e=esc(t);if(!w)return
 function briefHtml(it,pj){
   const home=ROLE==='client',tw=((it.who||[]).map(person).find(p=>p&&p.trade)||{}).trade||'';   // one item as a whole page: when / where (with directions) / goal / checklist / background / bring / proposal
   const gc=D.people.find(p=>p.role==='gc'),where=it.where||[pj.address,pj.city].filter(Boolean).join(', ');
-  let h='<section class="hero"><div class="eyebrow" data-nt>'+esc([pj.address,pj.city].filter(Boolean).join(' · '))+'</div><h1 data-nt>'+accent(LANG==='es'?(TR[it.name]||it.name):it.name,tw)+'</h1>'+(it.note?'<p class="lede" style="margin-top:8px">'+esc(it.note)+'</p>':'')+'</section>';
+  let h='<section class="hero"><div class="eyebrow" data-nt>'+esc([pj.address,pj.city].filter(Boolean).join(' · '))+'</div><h1 data-nt>'+accent(LANG!=='en'?(TRL()[it.name]||it.name):it.name,tw)+'</h1>'+(it.note?'<p class="lede" style="margin-top:8px">'+esc(it.note)+'</p>':'')+'</section>';
   h+='<dl class="meta">'+(it.when?'<dt>When</dt><dd>'+esc(it.when)+'</dd>':'')+'<dt>Where</dt><dd><span data-nt>'+esc(where)+'</span><div style="margin-top:8px"><a class="cta sm" href="'+esc(mapUrl(where))+'" target="_blank" rel="noopener">Directions</a></div></dd>'+(gc?'<dt>Meeting</dt><dd><span data-nt>'+esc(pname(gc))+'</span>'+(home&&tw?'<br>'+esc(tw==='HVAC'?'The HVAC company':'The '+tw+' company'):'')+'</dd>':'')+'</dl>';
   if(it.goal)h+='<div class="blk"><div class="eyebrow">The goal</div><p class="goal">'+esc(it.goal)+'</p></div>';
   if((it.agenda||[]).length)h+='<div class="blk"><div class="eyebrow">What we\'re confirming</div><div class="ag">'+it.agenda.map(a=>'<div class="ag-r'+(a.done?' on':'')+'" style="cursor:default"><span class="box">'+SVG.check+'</span><span class="ag-t">'+esc(a.text)+'</span></div>').join('')+'</div><p class="hint">'+(home?'We\'ll go through each of these with the '+esc(tw||'trade')+' company on site. Take a look before, and tell us anything you\'ve noticed.':'We\'ll go through each of these together on site.')+'</p></div>';
@@ -667,21 +678,21 @@ document.addEventListener('keydown',e=>{if(e.target.id==='msgIn'&&e.key==='Enter
 
 /* ── Spanish: after anything renders, its text goes through CG's shared translation (cached here and on the server).
    People's own words (messages, names, addresses, file names, what they type) stay as written. */
-let TR={};try{TR=JSON.parse(localStorage.getItem('cg_tr_es')||'{}')||{};}catch(e){}
-TR=Object.assign(TR,PM.es||{});   // built-in Spanish for this project; CG covers anything edited later
+const TRS={es:{},el:{}};['es','el'].forEach(l=>{try{TRS[l]=JSON.parse(localStorage.getItem('cg_tr_'+l)||'{}')||{};}catch(e){}Object.assign(TRS[l],PM[l]||{});});
+const TRL=()=>TRS[LANG]||{};   // built-in Spanish for this project; CG covers anything edited later
 const MINE=new WeakMap(),SKIP='[data-nt],.msg-t,.msg-h b,.site-a,.brand,.pc .n,.doc-h b,.doc-m a,.ag-t b,.pin small,script,style,textarea,input,option';
 let WANT=new Set(),trT=null,trBusy=false,NOTR=new Set(),trWait=0;
-function trPat(k){let m=k.match(/^(.*) · (\d+) of (\d+)$/);if(m&&TR[m[1]])return TR[m[1]]+' · '+m[2]+' de '+m[3];
-  m=k.match(/^(\d+) messages?( · (\d+) decisions?)?$/);if(m)return m[1]+(m[1]==='1'?' mensaje':' mensajes')+(m[2]?' · '+m[3]+(m[3]==='1'?' decisión':' decisiones'):'');
-  m=k.match(/^Seen by (.*)$/);if(m)return 'Visto por '+m[1];
-  m=k.match(/^(\d+) compan(y|ies) quoting$/);if(m)return m[1]+(m[1]==='1'?' empresa cotizando':' empresas cotizando');
-  m=k.match(/^Quoting this · (\d+)$/);if(m)return 'Cotizando esto · '+m[1];return null;}
+function trPat(k){const TR=TRL(),G=LANG==='el';let m=k.match(/^(.*) · (\d+) of (\d+)$/);if(m&&TR[m[1]])return TR[m[1]]+' · '+m[2]+(G?' από ':' de ')+m[3];
+  m=k.match(/^(\d+) messages?( · (\d+) decisions?)?$/);if(m)return G?m[1]+(m[1]==='1'?' μήνυμα':' μηνύματα')+(m[2]?' · '+m[3]+(m[3]==='1'?' απόφαση':' αποφάσεις'):''):m[1]+(m[1]==='1'?' mensaje':' mensajes')+(m[2]?' · '+m[3]+(m[3]==='1'?' decisión':' decisiones'):'');
+  m=k.match(/^Seen by (.*)$/);if(m)return (G?'Το είδε: ':'Visto por ')+m[1];
+  m=k.match(/^(\d+) compan(y|ies) quoting$/);if(m)return G?m[1]+(m[1]==='1'?' εταιρεία σε προσφορά':' εταιρείες σε προσφορά'):m[1]+(m[1]==='1'?' empresa cotizando':' empresas cotizando');
+  m=k.match(/^Quoting this · (\d+)$/);if(m)return (G?'Προσφορές · ':'Cotizando esto · ')+m[1];return null;}
 function trNode(n){const v=n.nodeValue,k=v.trim();if(!k||!/[A-Za-z]{2}/.test(k))return;if(MINE.get(n)===v)return;
-  const es=TR[k]||trPat(k);if(es){const out=v.replace(k,es);MINE.set(n,out);n.nodeValue=out;}else if(!NOTR.has(k))WANT.add(k);}
+  const es=TRL()[k]||trPat(k);if(es){const out=v.replace(k,es);MINE.set(n,out);n.nodeValue=out;}else if(!NOTR.has(k))WANT.add(k);}
 const MINEA=new WeakMap();
-function trAttr(el,a){const k=(el.getAttribute(a)||'').trim(),m=MINEA.get(el)||{};if(!k||m[a]===k)return;const es=TR[k];if(es){el.setAttribute(a,es);m[a]=es;MINEA.set(el,m);}else if(/[A-Za-z]{2}/.test(k)&&!NOTR.has(k))WANT.add(k);}
+function trAttr(el,a){const k=(el.getAttribute(a)||'').trim(),m=MINEA.get(el)||{};if(!k||m[a]===k)return;const es=TRL()[k];if(es){el.setAttribute(a,es);m[a]=es;MINEA.set(el,m);}else if(/[A-Za-z]{2}/.test(k)&&!NOTR.has(k))WANT.add(k);}
 function trAll(){
-  if(LANG!=='es')return;
+  if(LANG==='en')return;
   [$('main'),$('scrBody'),$('scrT'),$('backTxt'),$('rolePill'),$('demoBar'),$('toast')].forEach(root=>{if(!root)return;
     const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentElement&&n.parentElement.closest(SKIP)?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT});
     let n;while((n=w.nextNode()))trNode(n);
@@ -689,15 +700,17 @@ function trAll(){
   if(WANT.size&&!trBusy&&Date.now()>trWait){clearTimeout(trT);trT=setTimeout(fetchTr,120);}
 }
 async function fetchTr(){const texts=[...WANT].slice(0,150);WANT=new Set();if(!texts.length)return;trBusy=true;
-  try{const r=await fetch('/api/rfq',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'pm-tr',slug:SLUG,texts})});const j=await r.json();
-    if(j.ok)(j.en||[]).forEach((t,i)=>{if(j.es[i])TR[t]=j.es[i];else NOTR.add(t);});else{texts.forEach(t=>NOTR.add(t));trWait=Date.now()+60000;}
-    try{localStorage.setItem('cg_tr_es',JSON.stringify(TR));}catch(e){}}catch(e){texts.forEach(t=>NOTR.add(t));trWait=Date.now()+60000;}
+  try{const r=await fetch('/api/rfq',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'pm-tr',slug:SLUG,texts,lang:LANG})});const j=await r.json();
+    const TR=TRS[j.lang||LANG]||TRL();if(j.ok)(j.en||[]).forEach((t,i)=>{if(j.es[i])TR[t]=j.es[i];else NOTR.add(t);});else{texts.forEach(t=>NOTR.add(t));trWait=Date.now()+60000;}
+    try{localStorage.setItem('cg_tr_'+(j.lang||LANG),JSON.stringify(TR));}catch(e){}}catch(e){texts.forEach(t=>NOTR.add(t));trWait=Date.now()+60000;}
   if(NOTR.size)setTimeout(()=>{NOTR.clear();trAll();},90000);   // strings CG couldn't translate get one more try later, never a loop
   trBusy=false;trAll();}
-new MutationObserver(()=>{if(LANG==='es'){cancelAnimationFrame(trAll._f);trAll._f=requestAnimationFrame(trAll);}}).observe(document.body,{childList:true,subtree:true,characterData:true});
-function setLang(l){LANG=l;try{localStorage.setItem('cg_lang',l);}catch(e){}document.documentElement.lang=l;document.querySelectorAll('.lang button').forEach(b=>b.classList.toggle('on',b.dataset.lang===l));
+new MutationObserver(()=>{if(LANG!=='en'){cancelAnimationFrame(trAll._f);trAll._f=requestAnimationFrame(trAll);}}).observe(document.body,{childList:true,subtree:true,characterData:true});
+function setLang(l){LANG=l;PICKED=true;NOTR.clear();try{localStorage.setItem('cg_lang',l);}catch(e){}document.documentElement.lang=l;document.querySelectorAll('.lang button').forEach(b=>b.classList.toggle('on',b.dataset.lang===l));
   render();if(OPEN&&!FORM)drawItem();trAll();}
 document.querySelectorAll('.lang').forEach(g=>g.addEventListener('click',e=>{const b=e.target.closest('[data-lang]');if(b&&b.dataset.lang!==LANG)setLang(b.dataset.lang);}));
+if(!PICKED){const pk=document.createElement('div');pk.className='pick';pk.innerHTML='<div class="pick-in" role="dialog" aria-label="Language"><div class="brand">Common<span>Ground</span></div><p>Choose your language<br>Elige tu idioma<br>Επιλέξτε γλώσσα</p><button data-pick="en">English</button><button data-pick="es">Español</button><button data-pick="el">Ελληνικά</button><small>You can change it anytime at the top · Puedes cambiarlo arriba · Αλλάζει από πάνω</small></div>';document.body.appendChild(pk);
+  pk.addEventListener('click',e=>{const b=e.target.closest('[data-pick]');if(!b)return;pk.remove();setLang(b.dataset.pick);});}
 document.documentElement.lang=LANG;document.querySelectorAll('.lang button').forEach(b=>b.classList.toggle('on',b.dataset.lang===LANG));
 
 /* ── start */

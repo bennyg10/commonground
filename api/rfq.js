@@ -634,9 +634,10 @@ function pmLinks(req, r, slug, who) {
   return L;
 }
 // Spanish for the project page: one cached CG translation per English string, shared by every project and view
-async function pmTranslate(texts) {
+async function pmTranslate(texts, lang = 'es') {
+  const LN = { es: 'clear, natural Latin American Spanish for construction crews and homeowners in Los Angeles. Use "tú"', el: 'clear, natural Modern Greek for construction crews and homeowners. Use the polite plural (εσείς)' }[lang] || 'clear Spanish', HK = `cg:tr:${lang}`;
   const crypto = await import('node:crypto'), h = (t) => crypto.createHash('sha1').update(t).digest('hex').slice(0, 20);
-  const keys = texts.map(h), got = (await redis(['HMGET', 'cg:tr:es', ...keys]).catch(() => [])) || [], out = texts.map((t, i) => got[i] || null);
+  const keys = texts.map(h), got = (await redis(['HMGET', HK, ...keys]).catch(() => [])) || [], out = texts.map((t, i) => got[i] || null);
   const miss = texts.map((t, i) => (out[i] ? -1 : i)).filter((i) => i >= 0);
   if (miss.length && !process.env.ANTHROPIC_API_KEY) out.why = 'no_key';
   if (miss.length && process.env.ANTHROPIC_API_KEY) {
@@ -645,7 +646,7 @@ async function pmTranslate(texts) {
       try {
         const resp = await fetch(process.env.CG_ANTHROPIC_URL || 'https://api.anthropic.com/v1/messages', {
           method: 'POST', headers: { 'Content-Type': 'application/json', 'x-api-key': process.env.ANTHROPIC_API_KEY, 'anthropic-version': '2023-06-01' },
-          body: JSON.stringify({ model: process.env.CG_AI_MODEL || 'claude-sonnet-5', max_tokens: 6000, messages: [{ role: 'user', content: `Translate each string in this JSON array from English to clear, natural Latin American Spanish for construction crews and homeowners in Los Angeles. Keep names of people and companies, street addresses, brand and product names, model numbers, units (ft, BTU, ton, MB), prices and dates' numbers exactly as written. Keep any leading or trailing punctuation. Use "tú". Reply with ONLY a JSON array of the same length, in the same order.\n${JSON.stringify(src)}` }] }),
+          body: JSON.stringify({ model: process.env.CG_AI_MODEL || 'claude-sonnet-5', max_tokens: 6000, messages: [{ role: 'user', content: `Translate each string in this JSON array from English to ${LN}. Keep names of people and companies, street addresses, brand and product names, model numbers, units (ft, BTU, ton, MB), prices and dates' numbers exactly as written. Keep any leading or trailing punctuation. Reply with ONLY a JSON array of the same length, in the same order.\n${JSON.stringify(src)}` }] }),
         });
         const j = await resp.json().catch(() => ({})), text = (j.content || []).filter((c) => c.type === 'text').map((c) => c.text).join(''), m = text.match(/\[[\s\S]*\]/);
         if (!resp.ok) out.why = `ai_${resp.status}:${T((j.error && j.error.type) || '', 40)}`;
@@ -653,7 +654,7 @@ async function pmTranslate(texts) {
         if (Array.isArray(arr2) && arr2.length === src.length) {
           const kv = [];
           part.forEach((i, n) => { const v = T(arr2[n], 1200); if (v) { out[i] = v; kv.push(keys[i], v); } });
-          if (kv.length) await redis(['HSET', 'cg:tr:es', ...kv]);
+          if (kv.length) await redis(['HSET', HK, ...kv]);
         }
       } catch (e) { /* stays English */ }
     }
@@ -707,9 +708,9 @@ export default async function handler(req, res) {
         if (have !== want) { res.setHeader('Location', want + qs); return res.status(302).end(); }
         const demo = demoHost;
         if (joining) {   // anyone with the trade's link quotes from it: they add their name and company first
-          let es = {}; try { es = JSON.parse(readPage('pm-es.json')); } catch (e) {}
+          let es = {}, el = {}; try { es = JSON.parse(readPage('pm-es.json')); el = JSON.parse(readPage('pm-el.json')); } catch (e) {}
           const look = slot.peek ? pmPublic(r, { role: 'sub', me: { id: '_invite', role: 'sub', bidFor: slot.id, status: 'viewed' } }) : { project: { address: r.data.project.address, city: r.data.project.city, title: r.data.project.title }, people: [], phases: [] };   // the trade's part of the project, read-only until they add their details
-          return sendHtml(res, inject(readPage('progress.html'), 'CG_PM', { slug: pubSlug, es, stage: pmStage(r), role: 'join', slot: { id: slot.id, trade: slot.trade, path: trade, peek: !!slot.peek }, previewAs, data: look }));
+          return sendHtml(res, inject(readPage('progress.html'), 'CG_PM', { slug: pubSlug, es, el, stage: pmStage(r), role: 'join', slot: { id: slot.id, trade: slot.trade, path: trade, peek: !!slot.peek }, previewAs, data: look }));
         }
         if (who.role === 'client' && !demo) {
           const key = storageReady() ? await redis(['GET', `cg:propkey:${slug}`]).catch(() => null) : null;
@@ -719,8 +720,8 @@ export default async function handler(req, res) {
         if (demo) who = { role: 'gc', tier: 1, demo: true, me: r.data.people.find((x) => x.role === 'pm') };
         if (previewHome) who = { role: 'client', me: null };
         const data = pmPublic(r, who), th = who.role === 'client' ? { msgs: {}, seen: {} } : await pmThreads(slug, pmItems(data), who, r.data.people);
-        let es = {}; try { es = JSON.parse(readPage('pm-es.json')); } catch (e) {}
-        return sendHtml(res, inject(readPage('progress.html'), 'CG_PM', { slug: pubSlug, es, stage: pmStage(r), solo: demo ? clean(String(q.trade || ''), 30).toLowerCase() : '', role: who.role, demo: !!who.demo, admin: !!who.admin, me: who.me ? { id: who.me.id, name: who.me.name, company: who.me.company, role: who.me.role, trade: who.me.trade, tier: who.me.tier, bidFor: who.me.bidFor, status: who.me.bidFor && who.me.status !== 'passed' && !pmSlotOpen(r.data, who.me) ? 'passed' : who.me.status, phone: who.me.phone } : null,
+        let es = {}, el = {}; try { es = JSON.parse(readPage('pm-es.json')); el = JSON.parse(readPage('pm-el.json')); } catch (e) {}
+        return sendHtml(res, inject(readPage('progress.html'), 'CG_PM', { slug: pubSlug, es, el, stage: pmStage(r), solo: demo ? clean(String(q.trade || ''), 30).toLowerCase() : '', role: who.role, demo: !!who.demo, admin: !!who.admin, me: who.me ? { id: who.me.id, name: who.me.name, company: who.me.company, role: who.me.role, trade: who.me.trade, tier: who.me.tier, bidFor: who.me.bidFor, status: who.me.bidFor && who.me.status !== 'passed' && !pmSlotOpen(r.data, who.me) ? 'passed' : who.me.status, phone: who.me.phone } : null,
           g: who.role === 'gc' && !who.admin && !who.demo ? String(q.g || '') : '', s: who.role === 'sub' ? String(q.s || cookieVal(req, `cg_pms_${slug}`) || '') : '',
           tier: who.tier || 0, activity: who.tier === 1 && !who.demo ? ((await redis(['LRANGE', PM_ACT(slug), '0', '39']).catch(() => [])) || []).map((x) => { try { return JSON.parse(x); } catch (e) { return null; } }).filter(Boolean) : [],
           docs: who.role === 'client' ? [] : (await pmDocsList(slug)).filter((x) => pmItems(data).some((i) => i.id === x.item) && (who.role === 'gc' || x.byId === who.me.id)).map((x) => pmDocPublic(x, who.role === 'gc')),
@@ -845,8 +846,8 @@ export default async function handler(req, res) {
       const texts = (Array.isArray(b.texts) ? b.texts : []).slice(0, 150).map((t) => T(t, 600)).filter(Boolean);
       if (!texts.length) return res.status(200).json({ ok: true, es: [] });
       if (await rateLimited(`cg:rl:pmtr2:${ip(req)}`, 300, 3600)) return res.status(429).json({ ok: false, error: 'Too many translations. Try again shortly.' });
-      const es = await pmTranslate(texts);
-      return res.status(200).json({ ok: true, en: texts, es, why: es.why || undefined });
+      const lang = ['es', 'el'].includes(b.lang) ? b.lang : 'es', es = await pmTranslate(texts, lang);
+      return res.status(200).json({ ok: true, lang, en: texts, es, why: es.why || undefined });
     }
 
     // ── project page: GC saves, anyone on an item posts to its thread, checks agenda lines, marks it seen
