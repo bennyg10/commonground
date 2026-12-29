@@ -842,7 +842,7 @@ export default async function handler(req, res) {
         if (!slot) return res.status(404).json({ ok: false, error: 'This invite is closed.' });
         if (await rateLimited(`cg:rl:pmjoin:${ip(req)}`, 10, 86400)) return res.status(429).json({ ok: false, error: 'Too many sign-ups today.' });
         const nm = T(b.name, 80), co = T(b.company, 120);
-        if (!nm || !co) return res.status(400).json({ ok: false, error: 'Add your name and your company' });
+        if (!nm || !co || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(String(b.email || '')) || String(b.phone || '').replace(/\D/g, '').length < 10) return res.status(400).json({ ok: false, error: 'Add your name, company, email and mobile' });
         if (r.data.people.filter((p) => p.bidFor === slot.id).length >= 25) return res.status(409).json({ ok: false, error: 'This invite is full.' });
         const p = { id: 'b' + Date.now().toString(36) + token(3).replace(/[^a-zA-Z0-9]/g, ''), role: 'sub', trade: slot.trade, bidFor: slot.id, status: 'viewed', joinedAt: nowIso(), name: nm, company: co, phone: T(b.phone, 40), email: T(b.email, 120), license: '', key: token(18) };
         r.data.people.push(p); r.updatedAt = nowIso(); await setJSON(PM_KEY(slug), r);
