@@ -526,6 +526,8 @@ const DEFAULT_DOC={"status": "Proposal · Dec 2026", "hero": {"eyebrow": "Post-F
 const P=window.CG_PROP||null;           // injected by the platform: {slug, doc?, photos:{divId:[{thumb,full,caption,area}]}, respond:true}
 const EDIT=!!(P&&/[?&]edit=1/.test(location.search)&&window.parent!==window);   // live preview inside the editor
 let DOC=(P&&P.doc)||DEFAULT_DOC;
+// demo links: show the Progress tab even before it's published, so it can be tested
+if(P&&P.demo&&!DOC.progress&&DEFAULT_DOC.progress)DOC=Object.assign({},DOC,{progress:DEFAULT_DOC.progress});
 let DIVS=[],TOTAL=0;
 const SAMPLE=!P;                          // stand-alone demo: draw labelled sample frames
 const ST={fixed:['tag-ok','Fixed price'],allow:['tag-warn','Allowance'],mixed:['tag-warn','Includes allowance'],verify:['tag-del','Pending verification']};
