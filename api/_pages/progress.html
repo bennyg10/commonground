@@ -157,6 +157,9 @@ button.it:hover{background:rgba(255,255,255,.45)}
 .comp textarea{width:100%;border:0;background:none;resize:none;min-height:44px;max-height:200px;outline:none;font-size:15px;padding:2px 4px}
 .comp-f{display:flex;align-items:center;gap:10px}
 .comp-f small{flex:1;color:var(--fg3);font-size:12px;line-height:1.35}
+.attach{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--brown);padding:7px 10px;border-radius:9px;border:1px solid var(--line2);white-space:nowrap}
+.attach svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2}
+@media (max-width:520px){.comp-f small{display:none}}
 .send{background:var(--brown);color:var(--s2);font-weight:700;padding:9px 18px;border-radius:10px;font-size:14px}
 .send:disabled{opacity:.45}
 /* forms */
@@ -186,7 +189,7 @@ textarea.f{min-height:84px;resize:vertical;line-height:1.5}
 <script>
 const PM=window.CG_PM||{},SLUG=PM.slug||'',$=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const SVG={up:'<svg viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"/></svg>',spark:'<svg viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/></svg>',chev:'<svg class="chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>',check:'<svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg>',lock:'<svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>',arrow:'<svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>'};
+const SVG={clip:'<svg viewBox="0 0 24 24"><path d="M21 11.5l-8.6 8.6a5 5 0 0 1-7.1-7.1l8.6-8.6a3.5 3.5 0 0 1 5 5l-8.6 8.6a2 2 0 0 1-2.8-2.8l7.9-7.9"/></svg>',up:'<svg viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"/></svg>',spark:'<svg viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/></svg>',chev:'<svg class="chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>',check:'<svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg>',lock:'<svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>',arrow:'<svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>'};
 const ST={done:'✓ Completed',now:'In progress',next:'Up next'},IST={done:'Done',now:'In progress',next:'Up next'};
 const TYPES={note:'Note',question:'Question',decision:'Decision',todo:'To-do',proposal:'Proposal'};
 const pt=iso=>{try{return new Date(iso).toLocaleString('en-US',{timeZone:'America/Los_Angeles',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})+' PT';}catch(e){return '';}};
@@ -370,7 +373,6 @@ function drawItem(){
     const other=myDocs.filter(x=>ROLE==='gc'||x.kind!=='proposal');
     if(ROLE==='gc'&&myDocs.length)h+='<div class="blk"><div class="eyebrow">Documents · '+myDocs.length+'</div>'+myDocs.slice().reverse().map(docGc).join('')+'</div>';
     else if(ROLE==='sub'&&other.length)h+='<div class="blk"><div class="eyebrow">Your documents</div><div class="prop">'+other.map(docMine).join('')+'</div></div>';
-    if(canPost(it))h+='<div class="blk"><button class="cta ghost" data-up="doc">'+SVG.up+'Upload a document</button><p class="hint">Specs, photos, a permit, anything for this item. It\'s sent as is, and CG reads it for the GC.</p></div>';
   }
   if(ROLE!=='client'){
     const dec=ms.filter(m=>m.type==='decision');
@@ -381,7 +383,7 @@ function drawItem(){
     h+='</div>';
     if(canPost(it)){
       const tl=['note','question','decision','todo'].concat(ROLE==='sub'&&it.proposal?['proposal']:[]);if(!tl.includes(TYPE))TYPE='note';
-      h+='<div class="comp"><div class="comp-in"><div class="types">'+tl.map(t=>'<button data-type="'+t+'" class="'+(t===TYPE?'on':'')+'">'+TYPES[t]+'</button>').join('')+'</div>'+(ME&&!ME.name?'<input class="f" id="msgName" placeholder="Your name (shown with your message)" autocomplete="name" style="margin-bottom:8px">':'')+'<textarea id="msgIn" rows="2" placeholder="'+esc(TYPE==='decision'?'What was decided, in one clear sentence':TYPE==='question'?'Ask one clear question':TYPE==='proposal'?'Your quote, or a link to it':TYPE==='todo'?'What needs to happen, and who does it':'Write a note')+'" aria-label="Message"></textarea><div class="comp-f"><small>Kept with your name and the time. Messages can\'t be edited or deleted.</small><button class="send" id="sendBtn">Send</button></div></div></div>';
+      h+='<div class="comp"><div class="comp-in"><div class="types">'+tl.map(t=>'<button data-type="'+t+'" class="'+(t===TYPE?'on':'')+'">'+TYPES[t]+'</button>').join('')+'</div>'+(ME&&!ME.name?'<input class="f" id="msgName" placeholder="Your name (shown with your message)" autocomplete="name" style="margin-bottom:8px">':'')+'<textarea id="msgIn" rows="2" placeholder="'+esc(TYPE==='decision'?'What was decided, in one clear sentence':TYPE==='question'?'Ask one clear question':TYPE==='proposal'?'Attach the file below, or paste a link to it':TYPE==='todo'?'What needs to happen, and who does it':'Write a note')+'" aria-label="Message"></textarea><div class="comp-f"><button class="attach" data-up="'+(TYPE==='proposal'?'proposal':'doc')+'" title="PDF or photos, up to 3 MB. Sent as is; CG reads it for the GC.">'+SVG.clip+(TYPE==='proposal'?'Attach your proposal':'Attach a file')+'</button><small>Kept with your name and the time. Messages can\'t be edited or deleted.</small><button class="send" id="sendBtn">Send</button></div></div></div>';
     } else h+='<div style="height:40px"></div>';
   } else h+='<div style="height:60px"></div>';
   $('scrBody').innerHTML=h;
