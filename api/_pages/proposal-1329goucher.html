@@ -730,7 +730,7 @@ $('mGo').onclick=async()=>{
       const r=await fetch('/api/rfq',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'proposal-respond',slug:SLUG,mode,name,note,phone,day,slot})});
       const j=await r.json().catch(()=>({}));if(!r.ok||!j.ok)throw new Error(j.error||'Could not send');
       closeModal();
-      if(mode==='approve'){showApproved(name,Date.now());try{localStorage.setItem('cg_prop_ok_'+SLUG,JSON.stringify({name,ts:Date.now()}));}catch(e){}}
+      if(mode==='approve'){if(CG_PROP&&CG_PROP.demo)DEMO_OK={name,ts:Date.now()};else try{localStorage.setItem('cg_prop_ok_'+SLUG,JSON.stringify({name,ts:Date.now()}));}catch(e){}showApproved(name,Date.now());}
       else showCall(name,day,slot);
     }catch(err){$('mGo').disabled=false;$('mGo').textContent='Try again';$('mErr').textContent=err.message+'. You can also write to '+CONTACT+'.';}
     return;
@@ -739,7 +739,7 @@ $('mGo').onclick=async()=>{
   const body=mode==='approve'?name+' approved the '+money(TOTAL)+' proposal for 1329 Goucher St.'+(note?'\n\nNote: '+note:''):name+' would like a call about the 1329 Goucher proposal.\n\nMobile: '+phone+'\nDay: '+day+'\nTime: '+slot+(note?'\n\nTo cover: '+note:'');
   window.location.href='mailto:'+CONTACT+'?subject='+encodeURIComponent(subj)+'&body='+encodeURIComponent(body);
   closeModal();
-  if(mode==='approve'){showApproved(name,Date.now());try{localStorage.setItem('cg_prop_ok_'+SLUG,JSON.stringify({name,ts:Date.now()}));}catch(e){}}
+  if(mode==='approve'){if(CG_PROP&&CG_PROP.demo)DEMO_OK={name,ts:Date.now()};else try{localStorage.setItem('cg_prop_ok_'+SLUG,JSON.stringify({name,ts:Date.now()}));}catch(e){}showApproved(name,Date.now());}
   else showCall(name,day,slot);
 };
 
@@ -767,10 +767,11 @@ function pens(){
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-block]');if(!b||!EDIT)return;e.preventDefault();e.stopPropagation();
   window.parent.postMessage({type:'cg-edit',block:b.dataset.block,id:b.dataset.id||null},location.origin);},true);
-function PROP_OK(){if(REVEAL_DEMO)return {ts:Date.now(),demo:true};if(CG_PROP&&CG_PROP.approvedAt)return {ts:Date.parse(CG_PROP.approvedAt)};try{return JSON.parse(localStorage.getItem('cg_prop_ok_'+SLUG)||'null');}catch(e){return null;}}
+let DEMO_OK=null;
+function PROP_OK(){if(REVEAL_DEMO)return {ts:Date.now(),demo:true};if(CG_PROP&&CG_PROP.demo)return DEMO_OK;if(CG_PROP&&CG_PROP.approvedAt)return {ts:Date.parse(CG_PROP.approvedAt)};try{return JSON.parse(localStorage.getItem('cg_prop_ok_'+SLUG)||'null');}catch(e){return null;}}
 const REVEAL_DEMO=/[?&]reveal=1/.test(location.search),RKEY='cg_reveal_'+SLUG;
 let REVEALING=false;
-function revealPending(){if(!PROP_OK())return false;if(REVEAL_DEMO)return !window._revealed;try{return !localStorage.getItem(RKEY);}catch(e){return false;}}
+function revealPending(){if(!PROP_OK())return false;if(REVEAL_DEMO||(CG_PROP&&CG_PROP.demo))return !window._revealed;try{return !localStorage.getItem(RKEY);}catch(e){return false;}}
 function renderProgress(){
   const pr=DOC.progress,on=!!(pr&&(pr.phases||[]).length);
   $('progTab').hidden=!on;document.querySelector('.tabs').classList.toggle('four',on);
@@ -830,7 +831,7 @@ function goApprove(){goTab('terms',false);const b=document.getElementById('accep
     const y=b.getBoundingClientRect().top+window.scrollY-((top?top.offsetHeight:0)+(tabs?tabs.offsetHeight:0)+16);
     window.scrollTo({top:Math.max(0,y),behavior:'auto'});b.classList.add('land');setTimeout(()=>b.classList.remove('land'),2400);});}
 const h=location.hash.slice(1);if(h==='approve')goApprove();else{goTab('home',false);if(h)history.replaceState(null,'',location.pathname+location.search);}
-try{const a=JSON.parse(localStorage.getItem('cg_prop_ok_'+SLUG)||localStorage.getItem('goucher_approved')||'null');if(a)showApproved(a.name,a.ts);}catch(e){}
+if(!(CG_PROP&&CG_PROP.demo))try{const a=JSON.parse(localStorage.getItem('cg_prop_ok_'+SLUG)||localStorage.getItem('goucher_approved')||'null');if(a)showApproved(a.name,a.ts);}catch(e){}
 </script>
 </body>
 </html>

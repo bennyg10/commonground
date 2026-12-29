@@ -467,6 +467,7 @@ async function loadPm(slug) {
     r = { data: sanitizePm(seed, r && r.data), seedRev: +seed.seedRev || 0, updatedAt: nowIso(), by: 'seed', approvedAt: (r && r.approvedAt) || '' };
     if (storageReady()) await setJSON(PM_KEY(slug), r);
   }
+  if (r.approvedAt === '2026-12-29T02:19:12.125Z') { r.approvedAt = ''; if (storageReady()) await setJSON(PM_KEY(slug), r); }   // Dec 28 test click on a preview link, not Maria
   return r;
 }
 async function pmWho(req, r, g, s) {
@@ -650,7 +651,7 @@ export default async function handler(req, res) {
         const photos = storageReady() ? await proposalPhotos(slug) : {};
         const ps = storageReady() ? await proposalSections(slug).catch(() => null) : null;
         const doc = storageReady() ? await loadPropdoc(slug).catch(() => null) : null;
-        return sendHtml(res, inject(html, 'CG_PROP', { slug: pubSlug, photos, sections: ps && ps.sections, contingency: ps ? ps.contingency : 0, doc: doc && doc.doc ? clientDoc(doc.doc) : undefined, approvedAt: (((storageReady() && pmSeed(slug)) ? await loadPm(slug).catch(() => null) : null) || {}).approvedAt || '', respond: storageReady(), builder: storageReady() ? await builderFor(pubSlug).catch(() => null) : null }));
+        return sendHtml(res, inject(html, 'CG_PROP', { slug: pubSlug, photos, sections: ps && ps.sections, contingency: ps ? ps.contingency : 0, doc: doc && doc.doc ? clientDoc(doc.doc) : undefined, demo: process.env.VERCEL_ENV === 'preview', approvedAt: (((storageReady() && pmSeed(slug)) ? await loadPm(slug).catch(() => null) : null) || {}).approvedAt || '', respond: storageReady(), builder: storageReady() ? await builderFor(pubSlug).catch(() => null) : null }));
       }
       // a GC / sub version as he will see it: the page reads its content from the editor around it (or, in the demo, from this browser)
       if (view === 'version') return sendHtml(res, readPage('rfq.html').replace('</head>', `<script>window.CG_VSLUG=${safeJSON(pubSlug)};\n${readPage('version-view.js')}</script>\n</head>`));
@@ -721,6 +722,7 @@ export default async function handler(req, res) {
       if (await rateLimited(`cg:rl:prop:${ip(req)}`, 10, 3600)) return res.status(429).json({ ok: false, error: 'Too many messages from this connection. Try again later.' });
       try { readPage(`proposal-${slug}.html`); } catch (e) { return res.status(404).json({ ok: false, error: 'Proposal not found' }); }
       const mode = b.mode === 'approve' ? 'approve' : b.mode === 'call' ? 'call' : 'discuss';
+      if (process.env.VERCEL_ENV === 'preview') return res.status(200).json({ ok: true, demo: true, emailed: false });   // demo links never record or email a response
       const r = { mode, name: clean(b.name, 120) || 'Homeowner', note: clean(b.note, 3000), at: nowIso(), ip: ip(req) };
       if (mode === 'call') {
         r.phone = clean(b.phone, 40); r.day = clean(b.day, 20); r.slot = clean(b.slot, 40);
