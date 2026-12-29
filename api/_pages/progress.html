@@ -696,7 +696,6 @@ document.documentElement.lang=LANG;document.querySelectorAll('.lang button').for
 
 /* ── start */
 if(!DEMO&&ROLE==='join'&&SLOT)SLOT.path=SLOT.path||'';
-if(PM.previewAs){const bar=$('demoBar');bar.hidden=false;bar.querySelector('.wrap').innerHTML='<b>Preview</b><span>This is exactly what '+esc(SLOT.trade)+' companies see. Nothing you do here is sent.</span><span class="sp"></span><button class="reset" data-copy="'+esc(location.origin+location.pathname)+'">Copy this link</button><a class="reset" href="'+esc(location.pathname.replace(/\/[^/]+$/,'/master'))+'">Back to master</a>';}
 if(DEMO){$('demoBar').hidden=false;
   const T2A={gc:'gc',hvac:'hvac',homeowner:'client',client:'client',master:'master'},solo=T2A[PM.solo]||(PM.solo&&FULL.people.some(p=>p.open&&tradeOf(p)===PM.solo)?PM.solo:'')||(location.search.match(/[?&]as=(master|gc|hvac|client)\b/)||[])[1];
   if(solo){$('seg').style.display='none';$('seg').previousElementSibling.textContent=({master:'Master',gc:'GC',hvac:'HVAC',client:'Homeowner'})[solo]+' view';}
