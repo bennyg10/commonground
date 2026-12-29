@@ -31,7 +31,8 @@
    "trade": "HVAC",
    "license": "",
    "phone": "",
-   "email": ""
+   "email": "",
+   "open": true
   }
  ],
  "phases": [
@@ -127,14 +128,6 @@
        "lines": [
         "Same list as Unit 1 with a 5-ton condenser, 100,000 BTU furnace and 5-ton coil",
         "No return plenum box and no zoning listed"
-       ]
-      },
-      {
-       "title": "Not in that report's estimate",
-       "lines": [
-        "Drywall opening and patching to reach the ducts",
-        "Electrical, gas line and roof work",
-        "Title 24, asbestos, smoke and CO detectors"
        ]
       }
      ],

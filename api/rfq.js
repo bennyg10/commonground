@@ -15,7 +15,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {
   storageReady, redis, getJSON, setJSON, clean, currentUser, publicUser, rateLimited, ip, token, trackUsage,
-  sendEmail, emailLayout, emailReady, escHtml, siteOrigin, canonicalRedirect, internalSlug, publicSlug } from './_lib.js';
+  sendEmail, emailLayout, emailReady, escHtml, siteOrigin, canonicalRedirect, internalSlug, publicSlug, parseCookies } from './_lib.js';
 import { attachedTo, saveAttachment, builderFor, listProfiles, getProfile } from './_gcp.js';
 
 const DEFAULT_NOTIFY = ['bmgordon10@gmail.com'];
@@ -430,6 +430,7 @@ function propdocSeed(slug) { try { return JSON.parse(readPage(`propdoc-seed-${sl
 
 // ── project page (/progress/<slug>): one record, three views — homeowner, GC (edits), and each sub (only their own items).
 // Threads are append-only: every message, status change and checked agenda line is kept with who and when.
+const cookieVal = (req, k) => { try { return String(parseCookies(req)[k] || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 60); } catch (e) { return ''; } };
 const PM_KEY = (s) => `cg:pm:${s}`, PM_MSG = (s, i) => `cg:pmmsg:${s}:${i}`, PM_SEEN = (s, i) => `cg:pmseen:${s}:${i}`;
 const PM_TYPES = ['note', 'question', 'decision', 'todo', 'proposal'];
 function pmSeed(slug) { try { return JSON.parse(readPage(`pm-seed-${slug}.json`)); } catch (e) { return null; } }
@@ -441,9 +442,10 @@ function sanitizePm(d, prev) {
   const people = arr(d.people, 30, (p) => {
     if (!p || !(p.name || p.company || p.trade)) return null;
     const id = uid(p.id, 'p'), role = ['pm', 'gc', 'sub'].includes(p.role) ? p.role : 'sub';
-    const key = role === 'pm' ? undefined : ((was[id] && was[id].key) || token(18));   // private links are made here, never taken from the browser
+    const w = was[id] || {}, open = role === 'sub' && (w.id ? !!w.open : !!p.open);
+    const key = role === 'pm' || open ? undefined : (w.key || token(18));   // private links are made here, never taken from the browser
     const tier = role === 'pm' ? 1 : role === 'gc' ? (+p.tier === 1 ? 1 : 2) : undefined;   // Tier 1 = master controls, Tier 2 = GC/PM who reports to Tier 1
-    return { id, role, tier, name: T(p.name, 80), company: T(p.company, 120), trade: T(p.trade, 60), license: T(p.license, 60), phone: T(p.phone, 40), email: T(p.email, 120), key };
+    return { id, role, tier, open: open || undefined, bidFor: w.bidFor || undefined, status: w.status || undefined, joinedAt: w.joinedAt || undefined, name: T(p.name, 80), company: T(p.company, 120), trade: T(p.trade, 60), license: T(p.license, 60), phone: T(p.phone, 40), email: T(p.email, 120), key };
   });
   const pid = new Set(people.map((p) => p.id));
   const item = (x) => (x && x.name ? {
@@ -452,7 +454,7 @@ function sanitizePm(d, prev) {
     agenda: arr(x.agenda, 30, (a) => (a && a.text ? { text: T(a.text, 400), done: !!a.done, by: T(a.by, 80), at: T(a.at, 40) } : null)),
     refs: arr(x.refs, 10, (r) => (r && (r.title || (r.lines || []).length) ? { title: T(r.title, 120), lines: strs(r.lines, 30, 300) } : null)),
     bring: strs(x.bring, 20, 300),
-    proposal: x.proposal && typeof x.proposal === 'object' ? { status: x.proposal.status === 'received' ? 'received' : 'pending', note: T(x.proposal.note, 1000), link: /^https:\/\//.test(String(x.proposal.link || '')) ? T(x.proposal.link, 500) : '' } : undefined,
+    proposal: x.proposal && typeof x.proposal === 'object' ? { status: x.proposal.status === 'received' ? 'received' : 'pending', note: T(x.proposal.note, 1000), ask: T(x.proposal.ask, 1000), by: T(x.proposal.by, 30), file: T(x.proposal.file, 40), link: /^https:\/\//.test(String(x.proposal.link || '')) ? T(x.proposal.link, 500) : '' } : undefined,
   } : null);
   return {
     project: { address: T(pj.address, 120), city: T(pj.city, 120), title: T(pj.title, 120), client: T(pj.client, 80) },
@@ -467,11 +469,18 @@ async function loadPm(slug) {
     r = { data: sanitizePm(seed, r && r.data), seedRev: +seed.seedRev || 0, updatedAt: nowIso(), by: 'seed', approvedAt: (r && r.approvedAt) || '' };
     if (storageReady()) await setJSON(PM_KEY(slug), r);
   }
+  if ((+r.mig || 0) < 1) {   // Dec 29: HVAC becomes an open invite; drop the "not in that report's estimate" notes
+    for (const p of r.data.people) if (p.role === 'sub' && !p.name && !p.company && !p.bidFor) { p.open = true; delete p.key; }
+    for (const it of pmItems(r.data)) if (it.refs) it.refs = it.refs.filter((x) => !/^Not in that report/.test(x.title || ''));
+    r.mig = 1; if (storageReady()) await setJSON(PM_KEY(slug), r);
+  }
+  r.slug = slug;
   if (r.approvedAt === '2026-12-29T02:19:12.125Z') { r.approvedAt = ''; if (storageReady()) await setJSON(PM_KEY(slug), r); }   // Dec 28 test click on a preview link, not Maria
   return r;
 }
 async function pmWho(req, r, g, s) {
-  const ppl = r.data.people;
+  const ppl = r.data.people; PM_D = r.data;
+  if (!s) s = cookieVal(req, `cg_pms_${r.slug || ''}`);
   if (s) { const p = ppl.find((x) => x.role === 'sub' && x.key && x.key === s); if (p) return { role: 'sub', me: p }; }
   if (g) { const p = ppl.find((x) => x.role === 'gc' && x.key && x.key === g); if (p) return { role: 'gc', tier: p.tier === 1 ? 1 : 2, me: p }; }
   const u = await currentUser(req).catch(() => null);
@@ -546,13 +555,20 @@ Only report what is in the document. Never invent prices, quantities or dates.`;
   } catch (e) { return null; }
 }
 const pmItems = (d) => d.phases.flatMap((ph) => ph.items);
-const pmCanItem = (who, it) => !!it && (who.role === 'gc' || (who.role === 'sub' && (it.who || []).includes(who.me.id)));
+const pmSlotOpen = (d, me) => { if (!me || !me.bidFor || me.status === 'passed') return false; const hired = d.people.find((p) => p.bidFor === me.bidFor && p.status === 'hired'); return !hired || hired.id === me.id; };
+const pmSees = (d, me, it) => (it.who || []).includes(me.id) || (!!me.bidFor && (it.who || []).includes(me.bidFor) && pmSlotOpen(d, me));
+let PM_D = null;   // the record being checked (set by pmWho)
+const pmCanItem = (who, it) => !!it && (who.role === 'gc' || (who.role === 'sub' && pmSees(PM_D, who.me, it)));
+// each bidder talks to the GC in their own thread on an item; everyone else shares the item's thread
+const pmTk = (it, who, to) => (who.role === 'sub' && who.me.bidFor ? `${it}~${who.me.id}` : to ? `${it}~${to}` : it);
 const pmBy = (who) => ({ id: who.me.id, name: who.me.name || who.me.company || who.me.trade || 'Sub', company: who.me.company, role: who.me.role, tier: who.tier || undefined });
 function pmPublic(r, who) {
   const d = JSON.parse(JSON.stringify(r.data)), nokey = (p) => { delete p.key; return p; };
   if (who.role === 'gc') { d.people.forEach(nokey); return d; }
   if (who.role === 'sub') {
-    d.phases = d.phases.map((ph) => Object.assign(ph, { items: ph.items.filter((i) => (i.who || []).includes(who.me.id)) })).filter((ph) => ph.items.length);
+    const me = r.data.people.find((p) => p.id === who.me.id) || who.me;
+    d.phases = d.phases.map((ph) => Object.assign(ph, { items: ph.items.filter((i) => pmSees(r.data, me, i)) })).filter((ph) => ph.items.length);
+    if (me.bidFor) d.phases.forEach((ph) => ph.items.forEach((i) => { if (i.proposal) i.proposal = { status: i.proposal.by === me.id ? 'received' : 'pending', note: i.proposal.by === me.id ? i.proposal.note : (i.proposal.ask || (i.proposal.status === 'pending' ? i.proposal.note : '')) }; }));
     d.people = d.people.filter((p) => p.role !== 'sub' || p.id === who.me.id).map(nokey);
     d.project = { address: d.project.address, city: d.project.city, title: d.project.title };
     return d;
@@ -561,27 +577,36 @@ function pmPublic(r, who) {
   d.people = d.people.map((p) => ({ id: p.id, role: p.role, name: p.name, company: p.company, trade: p.trade }));
   return d;
 }
-async function pmThreads(slug, items) {
-  const out = {}, seen = {};
-  await Promise.all(items.map(async (it) => {
-    const [m, sn] = await Promise.all([redis(['LRANGE', PM_MSG(slug, it.id), '0', '499']).catch(() => []), redis(['HGETALL', PM_SEEN(slug, it.id)]).catch(() => [])]);
-    if (m && m.length) out[it.id] = m.map((x) => { try { return JSON.parse(x); } catch (e) { return null; } }).filter(Boolean);
-    if (sn && sn.length) { seen[it.id] = {}; for (let i = 0; i < sn.length; i += 2) seen[it.id][sn[i]] = sn[i + 1]; }
+async function pmThreads(slug, items, who, people) {
+  const out = {}, seen = {}, keys = [];
+  for (const it of items) {
+    if (who && who.role === 'sub' && who.me.bidFor) { keys.push(`${it.id}~${who.me.id}`); continue; }
+    keys.push(it.id);
+    if (who && who.role === 'gc') for (const p of people || []) if (p.bidFor && (it.who || []).includes(p.bidFor)) keys.push(`${it.id}~${p.id}`);
+  }
+  await Promise.all(keys.map(async (k) => {
+    const [m, sn] = await Promise.all([redis(['LRANGE', PM_MSG(slug, k), '0', '499']).catch(() => []), redis(['HGETALL', PM_SEEN(slug, k)]).catch(() => [])]);
+    if (m && m.length) out[k] = m.map((x) => { try { return JSON.parse(x); } catch (e) { return null; } }).filter(Boolean);
+    if (sn && sn.length) { seen[k] = {}; for (let i = 0; i < sn.length; i += 2) seen[k][sn[i]] = sn[i + 1]; }
   }));
   return { msgs: out, seen };
 }
 const pmLog = (slug, it, by, text) => redis(['RPUSH', PM_MSG(slug, it), JSON.stringify({ id: token(6), at: nowIso(), by, type: 'log', text: T(text, 600) })]);
 // before approval the project lives at /preconstruction-progress/<address>, after it at /progress/<address>; the trade on the end names the view
 const pmStage = (r) => (r.approvedAt ? 'progress' : 'preconstruction-progress');
-const pmTrade = (p) => (!p ? '' : p.role === 'gc' ? 'gc' : p.role === 'sub' ? (String(p.trade || 'sub').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'sub') : '');
+const pmSlugify = (t) => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 30);
+// /hvac is the open invite every HVAC company quotes from; the one that's hired gets /hvac-<company>
+const pmTrade = (p) => (!p ? '' : p.role === 'pm' ? 'master' : p.role === 'gc' ? 'gc' : p.role === 'sub' ? (pmSlugify(p.trade) || 'sub') + (p.bidFor && p.status === 'hired' ? '-' + (pmSlugify(p.company || p.name) || 'hired') : '') : '');
 const pmPath = (r, slug, p) => `/${pmStage(r)}/${publicSlug(slug)}` + (pmTrade(p) ? `/${pmTrade(p)}` : '');
 function pmLinks(req, r, slug, who) {
   const base = `${siteOrigin(req)}/${pmStage(r)}/${publicSlug(slug)}`, L = {};
   for (const p of r.data.people) {
-    if (p.role === 'sub' && p.key) L[p.id] = `${base}/${pmTrade(p)}?s=${p.key}`;
+    if (p.role === 'sub' && p.open) L[p.id] = `${base}/${pmTrade(p)}`;
+    else if (p.role === 'sub' && p.key) L[p.id] = `${base}/${pmTrade(p)}?s=${p.key}`;
     if (p.role === 'gc' && p.key && who.tier === 1) L[p.id] = `${base}/gc?g=${p.key}`;
   }
   L.client = base;
+  if (who.tier === 1) L.master = `${base}/master`;
   return L;
 }
 // Spanish for the project page: one cached CG translation per English string, shared by every project and view
@@ -648,21 +673,28 @@ export default async function handler(req, res) {
         let who = storageReady() ? await pmWho(req, r, String(q.g || ''), String(q.s || '')) : { role: 'client', me: null };
         const demoHost = process.env.VERCEL_ENV === 'preview' && who.role === 'client';
         // one address per stage and view: pre-approval links move to /progress by themselves once the homeowner approves
-        const want = demoHost ? `/${pmStage(r)}/${pubSlug}` + (q.trade ? `/${clean(String(q.trade), 30).toLowerCase()}` : '') : pmPath(r, slug, who.role === 'client' || who.me && who.me.role === 'pm' ? null : who.me);
+        const trade = clean(String(q.trade || ''), 40).toLowerCase(), slot = r.data.people.find((p) => p.open && pmTrade(p) === trade);
+        if (who.role === 'client' && trade === 'master' && !demoHost) return sendHtml(res, PRIVATE_PAGE, 403);
+        const joining = who.role === 'client' && !!slot && !demoHost;
+        const want = demoHost || joining ? `/${pmStage(r)}/${pubSlug}` + (trade ? `/${trade}` : '') : pmPath(r, slug, who.role === 'client' ? null : who.me);
         const have = `/${q.stage === 'pre' ? 'preconstruction-progress' : 'progress'}/${urlSlug}` + (q.trade ? `/${clean(String(q.trade), 30).toLowerCase()}` : '');
         if (canonicalRedirect(req, res, want + qs)) return;
         if (have !== want) { res.setHeader('Location', want + qs); return res.status(302).end(); }
         const demo = demoHost;
+        if (joining) {   // anyone with the trade's link quotes from it: they add their name and company first
+          let es = {}; try { es = JSON.parse(readPage('pm-es.json')); } catch (e) {}
+          return sendHtml(res, inject(readPage('progress.html'), 'CG_PM', { slug: pubSlug, es, stage: pmStage(r), role: 'join', slot: { id: slot.id, trade: slot.trade, path: trade }, data: { project: { address: r.data.project.address, city: r.data.project.city, title: r.data.project.title }, people: [], phases: [] } }));
+        }
         if (who.role === 'client' && !demo) {
           const key = storageReady() ? await redis(['GET', `cg:propkey:${slug}`]).catch(() => null) : null;
           if (key && String(q.k || '') !== key) return sendHtml(res, PRIVATE_PAGE, 403);
         }
         await trackUsage();
         if (demo) who = { role: 'gc', tier: 1, demo: true, me: r.data.people.find((x) => x.role === 'pm') };
-        const data = pmPublic(r, who), th = who.role === 'client' ? { msgs: {}, seen: {} } : await pmThreads(slug, pmItems(data));
+        const data = pmPublic(r, who), th = who.role === 'client' ? { msgs: {}, seen: {} } : await pmThreads(slug, pmItems(data), who, r.data.people);
         let es = {}; try { es = JSON.parse(readPage('pm-es.json')); } catch (e) {}
-        return sendHtml(res, inject(readPage('progress.html'), 'CG_PM', { slug: pubSlug, es, stage: pmStage(r), solo: demo ? clean(String(q.trade || ''), 30).toLowerCase() : '', role: who.role, demo: !!who.demo, admin: !!who.admin, me: who.me ? { id: who.me.id, name: who.me.name, company: who.me.company, role: who.me.role, trade: who.me.trade, tier: who.me.tier } : null,
-          g: who.role === 'gc' && !who.admin && !who.demo ? String(q.g || '') : '', s: who.role === 'sub' ? String(q.s || '') : '',
+        return sendHtml(res, inject(readPage('progress.html'), 'CG_PM', { slug: pubSlug, es, stage: pmStage(r), solo: demo ? clean(String(q.trade || ''), 30).toLowerCase() : '', role: who.role, demo: !!who.demo, admin: !!who.admin, me: who.me ? { id: who.me.id, name: who.me.name, company: who.me.company, role: who.me.role, trade: who.me.trade, tier: who.me.tier, bidFor: who.me.bidFor, status: who.me.bidFor && who.me.status !== 'passed' && !pmSlotOpen(r.data, who.me) ? 'passed' : who.me.status, phone: who.me.phone } : null,
+          g: who.role === 'gc' && !who.admin && !who.demo ? String(q.g || '') : '', s: who.role === 'sub' ? String(q.s || cookieVal(req, `cg_pms_${slug}`) || '') : '',
           tier: who.tier || 0, activity: who.tier === 1 && !who.demo ? ((await redis(['LRANGE', PM_ACT(slug), '0', '39']).catch(() => [])) || []).map((x) => { try { return JSON.parse(x); } catch (e) { return null; } }).filter(Boolean) : [],
           docs: who.role === 'client' ? [] : (await pmDocsList(slug)).filter((x) => pmItems(data).some((i) => i.id === x.item) && (who.role === 'gc' || x.byId === who.me.id)).map((x) => pmDocPublic(x, who.role === 'gc')),
           data, msgs: th.msgs, seen: th.seen, approvedAt: r.approvedAt || '', updatedAt: r.updatedAt, links: who.role === 'gc' && !who.demo ? pmLinks(req, r, slug, who) : null }));
@@ -791,11 +823,36 @@ export default async function handler(req, res) {
     }
 
     // ── project page: GC saves, anyone on an item posts to its thread, checks agenda lines, marks it seen
-    if (req.method === 'POST' && ['pm-save', 'pm-msg', 'pm-check', 'pm-seen', 'pm-me', 'pm-doc-up', 'pm-doc-read', 'pm-doc-use'].includes(action)) {
+    if (req.method === 'POST' && ['pm-save', 'pm-msg', 'pm-check', 'pm-seen', 'pm-me', 'pm-doc-up', 'pm-doc-read', 'pm-doc-use', 'pm-join', 'pm-status'].includes(action)) {
       const r = await loadPm(slug);
       if (!r) return res.status(404).json({ ok: false, error: 'Project not found' });
+      if (action === 'pm-join') {   // a company quoting from the trade's open link
+        if (process.env.VERCEL_ENV === 'preview') return res.status(200).json({ ok: true, demo: true });
+        const slot = r.data.people.find((p) => p.open && pmTrade(p) === clean(String(b.trade || ''), 40).toLowerCase());
+        if (!slot) return res.status(404).json({ ok: false, error: 'This invite is closed.' });
+        if (await rateLimited(`cg:rl:pmjoin:${ip(req)}`, 10, 86400)) return res.status(429).json({ ok: false, error: 'Too many sign-ups today.' });
+        const nm = T(b.name, 80), co = T(b.company, 120);
+        if (!nm || !co) return res.status(400).json({ ok: false, error: 'Add your name and your company' });
+        if (r.data.people.filter((p) => p.bidFor === slot.id).length >= 25) return res.status(409).json({ ok: false, error: 'This invite is full.' });
+        const p = { id: 'b' + Date.now().toString(36) + token(3).replace(/[^a-zA-Z0-9]/g, ''), role: 'sub', trade: slot.trade, bidFor: slot.id, status: 'viewed', joinedAt: nowIso(), name: nm, company: co, phone: T(b.phone, 40), email: T(b.email, 120), license: '', key: token(18) };
+        r.data.people.push(p); r.updatedAt = nowIso(); await setJSON(PM_KEY(slug), r);
+        await pmReport(slug, { id: p.id, name: nm, company: co, role: 'sub' }, [`joined to quote the ${slot.trade}: ${co}`]);
+        res.setHeader('Set-Cookie', `cg_pms_${slug}=${p.key}; Path=/; Max-Age=31536000; HttpOnly; Secure; SameSite=Lax`);
+        return res.status(200).json({ ok: true });
+      }
       const who = await pmWho(req, r, String(b.g || ''), String(b.s || ''));
       if (who.role === 'client') return res.status(401).json({ ok: false, error: 'Open your private link to do this.' });
+      if (action === 'pm-status') {   // GC side: hire a bidder, pass on one, or reopen
+        if (who.role !== 'gc') return res.status(403).json({ ok: false, error: 'Only the GC can do this.' });
+        const p = r.data.people.find((x) => x.id === clean(String(b.id || ''), 30) && x.bidFor), st = ['hired', 'passed', 'bidding'].includes(b.status) ? b.status : '';
+        if (!p || !st) return res.status(400).json({ ok: false, error: 'Pick a company and a status' });
+        if (st === 'hired' && r.data.people.some((x) => x.bidFor === p.bidFor && x.status === 'hired' && x.id !== p.id)) return res.status(409).json({ ok: false, error: 'Another company is already hired for this. Undo that first.' });
+        p.status = st === 'bidding' ? 'viewed' : st; r.updatedAt = nowIso(); await setJSON(PM_KEY(slug), r);
+        const by = pmBy(who), L = { hired: `hired ${p.company || p.name}`, passed: `didn't select ${p.company || p.name}`, bidding: `reopened ${p.company || p.name}'s quote` }[st];
+        for (const it of pmItems(r.data).filter((i) => (i.who || []).includes(p.bidFor))) await pmLog(slug, `${it.id}~${p.id}`, by, L);
+        if (who.tier === 2) await pmReport(slug, by, [`${L} (${p.trade})`]);
+        return res.status(200).json({ ok: true, data: pmPublic(r, who), links: pmLinks(req, r, slug, who) });
+      }
       if (action === 'pm-save') {
         if (who.role !== 'gc') return res.status(403).json({ ok: false, error: 'Only the GC can edit the project.' });
         let next = sanitizePm(b.data, r.data);
@@ -833,17 +890,19 @@ export default async function handler(req, res) {
         }
         if (who.role !== 'gc') return res.status(403).json({ ok: false, error: 'Only the GC adds documents to the project.' });
         const as = ['proposal', 'notes', 'dismiss'].includes(b.as) ? b.as : 'notes', by = pmBy(who);
-        if (as === 'proposal') it.proposal = { status: 'received', note: (x.cg && x.cg.summary) || `${x.name}, uploaded ${x.at.slice(0, 10)}`, link: '', file: x.id };
+        if (as === 'proposal') it.proposal = { ask: (it.proposal && (it.proposal.ask || (it.proposal.status === 'pending' ? it.proposal.note : ''))) || '', by: x.byId, status: 'received', note: (x.cg && x.cg.summary) || `${x.name}, uploaded ${x.at.slice(0, 10)}`, link: '', file: x.id };
         if (as === 'notes') { (it.refs = it.refs || []).push({ title: `From ${x.byName}: ${(x.cg && x.cg.title) || x.name}`, lines: x.cg ? [x.cg.summary].concat((x.cg.lines || []).map((l) => l.desc + (l.amount ? ' · ' + l.amount : '')), (x.cg.exclusions || []).map((e) => 'Not included: ' + e), x.cg.schedule ? ['Schedule: ' + x.cg.schedule] : []).filter(Boolean).slice(0, 30) : [x.name] }); }
         x.used = { as, at: nowIso(), by: by.name };
         await setJSON(PM_DOCS(slug), list); r.updatedAt = nowIso(); await setJSON(PM_KEY(slug), r);
-        await pmLog(slug, it.id, by, as === 'proposal' ? `accepted ${x.name} as ${x.byName}'s proposal` : as === 'notes' ? `added ${x.name} to this item's notes` : `set aside ${x.name}`);
+        const bidder = r.data.people.find((p) => p.id === x.byId && p.bidFor);
+        await pmLog(slug, bidder ? `${it.id}~${bidder.id}` : it.id, by, as === 'proposal' ? `accepted ${x.name} as ${x.byName}'s proposal` : as === 'notes' ? `added ${x.name} to this item's notes` : `set aside ${x.name}`);
         if (who.tier === 2) await pmReport(slug, by, [`${as === 'proposal' ? 'accepted' : as === 'notes' ? 'added' : 'set aside'} ${x.byName}'s ${x.name} on ${it.name}`], it.id);
         return res.status(200).json({ ok: true, doc: x, data: pmPublic(r, who) });
       }
       const it = pmItems(r.data).find((i) => i.id === clean(String(b.item || ''), 30));
       if (!pmCanItem(who, it)) return res.status(403).json({ ok: false, error: 'This item isn\'t shared with you.' });
-      if (action === 'pm-seen') { await redis(['HSET', PM_SEEN(slug, it.id), who.me.id, nowIso()]); return res.status(200).json({ ok: true }); }
+      const to = who.role === 'gc' && b.to && r.data.people.some((p) => p.id === b.to && p.bidFor && (it.who || []).includes(p.bidFor)) ? clean(String(b.to), 30) : '', tk = pmTk(it.id, who, to);
+      if (action === 'pm-seen') { await redis(['HSET', PM_SEEN(slug, tk), who.me.id, nowIso()]); return res.status(200).json({ ok: true }); }
       if (await rateLimited(`cg:rl:pm:${ip(req)}`, 120, 3600)) return res.status(429).json({ ok: false, error: 'Too many messages. Try again later.' });
       if (action === 'pm-doc-up') {
         if (await rateLimited(`cg:rl:pmdoc:${ip(req)}`, 30, 86400)) return res.status(429).json({ ok: false, error: 'Too many uploads today.' });
@@ -857,7 +916,8 @@ export default async function handler(req, res) {
           note: T(b.note, 600), at: nowIso(), byId: who.me.id, byName: who.me.company || who.me.name || who.me.trade || 'Sub', byTrade: who.me.trade || '', by: by.name || by.company || who.me.trade || '', status: 'reading' };
         await redis(['SET', `cg:file:${x.id}`, data]);
         list.push(x); await setJSON(PM_DOCS(slug), list);
-        await pmLog(slug, it.id, by.name ? by : Object.assign(by, { name: x.byName }), `uploaded ${kind === 'proposal' ? 'their proposal' : 'a document'}: ${x.name}`);
+        if (kind === 'proposal' && who.me.bidFor) { const pp = r.data.people.find((q2) => q2.id === who.me.id); if (pp && !['hired', 'passed'].includes(pp.status)) { pp.status = 'proposal'; await setJSON(PM_KEY(slug), r); } }
+        await pmLog(slug, tk, by.name ? by : Object.assign(by, { name: x.byName }), `uploaded ${kind === 'proposal' ? 'their proposal' : 'a document'}: ${x.name}`);
         if (who.tier === 2 || who.role === 'sub') await pmReport(slug, by.name ? by : Object.assign(by, { name: x.byName }), [`uploaded ${kind === 'proposal' ? 'their proposal' : 'a document'} on ${it.name}: ${x.name}`], it.id);
         return res.status(200).json({ ok: true, doc: pmDocPublic(x, who.role === 'gc') });
       }
@@ -866,6 +926,7 @@ export default async function handler(req, res) {
         if (!a) return res.status(400).json({ ok: false, error: 'No such line' });
         a.done = !!b.done; a.by = a.done ? (who.me.name || who.me.company) : ''; a.at = a.done ? nowIso() : '';
         await setJSON(PM_KEY(slug), r);
+        if (who.me.bidFor && who.me.status !== 'hired') return res.status(403).json({ ok: false, error: 'The GC ticks these on site.' });
         await pmLog(slug, it.id, pmBy(who), (a.done ? 'checked: ' : 'unchecked: ') + a.text);
         if (who.tier === 2) await pmReport(slug, pmBy(who), [`${a.done ? 'checked' : 'unchecked'} “${T(a.text, 80)}” on ${it.name}`], it.id);
         return res.status(200).json({ ok: true, line: a });
@@ -874,10 +935,10 @@ export default async function handler(req, res) {
       const text = T(b.text, 4000), type = PM_TYPES.includes(b.type) ? b.type : 'note';
       if (!text) return res.status(400).json({ ok: false, error: 'Write a message first' });
       const m = { id: token(6), at: nowIso(), by: pmBy(who), type, text };
-      await redis(['RPUSH', PM_MSG(slug, it.id), JSON.stringify(m)]);
-      await redis(['HSET', PM_SEEN(slug, it.id), who.me.id, m.at]);
+      await redis(['RPUSH', PM_MSG(slug, tk), JSON.stringify(m)]);
+      await redis(['HSET', PM_SEEN(slug, tk), who.me.id, m.at]);
       if (who.tier === 2 || who.role === 'sub') await pmReport(slug, m.by, [`posted a ${type === 'todo' ? 'to-do' : type} on ${it.name}: “${T(text, 90)}”`], it.id);
-      return res.status(200).json({ ok: true, msg: m });
+      return res.status(200).json({ ok: true, msg: m, tk });
     }
 
     // ── public: submit a quote
