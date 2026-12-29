@@ -243,7 +243,7 @@ function setDemoRole(as){
 function view(){
   const d=clone(FULL);
   if(!DEMO||ROLE==='gc')return d;
-  if(ROLE==='join'){const me={id:'_invite',bidFor:SLOT&&SLOT.id,status:'viewed'};d.phases=d.phases.map(ph=>Object.assign(ph,{items:ph.items.filter(i=>sees(me,i))})).filter(ph=>ph.items.length);d.phases.forEach(ph=>ph.items.forEach(i=>{if(i.proposal)i.proposal={status:'pending',note:i.proposal.ask||(i.proposal.status==='pending'?i.proposal.note:'')};}));d.people=d.people.filter(p=>p.role!=='sub');delete d.project.client;return d;}
+  if(ROLE==='join'){if(!(SLOT&&SLOT.peek)){d.phases=[];d.people=[];return d;}const me={id:'_invite',bidFor:SLOT&&SLOT.id,status:'viewed'};d.phases=d.phases.map(ph=>Object.assign(ph,{items:ph.items.filter(i=>sees(me,i))})).filter(ph=>ph.items.length);d.phases.forEach(ph=>ph.items.forEach(i=>{if(i.proposal)i.proposal={status:'pending',note:i.proposal.ask||(i.proposal.status==='pending'?i.proposal.note:'')};}));d.people=d.people.filter(p=>p.role!=='sub');delete d.project.client;return d;}
   if(ROLE==='sub'){d.phases=d.phases.map(ph=>Object.assign(ph,{items:ph.items.filter(i=>sees(ME,i))})).filter(ph=>ph.items.length);
     if(ME.bidFor)d.phases.forEach(ph=>ph.items.forEach(i=>{if(i.proposal)i.proposal={status:i.proposal.by===ME.id?'received':'pending',note:i.proposal.by===ME.id?i.proposal.note:(i.proposal.ask||(i.proposal.status==='pending'?i.proposal.note:''))};}));
     d.people=d.people.filter(p=>p.role!=='sub'||p.id===ME.id);delete d.project.client;return d;}

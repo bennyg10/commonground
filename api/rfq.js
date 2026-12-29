@@ -445,7 +445,8 @@ function sanitizePm(d, prev) {
     const w = was[id] || {}, open = role === 'sub' && (w.id ? !!w.open : !!p.open);
     const key = role === 'pm' || open ? undefined : (w.key || token(18));   // private links are made here, never taken from the browser
     const tier = role === 'pm' ? 1 : role === 'gc' ? (+p.tier === 1 ? 1 : 2) : undefined;   // Tier 1 = master controls, Tier 2 = GC/PM who reports to Tier 1
-    return { id, role, tier, open: open || undefined, bidFor: w.bidFor || undefined, status: w.status || undefined, joinedAt: w.joinedAt || undefined, name: T(p.name, 80), company: T(p.company, 120), trade: T(p.trade, 60), license: T(p.license, 60), phone: T(p.phone, 40), email: T(p.email, 120), key };
+    const peek = open && (w.id ? !!w.peek : !!p.peek);   // invite shows the trade's items before sign-up (off by default: register first)
+    return { id, role, tier, open: open || undefined, peek: peek || undefined, bidFor: w.bidFor || undefined, status: w.status || undefined, joinedAt: w.joinedAt || undefined, name: T(p.name, 80), company: T(p.company, 120), trade: T(p.trade, 60), license: T(p.license, 60), phone: T(p.phone, 40), email: T(p.email, 120), key };
   });
   const pid = new Set(people.map((p) => p.id));
   const item = (x) => (x && x.name ? {
@@ -473,6 +474,10 @@ async function loadPm(slug) {
     for (const p of r.data.people) if (p.role === 'sub' && !p.name && !p.company && !p.bidFor) { p.open = true; delete p.key; }
     for (const it of pmItems(r.data)) if (it.refs) it.refs = it.refs.filter((x) => !/^Not in that report/.test(x.title || ''));
     r.mig = 1; if (storageReady()) await setJSON(PM_KEY(slug), r);
+  }
+  if ((+r.mig || 0) < 2 && slug === '1329goucher') {   // Goucher's HVAC invite shows the project before sign-up (Ben, Dec 28); other invites register first
+    const h = r.data.people.find((p) => p.id === 'hvac' && p.open); if (h) h.peek = true;
+    r.mig = 2; if (storageReady()) await setJSON(PM_KEY(slug), r);
   }
   r.slug = slug;
   if (r.approvedAt === '2026-12-29T02:19:12.125Z') { r.approvedAt = ''; if (storageReady()) await setJSON(PM_KEY(slug), r); }   // Dec 28 test click on a preview link, not Maria
@@ -683,8 +688,8 @@ export default async function handler(req, res) {
         const demo = demoHost;
         if (joining) {   // anyone with the trade's link quotes from it: they add their name and company first
           let es = {}; try { es = JSON.parse(readPage('pm-es.json')); } catch (e) {}
-          const look = pmPublic(r, { role: 'sub', me: { id: '_invite', role: 'sub', bidFor: slot.id, status: 'viewed' } });   // the trade's part of the project, read-only until they add their details
-          return sendHtml(res, inject(readPage('progress.html'), 'CG_PM', { slug: pubSlug, es, stage: pmStage(r), role: 'join', slot: { id: slot.id, trade: slot.trade, path: trade }, data: look }));
+          const look = slot.peek ? pmPublic(r, { role: 'sub', me: { id: '_invite', role: 'sub', bidFor: slot.id, status: 'viewed' } }) : { project: { address: r.data.project.address, city: r.data.project.city, title: r.data.project.title }, people: [], phases: [] };   // the trade's part of the project, read-only until they add their details
+          return sendHtml(res, inject(readPage('progress.html'), 'CG_PM', { slug: pubSlug, es, stage: pmStage(r), role: 'join', slot: { id: slot.id, trade: slot.trade, path: trade, peek: !!slot.peek }, data: look }));
         }
         if (who.role === 'client' && !demo) {
           const key = storageReady() ? await redis(['GET', `cg:propkey:${slug}`]).catch(() => null) : null;
