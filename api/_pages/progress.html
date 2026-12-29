@@ -222,7 +222,7 @@ const person=id=>FULL.people.find(p=>p.id===id)||D.people.find(p=>p.id===id);
 const pname=p=>p?(p.name&&p.company?p.name+' · '+p.company:(p.name||p.company||p.trade||'')):'';
 const plabel=p=>p?(p.company||p.name||p.trade||'Sub'):'';
 const canPost=it=>ROLE==='gc'||(ROLE==='sub'&&ME&&(it.who||[]).includes(ME.id));
-const isLocked=ph=>ph.lock&&!APPROVED;
+const isLocked=()=>false;   // the project page is always open; locks live on the proposal's Progress tab
 const mapUrl=a=>'https://maps.google.com/?q='+encodeURIComponent(a);
 function siteCard(pj){const a=[pj.address,pj.city].filter(Boolean).join(', ');return a?'<div class="site"><div><div class="eyebrow" style="margin-bottom:2px">Job site</div><div class="site-a">'+esc(pj.address||'')+'</div><div class="it-s">'+esc(pj.city||'')+'</div></div><a class="cta sm ghost" href="'+esc(mapUrl(a))+'" target="_blank" rel="noopener">Directions</a></div>':'';}
 const roleLabel=p=>ROLE!=='gc'?(p.role==='pm'?'Project manager':p.role==='gc'?'General contractor':(p.trade||'Sub')):p.role==='pm'?'Co-GC · Master · Tier 1':p.role==='gc'?(p.tier===1?'GC · Master · Tier 1':'GC · Tier 2'):(p.trade||'Sub');
@@ -483,9 +483,8 @@ function editItem(id,phIdx){
 function editPhase(pi){
   const ph=clone(FULL.phases[pi]);
   form('Edit phase','<label class="fl" for="eN">Phase</label><input class="f" id="eN" value="'+esc(ph.name)+'">'+
-    '<label class="fl">Status</label>'+opts('st',[['done','Completed'],['now','In progress'],['next','Up next']],ph.status)+
-    (TIER===1?'<label class="fl">Before approval</label>'+opts('lk',[['1','Locked'],['0','Open']],ph.lock?'1':'0')+'<p class="hint">Locked phases open by themselves when the homeowner approves.</p>':''),
-    async()=>{const next=clone(FULL);Object.assign(next.phases[pi],{name:val('eN')||ph.name,status:optVal('st')||'next'},TIER===1?{lock:optVal('lk')==='1'}:{});if(await saveFull(next,'Saved'))closeForm();});
+    '<label class="fl">Status</label>'+opts('st',[['done','Completed'],['now','In progress'],['next','Up next']],ph.status),
+    async()=>{const next=clone(FULL);Object.assign(next.phases[pi],{name:val('eN')||ph.name,status:optVal('st')||'next'});if(await saveFull(next,'Saved'))closeForm();});
 }
 function editPerson(id,asGc){
   const isNew=!id,p=isNew?{role:asGc?'gc':'sub',tier:asGc?2:undefined,name:'',company:'',trade:asGc?'General contractor':'',license:'',phone:'',email:''}:clone(FULL.people.find(x=>x.id===id)),gcf=p.role==='gc';
@@ -528,7 +527,7 @@ document.addEventListener('click',async e=>{
   if(t.id==='fDel'){FORM&&FORM.onDel&&FORM.onDel();return;}
   if(t.id==='fCancel'){closeForm();return;}
   if(t.dataset.as){setDemoRole(t.dataset.as);closeItem();history.replaceState(null,'',location.pathname+location.search);return;}
-  if(t.id==='resetDemo'){try{localStorage.removeItem(DKEY);}catch(er){}location.hash='';location.reload();return;}
+  if(t.id==='resetDemo'){try{localStorage.removeItem(DKEY);}catch(er){}history.replaceState(null,'',location.pathname+location.search);location.reload();return;}
 });
 $('scrBack').onclick=()=>{if(FORM){closeForm();return;}if(history.state&&history.state.i)history.back();else{closeItem();history.replaceState(null,'',location.pathname+location.search);}};
 window.addEventListener('popstate',()=>{FORM=null;const m=location.hash.match(/^#i=(.+)$/);if(m)openItem(decodeURIComponent(m[1]),false);else if(OPEN)closeItem();});
@@ -536,7 +535,10 @@ document.addEventListener('input',e=>{if(e.target.id==='msgIn'){e.target.style.h
 document.addEventListener('keydown',e=>{if(e.target.id==='msgIn'&&e.key==='Enter'&&(e.metaKey||e.ctrlKey)){e.preventDefault();send();}});
 
 /* ── start */
-if(DEMO){$('demoBar').hidden=false;setDemoRole('master');}
+if(DEMO){$('demoBar').hidden=false;
+  const solo=(location.search.match(/[?&]as=(master|gc|hvac|client)\b/)||[])[1];
+  if(solo){$('seg').style.display='none';$('seg').previousElementSibling.textContent=({master:'Master',gc:'GC',hvac:'HVAC',client:'Homeowner'})[solo]+' view';}
+  setDemoRole(solo||'master');}
 render();
 {const m=location.hash.match(/^#i=(.+)$/);if(m)openItem(decodeURIComponent(m[1]),false);}
 </script>
