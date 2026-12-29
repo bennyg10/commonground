@@ -1,0 +1,91 @@
+{
+ "seedRev": 1,
+ "project": {
+  "address": "1329 Goucher St",
+  "city": "Pacific Palisades, CA 90272",
+  "title": "Post-fire remediation & restoration",
+  "client": "Maria Alden"
+ },
+ "people": [
+  { "id": "ben", "role": "pm", "name": "Ben", "company": "Common Ground", "trade": "Project manager" },
+  { "id": "gc", "role": "gc", "name": "Javier Trujillo", "company": "Trujillo Construction", "trade": "General contractor" },
+  { "id": "hvac", "role": "sub", "name": "", "company": "SoCal Climate Control & Mechanical", "trade": "HVAC", "license": "CSLB 1043665", "phone": "", "email": "" }
+ ],
+ "phases": [
+  { "id": "pre", "name": "Pre-construction", "status": "now", "items": [
+   { "id": "env-test", "name": "Pre-construction environmental testing", "note": "Completed before construction", "status": "done", "who": [] },
+   { "id": "hvac-walk", "name": "HVAC walkthrough with SoCal Climate Control", "note": "Confirm the two replacement systems and duct routes", "status": "now", "who": ["hvac"],
+     "when": "Tue, Dec 29 · time to confirm", "where": "1329 Goucher St",
+     "goal": "Walk both systems and every duct route together, so SoCal can send one accurate, itemized quote for the minimum replacement the fire requires. No guesses, no surprises later.",
+     "agenda": [
+      { "text": "Unit 2 size: the priced section lists an 80,000 BTU furnace and a 4-ton coil for the 5-ton system. Which is right?" },
+      { "text": "Ducting: the scope says 79 ft of metal duct per unit, the priced section says 119 ft. Measure the real runs." },
+      { "text": "Which duct runs, plenums and flex lines have to be replaced, and which (if any) can stay." },
+      { "text": "Zoning: dampers and a zoning board are listed on Unit 1 only. Does Unit 2 need zoning?" },
+      { "text": "Return plenum: is one needed on Unit 2?" },
+      { "text": "Ceiling and wall access: where drywall has to open, and who opens and patches it." },
+      { "text": "Registers, returns and thermostats: count them room by room." },
+      { "text": "Permits and HERS testing for both systems: who pulls and pays." },
+      { "text": "Earliest start date and how many days on site." }
+     ],
+     "refs": [
+      { "title": "What the Mar 15 report found", "lines": [
+       "Direct fire damage, heavy smoke and ash; the front door blew open during the fires.",
+       "Do not run the HVAC until it is replaced, or it will recontaminate the house.",
+       "White ash in both systems and the plenum insulation, around the furnace and in the drain pan.",
+       "Hygienist's report positive for lead, soot, heavy metals and combustion byproducts.",
+       "Coils, heat exchanger interiors, plenum lining and flex duct lining can't be cleaned, so they are replaced.",
+       "Existing condensers are R-410A; new R454B coils need matching condensers."
+      ] },
+      { "title": "Unit 1 · first floor · 4 ton", "lines": [
+       "4-ton condenser, variable speed, R454B, 208/230V single phase",
+       "80,000 BTU ultra low NOx gas furnace, 80%, two stage, variable speed blower",
+       "4-ton horizontal evaporator coil, R454B, refrigerant detection included",
+       "Wi-Fi thermostat",
+       "Supply plenum, return plenum box, sheet-metal furnace stand",
+       "About 79 ft metal supply and return duct · 11 new supply flex runs",
+       "3 zone dampers and a Honeywell zoning board",
+       "Honeywell F100 filter cabinet (20×25×4)",
+       "Drain pan, float switch, condensate safety switch, PVC condensate line",
+       "PVC flue vent, composite pad, fused disconnect, electrical whip, locking caps",
+       "Permit and HERS test"
+      ] },
+      { "title": "Unit 2 · second floor · 5 ton", "lines": [
+       "Same list as Unit 1 with a 5-ton condenser, 100,000 BTU furnace and 5-ton coil",
+       "No return plenum box and no zoning listed"
+      ] },
+      { "title": "Not in the estimate", "lines": [
+       "Drywall opening and patching to reach the ducts",
+       "Electrical, gas line and roof work",
+       "Title 24, asbestos, smoke and CO detectors"
+      ] }
+     ],
+     "bring": [
+      "The Mar 15 report (estimate 416196268)",
+      "Tape or laser measure for every duct run",
+      "Equipment cut sheets for both systems",
+      "Your earliest open install dates"
+     ],
+     "proposal": { "status": "pending", "note": "Not yet. Send your revised quote here after the walkthrough, built from what we confirm on site." }
+   },
+   { "id": "approve", "name": "Proposal approval & down payment", "note": "Starts the schedule", "status": "next", "who": [], "cta": "approve" }
+  ] },
+  { "id": "ext", "name": "Exterior restoration", "status": "next", "lock": true, "items": [
+   { "id": "ext-1", "name": "Stucco, glazing and exterior finishes", "note": "Weeks 1–3", "status": "next", "who": [] }
+  ] },
+  { "id": "dhc", "name": "Drywall, HVAC & concrete", "status": "next", "lock": true, "items": [
+   { "id": "drywall", "name": "Drywall replacement", "note": "Weeks 2–6", "status": "next", "who": [] },
+   { "id": "hvac-install", "name": "Two new HVAC systems and ductwork", "note": "Weeks 2–6", "status": "next", "who": ["hvac"],
+     "goal": "Replace both systems and the contaminated ductwork to the scope confirmed at the walkthrough.",
+     "proposal": { "status": "pending", "note": "Waiting on the revised quote from the walkthrough." } },
+   { "id": "concrete", "name": "Concrete platforms", "note": "Weeks 2–6", "status": "next", "who": [] }
+  ] },
+  { "id": "pf", "name": "Paint & floors", "status": "next", "lock": true, "items": [
+   { "id": "paint", "name": "Interior painting", "note": "Weeks 5–9", "status": "next", "who": [] },
+   { "id": "floors", "name": "Floors, trim and millwork", "note": "Weeks 5–9", "status": "next", "who": [] }
+  ] },
+  { "id": "punch", "name": "Punch list & final walkthrough", "status": "next", "lock": true, "items": [
+   { "id": "punch-1", "name": "Punch list, touch-ups and a final walkthrough with you", "note": "Week 10", "status": "next", "who": [] }
+  ] }
+ ]
+}

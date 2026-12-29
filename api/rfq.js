@@ -386,7 +386,7 @@ function sanitizeDoc(d) {
     accept: { title: T(ac.title, 120), sub: T(ac.sub, 600), fine: T(ac.fine, 400) },
     progress: d.progress && typeof d.progress === 'object' ? (() => { const pr = d.progress, st = (v) => (['done', 'now', 'next'].includes(v) ? v : 'next');
       return { title: T(pr.title, 120), sub: T(pr.sub, 600),
-        phases: arr(pr.phases, 12, (x) => (x && x.name ? { name: T(x.name, 120), status: st(x.status), items: arr(x.items, 20, (i) => (i && i.name ? { name: T(i.name, 200), note: T(i.note, 300), status: st(i.status) } : null)) } : null)),
+        phases: arr(pr.phases, 12, (x) => (x && x.name ? { name: T(x.name, 120), status: st(x.status), lock: !!x.lock || undefined, items: arr(x.items, 20, (i) => (i && i.name ? { name: T(i.name, 200), note: T(i.note, 300), status: st(i.status), cta: i.cta === 'approve' ? 'approve' : undefined } : null)) } : null)),
         payments: arr(pr.payments, 30, (x) => (x && (x.label || x.amount) ? { label: T(x.label, 120), date: T(x.date, 40), amount: num(x.amount, 1e8) } : null)) }; })() : undefined,
   };
 }
@@ -427,6 +427,90 @@ function cleanPick(p) {
 const PRIVATE_PAGE = '<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><title>Private proposal</title><body style="background:#F4EFE7;color:#2E2924;font:16px/1.6 system-ui,sans-serif;text-align:center;padding:20vh 24px"><p><b>This proposal is private.</b></p><p>Open it with the link your contractor sent you.</p></body>';
 
 function propdocSeed(slug) { try { return JSON.parse(readPage(`propdoc-seed-${slug}.json`)); } catch (e) { return null; } }
+
+// ── project page (/progress/<slug>): one record, three views — homeowner, GC (edits), and each sub (only their own items).
+// Threads are append-only: every message, status change and checked agenda line is kept with who and when.
+const PM_KEY = (s) => `cg:pm:${s}`, PM_MSG = (s, i) => `cg:pmmsg:${s}:${i}`, PM_SEEN = (s, i) => `cg:pmseen:${s}:${i}`;
+const PM_TYPES = ['note', 'question', 'decision', 'todo', 'proposal'];
+function pmSeed(slug) { try { return JSON.parse(readPage(`pm-seed-${slug}.json`)); } catch (e) { return null; } }
+function sanitizePm(d, prev) {
+  d = d && typeof d === 'object' ? d : {};
+  const o = (x) => (x && typeof x === 'object' ? x : {}), pj = o(d.project), st = (v) => (['done', 'now', 'next'].includes(v) ? v : 'next');
+  const was = Object.fromEntries((((prev || {}).people) || []).map((p) => [p.id, p]));
+  const ids = new Set(), uid = (v, pre) => { let id = T(v, 24).replace(/[^a-z0-9-]/gi, '') || pre + Math.random().toString(36).slice(2, 8); while (ids.has(id)) id += 'x'; ids.add(id); return id; };
+  const people = arr(d.people, 30, (p) => {
+    if (!p || !(p.name || p.company)) return null;
+    const id = uid(p.id, 'p'), role = ['pm', 'gc', 'sub'].includes(p.role) ? p.role : 'sub';
+    const key = role === 'pm' ? undefined : ((was[id] && was[id].key) || token(18));   // private links are made here, never taken from the browser
+    return { id, role, name: T(p.name, 80), company: T(p.company, 120), trade: T(p.trade, 60), license: T(p.license, 60), phone: T(p.phone, 40), email: T(p.email, 120), key };
+  });
+  const pid = new Set(people.map((p) => p.id));
+  const item = (x) => (x && x.name ? {
+    id: uid(x.id, 'i'), name: T(x.name, 200), note: T(x.note, 300), status: st(x.status), who: strs(x.who, 10, 24).filter((w) => pid.has(w)),
+    cta: x.cta === 'approve' ? 'approve' : undefined, when: T(x.when, 80), where: T(x.where, 160), goal: T(x.goal, 1500),
+    agenda: arr(x.agenda, 30, (a) => (a && a.text ? { text: T(a.text, 400), done: !!a.done, by: T(a.by, 80), at: T(a.at, 40) } : null)),
+    refs: arr(x.refs, 10, (r) => (r && (r.title || (r.lines || []).length) ? { title: T(r.title, 120), lines: strs(r.lines, 30, 300) } : null)),
+    bring: strs(x.bring, 20, 300),
+    proposal: x.proposal && typeof x.proposal === 'object' ? { status: x.proposal.status === 'received' ? 'received' : 'pending', note: T(x.proposal.note, 1000), link: /^https:\/\//.test(String(x.proposal.link || '')) ? T(x.proposal.link, 500) : '' } : undefined,
+  } : null);
+  return {
+    project: { address: T(pj.address, 120), city: T(pj.city, 120), title: T(pj.title, 120), client: T(pj.client, 80) },
+    people,
+    phases: arr(d.phases, 12, (ph) => (ph && ph.name ? { id: uid(ph.id, 'ph'), name: T(ph.name, 120), status: st(ph.status), lock: !!ph.lock, items: arr(ph.items, 30, item) } : null)),
+  };
+}
+async function loadPm(slug) {
+  const seed = pmSeed(slug); if (!seed) return null;
+  let r = storageReady() ? await getJSON(PM_KEY(slug)).catch(() => null) : null;
+  if (!r || (+seed.seedRev || 0) > (+r.seedRev || 0)) {
+    r = { data: sanitizePm(seed, r && r.data), seedRev: +seed.seedRev || 0, updatedAt: nowIso(), by: 'seed', approvedAt: (r && r.approvedAt) || '' };
+    if (storageReady()) await setJSON(PM_KEY(slug), r);
+  }
+  return r;
+}
+async function pmWho(req, r, g, s) {
+  const ppl = r.data.people;
+  if (s) { const p = ppl.find((x) => x.role === 'sub' && x.key && x.key === s); if (p) return { role: 'sub', me: p }; }
+  if (g) { const p = ppl.find((x) => x.role === 'gc' && x.key && x.key === g); if (p) return { role: 'gc', me: p }; }
+  const u = await currentUser(req).catch(() => null);
+  if (u && u.admin) return { role: 'gc', admin: true, me: ppl.find((x) => x.role === 'pm') || { id: 'pm', role: 'pm', name: u.name || 'Admin', company: 'Common Ground' } };
+  return { role: 'client', me: null };
+}
+const pmItems = (d) => d.phases.flatMap((ph) => ph.items);
+const pmCanItem = (who, it) => !!it && (who.role === 'gc' || (who.role === 'sub' && (it.who || []).includes(who.me.id)));
+const pmBy = (who) => ({ id: who.me.id, name: who.me.name || who.me.company, company: who.me.company, role: who.me.role });
+function pmPublic(r, who) {
+  const d = JSON.parse(JSON.stringify(r.data)), nokey = (p) => { delete p.key; return p; };
+  if (who.role === 'gc') { d.people.forEach(nokey); return d; }
+  if (who.role === 'sub') {
+    d.phases = d.phases.map((ph) => Object.assign(ph, { items: ph.items.filter((i) => (i.who || []).includes(who.me.id)) })).filter((ph) => ph.items.length);
+    d.people = d.people.filter((p) => p.role !== 'sub' || p.id === who.me.id).map(nokey);
+    d.project = { address: d.project.address, city: d.project.city, title: d.project.title };
+    return d;
+  }
+  d.phases.forEach((ph) => ph.items.forEach((i) => { delete i.agenda; delete i.refs; delete i.bring; delete i.proposal; }));
+  d.people = d.people.map((p) => ({ id: p.id, role: p.role, name: p.name, company: p.company, trade: p.trade }));
+  return d;
+}
+async function pmThreads(slug, items) {
+  const out = {}, seen = {};
+  await Promise.all(items.map(async (it) => {
+    const [m, sn] = await Promise.all([redis(['LRANGE', PM_MSG(slug, it.id), '0', '499']).catch(() => []), redis(['HGETALL', PM_SEEN(slug, it.id)]).catch(() => [])]);
+    if (m && m.length) out[it.id] = m.map((x) => { try { return JSON.parse(x); } catch (e) { return null; } }).filter(Boolean);
+    if (sn && sn.length) { seen[it.id] = {}; for (let i = 0; i < sn.length; i += 2) seen[it.id][sn[i]] = sn[i + 1]; }
+  }));
+  return { msgs: out, seen };
+}
+const pmLog = (slug, it, by, text) => redis(['RPUSH', PM_MSG(slug, it), JSON.stringify({ id: token(6), at: nowIso(), by, type: 'log', text: T(text, 600) })]);
+function pmLinks(req, r, slug, who) {
+  const base = `${siteOrigin(req)}/progress/${publicSlug(slug)}`, L = {};
+  for (const p of r.data.people) {
+    if (p.role === 'sub' && p.key) L[p.id] = `${base}?s=${p.key}`;
+    if (p.role === 'gc' && p.key && who.admin) L[p.id] = `${base}?g=${p.key}`;
+  }
+  L.client = base;
+  return L;
+}
 async function loadPropdoc(slug) { return (await getJSON(`cg:propdoc:${slug}`)) || null; }
 
 async function requireAdmin(req, res) {
@@ -455,6 +539,23 @@ export default async function handler(req, res) {
         const to = view === 'propedit' ? `/proposal/${pubSlug}/edit` : view === 'proposal' ? `/proposal/${pubSlug}` : view === 'manage' ? `/rfq/${pubSlug}/manage` : view === 'walk' ? `/walk/${pubSlug}` : `/rfq/${pubSlug}`;
         res.setHeader('Location', to); return res.status(308).end();
       }
+      if (view === 'progress') {
+        if (canonicalRedirect(req, res, `/progress/${pubSlug}` + (q.s ? `?s=${encodeURIComponent(q.s)}` : q.g ? `?g=${encodeURIComponent(q.g)}` : q.k ? `?k=${encodeURIComponent(q.k)}` : ''))) return;
+        const r = await loadPm(slug);
+        if (!r) return sendHtml(res, '<h1>Project not found</h1>', 404);
+        let who = storageReady() ? await pmWho(req, r, String(q.g || ''), String(q.s || '')) : { role: 'client', me: null };
+        const demo = process.env.VERCEL_ENV === 'preview' && who.role === 'client';
+        if (who.role === 'client' && !demo) {
+          const key = storageReady() ? await redis(['GET', `cg:propkey:${slug}`]).catch(() => null) : null;
+          if (key && String(q.k || '') !== key) return sendHtml(res, PRIVATE_PAGE, 403);
+        }
+        await trackUsage();
+        if (demo) who = { role: 'gc', demo: true, me: r.data.people.find((x) => x.role === 'pm') };
+        const data = pmPublic(r, who), th = who.role === 'client' ? { msgs: {}, seen: {} } : await pmThreads(slug, pmItems(data));
+        return sendHtml(res, inject(readPage('progress.html'), 'CG_PM', { slug: pubSlug, role: who.role, demo: !!who.demo, admin: !!who.admin, me: who.me ? { id: who.me.id, name: who.me.name, company: who.me.company, role: who.me.role, trade: who.me.trade } : null,
+          g: who.role === 'gc' && !who.admin && !who.demo ? String(q.g || '') : '', s: who.role === 'sub' ? String(q.s || '') : '',
+          data, msgs: th.msgs, seen: th.seen, approvedAt: r.approvedAt || '', updatedAt: r.updatedAt, links: who.role === 'gc' && !who.demo ? pmLinks(req, r, slug, who) : null }));
+      }
       if (view === 'proposal') {
         if (canonicalRedirect(req, res, `/proposal/${pubSlug}`)) return;
         let html; try { html = readPage(`proposal-${slug}.html`); } catch (e) { return sendHtml(res, '<h1>Proposal not found</h1>', 404); }
@@ -467,7 +568,7 @@ export default async function handler(req, res) {
         const photos = storageReady() ? await proposalPhotos(slug) : {};
         const ps = storageReady() ? await proposalSections(slug).catch(() => null) : null;
         const doc = storageReady() ? await loadPropdoc(slug).catch(() => null) : null;
-        return sendHtml(res, inject(html, 'CG_PROP', { slug: pubSlug, photos, sections: ps && ps.sections, contingency: ps ? ps.contingency : 0, doc: doc && doc.doc ? clientDoc(doc.doc) : undefined, respond: storageReady(), builder: storageReady() ? await builderFor(pubSlug).catch(() => null) : null }));
+        return sendHtml(res, inject(html, 'CG_PROP', { slug: pubSlug, photos, sections: ps && ps.sections, contingency: ps ? ps.contingency : 0, doc: doc && doc.doc ? clientDoc(doc.doc) : undefined, approvedAt: (((storageReady() && pmSeed(slug)) ? await loadPm(slug).catch(() => null) : null) || {}).approvedAt || '', respond: storageReady(), builder: storageReady() ? await builderFor(pubSlug).catch(() => null) : null }));
       }
       // a GC / sub version as he will see it: the page reads its content from the editor around it (or, in the demo, from this browser)
       if (view === 'version') return sendHtml(res, readPage('rfq.html').replace('</head>', `<script>window.CG_VSLUG=${safeJSON(pubSlug)};\n${readPage('version-view.js')}</script>\n</head>`));
@@ -533,6 +634,7 @@ export default async function handler(req, res) {
         if (!/^\d{4}-\d{2}-\d{2}$/.test(r.day)) return res.status(400).json({ ok: false, error: 'Pick a day' });
       }
       await redis(['LPUSH', `cg:propresp:${slug}`, JSON.stringify(r)]);
+      if (mode === 'approve') { const pm = await loadPm(slug).catch(() => null); if (pm && !pm.approvedAt) { pm.approvedAt = r.at; await setJSON(PM_KEY(slug), pm); } }
       const cfg = await getJSON(`cg:rfq:${slug}`);
       const title = (cfg && cfg.title ? cfg.title.split('·')[0].trim() : slug);
       let emailed = false;
@@ -552,6 +654,41 @@ export default async function handler(req, res) {
         emailed = !!(m && m.ok);
       }
       return res.status(200).json({ ok: true, emailed });
+    }
+
+    // ── project page: GC saves, anyone on an item posts to its thread, checks agenda lines, marks it seen
+    if (req.method === 'POST' && ['pm-save', 'pm-msg', 'pm-check', 'pm-seen'].includes(action)) {
+      const r = await loadPm(slug);
+      if (!r) return res.status(404).json({ ok: false, error: 'Project not found' });
+      const who = await pmWho(req, r, String(b.g || ''), String(b.s || ''));
+      if (who.role === 'client') return res.status(401).json({ ok: false, error: 'Open your private link to do this.' });
+      if (action === 'pm-save') {
+        if (who.role !== 'gc') return res.status(403).json({ ok: false, error: 'Only the GC can edit the project.' });
+        const next = sanitizePm(b.data, r.data), by = pmBy(who), before = Object.fromEntries(pmItems(r.data).map((i) => [i.id, i]));
+        const SL = { done: 'Done', now: 'In progress', next: 'Up next' };
+        await Promise.all(pmItems(next).filter((i) => before[i.id] && before[i.id].status !== i.status).map((i) => pmLog(slug, i.id, by, `moved this to ${SL[i.status]}`)));
+        r.data = next; r.updatedAt = nowIso(); r.by = by.name;
+        await setJSON(PM_KEY(slug), r);
+        return res.status(200).json({ ok: true, data: pmPublic(r, who), links: pmLinks(req, r, slug, who), updatedAt: r.updatedAt });
+      }
+      const it = pmItems(r.data).find((i) => i.id === clean(String(b.item || ''), 30));
+      if (!pmCanItem(who, it)) return res.status(403).json({ ok: false, error: 'This item isn\'t shared with you.' });
+      if (action === 'pm-seen') { await redis(['HSET', PM_SEEN(slug, it.id), who.me.id, nowIso()]); return res.status(200).json({ ok: true }); }
+      if (await rateLimited(`cg:rl:pm:${ip(req)}`, 120, 3600)) return res.status(429).json({ ok: false, error: 'Too many messages. Try again later.' });
+      if (action === 'pm-check') {
+        const a = (it.agenda || [])[+b.i];
+        if (!a) return res.status(400).json({ ok: false, error: 'No such line' });
+        a.done = !!b.done; a.by = a.done ? (who.me.name || who.me.company) : ''; a.at = a.done ? nowIso() : '';
+        await setJSON(PM_KEY(slug), r);
+        await pmLog(slug, it.id, pmBy(who), (a.done ? 'checked: ' : 'unchecked: ') + a.text);
+        return res.status(200).json({ ok: true, line: a });
+      }
+      const text = T(b.text, 4000), type = PM_TYPES.includes(b.type) ? b.type : 'note';
+      if (!text) return res.status(400).json({ ok: false, error: 'Write a message first' });
+      const m = { id: token(6), at: nowIso(), by: pmBy(who), type, text };
+      await redis(['RPUSH', PM_MSG(slug, it.id), JSON.stringify(m)]);
+      await redis(['HSET', PM_SEEN(slug, it.id), who.me.id, m.at]);
+      return res.status(200).json({ ok: true, msg: m });
     }
 
     // ── public: submit a quote
