@@ -4,7 +4,8 @@
   "address": "1329 Goucher St",
   "city": "Pacific Palisades, CA 90272",
   "title": "Post-fire remediation & restoration",
-  "client": "Maria Alden"
+  "client": "Maria Alden",
+  "askLang": false
  },
  "people": [
   {

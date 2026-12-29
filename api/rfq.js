@@ -462,7 +462,7 @@ function sanitizePm(d, prev) {
     proposal: x.proposal && typeof x.proposal === 'object' ? { status: x.proposal.status === 'received' ? 'received' : 'pending', note: T(x.proposal.note, 1000), ask: T(x.proposal.ask, 1000), by: T(x.proposal.by, 30), file: T(x.proposal.file, 40), link: /^https:\/\//.test(String(x.proposal.link || '')) ? T(x.proposal.link, 500) : '' } : undefined,
   } : null);
   return {
-    project: { address: T(pj.address, 120), city: T(pj.city, 120), title: T(pj.title, 120), client: T(pj.client, 80) },
+    project: { address: T(pj.address, 120), city: T(pj.city, 120), title: T(pj.title, 120), client: T(pj.client, 80), askLang: pj.askLang === undefined ? true : !!pj.askLang },   // ask for the language on the first visit (new projects); Goucher keeps just the toggle
     people,
     phases: arr(d.phases, 12, (ph) => (ph && ph.name ? { id: uid(ph.id, 'ph'), name: T(ph.name, 120), status: st(ph.status), lock: !!ph.lock, items: arr(ph.items, 30, item) } : null)),
   };
@@ -491,6 +491,7 @@ async function loadPm(slug) {
     const it = pmItems(r.data).find((i) => i.id === 'hvac-walk'); if (it && !it.home) it.home = PM_HOME_WALK;
     r.mig = 4; if (storageReady()) await setJSON(PM_KEY(slug), r);
   }
+  if ((+r.mig || 0) < 5 && slug === '1329goucher') { r.data.project.askLang = false; r.mig = 5; if (storageReady()) await setJSON(PM_KEY(slug), r); }   // Goucher: toggle only (Ben, Dec 28)
   r.slug = slug;
   if (r.approvedAt === '2026-12-29T02:19:12.125Z') { r.approvedAt = ''; if (storageReady()) await setJSON(PM_KEY(slug), r); }   // Dec 28 test click on a preview link, not Maria
   return r;
@@ -710,7 +711,7 @@ export default async function handler(req, res) {
         if (joining) {   // anyone with the trade's link quotes from it: they add their name and company first
           let es = {}, el = {}; try { es = JSON.parse(readPage('pm-es.json')); el = JSON.parse(readPage('pm-el.json')); } catch (e) {}
           const look = slot.peek ? pmPublic(r, { role: 'sub', me: { id: '_invite', role: 'sub', bidFor: slot.id, status: 'viewed' } }) : { project: { address: r.data.project.address, city: r.data.project.city, title: r.data.project.title }, people: [], phases: [] };   // the trade's part of the project, read-only until they add their details
-          return sendHtml(res, inject(readPage('progress.html'), 'CG_PM', { slug: pubSlug, es, el, stage: pmStage(r), role: 'join', slot: { id: slot.id, trade: slot.trade, path: trade, peek: !!slot.peek }, previewAs, data: look }));
+          return sendHtml(res, inject(readPage('progress.html'), 'CG_PM', { slug: pubSlug, es, el, askLang: !!r.data.project.askLang, stage: pmStage(r), role: 'join', slot: { id: slot.id, trade: slot.trade, path: trade, peek: !!slot.peek }, previewAs, data: look }));
         }
         if (who.role === 'client' && !demo) {
           const key = storageReady() ? await redis(['GET', `cg:propkey:${slug}`]).catch(() => null) : null;
@@ -721,7 +722,7 @@ export default async function handler(req, res) {
         if (previewHome) who = { role: 'client', me: null };
         const data = pmPublic(r, who), th = who.role === 'client' ? { msgs: {}, seen: {} } : await pmThreads(slug, pmItems(data), who, r.data.people);
         let es = {}, el = {}; try { es = JSON.parse(readPage('pm-es.json')); el = JSON.parse(readPage('pm-el.json')); } catch (e) {}
-        return sendHtml(res, inject(readPage('progress.html'), 'CG_PM', { slug: pubSlug, es, el, stage: pmStage(r), solo: demo ? clean(String(q.trade || ''), 30).toLowerCase() : '', role: who.role, demo: !!who.demo, admin: !!who.admin, me: who.me ? { id: who.me.id, name: who.me.name, company: who.me.company, role: who.me.role, trade: who.me.trade, tier: who.me.tier, bidFor: who.me.bidFor, status: who.me.bidFor && who.me.status !== 'passed' && !pmSlotOpen(r.data, who.me) ? 'passed' : who.me.status, phone: who.me.phone } : null,
+        return sendHtml(res, inject(readPage('progress.html'), 'CG_PM', { slug: pubSlug, es, el, askLang: !!r.data.project.askLang, stage: pmStage(r), solo: demo ? clean(String(q.trade || ''), 30).toLowerCase() : '', role: who.role, demo: !!who.demo, admin: !!who.admin, me: who.me ? { id: who.me.id, name: who.me.name, company: who.me.company, role: who.me.role, trade: who.me.trade, tier: who.me.tier, bidFor: who.me.bidFor, status: who.me.bidFor && who.me.status !== 'passed' && !pmSlotOpen(r.data, who.me) ? 'passed' : who.me.status, phone: who.me.phone } : null,
           g: who.role === 'gc' && !who.admin && !who.demo ? String(q.g || '') : '', s: who.role === 'sub' ? String(q.s || cookieVal(req, `cg_pms_${slug}`) || '') : '',
           tier: who.tier || 0, activity: who.tier === 1 && !who.demo ? ((await redis(['LRANGE', PM_ACT(slug), '0', '39']).catch(() => [])) || []).map((x) => { try { return JSON.parse(x); } catch (e) { return null; } }).filter(Boolean) : [],
           docs: who.role === 'client' ? [] : (await pmDocsList(slug)).filter((x) => pmItems(data).some((i) => i.id === x.item) && (who.role === 'gc' || x.byId === who.me.id)).map((x) => pmDocPublic(x, who.role === 'gc')),
