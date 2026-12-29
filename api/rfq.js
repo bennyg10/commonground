@@ -479,6 +479,10 @@ async function loadPm(slug) {
     const h = r.data.people.find((p) => p.id === 'hvac' && p.open); if (h) h.peek = true;
     r.mig = 2; if (storageReady()) await setJSON(PM_KEY(slug), r);
   }
+  if ((+r.mig || 0) < 3 && slug === '1329goucher') {   // the install reads "HVAC system" (Ben, Dec 28)
+    const it = pmItems(r.data).find((i) => i.id === 'hvac-install' && /^Two new HVAC systems/.test(i.name)); if (it) { it.name = 'HVAC system'; it.note = 'Two new systems and ductwork · Weeks 2–6'; }
+    r.mig = 3; if (storageReady()) await setJSON(PM_KEY(slug), r);
+  }
   r.slug = slug;
   if (r.approvedAt === '2026-12-29T02:19:12.125Z') { r.approvedAt = ''; if (storageReady()) await setJSON(PM_KEY(slug), r); }   // Dec 28 test click on a preview link, not Maria
   return r;

@@ -182,8 +182,8 @@
     },
     {
      "id": "hvac-install",
-     "name": "Two new HVAC systems and ductwork",
-     "note": "Weeks 2–6",
+     "name": "HVAC system",
+     "note": "Two new systems and ductwork · Weeks 2–6",
      "status": "next",
      "who": [
       "hvac"

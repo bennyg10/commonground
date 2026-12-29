@@ -111,6 +111,8 @@ button.it:hover{background:rgba(255,255,255,.45)}
 .bid{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:12px 0;border-bottom:1px solid var(--line)}
 .bid:last-child{border-bottom:0}
 .opts.thr button{font-size:13px;padding:6px 12px}
+.pfoot{margin:40px 0 0;padding:26px 0 calc(40px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);display:flex;flex-direction:column;gap:4px;text-align:center;align-items:center}
+.pfoot .brand{font-size:14px;margin-bottom:4px}
 .foot{color:var(--fg3);font-size:12.5px;padding:40px 0 60px}
 /* item screen */
 .scr{position:fixed;inset:0;z-index:60;background:var(--bg);overflow-y:auto;-webkit-overflow-scrolling:touch;display:none}
@@ -305,7 +307,7 @@ async function saveFull(next,msg){
 /* ── home */
 function pillText(){
   if(ROLE==='gc')return TIER===1?'Master · Tier 1':'GC · Tier 2';
-  if(ROLE==='join')return (SLOT&&SLOT.trade||'Sub')+' · Invite';
+  if(ROLE==='join')return (SLOT&&SLOT.trade||'Sub')+' invite';
   if(ROLE==='sub')return (ME.trade||'Sub')+(ME.company||ME.name?' · '+(ME.company||ME.name):'');
   return 'Your project';
 }
@@ -328,13 +330,26 @@ function itemRow(it,ph){
   return '<button class="it" data-open="'+esc(it.id)+'">'+inner+SVG.chev+'</button>';
 }
 let JOIN_NEW=false;
-function joinScreen(pj){
-  const prior=DEMO?FULL.people.filter(p=>p.bidFor===(SLOT&&SLOT.id)):[];
-  let h='<section class="hero"><div class="eyebrow">'+esc(pj.title||'Project')+'</div><h1 data-nt>'+esc(pj.address||'')+'</h1><div class="city" data-nt>'+esc(pj.city||'')+'</div>'+
-    '<p class="lede">You\'re invited to quote the <b>'+esc(SLOT.trade)+'</b> on this project. Add your name and company to see the walkthrough brief, ask the GC questions and send your proposal. Everything you send stays between you and the GC.</p></section>'+siteCard(pj);
-  if(prior.length&&!JOIN_NEW)return h+'<div class="h2">Continue as</div><div class="ag">'+prior.map(p=>'<button class="ag-r" data-cont="'+esc(p.id)+'"><span style="flex:1"><span class="ag-t" style="display:block"><b>'+esc(p.company)+'</b></span><span class="it-s" style="display:block">'+esc(p.name)+'</span></span>'+SVG.chev+'</button>').join('')+'</div><button class="cta ghost" id="joinNew" style="margin-top:12px">+ Quote as another company</button><p class="hint">Demo: each company you add quotes separately, the way several HVAC companies would from the one link.</p>';
-  return h+'<div class="h2">Your details</div><div class="pc" style="max-width:460px"><label class="fl" for="jN" style="margin-top:0">Your name</label><input class="f" id="jN" placeholder="First and last name" autocomplete="name"><label class="fl" for="jC">Company</label><input class="f" id="jC" placeholder="Your company" autocomplete="organization"><label class="fl" for="jP">Mobile</label><input class="f" id="jP" inputmode="tel" placeholder="So the GC can reach you" autocomplete="tel"><label class="fl" for="jE">Email</label><input class="f" id="jE" inputmode="email" placeholder="Optional" autocomplete="email"><div class="row"><button class="cta" id="joinGo">See the project</button></div><p class="hint">This browser remembers you, so the same link brings you back.</p></div>';
+function briefHtml(it,pj){   // one item as a whole page: when / where (with directions) / goal / checklist / background / bring / proposal
+  const gc=D.people.find(p=>p.role==='gc'),where=it.where||[pj.address,pj.city].filter(Boolean).join(', ');
+  let h='<section class="hero"><div class="eyebrow" data-nt>'+esc([pj.address,pj.city].filter(Boolean).join(' · '))+'</div><h1>'+esc(it.name)+'</h1>'+(it.note?'<p class="lede" style="margin-top:8px">'+esc(it.note)+'</p>':'')+'</section>';
+  h+='<dl class="meta">'+(it.when?'<dt>When</dt><dd>'+esc(it.when)+'</dd>':'')+'<dt>Where</dt><dd><span data-nt>'+esc(where)+'</span><div style="margin-top:8px"><a class="cta sm" href="'+esc(mapUrl(where))+'" target="_blank" rel="noopener">Directions</a></div></dd>'+(gc?'<dt>Meeting</dt><dd><span data-nt>'+esc(pname(gc))+'</span></dd>':'')+'</dl>';
+  if(it.goal)h+='<div class="blk"><div class="eyebrow">The goal</div><p class="goal">'+esc(it.goal)+'</p></div>';
+  if((it.agenda||[]).length)h+='<div class="blk"><div class="eyebrow">What we\'re confirming</div><div class="ag">'+it.agenda.map(a=>'<div class="ag-r'+(a.done?' on':'')+'" style="cursor:default"><span class="box">'+SVG.check+'</span><span class="ag-t">'+esc(a.text)+'</span></div>').join('')+'</div><p class="hint">We\'ll go through each of these together on site.</p></div>';
+  if((it.refs||[]).length)h+='<div class="blk"><div class="eyebrow">What we already know</div>'+it.refs.map((r,i)=>'<details class="ref"'+(i===0?' open':'')+'><summary>'+esc(r.title)+'</summary><ul>'+r.lines.map(l=>'<li>'+esc(l)+'</li>').join('')+'</ul></details>').join('')+'</div>';
+  if((it.bring||[]).length)h+='<div class="blk"><div class="eyebrow">Bring with you</div><ul class="bring">'+it.bring.map(b=>'<li>'+esc(b)+'</li>').join('')+'</ul></div>';
+  if(it.proposal&&it.proposal.note)h+='<div class="blk"><div class="eyebrow">Your proposal</div><div class="prop"><span class="st pending">Not in yet</span><div>'+esc(it.proposal.note)+'</div></div></div>';
+  return h;
 }
+function joinScreen(pj){
+  const prior=DEMO?FULL.people.filter(p=>p.bidFor===(SLOT&&SLOT.id)):[],all=items(),lead=all.find(i=>i.status==='now')||all[0],rest=all.filter(i=>i!==lead&&i.status!=='done');
+  let h=lead?briefHtml(lead,pj):'<section class="hero"><div class="eyebrow">'+esc(pj.title||'Project')+'</div><h1 data-nt>'+esc(pj.address||'')+'</h1><div class="city" data-nt>'+esc(pj.city||'')+'</div></section>'+siteCard(pj);
+  if(rest.length)h+='<div class="blk"><div class="eyebrow">Up next</div><div class="ag">'+rest.map(i=>'<div class="ag-r" style="cursor:default"><span class="dot next"></span><span><span class="ag-t" style="display:block;font-weight:600">'+esc(i.name)+'</span>'+(i.note?'<span class="it-s" style="display:block">'+esc(i.note)+'</span>':'')+'</span></div>').join('')+'</div></div>';
+  h+='<div class="h2" id="joinTop">'+(lead?'Ready to quote?':'Your details')+'</div><p class="sub2">You\'re invited to quote the <b>'+esc(SLOT.trade)+'</b> on this project. Add your name and company to ask the GC questions and send your proposal. Everything you send stays between you and the GC.</p>';
+  if(prior.length&&!JOIN_NEW)return h+'<div class="ag">'+prior.map(p=>'<button class="ag-r" data-cont="'+esc(p.id)+'"><span style="flex:1"><span class="ag-t" style="display:block"><b>'+esc(p.company)+'</b></span><span class="it-s" style="display:block">'+esc(p.name)+'</span></span>'+SVG.chev+'</button>').join('')+'</div><button class="cta ghost" id="joinNew" style="margin-top:12px">+ Quote as another company</button><p class="hint">Demo: each company you add quotes separately, the way several HVAC companies would from the one link.</p>'+footHtml(pj);
+  return h+'<div class="pc" style="max-width:460px"><label class="fl" for="jN" style="margin-top:0">Your name</label><input class="f" id="jN" placeholder="First and last name" autocomplete="name"><label class="fl" for="jC">Company</label><input class="f" id="jC" placeholder="Your company" autocomplete="organization"><label class="fl" for="jP">Mobile</label><input class="f" id="jP" inputmode="tel" placeholder="So the GC can reach you" autocomplete="tel"><label class="fl" for="jE">Email</label><input class="f" id="jE" inputmode="email" placeholder="Optional" autocomplete="email"><div class="row"><button class="cta" id="joinGo">Start quoting</button></div><p class="hint">This browser remembers you, so the same link brings you back.</p></div>'+footHtml(pj);
+}
+const footHtml=pj=>'<footer class="pfoot"><div class="brand">Common<span>Ground</span></div><div class="it-s" data-nt>'+esc([pj.address,pj.city].filter(Boolean).join(' · '))+'</div><div class="it-s">One place for the whole job.</div></footer>';
 async function joinGo(){const nm=val('jN'),co=val('jC');if(!nm||!co){toast('Add your name and your company');return;}
   const j=await call('pm-join',{trade:SLOT.path||tradeOf(SLOT),name:nm,company:co,phone:val('jP'),email:val('jE')});if(!j.ok)return;
   if(DEMO){JOIN_NEW=false;setDemoRole(DEMO_ROLE);render();window.scrollTo(0,0);return;}
@@ -342,7 +357,7 @@ async function joinGo(){const nm=val('jN'),co=val('jC');if(!nm||!co){toast('Add 
 function render(){
   D=view();
   $('rolePill').textContent=pillText();
-  if(ROLE==='join'){$('main').innerHTML=joinScreen(D.project||FULL.project||{})+(D.phases.length?'<div class="h2">The project</div><p class="sub2">Tap an item to read the brief. Add your details above to ask questions and send your proposal.</p><div class="phases">'+D.phases.map(ph=>'<div class="ph '+ph.status+'"><div class="ph-h"><span class="badge '+ph.status+'">'+ST[ph.status]+'</span><span class="ph-n">'+esc(ph.name)+'</span></div><div class="items">'+ph.items.map(i=>itemRow(i,ph)).join('')+'</div></div>').join('')+'</div>':'');return;}
+  if(ROLE==='join'){$('main').innerHTML=joinScreen(D.project||FULL.project||{});return;}
   const pj=D.project||{},all=items(),now=all.filter(i=>i.status==='now'&&!isLocked(i._ph));
   let h='<section class="hero"><div class="eyebrow">'+esc(pj.title||'Project')+'</div><h1 data-nt>'+esc(pj.address||'')+'</h1><div class="city" data-nt>'+esc(pj.city||'')+'</div>';
   if(ROLE==='sub'){h+='<p class="lede">You\'re on this project as <b>'+esc(ME.trade||'a trade')+'</b>. You see the items shared with you, and everything said about them is kept here, with names and times.</p>';
@@ -354,7 +369,9 @@ function render(){
   h+='</section>';
   if(ROLE!=='client')h+=siteCard(pj);
   if(ROLE==='gc'){const rv=DOCS.filter(x=>!x.used&&items().some(i=>i.id===x.item));if(rv.length)h+='<div class="h2">To review</div><p class="sub2">Uploaded by the team, read by CG. Open one to add it to the project.</p><div class="ag">'+rv.map(x=>{const it=items().find(i=>i.id===x.item);return '<button class="ag-r" data-open="'+esc(x.item)+'"><span style="flex:1"><span class="ag-t" style="display:block"><b>'+esc(x.byName)+'</b> · '+esc(x.kind==='proposal'?'Proposal':'Document')+': '+esc(x.name)+'</span><span class="it-s" style="display:block">'+esc(it?it.name:'')+' · '+esc(pt(x.at))+'</span></span>'+SVG.chev+'</button>';}).join('')+'</div>';}
-  h+='<div class="h2">'+(ROLE==='sub'?'Your items':'Where things stand')+'</div><div class="phases">'+D.phases.map((ph,pi)=>{
+  if(ROLE==='sub'){const all=items(),G=[['now','In progress'],['next','Up next'],['done','Done']];
+    h+='<div class="h2">Your items</div><div class="phases">'+G.map(([k,l])=>{const xs=all.filter(i=>i.status===k);return xs.length?'<div class="ph '+k+'"><div class="ph-h"><span class="badge '+k+'">'+l+'</span></div><div class="items">'+xs.map(i=>itemRow(i,i._ph)).join('')+'</div></div>':'';}).join('')+'</div>';}
+  else h+='<div class="h2">Where things stand</div><div class="phases">'+D.phases.map((ph,pi)=>{
     const lk=isLocked(ph),st=lk?'locked':ph.status;
     return '<div class="ph '+(lk?'locked':ph.status)+'"><div class="ph-h">'+(lk?'<span class="badge lock">'+SVG.lock+'Locked</span>':'<span class="badge '+ph.status+'">'+ST[ph.status]+'</span>')+'<span class="ph-n">'+esc(ph.name)+'</span>'+(ROLE==='gc'?'<button class="ph-edit" data-phedit="'+pi+'">Edit</button>':'')+'</div>'+
       (lk&&ROLE!=='sub'&&D.phases.findIndex(isLocked)===pi?'<div class="lock-note">Unlocks when the proposal is approved.</div>':'')+
@@ -576,7 +593,7 @@ document.addEventListener('click',async e=>{
   if(t.dataset.th!=null){SELTH[OPEN]=t.dataset.th;if(t.dataset.th)call('pm-seen',{item:OPEN,to:t.dataset.th});drawItem();return;}
   if(t.dataset.bst){const j=await call('pm-status',{id:t.dataset.bid,status:t.dataset.bst});if(j.ok){if(!DEMO){FULL=j.data;if(j.links)LINKS=j.links;}D=view();render();toast(t.dataset.bst==='hired'?'Hired. Copy their own link below.':t.dataset.bst==='passed'?'Marked not selected':'Reopened');}return;}
   if(t.id==='joinGo'){joinGo();return;}
-  if(t.id==='joinFromItem'){closeItem();history.replaceState(null,'',location.pathname+location.search);setTimeout(()=>{const f=$('jN');if(f){f.scrollIntoView({block:'center'});f.focus();}},50);return;}
+  if(t.id==='joinFromItem'){closeItem();history.replaceState(null,'',location.pathname+location.search);setTimeout(()=>{const f=$('jN')||$('joinTop');if(f){f.scrollIntoView({block:'center'});f.focus();}},50);return;}
   if(t.id==='joinSwitch'){DEMO_AS='';saveDemo();setDemoRole(DEMO_ROLE);render();window.scrollTo(0,0);return;}
   if(t.dataset.cont){DEMO_AS=t.dataset.cont;setDemoRole(DEMO_ROLE);render();return;}
   if(t.id==='joinNew'){DEMO_AS='';setDemoRole(DEMO_ROLE);JOIN_NEW=true;render();return;}
