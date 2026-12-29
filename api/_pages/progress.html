@@ -355,6 +355,7 @@ function propForm(it){
     '<div class="row" style="margin-top:12px"><button class="cta" id="propSend">Send to the GC</button></div></div>';
 }
 async function propSend(){
+  if(PM.previewAs){toast('This is your preview of the HVAC page. Text the link to the HVAC company.');return;}
   const nm=val('jN'),co=val('jC'),em=val('jE'),ph=val('jP');
   if(!nm||!co||!em||!ph){toast('Add your name, company, email and mobile');return;}
   if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){toast('Check your email');return;}
@@ -378,7 +379,7 @@ function joinScreen(pj){
   return h+'<div class="pc" style="max-width:460px"><label class="fl" for="jN" style="margin-top:0">Your name</label><input class="f" id="jN" placeholder="First and last name" autocomplete="name"><label class="fl" for="jC">Company</label><input class="f" id="jC" placeholder="Your company" autocomplete="organization"><label class="fl" for="jP">Mobile</label><input class="f" id="jP" inputmode="tel" placeholder="So the GC can reach you" autocomplete="tel"><label class="fl" for="jE">Email</label><input class="f" id="jE" inputmode="email" placeholder="you@company.com" autocomplete="email"><div class="row"><button class="cta" id="joinGo">Start quoting</button></div><p class="hint">This browser remembers you, so the same link brings you back.</p></div>'+footHtml(pj);
 }
 const footHtml=pj=>'<footer class="pfoot"><div class="brand">Common<span>Ground</span></div><div class="it-s" data-nt>'+esc([pj.address,pj.city].filter(Boolean).join(' · '))+'</div><div class="it-s">One place for the whole job.</div></footer>';
-async function joinGo(){const nm=val('jN'),co=val('jC');if(!nm||!co||!val('jE')||!val('jP')){toast('Add your name, company, email and mobile');return;}
+async function joinGo(){if(PM.previewAs){toast('This is your preview. Text the link to the company.');return;}const nm=val('jN'),co=val('jC');if(!nm||!co||!val('jE')||!val('jP')){toast('Add your name, company, email and mobile');return;}
   const j=await call('pm-join',{trade:SLOT.path||tradeOf(SLOT),name:nm,company:co,phone:val('jP'),email:val('jE')});if(!j.ok)return;
   if(DEMO){JOIN_NEW=false;setDemoRole(DEMO_ROLE);render();window.scrollTo(0,0);return;}
   location.reload();}
@@ -695,6 +696,7 @@ document.documentElement.lang=LANG;document.querySelectorAll('.lang button').for
 
 /* ── start */
 if(!DEMO&&ROLE==='join'&&SLOT)SLOT.path=SLOT.path||'';
+if(PM.previewAs){const bar=$('demoBar');bar.hidden=false;bar.querySelector('.wrap').innerHTML='<b>Preview</b><span>This is exactly what '+esc(SLOT.trade)+' companies see. Nothing you do here is sent.</span><span class="sp"></span><button class="reset" data-copy="'+esc(location.origin+location.pathname)+'">Copy this link</button><a class="reset" href="'+esc(location.pathname.replace(/\/[^/]+$/,'/master'))+'">Back to master</a>';}
 if(DEMO){$('demoBar').hidden=false;
   const T2A={gc:'gc',hvac:'hvac',homeowner:'client',client:'client',master:'master'},solo=T2A[PM.solo]||(PM.solo&&FULL.people.some(p=>p.open&&tradeOf(p)===PM.solo)?PM.solo:'')||(location.search.match(/[?&]as=(master|gc|hvac|client)\b/)||[])[1];
   if(solo){$('seg').style.display='none';$('seg').previousElementSibling.textContent=({master:'Master',gc:'GC',hvac:'HVAC',client:'Homeowner'})[solo]+' view';}

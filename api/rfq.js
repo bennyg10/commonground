@@ -684,7 +684,8 @@ export default async function handler(req, res) {
         // one address per stage and view: pre-approval links move to /progress by themselves once the homeowner approves
         const trade = clean(String(q.trade || ''), 40).toLowerCase(), slot = r.data.people.find((p) => p.open && pmTrade(p) === trade);
         if (who.role === 'client' && trade === 'master' && !demoHost) return sendHtml(res, PRIVATE_PAGE, 403);
-        const joining = who.role === 'client' && !!slot && !demoHost;
+        const previewAs = who.role === 'gc' && !!slot && !demoHost;   // the GC side opening a trade's invite sees exactly what that trade sees
+        const joining = (who.role === 'client' || previewAs) && !!slot && !demoHost;
         const want = demoHost || joining ? `/${pmStage(r)}/${pubSlug}` + (trade ? `/${trade}` : '') : pmPath(r, slug, who.role === 'client' ? null : who.me);
         const have = `/${q.stage === 'pre' ? 'preconstruction-progress' : 'progress'}/${urlSlug}` + (q.trade ? `/${clean(String(q.trade), 30).toLowerCase()}` : '');
         if (canonicalRedirect(req, res, want + qs)) return;
@@ -693,7 +694,7 @@ export default async function handler(req, res) {
         if (joining) {   // anyone with the trade's link quotes from it: they add their name and company first
           let es = {}; try { es = JSON.parse(readPage('pm-es.json')); } catch (e) {}
           const look = slot.peek ? pmPublic(r, { role: 'sub', me: { id: '_invite', role: 'sub', bidFor: slot.id, status: 'viewed' } }) : { project: { address: r.data.project.address, city: r.data.project.city, title: r.data.project.title }, people: [], phases: [] };   // the trade's part of the project, read-only until they add their details
-          return sendHtml(res, inject(readPage('progress.html'), 'CG_PM', { slug: pubSlug, es, stage: pmStage(r), role: 'join', slot: { id: slot.id, trade: slot.trade, path: trade, peek: !!slot.peek }, data: look }));
+          return sendHtml(res, inject(readPage('progress.html'), 'CG_PM', { slug: pubSlug, es, stage: pmStage(r), role: 'join', slot: { id: slot.id, trade: slot.trade, path: trade, peek: !!slot.peek }, previewAs, data: look }));
         }
         if (who.role === 'client' && !demo) {
           const key = storageReady() ? await redis(['GET', `cg:propkey:${slug}`]).catch(() => null) : null;
