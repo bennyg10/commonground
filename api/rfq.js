@@ -662,6 +662,18 @@ async function pmTranslate(texts, lang = 'es') {
   }
   return out;
 }
+// what a link shows when it's texted or shared: a title and one line for each view
+function pmMeta(html, r, view) {
+  const pj = r.data.project || {}, addr = pj.address || 'Your project', lead = pmItems(r.data).find((i) => i.status === 'now' && i.home && i.home.on), walk = pmItems(r.data).find((i) => i.status === 'now');
+  const M = {
+    homeowner: [`Your Home · ${addr}`, lead ? `${lead.name}${lead.when ? ' · ' + lead.when : ''}. Your checklist, review notes and every phase of your project.` : 'Every phase of your project, what\'s done and what\'s next.'],
+    trade: [`${(walk && walk.name) || 'Your invite'} · ${addr}`, walk ? `${walk.when ? walk.when + '. ' : ''}The walkthrough brief, checklist and where to send your proposal.` : 'Your part of the project and where to send your proposal.'],
+    gc: [`${addr} · General contractor`, 'Every phase, item and conversation on the job.'],
+    master: [`${addr} · Master`, 'The whole project, the team and everything reported to you.'],
+  }[view] || [`${addr} · Common Ground`, 'Your project on Common Ground.'];
+  const t = escHtml(M[0]), d = escHtml(M[1]);
+  return html.replace('<title>Project · Common Ground</title>', `<title>${t}</title>\n<meta name="description" content="${d}">\n<meta property="og:title" content="${t}">\n<meta property="og:description" content="${d}">\n<meta property="og:site_name" content="Common Ground">\n<meta property="og:type" content="website">\n<meta name="twitter:card" content="summary">`);
+}
 async function loadPropdoc(slug) { return (await getJSON(`cg:propdoc:${slug}`)) || null; }
 
 async function requireAdmin(req, res) {
@@ -711,7 +723,7 @@ export default async function handler(req, res) {
         if (joining) {   // anyone with the trade's link quotes from it: they add their name and company first
           let es = {}, el = {}; try { es = JSON.parse(readPage('pm-es.json')); el = JSON.parse(readPage('pm-el.json')); } catch (e) {}
           const look = slot.peek ? pmPublic(r, { role: 'sub', me: { id: '_invite', role: 'sub', bidFor: slot.id, status: 'viewed' } }) : { project: { address: r.data.project.address, city: r.data.project.city, title: r.data.project.title }, people: [], phases: [] };   // the trade's part of the project, read-only until they add their details
-          return sendHtml(res, inject(readPage('progress.html'), 'CG_PM', { slug: pubSlug, es, el, askLang: !!r.data.project.askLang, stage: pmStage(r), role: 'join', slot: { id: slot.id, trade: slot.trade, path: trade, peek: !!slot.peek }, previewAs, data: look }));
+          return sendHtml(res, inject(pmMeta(readPage('progress.html'), r, 'trade'), 'CG_PM', { slug: pubSlug, es, el, askLang: !!r.data.project.askLang, stage: pmStage(r), role: 'join', slot: { id: slot.id, trade: slot.trade, path: trade, peek: !!slot.peek }, previewAs, data: look }));
         }
         if (who.role === 'client' && !demo) {
           const key = storageReady() ? await redis(['GET', `cg:propkey:${slug}`]).catch(() => null) : null;
@@ -722,7 +734,7 @@ export default async function handler(req, res) {
         if (previewHome) who = { role: 'client', me: null };
         const data = pmPublic(r, who), th = who.role === 'client' ? { msgs: {}, seen: {} } : await pmThreads(slug, pmItems(data), who, r.data.people);
         let es = {}, el = {}; try { es = JSON.parse(readPage('pm-es.json')); el = JSON.parse(readPage('pm-el.json')); } catch (e) {}
-        return sendHtml(res, inject(readPage('progress.html'), 'CG_PM', { slug: pubSlug, es, el, askLang: !!r.data.project.askLang, stage: pmStage(r), solo: demo ? clean(String(q.trade || ''), 30).toLowerCase() : '', role: who.role, demo: !!who.demo, admin: !!who.admin, me: who.me ? { id: who.me.id, name: who.me.name, company: who.me.company, role: who.me.role, trade: who.me.trade, tier: who.me.tier, bidFor: who.me.bidFor, status: who.me.bidFor && who.me.status !== 'passed' && !pmSlotOpen(r.data, who.me) ? 'passed' : who.me.status, phone: who.me.phone } : null,
+        return sendHtml(res, inject(pmMeta(readPage('progress.html'), r, who.role === 'client' ? 'homeowner' : who.role === 'sub' ? 'trade' : who.demo ? '' : who.tier === 1 ? 'master' : 'gc'), 'CG_PM', { slug: pubSlug, es, el, askLang: !!r.data.project.askLang, stage: pmStage(r), solo: demo ? clean(String(q.trade || ''), 30).toLowerCase() : '', role: who.role, demo: !!who.demo, admin: !!who.admin, me: who.me ? { id: who.me.id, name: who.me.name, company: who.me.company, role: who.me.role, trade: who.me.trade, tier: who.me.tier, bidFor: who.me.bidFor, status: who.me.bidFor && who.me.status !== 'passed' && !pmSlotOpen(r.data, who.me) ? 'passed' : who.me.status, phone: who.me.phone } : null,
           g: who.role === 'gc' && !who.admin && !who.demo ? String(q.g || '') : '', s: who.role === 'sub' ? String(q.s || cookieVal(req, `cg_pms_${slug}`) || '') : '',
           tier: who.tier || 0, activity: who.tier === 1 && !who.demo ? ((await redis(['LRANGE', PM_ACT(slug), '0', '39']).catch(() => [])) || []).map((x) => { try { return JSON.parse(x); } catch (e) { return null; } }).filter(Boolean) : [],
           docs: who.role === 'client' ? [] : (await pmDocsList(slug)).filter((x) => pmItems(data).some((i) => i.id === x.item) && (who.role === 'gc' || x.byId === who.me.id)).map((x) => pmDocPublic(x, who.role === 'gc')),
