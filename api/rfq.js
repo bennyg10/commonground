@@ -660,7 +660,8 @@ export default async function handler(req, res) {
         await trackUsage();
         if (demo) who = { role: 'gc', tier: 1, demo: true, me: r.data.people.find((x) => x.role === 'pm') };
         const data = pmPublic(r, who), th = who.role === 'client' ? { msgs: {}, seen: {} } : await pmThreads(slug, pmItems(data));
-        return sendHtml(res, inject(readPage('progress.html'), 'CG_PM', { slug: pubSlug, stage: pmStage(r), solo: demo ? clean(String(q.trade || ''), 30).toLowerCase() : '', role: who.role, demo: !!who.demo, admin: !!who.admin, me: who.me ? { id: who.me.id, name: who.me.name, company: who.me.company, role: who.me.role, trade: who.me.trade, tier: who.me.tier } : null,
+        let es = {}; try { es = JSON.parse(readPage('pm-es.json')); } catch (e) {}
+        return sendHtml(res, inject(readPage('progress.html'), 'CG_PM', { slug: pubSlug, es, stage: pmStage(r), solo: demo ? clean(String(q.trade || ''), 30).toLowerCase() : '', role: who.role, demo: !!who.demo, admin: !!who.admin, me: who.me ? { id: who.me.id, name: who.me.name, company: who.me.company, role: who.me.role, trade: who.me.trade, tier: who.me.tier } : null,
           g: who.role === 'gc' && !who.admin && !who.demo ? String(q.g || '') : '', s: who.role === 'sub' ? String(q.s || '') : '',
           tier: who.tier || 0, activity: who.tier === 1 && !who.demo ? ((await redis(['LRANGE', PM_ACT(slug), '0', '39']).catch(() => [])) || []).map((x) => { try { return JSON.parse(x); } catch (e) { return null; } }).filter(Boolean) : [],
           docs: who.role === 'client' ? [] : (await pmDocsList(slug)).filter((x) => pmItems(data).some((i) => i.id === x.item) && (who.role === 'gc' || x.byId === who.me.id)).map((x) => pmDocPublic(x, who.role === 'gc')),

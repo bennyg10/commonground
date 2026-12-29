@@ -299,7 +299,7 @@ function render(){
   D=view();
   $('rolePill').textContent=pillText();
   const pj=D.project||{},all=items(),now=all.filter(i=>i.status==='now'&&!isLocked(i._ph));
-  let h='<section class="hero"><div class="eyebrow">'+esc(pj.title||'Project')+'</div><h1>'+esc(pj.address||'')+'</h1><div class="city">'+esc(pj.city||'')+'</div>';
+  let h='<section class="hero"><div class="eyebrow">'+esc(pj.title||'Project')+'</div><h1 data-nt>'+esc(pj.address||'')+'</h1><div class="city" data-nt>'+esc(pj.city||'')+'</div>';
   if(ROLE==='sub')h+='<p class="lede">You\'re on this project as <b>'+esc(ME.trade||'a trade')+'</b>. You see the items shared with you, and everything said about them is kept here, with names and times.</p>';
   else if(ROLE==='gc')h+='<p class="lede">'+(TIER===1?'You hold the master controls. Every phase, item and conversation on the job, and everything your Tier 2 team does is reported to you here.':'You run this job day to day. Tap an item to brief the people on it and keep the record. Your changes are reported to the project\'s Tier 1 master.')+'</p>';
   else h+='<p class="lede">'+(APPROVED?'Your project is approved. Here\'s every phase, what\'s done and what\'s next.':'Here\'s every phase of your project. Approve the proposal to start construction.')+'</p>';
@@ -362,7 +362,7 @@ function drawItem(){
   $('scrT').textContent=it.name;$('backTxt').textContent='Back';
   let h='<div class="d-h"><span class="badge '+it.status+'">'+IST[it.status]+'</span> <span class="it-s" style="margin-left:6px">'+esc(it._ph.name)+'</span><h2>'+esc(it.name)+'</h2>'+(it.note?'<p class="lede" style="margin-top:8px">'+esc(it.note)+'</p>':'')+'</div>';
   const rows=[['When',it.when],['Where',it.where],['Who',ROLE!=='client'?[gc].concat(ppl).filter(Boolean).map(pname).join('\n'):'']].filter(r=>r[1]);
-  if(rows.length)h+='<dl class="meta">'+rows.map(r=>'<dt>'+r[0]+'</dt><dd style="white-space:pre-line">'+esc(r[1])+(r[0]==='Where'&&ROLE!=='client'?' <a class="dir" href="'+esc(mapUrl(r[1]))+'" target="_blank" rel="noopener">Directions</a>':'')+'</dd>').join('')+'</dl>';
+  if(rows.length)h+='<dl class="meta">'+rows.map(r=>'<dt>'+r[0]+'</dt><dd style="white-space:pre-line"><span'+(r[0]==='When'?'':' data-nt')+'>'+esc(r[1])+'</span>'+(r[0]==='Where'&&ROLE!=='client'?' <a class="dir" href="'+esc(mapUrl(r[1]))+'" target="_blank" rel="noopener">Directions</a>':'')+'</dd>').join('')+'</dl>';
   if(ROLE==='gc')h+='<div style="margin-top:12px"><button class="cta sm ghost" id="editItem">Edit this item</button></div>';
   if(it.goal)h+='<div class="blk"><div class="eyebrow">The goal</div><p class="goal">'+esc(it.goal)+'</p></div>';
   if((it.agenda||[]).length){const dn=it.agenda.filter(a=>a.done).length;
@@ -544,10 +544,14 @@ document.addEventListener('keydown',e=>{if(e.target.id==='msgIn'&&e.key==='Enter
 /* ── Spanish: after anything renders, its text goes through CG's shared translation (cached here and on the server).
    People's own words (messages, names, addresses, file names, what they type) stay as written. */
 let TR={};try{TR=JSON.parse(localStorage.getItem('cg_tr_es')||'{}')||{};}catch(e){}
+TR=Object.assign(TR,PM.es||{});   // built-in Spanish for this project; CG covers anything edited later
 const MINE=new WeakMap(),SKIP='[data-nt],.msg-t,.msg-h b,.site-a,.brand,.pc .n,.doc-h b,.doc-m a,.ag-t b,.pin small,script,style,textarea,input,option';
 let WANT=new Set(),trT=null,trBusy=false,NOTR=new Set(),trWait=0;
+function trPat(k){let m=k.match(/^(.*) · (\d+) of (\d+)$/);if(m&&TR[m[1]])return TR[m[1]]+' · '+m[2]+' de '+m[3];
+  m=k.match(/^(\d+) messages?( · (\d+) decisions?)?$/);if(m)return m[1]+(m[1]==='1'?' mensaje':' mensajes')+(m[2]?' · '+m[3]+(m[3]==='1'?' decisión':' decisiones'):'');
+  m=k.match(/^Seen by (.*)$/);if(m)return 'Visto por '+m[1];return null;}
 function trNode(n){const v=n.nodeValue,k=v.trim();if(!k||!/[A-Za-z]{2}/.test(k))return;if(MINE.get(n)===v)return;
-  const es=TR[k];if(es){const out=v.replace(k,es);MINE.set(n,out);n.nodeValue=out;}else if(!NOTR.has(k))WANT.add(k);}
+  const es=TR[k]||trPat(k);if(es){const out=v.replace(k,es);MINE.set(n,out);n.nodeValue=out;}else if(!NOTR.has(k))WANT.add(k);}
 const MINEA=new WeakMap();
 function trAttr(el,a){const k=(el.getAttribute(a)||'').trim(),m=MINEA.get(el)||{};if(!k||m[a]===k)return;const es=TR[k];if(es){el.setAttribute(a,es);m[a]=es;MINEA.set(el,m);}else if(/[A-Za-z]{2}/.test(k)&&!NOTR.has(k))WANT.add(k);}
 function trAll(){
