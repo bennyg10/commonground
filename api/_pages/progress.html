@@ -220,8 +220,8 @@ function toast(t){const e=$('toast');e.textContent=t;e.classList.add('show');cle
 const DEMO=!!PM.demo,DKEY='cg_pm_demo2_'+SLUG;
 let FULL=clone(PM.data||{phases:[],people:[],project:{}}),MSGS=clone(PM.msgs||{}),SEEN=clone(PM.seen||{}),APPROVED=PM.approvedAt||'',LINKS=PM.links||null;
 let ROLE=PM.role||'client',ME=PM.me||null,TIER=+PM.tier||0,ACT=clone(PM.activity||[]),DOCS=clone(PM.docs||[]);const BLOBS={};
-if(DEMO){try{const d=JSON.parse(localStorage.getItem(DKEY)||'null');if(d&&d.full){FULL=d.full;MSGS=d.msgs||{};SEEN=d.seen||{};APPROVED=d.approved||'';ACT=d.act||[];window._demoAs=d.as||'';DOCS=(d.docs||[]).filter(x=>x.demoKeep);}}catch(e){}}
-function saveDemo(){if(!DEMO)return;try{localStorage.setItem(DKEY,JSON.stringify({full:FULL,msgs:MSGS,seen:SEEN,approved:APPROVED,act:ACT,as:DEMO_AS}));}catch(e){}}
+if(DEMO){try{const d=JSON.parse(localStorage.getItem(DKEY)||'null');if(d&&d.full){FULL=d.full;MSGS=d.msgs||{};SEEN=d.seen||{};APPROVED=d.approved||'';ACT=d.act||[];window._demoAs=d.as||'';DOCS=d.docs||[];}}catch(e){}}
+function saveDemo(){if(!DEMO)return;try{localStorage.setItem(DKEY,JSON.stringify({full:FULL,msgs:MSGS,seen:SEEN,approved:APPROVED,act:ACT,as:DEMO_AS,docs:DOCS}));}catch(e){}}
 let SLOT=PM.slot||null,DEMO_AS=window._demoAs||'',DEMO_ROLE='';
 const slugify=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,30);
 const tradeOf=p=>p.role==='gc'?'gc':(slugify(p.trade)||'sub');
@@ -532,7 +532,7 @@ async function uploadFile(f){
   try{
     const fd=await shrink(f),name=f.name||'Document';
     if(DEMO){x={id:uid('pmd'),item:OPEN,kind:UPKIND,name,type:fd.type,size:fd.size,at:new Date().toISOString(),byId:ME.id,byName:plabel(ME),by:ME.name||'',status:'reading',demo:true};BLOBS[x.id]=URL.createObjectURL(f);DOCS.push(x);if(UPKIND==='proposal'&&ME.bidFor&&!['hired','passed'].includes(ME.status))ME.status='proposal';saveDemo();logTo(tkey(OPEN),'uploaded '+(UPKIND==='proposal'?'their proposal':'a document')+': '+name);report(['uploaded '+(UPKIND==='proposal'?'their proposal':'a document')+' on '+items().find(i=>i.id===OPEN).name+': '+name],OPEN);drawItem();
-      setTimeout(()=>{x.status='read';x.cg=DEMO_CG;if(OPEN)drawItem();render();},1400);toast(UPKIND==='proposal'?'Sent to the GC. CG is reading it.':'Sent. CG is reading it for the GC.');return;}
+      setTimeout(()=>{x.status='read';x.cg=DEMO_CG;saveDemo();if(OPEN)drawItem();render();},1400);toast(UPKIND==='proposal'?'Sent to the GC. CG is reading it.':'Sent. CG is reading it for the GC.');return;}
     const j=await call('pm-doc-up',{item:OPEN,kind:UPKIND,name,type:fd.type,data:fd.data});if(!j.ok)return;
     x=j.doc;DOCS.push(x);if(UPKIND==='proposal'&&ME.bidFor&&!['hired','passed'].includes(ME.status))ME.status='proposal';logTo(tkey(OPEN),'uploaded '+(UPKIND==='proposal'?'their proposal':'a document')+': '+name);drawItem();
     toast(UPKIND==='proposal'?'Sent to the GC. CG is reading it.':'Sent. CG is reading it for the GC.');
