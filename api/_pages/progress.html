@@ -545,22 +545,24 @@ document.addEventListener('keydown',e=>{if(e.target.id==='msgIn'&&e.key==='Enter
    People's own words (messages, names, addresses, file names, what they type) stay as written. */
 let TR={};try{TR=JSON.parse(localStorage.getItem('cg_tr_es')||'{}')||{};}catch(e){}
 const MINE=new WeakMap(),SKIP='[data-nt],.msg-t,.msg-h b,.site-a,.brand,.pc .n,.doc-h b,.doc-m a,.ag-t b,.pin small,script,style,textarea,input,option';
-let WANT=new Set(),trT=null,trBusy=false;
+let WANT=new Set(),trT=null,trBusy=false,NOTR=new Set(),trWait=0;
 function trNode(n){const v=n.nodeValue,k=v.trim();if(!k||!/[A-Za-z]{2}/.test(k))return;if(MINE.get(n)===v)return;
-  const es=TR[k];if(es){const out=v.replace(k,es);MINE.set(n,out);n.nodeValue=out;}else WANT.add(k);}
+  const es=TR[k];if(es){const out=v.replace(k,es);MINE.set(n,out);n.nodeValue=out;}else if(!NOTR.has(k))WANT.add(k);}
 const MINEA=new WeakMap();
-function trAttr(el,a){const k=(el.getAttribute(a)||'').trim(),m=MINEA.get(el)||{};if(!k||m[a]===k)return;const es=TR[k];if(es){el.setAttribute(a,es);m[a]=es;MINEA.set(el,m);}else if(/[A-Za-z]{2}/.test(k))WANT.add(k);}
+function trAttr(el,a){const k=(el.getAttribute(a)||'').trim(),m=MINEA.get(el)||{};if(!k||m[a]===k)return;const es=TR[k];if(es){el.setAttribute(a,es);m[a]=es;MINEA.set(el,m);}else if(/[A-Za-z]{2}/.test(k)&&!NOTR.has(k))WANT.add(k);}
 function trAll(){
   if(LANG!=='es')return;
   [$('main'),$('scrBody'),$('scrT'),$('backTxt'),$('rolePill'),$('demoBar'),$('toast')].forEach(root=>{if(!root)return;
     const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentElement&&n.parentElement.closest(SKIP)?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT});
     let n;while((n=w.nextNode()))trNode(n);
     root.querySelectorAll('[placeholder],[title],[aria-label]').forEach(el=>{if(el.closest('[data-nt]'))return;['placeholder','title','aria-label'].forEach(a=>el.hasAttribute(a)&&trAttr(el,a));});});
-  if(WANT.size&&!trBusy){clearTimeout(trT);trT=setTimeout(fetchTr,120);}
+  if(WANT.size&&!trBusy&&Date.now()>trWait){clearTimeout(trT);trT=setTimeout(fetchTr,120);}
 }
 async function fetchTr(){const texts=[...WANT].slice(0,150);WANT=new Set();if(!texts.length)return;trBusy=true;
   try{const r=await fetch('/api/rfq',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'pm-tr',slug:SLUG,texts})});const j=await r.json();
-    if(j.ok)(j.en||[]).forEach((t,i)=>{if(j.es[i])TR[t]=j.es[i];});try{localStorage.setItem('cg_tr_es',JSON.stringify(TR));}catch(e){}}catch(e){}
+    if(j.ok)(j.en||[]).forEach((t,i)=>{if(j.es[i])TR[t]=j.es[i];else NOTR.add(t);});else{texts.forEach(t=>NOTR.add(t));trWait=Date.now()+60000;}
+    try{localStorage.setItem('cg_tr_es',JSON.stringify(TR));}catch(e){}}catch(e){texts.forEach(t=>NOTR.add(t));trWait=Date.now()+60000;}
+  if(NOTR.size)setTimeout(()=>{NOTR.clear();trAll();},90000);   // strings CG couldn't translate get one more try later, never a loop
   trBusy=false;trAll();}
 new MutationObserver(()=>{if(LANG==='es'){cancelAnimationFrame(trAll._f);trAll._f=requestAnimationFrame(trAll);}}).observe(document.body,{childList:true,subtree:true,characterData:true});
 function setLang(l){LANG=l;try{localStorage.setItem('cg_lang',l);}catch(e){}document.documentElement.lang=l;document.querySelectorAll('.lang button').forEach(b=>b.classList.toggle('on',b.dataset.lang===l));

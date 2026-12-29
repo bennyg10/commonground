@@ -784,7 +784,7 @@ export default async function handler(req, res) {
       if (!pmSeed(slug)) return res.status(404).json({ ok: false });
       const texts = (Array.isArray(b.texts) ? b.texts : []).slice(0, 150).map((t) => T(t, 600)).filter(Boolean);
       if (!texts.length) return res.status(200).json({ ok: true, es: [] });
-      if (await rateLimited(`cg:rl:pmtr:${ip(req)}`, 80, 3600)) return res.status(429).json({ ok: false, error: 'Too many translations. Try again shortly.' });
+      if (await rateLimited(`cg:rl:pmtr2:${ip(req)}`, 300, 3600)) return res.status(429).json({ ok: false, error: 'Too many translations. Try again shortly.' });
       const es = await pmTranslate(texts);
       return res.status(200).json({ ok: true, en: texts, es, why: es.why || undefined });
     }
