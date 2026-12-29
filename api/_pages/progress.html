@@ -113,6 +113,7 @@ button.it:hover{background:rgba(255,255,255,.45)}
 .opts.thr button{font-size:13px;padding:6px 12px}
 .pform{margin-top:6px}
 #propPick{margin-top:0;max-width:100%;overflow:hidden}#propPick span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+h1 .acc{color:#ED732F}
 .pfoot{margin:40px 0 0;padding:26px 0 calc(40px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);display:flex;flex-direction:column;gap:4px;text-align:center;align-items:center}
 .pfoot .brand{font-size:14px;margin-bottom:4px}
 .foot{color:var(--fg3);font-size:12.5px;padding:40px 0 60px}
@@ -332,9 +333,10 @@ function itemRow(it,ph){
   return '<button class="it" data-open="'+esc(it.id)+'">'+inner+SVG.chev+'</button>';
 }
 let JOIN_NEW=false;
+const accent=t=>{const w=SLOT&&SLOT.trade;const e=esc(t);if(!w)return e;const re=new RegExp('\\b('+w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')\\b');return e.replace(re,'<span class="acc">$1</span>');};
 function briefHtml(it,pj){   // one item as a whole page: when / where (with directions) / goal / checklist / background / bring / proposal
   const gc=D.people.find(p=>p.role==='gc'),where=it.where||[pj.address,pj.city].filter(Boolean).join(', ');
-  let h='<section class="hero"><div class="eyebrow" data-nt>'+esc([pj.address,pj.city].filter(Boolean).join(' · '))+'</div><h1>'+esc(it.name)+'</h1>'+(it.note?'<p class="lede" style="margin-top:8px">'+esc(it.note)+'</p>':'')+'</section>';
+  let h='<section class="hero"><div class="eyebrow" data-nt>'+esc([pj.address,pj.city].filter(Boolean).join(' · '))+'</div><h1 data-nt>'+accent(LANG==='es'?(TR[it.name]||it.name):it.name)+'</h1>'+(it.note?'<p class="lede" style="margin-top:8px">'+esc(it.note)+'</p>':'')+'</section>';
   h+='<dl class="meta">'+(it.when?'<dt>When</dt><dd>'+esc(it.when)+'</dd>':'')+'<dt>Where</dt><dd><span data-nt>'+esc(where)+'</span><div style="margin-top:8px"><a class="cta sm" href="'+esc(mapUrl(where))+'" target="_blank" rel="noopener">Directions</a></div></dd>'+(gc?'<dt>Meeting</dt><dd><span data-nt>'+esc(pname(gc))+'</span></dd>':'')+'</dl>';
   if(it.goal)h+='<div class="blk"><div class="eyebrow">The goal</div><p class="goal">'+esc(it.goal)+'</p></div>';
   if((it.agenda||[]).length)h+='<div class="blk"><div class="eyebrow">What we\'re confirming</div><div class="ag">'+it.agenda.map(a=>'<div class="ag-r'+(a.done?' on':'')+'" style="cursor:default"><span class="box">'+SVG.check+'</span><span class="ag-t">'+esc(a.text)+'</span></div>').join('')+'</div><p class="hint">We\'ll go through each of these together on site.</p></div>';
