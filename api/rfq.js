@@ -683,7 +683,8 @@ export default async function handler(req, res) {
         const demo = demoHost;
         if (joining) {   // anyone with the trade's link quotes from it: they add their name and company first
           let es = {}; try { es = JSON.parse(readPage('pm-es.json')); } catch (e) {}
-          return sendHtml(res, inject(readPage('progress.html'), 'CG_PM', { slug: pubSlug, es, stage: pmStage(r), role: 'join', slot: { id: slot.id, trade: slot.trade, path: trade }, data: { project: { address: r.data.project.address, city: r.data.project.city, title: r.data.project.title }, people: [], phases: [] } }));
+          const look = pmPublic(r, { role: 'sub', me: { id: '_invite', role: 'sub', bidFor: slot.id, status: 'viewed' } });   // the trade's part of the project, read-only until they add their details
+          return sendHtml(res, inject(readPage('progress.html'), 'CG_PM', { slug: pubSlug, es, stage: pmStage(r), role: 'join', slot: { id: slot.id, trade: slot.trade, path: trade }, data: look }));
         }
         if (who.role === 'client' && !demo) {
           const key = storageReady() ? await redis(['GET', `cg:propkey:${slug}`]).catch(() => null) : null;

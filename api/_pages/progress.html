@@ -243,7 +243,7 @@ function setDemoRole(as){
 function view(){
   const d=clone(FULL);
   if(!DEMO||ROLE==='gc')return d;
-  if(ROLE==='join'){d.phases=[];d.people=[];return d;}
+  if(ROLE==='join'){const me={id:'_invite',bidFor:SLOT&&SLOT.id,status:'viewed'};d.phases=d.phases.map(ph=>Object.assign(ph,{items:ph.items.filter(i=>sees(me,i))})).filter(ph=>ph.items.length);d.phases.forEach(ph=>ph.items.forEach(i=>{if(i.proposal)i.proposal={status:'pending',note:i.proposal.ask||(i.proposal.status==='pending'?i.proposal.note:'')};}));d.people=d.people.filter(p=>p.role!=='sub');delete d.project.client;return d;}
   if(ROLE==='sub'){d.phases=d.phases.map(ph=>Object.assign(ph,{items:ph.items.filter(i=>sees(ME,i))})).filter(ph=>ph.items.length);
     if(ME.bidFor)d.phases.forEach(ph=>ph.items.forEach(i=>{if(i.proposal)i.proposal={status:i.proposal.by===ME.id?'received':'pending',note:i.proposal.by===ME.id?i.proposal.note:(i.proposal.ask||(i.proposal.status==='pending'?i.proposal.note:''))};}));
     d.people=d.people.filter(p=>p.role!=='sub'||p.id===ME.id);delete d.project.client;return d;}
@@ -342,7 +342,7 @@ async function joinGo(){const nm=val('jN'),co=val('jC');if(!nm||!co){toast('Add 
 function render(){
   D=view();
   $('rolePill').textContent=pillText();
-  if(ROLE==='join'){$('main').innerHTML=joinScreen(D.project||FULL.project||{});return;}
+  if(ROLE==='join'){$('main').innerHTML=joinScreen(D.project||FULL.project||{})+(D.phases.length?'<div class="h2">The project</div><p class="sub2">Tap an item to read the brief. Add your details above to ask questions and send your proposal.</p><div class="phases">'+D.phases.map(ph=>'<div class="ph '+ph.status+'"><div class="ph-h"><span class="badge '+ph.status+'">'+ST[ph.status]+'</span><span class="ph-n">'+esc(ph.name)+'</span></div><div class="items">'+ph.items.map(i=>itemRow(i,ph)).join('')+'</div></div>').join('')+'</div>':'');return;}
   const pj=D.project||{},all=items(),now=all.filter(i=>i.status==='now'&&!isLocked(i._ph));
   let h='<section class="hero"><div class="eyebrow">'+esc(pj.title||'Project')+'</div><h1 data-nt>'+esc(pj.address||'')+'</h1><div class="city" data-nt>'+esc(pj.city||'')+'</div>';
   if(ROLE==='sub'){h+='<p class="lede">You\'re on this project as <b>'+esc(ME.trade||'a trade')+'</b>. You see the items shared with you, and everything said about them is kept here, with names and times.</p>';
@@ -428,7 +428,7 @@ function drawItem(){
   if((it.bring||[]).length)h+='<div class="blk"><div class="eyebrow">Bring with you</div><ul class="bring">'+it.bring.map(b=>'<li>'+esc(b)+'</li>').join('')+'</ul></div>';
   const myDocs=DOCS.filter(x=>x.item===it.id&&(ROLE==='gc'||(ME&&x.byId===ME.id)));
   if(it.proposal){const pr=it.proposal,mine=myDocs.filter(x=>x.kind==='proposal');
-    h+='<div class="blk"><div class="eyebrow">'+(ROLE==='sub'?'Your proposal':'Their proposal')+'</div><div class="prop"><span class="st '+(pr.status==='received'?'received':mine.length?'sent':'pending')+'">'+(pr.status==='received'?'Received':mine.length?'Sent · in review':'Not in yet')+'</span><div>'+esc(pr.note||'')+'</div>'+
+    h+='<div class="blk"><div class="eyebrow">'+(ROLE==='sub'||ROLE==='join'?'Your proposal':'Their proposal')+'</div><div class="prop"><span class="st '+(pr.status==='received'?'received':mine.length?'sent':'pending')+'">'+(pr.status==='received'?'Received':mine.length?'Sent · in review':'Not in yet')+'</span><div>'+esc(pr.note||'')+'</div>'+
       (pr.file?'<a class="cta sm ghost" style="margin-top:10px" href="'+esc(fileUrl(pr.file))+'" target="_blank" rel="noopener">Open the proposal</a>':pr.link?'<a class="cta sm ghost" style="margin-top:10px" href="'+esc(pr.link)+'" target="_blank" rel="noopener">Open the proposal</a>':'')+
       (ROLE==='sub'&&canPost(it)?mine.map(docMine).join('')+'<button class="cta" data-up="proposal">'+SVG.up+(mine.length?'Upload a revised proposal':'Upload your proposal')+'</button><p class="hint">PDF or photos of the pages, up to 3 MB. It goes to the GC as you sent it, and CG pulls out the scope, price and dates for them.</p>':'')+'</div></div>';}
   if(ROLE!=='client'){
@@ -448,7 +448,8 @@ function drawItem(){
     if(canPost(it)){
       const tl=['note','question','decision','todo'].concat(ROLE==='sub'&&it.proposal?['proposal']:[]);if(!tl.includes(TYPE))TYPE='note';
       h+='<div class="comp"><div class="comp-in"><div class="types">'+tl.map(t=>'<button data-type="'+t+'" class="'+(t===TYPE?'on':'')+'">'+TYPES[t]+'</button>').join('')+'</div>'+(ME&&!ME.name?'<input class="f" id="msgName" placeholder="Your name (shown with your message)" autocomplete="name" style="margin-bottom:8px">':'')+'<textarea id="msgIn" rows="2" placeholder="'+esc(TYPE==='decision'?'What was decided, in one clear sentence':TYPE==='question'?'Ask one clear question':TYPE==='proposal'?'Attach the file below, or paste a link to it':TYPE==='todo'?'What needs to happen, and who does it':'Write a note')+'" aria-label="Message"></textarea><div class="comp-f"><button class="attach" data-up="'+(TYPE==='proposal'?'proposal':'doc')+'" title="PDF or photos, up to 3 MB. Sent as is; CG reads it for the GC.">'+SVG.clip+(TYPE==='proposal'?'Attach your proposal':'Attach a file')+'</button><small>Kept with your name and the time. Messages can\'t be edited or deleted.</small><button class="send" id="sendBtn">Send</button></div></div></div>';
-    } else h+='<div style="height:40px"></div>';
+    } else if(ROLE==='join')h+='<div class="comp"><div class="comp-in" style="text-align:center"><p style="margin:4px 0 10px">Add your name and company to ask questions and send your proposal.</p><button class="cta" id="joinFromItem">Add my details</button></div></div>';
+    else h+='<div style="height:40px"></div>';
   } else h+='<div style="height:60px"></div>';
   $('scrBody').innerHTML=h;
 }
@@ -575,6 +576,7 @@ document.addEventListener('click',async e=>{
   if(t.dataset.th!=null){SELTH[OPEN]=t.dataset.th;if(t.dataset.th)call('pm-seen',{item:OPEN,to:t.dataset.th});drawItem();return;}
   if(t.dataset.bst){const j=await call('pm-status',{id:t.dataset.bid,status:t.dataset.bst});if(j.ok){if(!DEMO){FULL=j.data;if(j.links)LINKS=j.links;}D=view();render();toast(t.dataset.bst==='hired'?'Hired. Copy their own link below.':t.dataset.bst==='passed'?'Marked not selected':'Reopened');}return;}
   if(t.id==='joinGo'){joinGo();return;}
+  if(t.id==='joinFromItem'){closeItem();history.replaceState(null,'',location.pathname+location.search);setTimeout(()=>{const f=$('jN');if(f){f.scrollIntoView({block:'center'});f.focus();}},50);return;}
   if(t.id==='joinSwitch'){DEMO_AS='';saveDemo();setDemoRole(DEMO_ROLE);render();window.scrollTo(0,0);return;}
   if(t.dataset.cont){DEMO_AS=t.dataset.cont;setDemoRole(DEMO_ROLE);render();return;}
   if(t.id==='joinNew'){DEMO_AS='';setDemoRole(DEMO_ROLE);JOIN_NEW=true;render();return;}
