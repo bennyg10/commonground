@@ -621,7 +621,7 @@ const pmStage = (r) => (r.approvedAt ? 'progress' : 'preconstruction-progress');
 const pmSlugify = (t) => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 30);
 // /hvac is the open invite every HVAC company quotes from; the one that's hired gets /hvac-<company>
 const pmTrade = (p) => (!p ? '' : p.role === 'pm' ? 'master' : p.role === 'gc' ? 'gc' : p.role === 'sub' ? (pmSlugify(p.trade) || 'sub') + (p.bidFor && p.status === 'hired' ? '-' + (pmSlugify(p.company || p.name) || 'hired') : '') : '');
-const pmPath = (r, slug, p) => `/${pmStage(r)}/${publicSlug(slug)}` + (pmTrade(p) ? `/${pmTrade(p)}` : '');
+const pmPath = (r, slug, p) => `/${pmStage(r)}/${publicSlug(slug)}/${p ? pmTrade(p) : 'homeowner'}`;   // the homeowner's link ends in /homeowner
 function pmLinks(req, r, slug, who) {
   const base = `${siteOrigin(req)}/${pmStage(r)}/${publicSlug(slug)}`, L = {};
   for (const p of r.data.people) {
@@ -629,7 +629,7 @@ function pmLinks(req, r, slug, who) {
     else if (p.role === 'sub' && p.key) L[p.id] = `${base}/${pmTrade(p)}?s=${p.key}`;
     if (p.role === 'gc' && p.key && who.tier === 1) L[p.id] = `${base}/gc?g=${p.key}`;
   }
-  L.client = base;
+  L.client = `${base}/homeowner`;
   if (who.tier === 1) L.master = `${base}/master`;
   return L;
 }
@@ -699,9 +699,9 @@ export default async function handler(req, res) {
         // one address per stage and view: pre-approval links move to /progress by themselves once the homeowner approves
         const trade = clean(String(q.trade || ''), 40).toLowerCase(), slot = r.data.people.find((p) => p.open && pmTrade(p) === trade);
         if (who.role === 'client' && trade === 'master' && !demoHost) return sendHtml(res, PRIVATE_PAGE, 403);
-        const previewAs = who.role === 'gc' && !!slot && !demoHost;   // the GC side opening a trade's invite sees exactly what that trade sees
+        const previewAs = who.role === 'gc' && !!slot && !demoHost, previewHome = who.role === 'gc' && trade === 'homeowner' && !demoHost;   // the GC side opening a trade's or the homeowner's link sees exactly that view   // the GC side opening a trade's invite sees exactly what that trade sees
         const joining = (who.role === 'client' || previewAs) && !!slot && !demoHost;
-        const want = demoHost || joining ? `/${pmStage(r)}/${pubSlug}` + (trade ? `/${trade}` : '') : pmPath(r, slug, who.role === 'client' ? null : who.me);
+        const want = demoHost || joining ? `/${pmStage(r)}/${pubSlug}` + (trade ? `/${trade}` : '') : pmPath(r, slug, who.role === 'client' || previewHome ? null : who.me);
         const have = `/${q.stage === 'pre' ? 'preconstruction-progress' : 'progress'}/${urlSlug}` + (q.trade ? `/${clean(String(q.trade), 30).toLowerCase()}` : '');
         if (canonicalRedirect(req, res, want + qs)) return;
         if (have !== want) { res.setHeader('Location', want + qs); return res.status(302).end(); }
@@ -717,6 +717,7 @@ export default async function handler(req, res) {
         }
         await trackUsage();
         if (demo) who = { role: 'gc', tier: 1, demo: true, me: r.data.people.find((x) => x.role === 'pm') };
+        if (previewHome) who = { role: 'client', me: null };
         const data = pmPublic(r, who), th = who.role === 'client' ? { msgs: {}, seen: {} } : await pmThreads(slug, pmItems(data), who, r.data.people);
         let es = {}; try { es = JSON.parse(readPage('pm-es.json')); } catch (e) {}
         return sendHtml(res, inject(readPage('progress.html'), 'CG_PM', { slug: pubSlug, es, stage: pmStage(r), solo: demo ? clean(String(q.trade || ''), 30).toLowerCase() : '', role: who.role, demo: !!who.demo, admin: !!who.admin, me: who.me ? { id: who.me.id, name: who.me.name, company: who.me.company, role: who.me.role, trade: who.me.trade, tier: who.me.tier, bidFor: who.me.bidFor, status: who.me.bidFor && who.me.status !== 'passed' && !pmSlotOpen(r.data, who.me) ? 'passed' : who.me.status, phone: who.me.phone } : null,

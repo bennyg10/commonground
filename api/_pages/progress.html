@@ -425,7 +425,7 @@ function render(){
         '<div class="row">'+(p.role==='sub'||(TIER===1&&p.role==='gc')?'<button class="cta sm ghost" data-pedit="'+esc(p.id)+'">Edit</button>':'')+(p.role!=='pm'?(L?'<button class="cta sm" data-copy="'+esc(L)+'">Copy link</button>':DEMO?'<button class="cta sm" data-fake="1">Copy link</button>':''):'')+'</div></div>';}).join('')+
       '<button class="pc add" id="addSub">+ Add a sub</button>'+(TIER===1?'<button class="pc add" id="addGc">+ Add a GC or PM</button>':'')+'</div>'+
       (TIER===1&&LINKS&&LINKS.master?'<p class="sub2" style="margin-top:12px">Your master sheet: <button class="cta sm ghost" data-copy="'+esc(LINKS.master)+'">Copy</button></p>':'')+
-      '<p class="sub2" style="margin-top:12px">Homeowner link: '+(LINKS&&LINKS.client?'<button class="cta sm ghost" data-copy="'+esc(LINKS.client)+'">Copy</button>':'<span>the same page without a key</span>')+'</p>';
+      '<p class="sub2" style="margin-top:12px">Homeowner link: '+(LINKS&&LINKS.client?'<button class="cta sm ghost" data-copy="'+esc(LINKS.client)+'">Copy</button>':'<span>the page ending in /homeowner</span>')+'</p>';
   } else if(ROLE==='sub'){
     const gc=D.people.find(p=>p.role==='gc'),pm=D.people.find(p=>p.role==='pm');
     h+='<div class="h2">Project team</div><div class="people">'+[gc,pm].filter(Boolean).map(p=>'<div class="pc"><span class="r">'+esc(roleLabel(p))+'</span><span class="n">'+esc(p.company||p.name)+'</span><span class="c">'+esc([p.company?p.name:'',p.trade].filter(Boolean).join(' · '))+'</span></div>').join('')+meCard()+'</div>';
