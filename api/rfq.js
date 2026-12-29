@@ -431,6 +431,7 @@ function propdocSeed(slug) { try { return JSON.parse(readPage(`propdoc-seed-${sl
 // ── project page (/progress/<slug>): one record, three views — homeowner, GC (edits), and each sub (only their own items).
 // Threads are append-only: every message, status change and checked agenda line is kept with who and when.
 const cookieVal = (req, k) => { try { return String(parseCookies(req)[k] || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 60); } catch (e) { return ''; } };
+const PM_HOME_WALK = {"on": true, "goal": "Walk both HVAC systems and every duct route with the HVAC company, so their quote covers exactly what the fire requires us to replace. Nothing missed, nothing extra.", "about": ["These notes come from the HVAC report on your house dated Mar 15.", "We use it to confirm on site exactly what has to be replaced after the fire, so the new quote is accurate."]};
 const PM_KEY = (s) => `cg:pm:${s}`, PM_MSG = (s, i) => `cg:pmmsg:${s}:${i}`, PM_SEEN = (s, i) => `cg:pmseen:${s}:${i}`;
 const PM_TYPES = ['note', 'question', 'decision', 'todo', 'proposal'];
 function pmSeed(slug) { try { return JSON.parse(readPage(`pm-seed-${slug}.json`)); } catch (e) { return null; } }
@@ -451,7 +452,10 @@ function sanitizePm(d, prev) {
   const pid = new Set(people.map((p) => p.id));
   const item = (x) => (x && x.name ? {
     id: uid(x.id, 'i'), name: T(x.name, 200), note: T(x.note, 300), status: st(x.status), who: strs(x.who, 10, 24).filter((w) => pid.has(w)),
-    cta: x.cta === 'approve' ? 'approve' : undefined, when: T(x.when, 80), where: T(x.where, 160), goal: T(x.goal, 1500),
+    cta: x.cta === 'approve' ? 'approve' : undefined,
+    // home: the brief shared with the homeowner, in her words
+    home: x.home && x.home.on ? { on: true, goal: T(x.home.goal, 1500), about: strs(x.home.about, 6, 300) } : undefined,
+    when: T(x.when, 80), where: T(x.where, 160), goal: T(x.goal, 1500),
     agenda: arr(x.agenda, 30, (a) => (a && a.text ? { text: T(a.text, 400), done: !!a.done, by: T(a.by, 80), at: T(a.at, 40) } : null)),
     refs: arr(x.refs, 10, (r) => (r && (r.title || (r.lines || []).length) ? { title: T(r.title, 120), lines: strs(r.lines, 30, 300) } : null)),
     bring: strs(x.bring, 20, 300),
@@ -482,6 +486,10 @@ async function loadPm(slug) {
   if ((+r.mig || 0) < 3 && slug === '1329goucher') {   // the install reads "HVAC system" (Ben, Dec 28)
     const it = pmItems(r.data).find((i) => i.id === 'hvac-install' && /^Two new HVAC systems/.test(i.name)); if (it) { it.name = 'HVAC system'; it.note = 'Two new systems and ductwork · Weeks 2–6'; }
     r.mig = 3; if (storageReady()) await setJSON(PM_KEY(slug), r);
+  }
+  if ((+r.mig || 0) < 4 && slug === '1329goucher') {   // Maria gets the HVAC walkthrough checklist and review notes (Ben, Dec 28)
+    const it = pmItems(r.data).find((i) => i.id === 'hvac-walk'); if (it && !it.home) it.home = PM_HOME_WALK;
+    r.mig = 4; if (storageReady()) await setJSON(PM_KEY(slug), r);
   }
   r.slug = slug;
   if (r.approvedAt === '2026-12-29T02:19:12.125Z') { r.approvedAt = ''; if (storageReady()) await setJSON(PM_KEY(slug), r); }   // Dec 28 test click on a preview link, not Maria
@@ -582,8 +590,15 @@ function pmPublic(r, who) {
     d.project = { address: d.project.address, city: d.project.city, title: d.project.title };
     return d;
   }
-  d.phases.forEach((ph) => ph.items.forEach((i) => { delete i.agenda; delete i.refs; delete i.bring; delete i.proposal; }));
-  d.people = d.people.map((p) => ({ id: p.id, role: p.role, name: p.name, company: p.company, trade: p.trade }));
+  d.phases.forEach((ph) => ph.items.forEach((i) => {
+    if (i.home && i.home.on) {   // the homeowner gets the same checklist and review notes, without the trade's bring list or proposal
+      if (i.home.goal) i.goal = i.home.goal;
+      if (i.home.about && i.home.about.length) i.refs = (i.refs || []).map((r) => (r.title === 'About these notes' ? { title: r.title, lines: i.home.about } : r));
+      i.forHome = true; delete i.bring; delete i.proposal; delete i.home; return;
+    }
+    delete i.agenda; delete i.refs; delete i.bring; delete i.proposal; delete i.home;
+  }));
+  d.people = d.people.filter((p) => !p.bidFor).map((p) => ({ id: p.id, role: p.role, name: p.name, company: p.company, trade: p.trade }));   // companies quoting stay between them and the GC
   return d;
 }
 async function pmThreads(slug, items, who, people) {

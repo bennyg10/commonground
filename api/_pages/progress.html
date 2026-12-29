@@ -252,7 +252,7 @@ function view(){
   if(ROLE==='sub'){d.phases=d.phases.map(ph=>Object.assign(ph,{items:ph.items.filter(i=>sees(ME,i))})).filter(ph=>ph.items.length);
     if(ME.bidFor)d.phases.forEach(ph=>ph.items.forEach(i=>{if(i.proposal)i.proposal={status:i.proposal.by===ME.id?'received':'pending',note:i.proposal.by===ME.id?i.proposal.note:(i.proposal.ask||(i.proposal.status==='pending'?i.proposal.note:''))};}));
     d.people=d.people.filter(p=>p.role!=='sub'||p.id===ME.id);delete d.project.client;return d;}
-  d.phases.forEach(ph=>ph.items.forEach(i=>{delete i.agenda;delete i.refs;delete i.bring;delete i.proposal;}));return d;
+  d.phases.forEach(ph=>ph.items.forEach(i=>{if(i.home&&i.home.on){if(i.home.goal)i.goal=i.home.goal;if((i.home.about||[]).length)i.refs=(i.refs||[]).map(r=>r.title==='About these notes'?{title:r.title,lines:i.home.about}:r);i.forHome=true;delete i.bring;delete i.proposal;delete i.home;return;}delete i.agenda;delete i.refs;delete i.bring;delete i.proposal;delete i.home;}));d.people=d.people.filter(p=>!p.bidFor);return d;
 }
 let D=view();
 const items=()=>D.phases.flatMap(ph=>ph.items.map(i=>Object.assign(i,{_ph:ph})));
@@ -333,13 +333,14 @@ function itemRow(it,ph){
   return '<button class="it" data-open="'+esc(it.id)+'">'+inner+SVG.chev+'</button>';
 }
 let JOIN_NEW=false;
-const accent=t=>{const w=SLOT&&SLOT.trade;const e=esc(t);if(!w)return e;const re=new RegExp('\\b('+w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')\\b');return e.replace(re,'<span class="acc">$1</span>');};
-function briefHtml(it,pj){   // one item as a whole page: when / where (with directions) / goal / checklist / background / bring / proposal
+const accent=(t,w0)=>{const w=w0||(SLOT&&SLOT.trade);const e=esc(t);if(!w)return e;const re=new RegExp('\\b('+w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')\\b');return e.replace(re,'<span class="acc">$1</span>');};
+function briefHtml(it,pj){
+  const home=ROLE==='client',tw=((it.who||[]).map(person).find(p=>p&&p.trade)||{}).trade||'';   // one item as a whole page: when / where (with directions) / goal / checklist / background / bring / proposal
   const gc=D.people.find(p=>p.role==='gc'),where=it.where||[pj.address,pj.city].filter(Boolean).join(', ');
-  let h='<section class="hero"><div class="eyebrow" data-nt>'+esc([pj.address,pj.city].filter(Boolean).join(' · '))+'</div><h1 data-nt>'+accent(LANG==='es'?(TR[it.name]||it.name):it.name)+'</h1>'+(it.note?'<p class="lede" style="margin-top:8px">'+esc(it.note)+'</p>':'')+'</section>';
-  h+='<dl class="meta">'+(it.when?'<dt>When</dt><dd>'+esc(it.when)+'</dd>':'')+'<dt>Where</dt><dd><span data-nt>'+esc(where)+'</span><div style="margin-top:8px"><a class="cta sm" href="'+esc(mapUrl(where))+'" target="_blank" rel="noopener">Directions</a></div></dd>'+(gc?'<dt>Meeting</dt><dd><span data-nt>'+esc(pname(gc))+'</span></dd>':'')+'</dl>';
+  let h='<section class="hero"><div class="eyebrow" data-nt>'+esc([pj.address,pj.city].filter(Boolean).join(' · '))+'</div><h1 data-nt>'+accent(LANG==='es'?(TR[it.name]||it.name):it.name,tw)+'</h1>'+(it.note?'<p class="lede" style="margin-top:8px">'+esc(it.note)+'</p>':'')+'</section>';
+  h+='<dl class="meta">'+(it.when?'<dt>When</dt><dd>'+esc(it.when)+'</dd>':'')+'<dt>Where</dt><dd><span data-nt>'+esc(where)+'</span><div style="margin-top:8px"><a class="cta sm" href="'+esc(mapUrl(where))+'" target="_blank" rel="noopener">Directions</a></div></dd>'+(gc?'<dt>Meeting</dt><dd><span data-nt>'+esc(pname(gc))+'</span>'+(home&&tw?'<br>'+esc(tw==='HVAC'?'The HVAC company':'The '+tw+' company'):'')+'</dd>':'')+'</dl>';
   if(it.goal)h+='<div class="blk"><div class="eyebrow">The goal</div><p class="goal">'+esc(it.goal)+'</p></div>';
-  if((it.agenda||[]).length)h+='<div class="blk"><div class="eyebrow">What we\'re confirming</div><div class="ag">'+it.agenda.map(a=>'<div class="ag-r'+(a.done?' on':'')+'" style="cursor:default"><span class="box">'+SVG.check+'</span><span class="ag-t">'+esc(a.text)+'</span></div>').join('')+'</div><p class="hint">We\'ll go through each of these together on site.</p></div>';
+  if((it.agenda||[]).length)h+='<div class="blk"><div class="eyebrow">What we\'re confirming</div><div class="ag">'+it.agenda.map(a=>'<div class="ag-r'+(a.done?' on':'')+'" style="cursor:default"><span class="box">'+SVG.check+'</span><span class="ag-t">'+esc(a.text)+'</span></div>').join('')+'</div><p class="hint">'+(home?'We\'ll go through each of these with the '+esc(tw||'trade')+' company on site. Take a look before, and tell us anything you\'ve noticed.':'We\'ll go through each of these together on site.')+'</p></div>';
   if((it.refs||[]).length)h+='<div class="blk"><div class="eyebrow">What we already know</div>'+it.refs.map((r,i)=>'<details class="ref"'+(i===0?' open':'')+'><summary>'+esc(r.title)+'</summary><ul>'+r.lines.map(l=>'<li>'+esc(l)+'</li>').join('')+'</ul></details>').join('')+'</div>';
   if((it.bring||[]).length)h+='<div class="blk"><div class="eyebrow">Bring with you</div><ul class="bring">'+it.bring.map(b=>'<li>'+esc(b)+'</li>').join('')+'</ul></div>';
   if(it.proposal)h+='<div class="blk" id="propBlk"><div class="eyebrow">Your proposal</div><div class="prop"><span class="st pending">Not in yet</span><div>'+esc(it.proposal.note||'')+'</div>'+(ROLE==='join'?propForm(it):'')+'</div></div>';
@@ -390,6 +391,8 @@ function render(){
   $('rolePill').textContent=pillText();
   if(ROLE==='join'){$('main').innerHTML=joinScreen(D.project||FULL.project||{});return;}
   const pj=D.project||{},all=items(),now=all.filter(i=>i.status==='now'&&!isLocked(i._ph));
+  if(ROLE==='client'){const lead=all.find(i=>i.forHome&&i.status==='now');if(lead){
+    $('main').innerHTML=briefHtml(lead,pj)+'<div class="h2">Your project</div><p class="sub2">'+(APPROVED?'Your project is approved. Here\'s every phase, what\'s done and what\'s next.':'Every phase of your project. Approve the proposal to start construction.')+'</p><div class="phases">'+D.phases.map(ph=>'<div class="ph '+ph.status+'"><div class="ph-h"><span class="badge '+ph.status+'">'+ST[ph.status]+'</span><span class="ph-n">'+esc(ph.name)+'</span></div><div class="items">'+ph.items.map(i=>itemRow(i,ph)).join('')+'</div></div>').join('')+'</div>'+footHtml(pj);return;}}
   let h='<section class="hero"><div class="eyebrow">'+esc(pj.title||'Project')+'</div><h1 data-nt>'+esc(pj.address||'')+'</h1><div class="city" data-nt>'+esc(pj.city||'')+'</div>';
   if(ROLE==='sub'){h+='<p class="lede">You\'re on this project as <b>'+esc(ME.trade||'a trade')+'</b>. You see the items shared with you, and everything said about them is kept here, with names and times.</p>';
     if(ME.bidFor){if(DEMO&&!bidOpen(ME)&&ME.status!=='hired')ME=Object.assign({},ME,{status:'passed'});const B2={viewed:['Quoting','You\'re quoting this. Join the walkthrough, ask the GC anything, then upload your proposal.'],proposal:['Proposal in','Your proposal is in. The GC is reviewing it.'],hired:['Hired','You\'re hired on this project. This is your page for the whole job.'],passed:['Not selected','The GC went with another company for this one. Thanks for quoting.']}[ME.status||'viewed'];
@@ -579,6 +582,7 @@ function editItem(id,phIdx){
     '<label class="fl" for="eA">What we\'re confirming</label><textarea class="f" id="eA" rows="6" placeholder="One question per line">'+esc((it.agenda||[]).map(a=>a.text).join('\n'))+'</textarea><p class="hint">One per line. Lines already ticked stay ticked.</p>'+
     '<label class="fl" for="eR">What we already know</label><textarea class="f" id="eR" rows="8" placeholder="# Heading&#10;One fact per line">'+esc(refsTxt)+'</textarea><p class="hint">Start each group with # and a heading.</p>'+
     '<label class="fl" for="eB">Bring with you</label><textarea class="f" id="eB" placeholder="One per line">'+esc((it.bring||[]).join('\n'))+'</textarea>'+
+    '<label class="fl">Homeowner</label>'+opts('hm',[['0','Not shared'],['1','Share the brief and checklist']],it.home&&it.home.on?'1':'0')+'<p class="hint">Shared, the homeowner sees the time, place, checklist and review notes on her page. Never the bring list or proposals.</p>'+
     '<label class="fl">Their proposal</label>'+opts('pr',[['none','Not needed'],['pending','Not in yet'],['received','Received']],it.proposal?it.proposal.status:'none')+
     '<input class="f" id="ePN" style="margin-top:8px" value="'+esc(it.proposal?it.proposal.note:'')+'" placeholder="Note about the proposal"><input class="f" id="ePL" style="margin-top:8px" value="'+esc(it.proposal?it.proposal.link||'':'')+'" placeholder="Link to the proposal (https://…)">'),
     async()=>{
@@ -588,7 +592,7 @@ function editItem(id,phIdx){
         const old=Object.fromEntries((it.agenda||[]).map(a=>[a.text,a]));
         Object.assign(it,{when:val('eW'),where:val('eWh'),goal:val('eG'),agenda:lines(val('eA')).map(t=>old[t]||{text:t}),bring:lines(val('eB'))});
         const refs=[];let cur=null;String($('eR').value).split('\n').forEach(l=>{const t=l.trim();if(!t)return;if(t[0]==='#'){cur={title:t.replace(/^#+\s*/,''),lines:[]};refs.push(cur);}else{if(!cur){cur={title:'Notes',lines:[]};refs.push(cur);}cur.lines.push(t.replace(/^[•\-]\s*/,''));}});
-        it.refs=refs;const ps=optVal('pr');it.proposal=ps==='none'?undefined:{status:ps,note:val('ePN'),link:val('ePL')};
+        it.refs=refs;it.home=optVal('hm')==='1'?Object.assign({},it.home||{},{on:true}):undefined;const ps=optVal('pr');it.proposal=ps==='none'?undefined:{status:ps,note:val('ePN'),link:val('ePL')};
       }
       const next=clone(FULL);
       if(isNew){it.id=uid('i');next.phases[phIdx].items.push(it);}else{const g=next.phases.find(p=>p.id===f.ph.id);g.items[f.i]=it;}

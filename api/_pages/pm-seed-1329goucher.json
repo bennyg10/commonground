@@ -140,6 +140,14 @@
      "proposal": {
       "status": "pending",
       "note": "Upload your quote here after the walkthrough, built from what we confirm on site."
+     },
+     "home": {
+      "on": true,
+      "goal": "Walk both HVAC systems and every duct route with the HVAC company, so their quote covers exactly what the fire requires us to replace. Nothing missed, nothing extra.",
+      "about": [
+       "These notes come from the HVAC report on your house dated Mar 15.",
+       "We use it to confirm on site exactly what has to be replaced after the fire, so the new quote is accurate."
+      ]
      }
     },
     {
