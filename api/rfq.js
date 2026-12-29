@@ -442,7 +442,8 @@ function sanitizePm(d, prev) {
     if (!p || !(p.name || p.company)) return null;
     const id = uid(p.id, 'p'), role = ['pm', 'gc', 'sub'].includes(p.role) ? p.role : 'sub';
     const key = role === 'pm' ? undefined : ((was[id] && was[id].key) || token(18));   // private links are made here, never taken from the browser
-    return { id, role, name: T(p.name, 80), company: T(p.company, 120), trade: T(p.trade, 60), license: T(p.license, 60), phone: T(p.phone, 40), email: T(p.email, 120), key };
+    const tier = role === 'pm' ? 1 : role === 'gc' ? (+p.tier === 1 ? 1 : 2) : undefined;   // Tier 1 = master controls, Tier 2 = GC/PM who reports to Tier 1
+    return { id, role, tier, name: T(p.name, 80), company: T(p.company, 120), trade: T(p.trade, 60), license: T(p.license, 60), phone: T(p.phone, 40), email: T(p.email, 120), key };
   });
   const pid = new Set(people.map((p) => p.id));
   const item = (x) => (x && x.name ? {
@@ -471,14 +472,49 @@ async function loadPm(slug) {
 async function pmWho(req, r, g, s) {
   const ppl = r.data.people;
   if (s) { const p = ppl.find((x) => x.role === 'sub' && x.key && x.key === s); if (p) return { role: 'sub', me: p }; }
-  if (g) { const p = ppl.find((x) => x.role === 'gc' && x.key && x.key === g); if (p) return { role: 'gc', me: p }; }
+  if (g) { const p = ppl.find((x) => x.role === 'gc' && x.key && x.key === g); if (p) return { role: 'gc', tier: p.tier === 1 ? 1 : 2, me: p }; }
   const u = await currentUser(req).catch(() => null);
-  if (u && u.admin) return { role: 'gc', admin: true, me: ppl.find((x) => x.role === 'pm') || { id: 'pm', role: 'pm', name: u.name || 'Admin', company: 'Common Ground' } };
+  if (u && u.admin) return { role: 'gc', tier: 1, admin: true, me: ppl.find((x) => x.role === 'pm') || { id: 'pm', role: 'pm', name: u.name || 'Admin', company: 'Common Ground' } };
   return { role: 'client', me: null };
+}
+const PM_ACT = (s) => `cg:pmact:${s}`;
+// Tier 2 runs the job day to day; structure stays with Tier 1: who is on the team and at what tier, locks, and removing items or phases.
+function pmTier2(prev, next) {
+  const pp = Object.fromEntries(prev.people.map((p) => [p.id, p]));
+  next.people = next.people.map((p) => (pp[p.id] ? Object.assign({}, p, { role: pp[p.id].role, tier: pp[p.id].tier, key: pp[p.id].key }) : Object.assign(p, p.role === 'sub' ? {} : { role: 'sub', tier: undefined })));
+  for (const p of prev.people) if (!next.people.some((x) => x.id === p.id)) next.people.push(p);   // can't remove anyone
+  const np = Object.fromEntries(next.phases.map((ph) => [ph.id, ph]));
+  for (const ph of prev.phases) {
+    if (!np[ph.id]) { next.phases.push(ph); continue; }                                            // can't remove a phase
+    np[ph.id].lock = ph.lock;                                                                       // can't lock or unlock
+    for (const it of ph.items) if (!pmItems(next).some((x) => x.id === it.id)) np[ph.id].items.push(it);   // can't remove an item
+  }
+  return next;
+}
+function pmDiff(a, b) {
+  const out = [], ia = Object.fromEntries(pmItems(a).map((i) => [i.id, i])), SL = { done: 'Done', now: 'In progress', next: 'Up next' };
+  const F = { name: 'name', note: 'note', when: 'time', where: 'place', goal: 'goal', agenda: 'checklist', refs: 'background', bring: 'bring list', proposal: 'proposal', who: 'who it\'s shared with' };
+  for (const it of pmItems(b)) {
+    const o = ia[it.id];
+    if (!o) { out.push(`added ${it.name}`); continue; }
+    if (o.status !== it.status) out.push(`moved ${it.name} to ${SL[it.status]}`);
+    const ch = Object.keys(F).filter((k) => JSON.stringify(o[k] || '') !== JSON.stringify(it[k] || ''));
+    if (ch.length) out.push(`edited ${it.name}: ${ch.map((k) => F[k]).join(', ')}`);
+  }
+  const pa = Object.fromEntries(a.people.map((p) => [p.id, p]));
+  for (const p of b.people) { if (!pa[p.id]) out.push(`added ${p.company || p.name}${p.trade ? ' (' + p.trade + ')' : ''} to the team`); else if (['name', 'company', 'trade', 'phone', 'email', 'license'].some((k) => (pa[p.id][k] || '') !== (p[k] || ''))) out.push(`edited ${p.company || p.name}'s details`); }
+  const ph = Object.fromEntries(a.phases.map((x) => [x.id, x]));
+  for (const x of b.phases) { if (!ph[x.id]) out.push(`added the phase ${x.name}`); else if (ph[x.id].status !== x.status || ph[x.id].name !== x.name) out.push(`updated the phase ${x.name}`); }
+  return out.slice(0, 20);
+}
+async function pmReport(slug, by, lines, item) {
+  const at = nowIso();
+  for (const t of lines) await redis(['LPUSH', PM_ACT(slug), JSON.stringify({ at, by, text: T(t, 300), item: item || '' })]);
+  await redis(['LTRIM', PM_ACT(slug), '0', '199']);
 }
 const pmItems = (d) => d.phases.flatMap((ph) => ph.items);
 const pmCanItem = (who, it) => !!it && (who.role === 'gc' || (who.role === 'sub' && (it.who || []).includes(who.me.id)));
-const pmBy = (who) => ({ id: who.me.id, name: who.me.name || who.me.company, company: who.me.company, role: who.me.role });
+const pmBy = (who) => ({ id: who.me.id, name: who.me.name || who.me.company, company: who.me.company, role: who.me.role, tier: who.tier || undefined });
 function pmPublic(r, who) {
   const d = JSON.parse(JSON.stringify(r.data)), nokey = (p) => { delete p.key; return p; };
   if (who.role === 'gc') { d.people.forEach(nokey); return d; }
@@ -506,7 +542,7 @@ function pmLinks(req, r, slug, who) {
   const base = `${siteOrigin(req)}/progress/${publicSlug(slug)}`, L = {};
   for (const p of r.data.people) {
     if (p.role === 'sub' && p.key) L[p.id] = `${base}?s=${p.key}`;
-    if (p.role === 'gc' && p.key && who.admin) L[p.id] = `${base}?g=${p.key}`;
+    if (p.role === 'gc' && p.key && who.tier === 1) L[p.id] = `${base}?g=${p.key}`;
   }
   L.client = base;
   return L;
@@ -550,10 +586,11 @@ export default async function handler(req, res) {
           if (key && String(q.k || '') !== key) return sendHtml(res, PRIVATE_PAGE, 403);
         }
         await trackUsage();
-        if (demo) who = { role: 'gc', demo: true, me: r.data.people.find((x) => x.role === 'pm') };
+        if (demo) who = { role: 'gc', tier: 1, demo: true, me: r.data.people.find((x) => x.role === 'pm') };
         const data = pmPublic(r, who), th = who.role === 'client' ? { msgs: {}, seen: {} } : await pmThreads(slug, pmItems(data));
-        return sendHtml(res, inject(readPage('progress.html'), 'CG_PM', { slug: pubSlug, role: who.role, demo: !!who.demo, admin: !!who.admin, me: who.me ? { id: who.me.id, name: who.me.name, company: who.me.company, role: who.me.role, trade: who.me.trade } : null,
+        return sendHtml(res, inject(readPage('progress.html'), 'CG_PM', { slug: pubSlug, role: who.role, demo: !!who.demo, admin: !!who.admin, me: who.me ? { id: who.me.id, name: who.me.name, company: who.me.company, role: who.me.role, trade: who.me.trade, tier: who.me.tier } : null,
           g: who.role === 'gc' && !who.admin && !who.demo ? String(q.g || '') : '', s: who.role === 'sub' ? String(q.s || '') : '',
+          tier: who.tier || 0, activity: who.tier === 1 && !who.demo ? ((await redis(['LRANGE', PM_ACT(slug), '0', '39']).catch(() => [])) || []).map((x) => { try { return JSON.parse(x); } catch (e) { return null; } }).filter(Boolean) : [],
           data, msgs: th.msgs, seen: th.seen, approvedAt: r.approvedAt || '', updatedAt: r.updatedAt, links: who.role === 'gc' && !who.demo ? pmLinks(req, r, slug, who) : null }));
       }
       if (view === 'proposal') {
@@ -664,11 +701,15 @@ export default async function handler(req, res) {
       if (who.role === 'client') return res.status(401).json({ ok: false, error: 'Open your private link to do this.' });
       if (action === 'pm-save') {
         if (who.role !== 'gc') return res.status(403).json({ ok: false, error: 'Only the GC can edit the project.' });
-        const next = sanitizePm(b.data, r.data), by = pmBy(who), before = Object.fromEntries(pmItems(r.data).map((i) => [i.id, i]));
+        let next = sanitizePm(b.data, r.data);
+        const by = pmBy(who), before = Object.fromEntries(pmItems(r.data).map((i) => [i.id, i]));
+        if (who.tier !== 1) next = pmTier2(r.data, next);
+        const report = who.tier !== 1 ? pmDiff(r.data, next) : [];
         const SL = { done: 'Done', now: 'In progress', next: 'Up next' };
         await Promise.all(pmItems(next).filter((i) => before[i.id] && before[i.id].status !== i.status).map((i) => pmLog(slug, i.id, by, `moved this to ${SL[i.status]}`)));
         r.data = next; r.updatedAt = nowIso(); r.by = by.name;
         await setJSON(PM_KEY(slug), r);
+        if (report.length) await pmReport(slug, by, report);
         return res.status(200).json({ ok: true, data: pmPublic(r, who), links: pmLinks(req, r, slug, who), updatedAt: r.updatedAt });
       }
       const it = pmItems(r.data).find((i) => i.id === clean(String(b.item || ''), 30));
@@ -681,6 +722,7 @@ export default async function handler(req, res) {
         a.done = !!b.done; a.by = a.done ? (who.me.name || who.me.company) : ''; a.at = a.done ? nowIso() : '';
         await setJSON(PM_KEY(slug), r);
         await pmLog(slug, it.id, pmBy(who), (a.done ? 'checked: ' : 'unchecked: ') + a.text);
+        if (who.tier === 2) await pmReport(slug, pmBy(who), [`${a.done ? 'checked' : 'unchecked'} “${T(a.text, 80)}” on ${it.name}`], it.id);
         return res.status(200).json({ ok: true, line: a });
       }
       const text = T(b.text, 4000), type = PM_TYPES.includes(b.type) ? b.type : 'note';
@@ -688,6 +730,7 @@ export default async function handler(req, res) {
       const m = { id: token(6), at: nowIso(), by: pmBy(who), type, text };
       await redis(['RPUSH', PM_MSG(slug, it.id), JSON.stringify(m)]);
       await redis(['HSET', PM_SEEN(slug, it.id), who.me.id, m.at]);
+      if (who.tier === 2 || who.role === 'sub') await pmReport(slug, m.by, [`posted a ${type === 'todo' ? 'to-do' : type} on ${it.name}: “${T(text, 90)}”`], it.id);
       return res.status(200).json({ ok: true, msg: m });
     }
 

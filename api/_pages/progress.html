@@ -160,7 +160,7 @@ textarea.f{min-height:84px;resize:vertical;line-height:1.5}
 </style>
 </head>
 <body>
-<div class="demo" id="demoBar" hidden><div class="wrap"><b>Demo</b><span>View as</span><div class="seg" id="seg"><button data-as="gc">GC</button><button data-as="hvac">HVAC</button><button data-as="client">Homeowner</button></div><span class="sp"></span><span style="opacity:.7">Nothing is saved or sent.</span><button class="reset" id="resetDemo">Reset</button></div></div>
+<div class="demo" id="demoBar" hidden><div class="wrap"><b>Demo</b><span>View as</span><div class="seg" id="seg"><button data-as="master">Master</button><button data-as="gc">GC</button><button data-as="hvac">HVAC</button><button data-as="client">Homeowner</button></div><span class="sp"></span><span style="opacity:.7">Nothing is saved or sent.</span><button class="reset" id="resetDemo">Reset</button></div></div>
 <header class="top"><div class="wrap"><a class="brand" href="/">Common<span>Ground</span></a><span class="sp"></span><span class="pill" id="rolePill"></span></div></header>
 <main class="wrap" id="main"></main>
 <section class="scr" id="scr" aria-modal="true" role="dialog"><div class="scr-top"><div class="wrap"><button class="back" id="scrBack"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg><span id="backTxt">Back</span></button><div class="scr-t" id="scrT"></div><span style="width:60px"></span></div></div><div class="wrap" id="scrBody"></div></section>
@@ -180,11 +180,13 @@ function toast(t){const e=$('toast');e.textContent=t;e.classList.add('show');cle
 /* ── state. Live: the server already filtered the data for this person. Demo: we hold everything and filter here. */
 const DEMO=!!PM.demo,DKEY='cg_pm_demo_'+SLUG;
 let FULL=clone(PM.data||{phases:[],people:[],project:{}}),MSGS=clone(PM.msgs||{}),SEEN=clone(PM.seen||{}),APPROVED=PM.approvedAt||'',LINKS=PM.links||null;
-let ROLE=PM.role||'client',ME=PM.me||null;
-if(DEMO){try{const d=JSON.parse(localStorage.getItem(DKEY)||'null');if(d&&d.full){FULL=d.full;MSGS=d.msgs||{};SEEN=d.seen||{};APPROVED=d.approved||'';}}catch(e){}}
-function saveDemo(){if(!DEMO)return;try{localStorage.setItem(DKEY,JSON.stringify({full:FULL,msgs:MSGS,seen:SEEN,approved:APPROVED}));}catch(e){}}
+let ROLE=PM.role||'client',ME=PM.me||null,TIER=+PM.tier||0,ACT=clone(PM.activity||[]);
+if(DEMO){try{const d=JSON.parse(localStorage.getItem(DKEY)||'null');if(d&&d.full){FULL=d.full;MSGS=d.msgs||{};SEEN=d.seen||{};APPROVED=d.approved||'';ACT=d.act||[];}}catch(e){}}
+function saveDemo(){if(!DEMO)return;try{localStorage.setItem(DKEY,JSON.stringify({full:FULL,msgs:MSGS,seen:SEEN,approved:APPROVED,act:ACT}));}catch(e){}}
 function setDemoRole(as){
-  if(as==='gc'){ROLE='gc';ME=FULL.people.find(p=>p.role==='gc')||null;}
+  TIER=0;
+  if(as==='master'){ROLE='gc';TIER=1;ME=FULL.people.find(p=>p.role==='pm')||null;}
+  else if(as==='gc'){ROLE='gc';ME=FULL.people.find(p=>p.role==='gc')||null;TIER=ME&&ME.tier===1?1:2;}
   else if(as==='client'){ROLE='client';ME=null;}
   else{ROLE='sub';ME=FULL.people.find(p=>p.id===as)||FULL.people.find(p=>p.role==='sub')||null;if(!ME){ROLE='client';}}
   document.querySelectorAll('#seg button').forEach(b=>b.classList.toggle('on',b.dataset.as===as));
@@ -202,6 +204,7 @@ const person=id=>FULL.people.find(p=>p.id===id)||D.people.find(p=>p.id===id);
 const pname=p=>p?(p.name&&p.company?p.name+' · '+p.company:(p.name||p.company)):'';
 const canPost=it=>ROLE==='gc'||(ROLE==='sub'&&ME&&(it.who||[]).includes(ME.id));
 const isLocked=ph=>ph.lock&&!APPROVED;
+const roleLabel=p=>p.role==='pm'?'Co-GC · Master · Tier 1':p.role==='gc'?(p.tier===1?'GC · Master · Tier 1':'GC · Tier 2'):(p.trade||'Sub');
 
 /* ── talking to the server (or the demo) */
 async function call(action,body){
@@ -211,17 +214,21 @@ async function call(action,body){
 }
 function byMe(){return ME?{id:ME.id,name:ME.name||ME.company,company:ME.company,role:ME.role}:{id:'x',name:'You'};}
 function logTo(item,text){(MSGS[item]=MSGS[item]||[]).push({id:uid('m'),at:new Date().toISOString(),by:byMe(),type:'log',text});}
+function report(lines,item){if(!(TIER===2||ROLE==='sub'))return;const at=new Date().toISOString();lines.forEach(t=>ACT.unshift({at,by:byMe(),text:t,item:item||''}));ACT=ACT.slice(0,200);}
+function demoDiff(a,b){const out=[],ia=Object.fromEntries(a.phases.flatMap(p=>p.items).map(i=>[i.id,i]));
+  b.phases.flatMap(p=>p.items).forEach(it=>{const o=ia[it.id];if(!o){out.push('added '+it.name);return;}if(o.status!==it.status)out.push('moved '+it.name+' to '+IST[it.status]);const c=['name','note','when','where','goal','agenda','refs','bring','proposal','who'].filter(k=>JSON.stringify(o[k]||'')!==JSON.stringify(it[k]||''));if(c.length)out.push('edited '+it.name);});
+  const pa=Object.fromEntries(a.people.map(p=>[p.id,p]));b.people.forEach(p=>{if(!pa[p.id])out.push('added '+(p.company||p.name)+(p.trade?' ('+p.trade+')':'')+' to the team');});return out;}
 function demoCall(action,b){
   const now=new Date().toISOString();
   if(action==='pm-save'){
     const before=Object.fromEntries(FULL.phases.flatMap(p=>p.items).map(i=>[i.id,i]));
     b.data.phases.flatMap(p=>p.items).forEach(i=>{if(before[i.id]&&before[i.id].status!==i.status)logTo(i.id,'moved this to '+IST[i.status]);});
-    FULL=clone(b.data);saveDemo();return {ok:true,data:clone(FULL)};
+    if(TIER===2)report(demoDiff(FULL,b.data));FULL=clone(b.data);saveDemo();return {ok:true,data:clone(FULL)};
   }
   const it=FULL.phases.flatMap(p=>p.items).find(i=>i.id===b.item);if(!it)return {ok:false};
   if(action==='pm-seen'){(SEEN[it.id]=SEEN[it.id]||{})[ME.id]=now;saveDemo();return {ok:true};}
-  if(action==='pm-check'){const a=it.agenda[b.i];a.done=!!b.done;a.by=a.done?(ME.name||ME.company):'';a.at=a.done?now:'';logTo(it.id,(a.done?'checked: ':'unchecked: ')+a.text);saveDemo();return {ok:true,line:clone(a)};}
-  if(action==='pm-msg'){const m={id:uid('m'),at:now,by:byMe(),type:b.type,text:b.text};(MSGS[it.id]=MSGS[it.id]||[]).push(m);(SEEN[it.id]=SEEN[it.id]||{})[ME.id]=now;saveDemo();return {ok:true,msg:m};}
+  if(action==='pm-check'){const a=it.agenda[b.i];a.done=!!b.done;a.by=a.done?(ME.name||ME.company):'';a.at=a.done?now:'';logTo(it.id,(a.done?'checked: ':'unchecked: ')+a.text);if(TIER===2)report([(a.done?'checked':'unchecked')+' “'+a.text.slice(0,80)+'” on '+it.name],it.id);saveDemo();return {ok:true,line:clone(a)};}
+  if(action==='pm-msg'){const m={id:uid('m'),at:now,by:byMe(),type:b.type,text:b.text};(MSGS[it.id]=MSGS[it.id]||[]).push(m);(SEEN[it.id]=SEEN[it.id]||{})[ME.id]=now;report(['posted a '+(b.type==='todo'?'to-do':b.type)+' on '+it.name+': “'+b.text.slice(0,90)+'”'],it.id);saveDemo();return {ok:true,msg:m};}
   return {ok:false};
 }
 async function saveFull(next,msg){
@@ -237,7 +244,7 @@ async function saveFull(next,msg){
 
 /* ── home */
 function pillText(){
-  if(ROLE==='gc')return (PM.admin?'Project manager':'GC')+' view';
+  if(ROLE==='gc')return TIER===1?'Master · Tier 1':'GC · Tier 2';
   if(ROLE==='sub')return (ME.trade||'Sub')+' · '+(ME.company||ME.name);
   return 'Your project';
 }
@@ -258,7 +265,7 @@ function render(){
   const pj=D.project||{},all=items(),now=all.filter(i=>i.status==='now'&&!isLocked(i._ph));
   let h='<section class="hero"><div class="eyebrow">'+esc(pj.title||'Project')+'</div><h1>'+esc(pj.address||'')+'</h1><div class="city">'+esc(pj.city||'')+'</div>';
   if(ROLE==='sub')h+='<p class="lede">You\'re on this project as <b>'+esc(ME.trade||'a trade')+'</b>. You see the items shared with you, and everything said about them is kept here, with names and times.</p>';
-  else if(ROLE==='gc')h+='<p class="lede">Every phase, item and conversation on the job. Tap an item to brief the people on it and keep the record.</p>';
+  else if(ROLE==='gc')h+='<p class="lede">'+(TIER===1?'You hold the master controls. Every phase, item and conversation on the job, and everything your Tier 2 team does is reported to you here.':'You run this job day to day. Tap an item to brief the people on it and keep the record. Your changes are reported to the project\'s Tier 1 master.')+'</p>';
   else h+='<p class="lede">'+(APPROVED?'Your project is approved. Here\'s every phase, what\'s done and what\'s next.':'Here\'s every phase of your project. Approve the proposal to start construction.')+'</p>';
   h+='</section>';
   if(now.length)h+='<div class="eyebrow" style="margin-top:6px">'+(ROLE==='sub'?'Up now for you':'Happening now')+'</div><div class="now-list">'+now.map(i=>'<button class="now-card" data-open="'+esc(i.id)+'"><span style="flex:1;min-width:0"><span class="k">'+esc(i.when||'In progress')+'</span><span class="n" style="display:block">'+esc(i.name)+'</span>'+(i.note?'<span class="m" style="display:block">'+esc(i.note)+'</span>':'')+'</span>'+SVG.chev+'</button>').join('')+'</div>';
@@ -271,13 +278,16 @@ function render(){
   if(ROLE==='gc'){
     h+='<div class="h2">Team &amp; links</div><p class="sub2">Each sub gets a private link that shows only their items. Copy it and text it to them.</p><div class="people">'+FULL.people.map(p=>{
       const L=LINKS&&LINKS[p.id];
-      return '<div class="pc"><span class="r">'+esc(p.role==='gc'?'General contractor':p.role==='pm'?'Project manager':p.trade||'Sub')+'</span><span class="n">'+esc(p.company||p.name)+'</span><span class="c">'+esc([p.company?p.name:'',p.license,p.phone].filter(Boolean).join(' · ')||(p.role==='sub'?'Add a contact':''))+'</span>'+
-        '<div class="row">'+(p.role==='sub'?'<button class="cta sm ghost" data-pedit="'+esc(p.id)+'">Edit</button>':'')+(p.role!=='pm'?(L?'<button class="cta sm" data-copy="'+esc(L)+'">Copy link</button>':DEMO?'<button class="cta sm" data-fake="1">Copy link</button>':''):'')+'</div></div>';}).join('')+
-      '<button class="pc add" id="addSub">+ Add a sub</button></div>'+
+      return '<div class="pc"><span class="r">'+esc(roleLabel(p))+'</span><span class="n">'+esc(p.company||p.name)+'</span><span class="c">'+esc([p.company?p.name:'',p.license,p.phone].filter(Boolean).join(' · ')||(p.role==='sub'?'Add a contact':''))+'</span>'+
+        '<div class="row">'+(p.role==='sub'||(TIER===1&&p.role==='gc')?'<button class="cta sm ghost" data-pedit="'+esc(p.id)+'">Edit</button>':'')+(p.role!=='pm'?(L?'<button class="cta sm" data-copy="'+esc(L)+'">Copy link</button>':DEMO?'<button class="cta sm" data-fake="1">Copy link</button>':''):'')+'</div></div>';}).join('')+
+      '<button class="pc add" id="addSub">+ Add a sub</button>'+(TIER===1?'<button class="pc add" id="addGc">+ Add a GC or PM</button>':'')+'</div>'+
       '<p class="sub2" style="margin-top:12px">Homeowner link: '+(LINKS&&LINKS.client?'<button class="cta sm ghost" data-copy="'+esc(LINKS.client)+'">Copy</button>':'<span>the same page without a key</span>')+'</p>';
   } else if(ROLE==='sub'){
     const gc=D.people.find(p=>p.role==='gc'),pm=D.people.find(p=>p.role==='pm');
-    h+='<div class="h2">Project team</div><div class="people">'+[gc,pm,ME].filter(Boolean).map(p=>'<div class="pc"><span class="r">'+esc(p===ME?'You':p.role==='gc'?'General contractor':'Project manager')+'</span><span class="n">'+esc(p.company||p.name)+'</span><span class="c">'+esc([p.company?p.name:'',p.trade,p.license].filter(Boolean).join(' · '))+'</span></div>').join('')+'</div>';
+    h+='<div class="h2">Project team</div><div class="people">'+[gc,pm,ME].filter(Boolean).map(p=>'<div class="pc"><span class="r">'+esc(p===ME?'You':roleLabel(p))+'</span><span class="n">'+esc(p.company||p.name)+'</span><span class="c">'+esc([p.company?p.name:'',p.trade,p.license].filter(Boolean).join(' · '))+'</span></div>').join('')+'</div>';
+  }
+  if(ROLE==='gc'&&TIER===1){
+    h+='<div class="h2">Reported to you</div><p class="sub2">What your Tier 2 GC and the subs did on the job, newest first.</p>'+(ACT.length?'<div class="ag">'+ACT.slice(0,25).map(a=>'<'+(a.item?'button data-open="'+esc(a.item)+'"':'div')+' class="ag-r" style="cursor:'+(a.item?'pointer':'default')+'"><span style="flex:1"><span class="ag-t" style="display:block"><b>'+esc(a.by.name)+'</b> '+esc(a.text)+'</span><span class="it-s" style="display:block">'+esc(pt(a.at))+'</span></span>'+(a.item?SVG.chev:'')+'</'+(a.item?'button':'div')+'>').join('')+'</div>':'<div class="empty">Nothing yet. When your GC edits an item, ticks a line or posts, or a sub replies, it shows up here.</div>');
   }
   h+='<p class="foot">Common Ground · '+esc(pj.address||'')+(PM.updatedAt&&!DEMO?' · Updated '+esc(pt(PM.updatedAt)):'')+'</p>';
   $('main').innerHTML=h;
@@ -377,25 +387,25 @@ function editItem(id,phIdx){
       if(isNew){it.id=uid('i');next.phases[phIdx].items.push(it);}else{const g=next.phases.find(p=>p.id===f.ph.id);g.items[f.i]=it;}
       if(await saveFull(next,'Saved')){if(isNew){OPEN=null;closeItem();}else{OPEN=it.id;drawItem();render();}}
     },
-    isNew||it.cta?null:async()=>{if(!confirm('Remove this item? Its conversation stays on record.'))return;const next=clone(FULL);const g=next.phases.find(p=>p.id===f.ph.id);g.items.splice(f.i,1);if(await saveFull(next,'Removed')){history.replaceState(null,'',location.pathname+location.search);closeItem();}});
+    isNew||it.cta||TIER!==1?null:async()=>{if(!confirm('Remove this item? Its conversation stays on record.'))return;const next=clone(FULL);const g=next.phases.find(p=>p.id===f.ph.id);g.items.splice(f.i,1);if(await saveFull(next,'Removed')){history.replaceState(null,'',location.pathname+location.search);closeItem();}});
 }
 function editPhase(pi){
   const ph=clone(FULL.phases[pi]);
   form('Edit phase','<label class="fl" for="eN">Phase</label><input class="f" id="eN" value="'+esc(ph.name)+'">'+
     '<label class="fl">Status</label>'+opts('st',[['done','Completed'],['now','In progress'],['next','Up next']],ph.status)+
-    '<label class="fl">Before approval</label>'+opts('lk',[['1','Locked'],['0','Open']],ph.lock?'1':'0')+'<p class="hint">Locked phases open by themselves when the homeowner approves.</p>',
-    async()=>{const next=clone(FULL);Object.assign(next.phases[pi],{name:val('eN')||ph.name,status:optVal('st')||'next',lock:optVal('lk')==='1'});if(await saveFull(next,'Saved'))closeForm();});
+    (TIER===1?'<label class="fl">Before approval</label>'+opts('lk',[['1','Locked'],['0','Open']],ph.lock?'1':'0')+'<p class="hint">Locked phases open by themselves when the homeowner approves.</p>':''),
+    async()=>{const next=clone(FULL);Object.assign(next.phases[pi],{name:val('eN')||ph.name,status:optVal('st')||'next'},TIER===1?{lock:optVal('lk')==='1'}:{});if(await saveFull(next,'Saved'))closeForm();});
 }
-function editPerson(id){
-  const isNew=!id,p=isNew?{role:'sub',name:'',company:'',trade:'',license:'',phone:'',email:''}:clone(FULL.people.find(x=>x.id===id));
-  form(isNew?'Add a sub':'Edit sub','<label class="fl" for="pC">Company</label><input class="f" id="pC" value="'+esc(p.company)+'">'+
+function editPerson(id,asGc){
+  const isNew=!id,p=isNew?{role:asGc?'gc':'sub',tier:asGc?2:undefined,name:'',company:'',trade:asGc?'General contractor':'',license:'',phone:'',email:''}:clone(FULL.people.find(x=>x.id===id)),gcf=p.role==='gc';
+  form(isNew?(gcf?'Add a GC or PM':'Add a sub'):(gcf?'Edit GC':'Edit sub'),'<label class="fl" for="pC">Company</label><input class="f" id="pC" value="'+esc(p.company)+'">'+
     '<label class="fl" for="pT">Trade</label><input class="f" id="pT" value="'+esc(p.trade)+'" placeholder="e.g. HVAC, Electrical">'+
     '<label class="fl" for="pN">Contact name</label><input class="f" id="pN" value="'+esc(p.name)+'">'+
     '<label class="fl" for="pP">Mobile</label><input class="f" id="pP" inputmode="tel" value="'+esc(p.phone)+'">'+
     '<label class="fl" for="pE">Email</label><input class="f" id="pE" inputmode="email" value="'+esc(p.email)+'">'+
     '<label class="fl" for="pL">License</label><input class="f" id="pL" value="'+esc(p.license)+'">'+
-    '<p class="hint">Saving makes their private link. They only ever see the items you share with them.</p>',
-    async()=>{Object.assign(p,{company:val('pC'),trade:val('pT'),name:val('pN'),phone:val('pP'),email:val('pE'),license:val('pL')});if(!p.company&&!p.name){toast('Add a company or a name');return;}
+    (gcf?'<label class="fl">Controls</label>'+opts('tier',[['1','Tier 1 · Master'],['2','Tier 2 · Reports to Tier 1']],String(p.tier||2))+'<p class="hint">Tier 1 holds the master controls: the team, tiers, locks and removing work. Tier 2 runs the job day to day, and everything they do is reported to Tier 1.</p>':'<p class="hint">Saving makes their private link. They only ever see the items you share with them.</p>'),
+    async()=>{Object.assign(p,{company:val('pC'),trade:val('pT'),name:val('pN'),phone:val('pP'),email:val('pE'),license:val('pL')},gcf?{tier:optVal('tier')==='1'?1:2}:{});if(!p.company&&!p.name){toast('Add a company or a name');return;}
       const next=clone(FULL);if(isNew){p.id=uid('p');next.people.push(p);}else next.people[next.people.findIndex(x=>x.id===id)]=Object.assign(next.people.find(x=>x.id===id),p);
       if(await saveFull(next,isNew?'Sub added. Copy their link under Team & links.':'Saved'))closeForm();});
 }
@@ -413,6 +423,7 @@ document.addEventListener('click',async e=>{
   if(t.dataset.phedit!=null){editPhase(+t.dataset.phedit);return;}
   if(t.dataset.pedit){editPerson(t.dataset.pedit);return;}
   if(t.id==='addSub'){editPerson(null);return;}
+  if(t.id==='addGc'){editPerson(null,true);return;}
   if(t.dataset.copy){try{await navigator.clipboard.writeText(t.dataset.copy);toast('Link copied');}catch(er){prompt('Copy this link',t.dataset.copy);}return;}
   if(t.dataset.fake){toast('In the demo there\'s no real link. Live, this copies their private link.');return;}
   if(t.parentElement&&t.parentElement.dataset.opts){t.parentElement.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===t));return;}
@@ -429,7 +440,7 @@ document.addEventListener('input',e=>{if(e.target.id==='msgIn'){e.target.style.h
 document.addEventListener('keydown',e=>{if(e.target.id==='msgIn'&&e.key==='Enter'&&(e.metaKey||e.ctrlKey)){e.preventDefault();send();}});
 
 /* ── start */
-if(DEMO){$('demoBar').hidden=false;setDemoRole('gc');}
+if(DEMO){$('demoBar').hidden=false;setDemoRole('master');}
 render();
 {const m=location.hash.match(/^#i=(.+)$/);if(m)openItem(decodeURIComponent(m[1]),false);}
 </script>
