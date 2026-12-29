@@ -24,7 +24,7 @@
     },
     "api/rfq.js": {
       "includeFiles": "api/_pages/**",
-      "maxDuration": 15
+      "maxDuration": 60
     }
   },
   "redirects": [

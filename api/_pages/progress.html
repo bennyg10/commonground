@@ -82,6 +82,23 @@ button.it:hover{background:rgba(255,255,255,.45)}
 .pc .c{font-size:13px;color:var(--fg2)}
 .pc .row{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
 .pc.add{align-items:center;justify-content:center;border-style:dashed;color:var(--brown);font-weight:600;min-height:96px}
+.site{display:flex;align-items:center;gap:12px;justify-content:space-between;border:1px solid var(--line);background:var(--s2);border-radius:14px;padding:14px 16px;margin-top:6px}
+.site-a{font-weight:600;font-size:16px}
+.dir{font-size:13px;font-weight:600;color:var(--brown);margin-left:6px;white-space:nowrap}
+.prop .st.sent{background:#E3E8EC;color:#4D5F6A}
+.prop .cta svg,.blk .cta svg{width:15px;height:15px}
+.doc-m{display:flex;flex-direction:column;padding:10px 0;border-top:1px solid var(--line);margin-top:10px;font-size:14px}
+.doc-m a{font-weight:600;overflow-wrap:anywhere}.doc-m span{font-size:12.5px;color:var(--fg3)}
+.doc{border:1px solid var(--line);background:var(--s2);border-radius:14px;padding:14px 16px;margin-bottom:10px}
+.doc-h{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.doc-h b{overflow-wrap:anywhere}
+.doc-a{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.cg{margin-top:12px;border-radius:12px;background:var(--s1);padding:12px 14px;font-size:14px}
+.cg p{color:var(--fg2);margin:4px 0 6px}
+.cg-h{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--brown);margin-bottom:6px}
+.cg-h svg{width:14px;height:14px;fill:var(--brown)}
+.cg-row{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-top:1px solid var(--line)}
+.cg .ref{background:var(--s2);margin:8px 0 0}
+.cg-flags{margin-top:10px;color:var(--clay);font-size:13.5px}.cg-flags ul{padding-left:18px;margin-top:4px}
 .foot{color:var(--fg3);font-size:12.5px;padding:40px 0 60px}
 /* item screen */
 .scr{position:fixed;inset:0;z-index:60;background:var(--bg);overflow-y:auto;-webkit-overflow-scrolling:touch;display:none}
@@ -165,10 +182,11 @@ textarea.f{min-height:84px;resize:vertical;line-height:1.5}
 <main class="wrap" id="main"></main>
 <section class="scr" id="scr" aria-modal="true" role="dialog"><div class="scr-top"><div class="wrap"><button class="back" id="scrBack"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg><span id="backTxt">Back</span></button><div class="scr-t" id="scrT"></div><span style="width:60px"></span></div></div><div class="wrap" id="scrBody"></div></section>
 <div class="toast" id="toast"></div>
+<input type="file" id="fileIn" accept="application/pdf,image/*" hidden>
 <script>
 const PM=window.CG_PM||{},SLUG=PM.slug||'',$=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const SVG={chev:'<svg class="chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>',check:'<svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg>',lock:'<svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>',arrow:'<svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>'};
+const SVG={up:'<svg viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"/></svg>',spark:'<svg viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/></svg>',chev:'<svg class="chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>',check:'<svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg>',lock:'<svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>',arrow:'<svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>'};
 const ST={done:'✓ Completed',now:'In progress',next:'Up next'},IST={done:'Done',now:'In progress',next:'Up next'};
 const TYPES={note:'Note',question:'Question',decision:'Decision',todo:'To-do',proposal:'Proposal'};
 const pt=iso=>{try{return new Date(iso).toLocaleString('en-US',{timeZone:'America/Los_Angeles',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})+' PT';}catch(e){return '';}};
@@ -180,8 +198,8 @@ function toast(t){const e=$('toast');e.textContent=t;e.classList.add('show');cle
 /* ── state. Live: the server already filtered the data for this person. Demo: we hold everything and filter here. */
 const DEMO=!!PM.demo,DKEY='cg_pm_demo_'+SLUG;
 let FULL=clone(PM.data||{phases:[],people:[],project:{}}),MSGS=clone(PM.msgs||{}),SEEN=clone(PM.seen||{}),APPROVED=PM.approvedAt||'',LINKS=PM.links||null;
-let ROLE=PM.role||'client',ME=PM.me||null,TIER=+PM.tier||0,ACT=clone(PM.activity||[]);
-if(DEMO){try{const d=JSON.parse(localStorage.getItem(DKEY)||'null');if(d&&d.full){FULL=d.full;MSGS=d.msgs||{};SEEN=d.seen||{};APPROVED=d.approved||'';ACT=d.act||[];}}catch(e){}}
+let ROLE=PM.role||'client',ME=PM.me||null,TIER=+PM.tier||0,ACT=clone(PM.activity||[]),DOCS=clone(PM.docs||[]);const BLOBS={};
+if(DEMO){try{const d=JSON.parse(localStorage.getItem(DKEY)||'null');if(d&&d.full){FULL=d.full;MSGS=d.msgs||{};SEEN=d.seen||{};APPROVED=d.approved||'';ACT=d.act||[];DOCS=(d.docs||[]).filter(x=>x.demoKeep);}}catch(e){}}
 function saveDemo(){if(!DEMO)return;try{localStorage.setItem(DKEY,JSON.stringify({full:FULL,msgs:MSGS,seen:SEEN,approved:APPROVED,act:ACT}));}catch(e){}}
 function setDemoRole(as){
   TIER=0;
@@ -201,10 +219,13 @@ function view(){
 let D=view();
 const items=()=>D.phases.flatMap(ph=>ph.items.map(i=>Object.assign(i,{_ph:ph})));
 const person=id=>FULL.people.find(p=>p.id===id)||D.people.find(p=>p.id===id);
-const pname=p=>p?(p.name&&p.company?p.name+' · '+p.company:(p.name||p.company)):'';
+const pname=p=>p?(p.name&&p.company?p.name+' · '+p.company:(p.name||p.company||p.trade||'')):'';
+const plabel=p=>p?(p.company||p.name||p.trade||'Sub'):'';
 const canPost=it=>ROLE==='gc'||(ROLE==='sub'&&ME&&(it.who||[]).includes(ME.id));
 const isLocked=ph=>ph.lock&&!APPROVED;
-const roleLabel=p=>p.role==='pm'?'Co-GC · Master · Tier 1':p.role==='gc'?(p.tier===1?'GC · Master · Tier 1':'GC · Tier 2'):(p.trade||'Sub');
+const mapUrl=a=>'https://maps.google.com/?q='+encodeURIComponent(a);
+function siteCard(pj){const a=[pj.address,pj.city].filter(Boolean).join(', ');return a?'<div class="site"><div><div class="eyebrow" style="margin-bottom:2px">Job site</div><div class="site-a">'+esc(pj.address||'')+'</div><div class="it-s">'+esc(pj.city||'')+'</div></div><a class="cta sm ghost" href="'+esc(mapUrl(a))+'" target="_blank" rel="noopener">Directions</a></div>':'';}
+const roleLabel=p=>ROLE!=='gc'?(p.role==='pm'?'Project manager':p.role==='gc'?'General contractor':(p.trade||'Sub')):p.role==='pm'?'Co-GC · Master · Tier 1':p.role==='gc'?(p.tier===1?'GC · Master · Tier 1':'GC · Tier 2'):(p.trade||'Sub');
 
 /* ── talking to the server (or the demo) */
 async function call(action,body){
@@ -212,7 +233,7 @@ async function call(action,body){
   try{const r=await fetch('/api/rfq',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.assign({action,slug:SLUG,g:PM.g||'',s:PM.s||''},body))});const j=await r.json().catch(()=>({ok:false}));if(!j.ok)toast(j.error||'Couldn\'t save. Try again.');return j;}
   catch(e){toast('No connection. Try again.');return {ok:false};}
 }
-function byMe(){return ME?{id:ME.id,name:ME.name||ME.company,company:ME.company,role:ME.role}:{id:'x',name:'You'};}
+function byMe(){return ME?{id:ME.id,name:ME.name||ME.company||ME.trade||'Sub',company:ME.company,role:ME.role}:{id:'x',name:'You'};}
 function logTo(item,text){(MSGS[item]=MSGS[item]||[]).push({id:uid('m'),at:new Date().toISOString(),by:byMe(),type:'log',text});}
 function report(lines,item){if(!(TIER===2||ROLE==='sub'))return;const at=new Date().toISOString();lines.forEach(t=>ACT.unshift({at,by:byMe(),text:t,item:item||''}));ACT=ACT.slice(0,200);}
 function demoDiff(a,b){const out=[],ia=Object.fromEntries(a.phases.flatMap(p=>p.items).map(i=>[i.id,i]));
@@ -245,14 +266,21 @@ async function saveFull(next,msg){
 /* ── home */
 function pillText(){
   if(ROLE==='gc')return TIER===1?'Master · Tier 1':'GC · Tier 2';
-  if(ROLE==='sub')return (ME.trade||'Sub')+' · '+(ME.company||ME.name);
+  if(ROLE==='sub')return (ME.trade||'Sub')+(ME.company||ME.name?' · '+(ME.company||ME.name):'');
   return 'Your project';
 }
+function meCard(){const p=ME;
+  if(!p.name||EDIT_ME)return '<div class="pc"><span class="r">You · '+esc(p.trade||'Sub')+'</span><label class="fl" for="meN" style="margin-top:8px">Your name</label><input class="f" id="meN" value="'+esc(p.name||'')+'" placeholder="First and last name" autocomplete="name"><label class="fl" for="meC">Company</label><input class="f" id="meC" value="'+esc(p.company||'')+'" placeholder="Your company" autocomplete="organization"><label class="fl" for="meP">Mobile</label><input class="f" id="meP" inputmode="tel" value="'+esc(p.phone||'')+'" placeholder="So the GC can reach you" autocomplete="tel"><div class="row"><button class="cta sm" id="meSave">Save</button></div></div>';
+  return '<div class="pc"><span class="r">You · '+esc(p.trade||'Sub')+'</span><span class="n">'+esc(p.name)+'</span><span class="c">'+esc([p.company,p.phone].filter(Boolean).join(' · '))+'</span><div class="row"><button class="cta sm ghost" id="meEdit">Edit</button></div></div>';}
+let EDIT_ME=false;
+async function saveMe(nm,co,ph){if(!nm){toast('Add your name');return false;}
+  if(DEMO){Object.assign(FULL.people.find(x=>x.id===ME.id),{name:nm,company:co||ME.company,phone:ph||ME.phone});ME=FULL.people.find(x=>x.id===ME.id);report([(ME.name?'added their name: ':'')+nm]);saveDemo();return true;}
+  const j=await call('pm-me',{name:nm,company:co,phone:ph});if(!j.ok)return false;ME=Object.assign(ME,j.me);const f=FULL.people.find(x=>x.id===ME.id);if(f)Object.assign(f,j.me);return true;}
 function itemRow(it,ph){
   const st=it.status,open=ROLE!=='client'||it.goal||it.when;
   const n=(MSGS[it.id]||[]).filter(m=>m.type!=='log').length,dec=(MSGS[it.id]||[]).filter(m=>m.type==='decision').length;
   const who=(it.who||[]).map(person).filter(Boolean);
-  const tags=(ROLE!=='client'?who.map(p=>'<span class="tag">'+esc(p.trade||p.company)+'</span>').join(''):'')+(it.when&&st!=='done'?'<span class="tag">'+esc(it.when)+'</span>':'')+(n&&ROLE!=='client'?'<span class="tag msg">'+n+' message'+(n===1?'':'s')+(dec?' · '+dec+' decision'+(dec===1?'':'s'):'')+'</span>':'');
+  const tags=(ROLE!=='client'?who.map(p=>'<span class="tag">'+esc(p.trade||plabel(p))+'</span>').join(''):'')+(it.when&&st!=='done'?'<span class="tag">'+esc(it.when)+'</span>':'')+(n&&ROLE!=='client'?'<span class="tag msg">'+n+' message'+(n===1?'':'s')+(dec?' · '+dec+' decision'+(dec===1?'':'s'):'')+'</span>':'');
   let cta='';
   if(it.cta==='approve'){cta=APPROVED?'<div class="approved">✓ Approved '+esc(day(APPROVED))+'</div>':(ROLE==='client'?'<a class="cta" href="/proposal/'+encodeURIComponent(SLUG)+'#approve">Approve proposal '+SVG.arrow+'</a>':'<div class="it-s">Waiting on the homeowner to approve.</div>');}
   const inner='<span class="dot '+st+'">'+(st==='done'?SVG.check:'')+'</span><span class="it-b"><span class="it-n">'+esc(it.name)+'</span>'+(it.note?'<span class="it-s" style="display:block">'+esc(it.note)+'</span>':'')+(tags?'<span class="it-tags">'+tags+'</span>':'')+cta+'</span>';
@@ -268,7 +296,8 @@ function render(){
   else if(ROLE==='gc')h+='<p class="lede">'+(TIER===1?'You hold the master controls. Every phase, item and conversation on the job, and everything your Tier 2 team does is reported to you here.':'You run this job day to day. Tap an item to brief the people on it and keep the record. Your changes are reported to the project\'s Tier 1 master.')+'</p>';
   else h+='<p class="lede">'+(APPROVED?'Your project is approved. Here\'s every phase, what\'s done and what\'s next.':'Here\'s every phase of your project. Approve the proposal to start construction.')+'</p>';
   h+='</section>';
-  if(now.length)h+='<div class="eyebrow" style="margin-top:6px">'+(ROLE==='sub'?'Up now for you':'Happening now')+'</div><div class="now-list">'+now.map(i=>'<button class="now-card" data-open="'+esc(i.id)+'"><span style="flex:1;min-width:0"><span class="k">'+esc(i.when||'In progress')+'</span><span class="n" style="display:block">'+esc(i.name)+'</span>'+(i.note?'<span class="m" style="display:block">'+esc(i.note)+'</span>':'')+'</span>'+SVG.chev+'</button>').join('')+'</div>';
+  if(ROLE!=='client')h+=siteCard(pj);
+  if(ROLE==='gc'){const rv=DOCS.filter(x=>!x.used&&items().some(i=>i.id===x.item));if(rv.length)h+='<div class="h2">To review</div><p class="sub2">Uploaded by the team, read by CG. Open one to add it to the project.</p><div class="ag">'+rv.map(x=>{const it=items().find(i=>i.id===x.item);return '<button class="ag-r" data-open="'+esc(x.item)+'"><span style="flex:1"><span class="ag-t" style="display:block"><b>'+esc(x.byName)+'</b> · '+esc(x.kind==='proposal'?'Proposal':'Document')+': '+esc(x.name)+'</span><span class="it-s" style="display:block">'+esc(it?it.name:'')+' · '+esc(pt(x.at))+'</span></span>'+SVG.chev+'</button>';}).join('')+'</div>';}
   h+='<div class="h2">'+(ROLE==='sub'?'Your items':'Where things stand')+'</div><div class="phases">'+D.phases.map((ph,pi)=>{
     const lk=isLocked(ph),st=lk?'locked':ph.status;
     return '<div class="ph '+(lk?'locked':ph.status)+'"><div class="ph-h">'+(lk?'<span class="badge lock">'+SVG.lock+'Locked</span>':'<span class="badge '+ph.status+'">'+ST[ph.status]+'</span>')+'<span class="ph-n">'+esc(ph.name)+'</span>'+(ROLE==='gc'?'<button class="ph-edit" data-phedit="'+pi+'">Edit</button>':'')+'</div>'+
@@ -278,13 +307,13 @@ function render(){
   if(ROLE==='gc'){
     h+='<div class="h2">Team &amp; links</div><p class="sub2">Each sub gets a private link that shows only their items. Copy it and text it to them.</p><div class="people">'+FULL.people.map(p=>{
       const L=LINKS&&LINKS[p.id];
-      return '<div class="pc"><span class="r">'+esc(roleLabel(p))+'</span><span class="n">'+esc(p.company||p.name)+'</span><span class="c">'+esc([p.company?p.name:'',p.license,p.phone].filter(Boolean).join(' · ')||(p.role==='sub'?'Add a contact':''))+'</span>'+
+      return '<div class="pc"><span class="r">'+esc(roleLabel(p))+'</span><span class="n">'+esc(plabel(p))+'</span><span class="c">'+esc([p.company?p.name:'',p.license,p.phone].filter(Boolean).join(' · ')||(p.role==='sub'?'They add their name when they open the link':''))+'</span>'+
         '<div class="row">'+(p.role==='sub'||(TIER===1&&p.role==='gc')?'<button class="cta sm ghost" data-pedit="'+esc(p.id)+'">Edit</button>':'')+(p.role!=='pm'?(L?'<button class="cta sm" data-copy="'+esc(L)+'">Copy link</button>':DEMO?'<button class="cta sm" data-fake="1">Copy link</button>':''):'')+'</div></div>';}).join('')+
       '<button class="pc add" id="addSub">+ Add a sub</button>'+(TIER===1?'<button class="pc add" id="addGc">+ Add a GC or PM</button>':'')+'</div>'+
       '<p class="sub2" style="margin-top:12px">Homeowner link: '+(LINKS&&LINKS.client?'<button class="cta sm ghost" data-copy="'+esc(LINKS.client)+'">Copy</button>':'<span>the same page without a key</span>')+'</p>';
   } else if(ROLE==='sub'){
     const gc=D.people.find(p=>p.role==='gc'),pm=D.people.find(p=>p.role==='pm');
-    h+='<div class="h2">Project team</div><div class="people">'+[gc,pm,ME].filter(Boolean).map(p=>'<div class="pc"><span class="r">'+esc(p===ME?'You':roleLabel(p))+'</span><span class="n">'+esc(p.company||p.name)+'</span><span class="c">'+esc([p.company?p.name:'',p.trade,p.license].filter(Boolean).join(' · '))+'</span></div>').join('')+'</div>';
+    h+='<div class="h2">Project team</div><div class="people">'+[gc,pm].filter(Boolean).map(p=>'<div class="pc"><span class="r">'+esc(roleLabel(p))+'</span><span class="n">'+esc(p.company||p.name)+'</span><span class="c">'+esc([p.company?p.name:'',p.trade].filter(Boolean).join(' · '))+'</span></div>').join('')+meCard()+'</div>';
   }
   if(ROLE==='gc'&&TIER===1){
     h+='<div class="h2">Reported to you</div><p class="sub2">What your Tier 2 GC and the subs did on the job, newest first.</p>'+(ACT.length?'<div class="ag">'+ACT.slice(0,25).map(a=>'<'+(a.item?'button data-open="'+esc(a.item)+'"':'div')+' class="ag-r" style="cursor:'+(a.item?'pointer':'default')+'"><span style="flex:1"><span class="ag-t" style="display:block"><b>'+esc(a.by.name)+'</b> '+esc(a.text)+'</span><span class="it-s" style="display:block">'+esc(pt(a.at))+'</span></span>'+(a.item?SVG.chev:'')+'</'+(a.item?'button':'div')+'>').join('')+'</div>':'<div class="empty">Nothing yet. When your GC edits an item, ticks a line or posts, or a sub replies, it shows up here.</div>');
@@ -302,37 +331,65 @@ function openItem(id,push){
   drawItem();$('scr').classList.add('open');$('scr').scrollTop=0;document.body.style.overflow='hidden';
 }
 function closeItem(){OPEN=null;$('scr').classList.remove('open');document.body.style.overflow='';render();}
+const fileUrl=id=>DEMO?(BLOBS[id]||'#'):'/api/rfq?action=pm-file&slug='+encodeURIComponent(SLUG)+'&id='+encodeURIComponent(id)+(PM.g?'&g='+encodeURIComponent(PM.g):'')+(PM.s?'&s='+encodeURIComponent(PM.s):'');
+const kb=n=>n>1e6?(n/1e6).toFixed(1)+' MB':Math.max(1,Math.round(n/1e3))+' KB';
+function docMine(x){const st=x.state||(x.used?'added':'review');return '<div class="doc-m"><a href="'+esc(fileUrl(x.id))+'" target="_blank" rel="noopener">'+esc(x.name)+'</a><span>'+esc(pt(x.at))+' · '+(st==='added'?'Added to the project':'With the GC for review')+'</span></div>';}
+function docGc(x){const c=x.cg,it=items().find(i=>i.id===x.item),U=x.used;
+  let h='<div class="doc"><div class="doc-h"><span class="mt '+(x.kind==='proposal'?'proposal':'note')+'">'+(x.kind==='proposal'?'Proposal':'Document')+'</span><b>'+esc(x.name)+'</b></div><div class="it-s">'+esc(x.byName)+(x.by&&x.by!==x.byName?' · '+esc(x.by):'')+' · '+esc(pt(x.at))+' · '+kb(x.size||0)+'</div>'+(x.note?'<div class="msg-t">'+esc(x.note)+'</div>':'')+
+    '<div class="doc-a"><a class="cta sm ghost" href="'+esc(fileUrl(x.id))+'" target="_blank" rel="noopener">Open the file</a></div>';
+  if(c){h+='<div class="cg"><div class="cg-h">'+SVG.spark+'CG read it'+(x.demo?' · demo example':'')+'</div>'+(c.title?'<b>'+esc(c.title)+'</b>':'')+'<p>'+esc(c.summary||'')+'</p>'+
+    (c.total?'<div class="cg-row"><span>Total</span><b>'+esc(c.total)+'</b></div>':'')+(c.schedule?'<div class="cg-row"><span>Schedule</span><span>'+esc(c.schedule)+'</span></div>':'')+
+    ((c.lines||[]).length?'<details class="ref"><summary>'+c.lines.length+' line'+(c.lines.length===1?'':'s')+'</summary><ul>'+c.lines.map(l=>'<li>'+esc(l.desc)+(l.amount?' · <b>'+esc(l.amount)+'</b>':'')+'</li>').join('')+'</ul></details>':'')+
+    ((c.answers||[]).length&&it&&(it.agenda||[]).length?'<details class="ref" open><summary>Answers to your checklist</summary><ul>'+c.answers.map(a=>'<li><b>'+esc(((it.agenda[a.q-1]||{}).text||'').split(':')[0])+':</b> '+esc(a.a)+'</li>').join('')+'</ul></details>':'')+
+    ((c.exclusions||[]).length?'<details class="ref"><summary>Not included</summary><ul>'+c.exclusions.map(e=>'<li>'+esc(e)+'</li>').join('')+'</ul></details>':'')+
+    ((c.flags||[]).length?'<div class="cg-flags"><b>Check these</b><ul>'+c.flags.map(f=>'<li>'+esc(f)+'</li>').join('')+'</ul></div>':'')+'</div>';}
+  else if(x.status==='reading')h+='<div class="cg"><div class="cg-h">'+SVG.spark+'CG is reading it…</div></div>';
+  else h+='<div class="cg"><div class="cg-h">'+SVG.spark+'CG hasn\'t read this yet</div><button class="cta sm" data-docread="'+esc(x.id)+'">Read it with CG</button></div>';
+  h+=U?'<div class="approved" style="margin-top:10px">✓ '+(U.as==='proposal'?'Accepted as their proposal':U.as==='notes'?'Added to this item\'s notes':'Set aside')+' · '+esc(U.by)+' · '+esc(pt(U.at))+'</div>':
+    '<div class="doc-a">'+(x.kind==='proposal'&&it&&it.proposal?'<button class="cta sm" data-docuse="'+esc(x.id)+'" data-as="proposal">Accept as their proposal</button>':'')+'<button class="cta sm'+(x.kind==='proposal'?' ghost':'')+'" data-docuse="'+esc(x.id)+'" data-as="notes">Add to this item\'s notes</button><button class="cta sm ghost" data-docuse="'+esc(x.id)+'" data-as="dismiss">Set aside</button></div>';
+  return h+'</div>';}
 function drawItem(){
   const it=items().find(i=>i.id===OPEN);if(!it){closeItem();return;}
   const ms=MSGS[it.id]||[],ppl=(it.who||[]).map(person).filter(Boolean),gc=FULL.people.find(p=>p.role==='gc')||D.people.find(p=>p.role==='gc');
   $('scrT').textContent=it.name;$('backTxt').textContent='Back';
   let h='<div class="d-h"><span class="badge '+it.status+'">'+IST[it.status]+'</span> <span class="it-s" style="margin-left:6px">'+esc(it._ph.name)+'</span><h2>'+esc(it.name)+'</h2>'+(it.note?'<p class="lede" style="margin-top:8px">'+esc(it.note)+'</p>':'')+'</div>';
   const rows=[['When',it.when],['Where',it.where],['Who',ROLE!=='client'?[gc].concat(ppl).filter(Boolean).map(pname).join('\n'):'']].filter(r=>r[1]);
-  if(rows.length)h+='<dl class="meta">'+rows.map(r=>'<dt>'+r[0]+'</dt><dd style="white-space:pre-line">'+esc(r[1])+'</dd>').join('')+'</dl>';
+  if(rows.length)h+='<dl class="meta">'+rows.map(r=>'<dt>'+r[0]+'</dt><dd style="white-space:pre-line">'+esc(r[1])+(r[0]==='Where'&&ROLE!=='client'?' <a class="dir" href="'+esc(mapUrl(r[1]))+'" target="_blank" rel="noopener">Directions</a>':'')+'</dd>').join('')+'</dl>';
   if(ROLE==='gc')h+='<div style="margin-top:12px"><button class="cta sm ghost" id="editItem">Edit this item</button></div>';
   if(it.goal)h+='<div class="blk"><div class="eyebrow">The goal</div><p class="goal">'+esc(it.goal)+'</p></div>';
   if((it.agenda||[]).length){const dn=it.agenda.filter(a=>a.done).length;
     h+='<div class="blk"><div class="eyebrow">What we\'re confirming · '+dn+' of '+it.agenda.length+'</div><div class="ag">'+it.agenda.map((a,i)=>'<button class="ag-r'+(a.done?' on':'')+'" data-ag="'+i+'"'+(canPost(it)?'':' disabled')+'><span class="box">'+SVG.check+'</span><span><span class="ag-t" style="display:block">'+esc(a.text)+'</span>'+(a.done&&a.by?'<span class="ag-by" style="display:block">✓ '+esc(a.by)+' · '+esc(pt(a.at))+'</span>':'')+'</span></button>').join('')+'</div><p class="hint">Tick each one on site. Every tick is recorded below with who and when.</p></div>';}
   if((it.refs||[]).length)h+='<div class="blk"><div class="eyebrow">What we already know</div>'+it.refs.map((r,i)=>'<details class="ref"'+(i===0?' open':'')+'><summary>'+esc(r.title)+'</summary><ul>'+r.lines.map(l=>'<li>'+esc(l)+'</li>').join('')+'</ul></details>').join('')+'</div>';
   if((it.bring||[]).length)h+='<div class="blk"><div class="eyebrow">Bring with you</div><ul class="bring">'+it.bring.map(b=>'<li>'+esc(b)+'</li>').join('')+'</ul></div>';
-  if(it.proposal){const pr=it.proposal,props=ms.filter(m=>m.type==='proposal');
-    h+='<div class="blk"><div class="eyebrow">'+(ROLE==='sub'?'Your proposal':'Their proposal')+'</div><div class="prop"><span class="st '+pr.status+'">'+(pr.status==='received'?'Received':'Not in yet')+'</span><div>'+esc(pr.note||'')+'</div>'+(pr.link?'<a class="cta sm ghost" style="margin-top:10px" href="'+esc(pr.link)+'" target="_blank" rel="noopener">Open the proposal</a>':'')+(props.length?'<div class="hint" style="margin-top:8px">'+props.length+' proposal message'+(props.length===1?'':'s')+' in the conversation below.</div>':'')+'</div></div>';}
+  const myDocs=DOCS.filter(x=>x.item===it.id&&(ROLE==='gc'||(ME&&x.byId===ME.id)));
+  if(it.proposal){const pr=it.proposal,mine=myDocs.filter(x=>x.kind==='proposal');
+    h+='<div class="blk"><div class="eyebrow">'+(ROLE==='sub'?'Your proposal':'Their proposal')+'</div><div class="prop"><span class="st '+(pr.status==='received'?'received':mine.length?'sent':'pending')+'">'+(pr.status==='received'?'Received':mine.length?'Sent · in review':'Not in yet')+'</span><div>'+esc(pr.note||'')+'</div>'+
+      (pr.file?'<a class="cta sm ghost" style="margin-top:10px" href="'+esc(fileUrl(pr.file))+'" target="_blank" rel="noopener">Open the proposal</a>':pr.link?'<a class="cta sm ghost" style="margin-top:10px" href="'+esc(pr.link)+'" target="_blank" rel="noopener">Open the proposal</a>':'')+
+      (ROLE==='sub'&&canPost(it)?mine.map(docMine).join('')+'<button class="cta" data-up="proposal">'+SVG.up+(mine.length?'Upload a revised proposal':'Upload your proposal')+'</button><p class="hint">PDF or photos of the pages, up to 3 MB. It goes to the GC as you sent it, and CG pulls out the scope, price and dates for them.</p>':'')+'</div></div>';}
+  if(ROLE!=='client'){
+    const other=myDocs.filter(x=>ROLE==='gc'||x.kind!=='proposal');
+    if(ROLE==='gc'&&myDocs.length)h+='<div class="blk"><div class="eyebrow">Documents · '+myDocs.length+'</div>'+myDocs.slice().reverse().map(docGc).join('')+'</div>';
+    else if(ROLE==='sub'&&other.length)h+='<div class="blk"><div class="eyebrow">Your documents</div><div class="prop">'+other.map(docMine).join('')+'</div></div>';
+    if(canPost(it))h+='<div class="blk"><button class="cta ghost" data-up="doc">'+SVG.up+'Upload a document</button><p class="hint">Specs, photos, a permit, anything for this item. It\'s sent as is, and CG reads it for the GC.</p></div>';
+  }
   if(ROLE!=='client'){
     const dec=ms.filter(m=>m.type==='decision');
     if(dec.length)h+='<div class="blk"><div class="eyebrow">Decisions on record</div><div class="pins">'+dec.map(m=>'<div class="pin">'+esc(m.text)+'<small>'+esc(m.by.name)+(m.by.company&&m.by.company!==m.by.name?' · '+esc(m.by.company):'')+' · '+esc(pt(m.at))+'</small></div>').join('')+'</div></div>';
     h+='<div class="blk"><div class="eyebrow">Conversation · on the record</div><div class="thread">'+(ms.length?ms.map(m=>m.type==='log'?'<div class="log">'+esc(m.by.name)+' '+esc(m.text)+' · '+esc(pt(m.at))+'</div>':'<div class="msg'+(ME&&m.by.id===ME.id?' mine':'')+'"><div class="msg-h"><b>'+esc(m.by.name)+'</b>'+(m.by.company&&m.by.company!==m.by.name?'<span>'+esc(m.by.company)+'</span>':'')+'<span class="mt '+m.type+'">'+esc(TYPES[m.type]||m.type)+'</span><span>'+esc(pt(m.at))+'</span></div><div class="msg-t">'+esc(m.text)+'</div></div>').join(''):'<div class="empty">Nothing yet. Questions, answers and decisions about this item go here, so everyone works from the same record.</div>')+'</div>';
-    const sn=SEEN[it.id]||{},others=Object.keys(sn).filter(k=>!ME||k!==ME.id).map(k=>{const p=person(k);return p?(p.company||p.name)+' · '+pt(sn[k]):'';}).filter(Boolean);
+    const sn=SEEN[it.id]||{},others=Object.keys(sn).filter(k=>!ME||k!==ME.id).map(k=>{const p=person(k);return p?plabel(p)+' · '+pt(sn[k]):'';}).filter(Boolean);
     if(others.length)h+='<div class="seen" style="margin-top:8px">Seen by '+others.map(esc).join(' &nbsp;·&nbsp; ')+'</div>';
     h+='</div>';
     if(canPost(it)){
       const tl=['note','question','decision','todo'].concat(ROLE==='sub'&&it.proposal?['proposal']:[]);if(!tl.includes(TYPE))TYPE='note';
-      h+='<div class="comp"><div class="comp-in"><div class="types">'+tl.map(t=>'<button data-type="'+t+'" class="'+(t===TYPE?'on':'')+'">'+TYPES[t]+'</button>').join('')+'</div><textarea id="msgIn" rows="2" placeholder="'+esc(TYPE==='decision'?'What was decided, in one clear sentence':TYPE==='question'?'Ask one clear question':TYPE==='proposal'?'Your quote, or a link to it':TYPE==='todo'?'What needs to happen, and who does it':'Write a note')+'" aria-label="Message"></textarea><div class="comp-f"><small>Kept with your name and the time. Messages can\'t be edited or deleted.</small><button class="send" id="sendBtn">Send</button></div></div></div>';
+      h+='<div class="comp"><div class="comp-in"><div class="types">'+tl.map(t=>'<button data-type="'+t+'" class="'+(t===TYPE?'on':'')+'">'+TYPES[t]+'</button>').join('')+'</div>'+(ME&&!ME.name?'<input class="f" id="msgName" placeholder="Your name (shown with your message)" autocomplete="name" style="margin-bottom:8px">':'')+'<textarea id="msgIn" rows="2" placeholder="'+esc(TYPE==='decision'?'What was decided, in one clear sentence':TYPE==='question'?'Ask one clear question':TYPE==='proposal'?'Your quote, or a link to it':TYPE==='todo'?'What needs to happen, and who does it':'Write a note')+'" aria-label="Message"></textarea><div class="comp-f"><small>Kept with your name and the time. Messages can\'t be edited or deleted.</small><button class="send" id="sendBtn">Send</button></div></div></div>';
     } else h+='<div style="height:40px"></div>';
   } else h+='<div style="height:60px"></div>';
   $('scrBody').innerHTML=h;
 }
 async function send(){
-  const t=$('msgIn').value.trim();if(!t)return;$('sendBtn').disabled=true;
+  const t=$('msgIn').value.trim();if(!t)return;
+  if($('msgName')){const nm=$('msgName').value.trim();if(!nm){toast('Add your name first');$('msgName').focus();return;}if(!(await saveMe(nm,'','')))return;}
+  $('sendBtn').disabled=true;
   const j=await call('pm-msg',{item:OPEN,type:TYPE,text:t});
   if(j.ok){if(!DEMO){(MSGS[OPEN]=MSGS[OPEN]||[]).push(j.msg);(SEEN[OPEN]=SEEN[OPEN]||{})[ME.id]=j.msg.at;}TYPE='note';drawItem();const th=document.querySelector('.thread');th&&th.lastElementChild&&th.lastElementChild.scrollIntoView({block:'center'});}
   else $('sendBtn').disabled=false;
@@ -344,6 +401,40 @@ async function tick(i){
   if(!DEMO){const f=FULL.phases.flatMap(p=>p.items).find(x=>x.id===OPEN);f.agenda[i]=j.line;(MSGS[OPEN]=MSGS[OPEN]||[]).push({id:uid('m'),at:new Date().toISOString(),by:byMe(),type:'log',text:(done?'checked: ':'unchecked: ')+a.text});}
   D=view();drawItem();
 }
+
+/* ── documents: sent raw, read by CG, added to the project by the GC */
+let UPKIND='doc';
+const b64=f=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]);r.onerror=no;r.readAsDataURL(f);});
+async function shrink(f){ // photos over 3 MB get resized; PDFs go as they are
+  if(!/^image\//.test(f.type)||(f.size<2.9e6&&/jpeg|png|webp/.test(f.type)))return {type:f.type,data:await b64(f),size:f.size};
+  const img=await createImageBitmap(f),k=Math.min(1,2400/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=img.width*k;c.height=img.height*k;c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+  const u=c.toDataURL('image/jpeg',.82);return {type:'image/jpeg',data:u.split(',')[1],size:Math.round(u.length*.75)};}
+const DEMO_CG={title:'HVAC replacement quote (example)',summary:'Replaces both systems and the contaminated ductwork, with permits and HERS testing. This is an example of what CG pulls out; in the demo nothing is sent to CG.',total:'As written on their quote',schedule:'3 days on site, starting about two weeks after approval',lines:[{desc:'Unit 1 · 4-ton condenser, 80,000 BTU furnace, coil',amount:''},{desc:'Unit 2 · 5-ton condenser, 100,000 BTU furnace, coil',amount:''},{desc:'Supply and return ducting, measured on site',amount:''}],exclusions:['Drywall opening and patching'],answers:[{q:1,a:'Unit 2 is 100,000 BTU with a 5-ton coil.'},{q:4,a:'Zoning on Unit 1 only.'}],flags:['No register count room by room','Permit and HERS: who pays isn\'t stated']};
+$('fileIn').onchange=async()=>{
+  const f=$('fileIn').files[0];if(!f)return;
+  if(f.type==='application/pdf'&&f.size>3e6){toast('That PDF is over 3 MB. Send a smaller one, or photos of the pages.');return;}
+  if(!/^(application\/pdf|image\/)/.test(f.type)){toast('Upload a PDF or a photo.');return;}
+  toast('Uploading…');
+  let x;
+  try{
+    const fd=await shrink(f),name=f.name||'Document';
+    if(DEMO){x={id:uid('pmd'),item:OPEN,kind:UPKIND,name,type:fd.type,size:fd.size,at:new Date().toISOString(),byId:ME.id,byName:plabel(ME),by:ME.name||'',status:'reading',demo:true};BLOBS[x.id]=URL.createObjectURL(f);DOCS.push(x);logTo(OPEN,'uploaded '+(UPKIND==='proposal'?'their proposal':'a document')+': '+name);report(['uploaded '+(UPKIND==='proposal'?'their proposal':'a document')+' on '+items().find(i=>i.id===OPEN).name+': '+name],OPEN);drawItem();
+      setTimeout(()=>{x.status='read';x.cg=DEMO_CG;if(OPEN)drawItem();render();},1400);toast(UPKIND==='proposal'?'Sent to the GC. CG is reading it.':'Sent. CG is reading it for the GC.');return;}
+    const j=await call('pm-doc-up',{item:OPEN,kind:UPKIND,name,type:fd.type,data:fd.data});if(!j.ok)return;
+    x=j.doc;DOCS.push(x);logTo(OPEN,'uploaded '+(UPKIND==='proposal'?'their proposal':'a document')+': '+name);drawItem();
+    toast(UPKIND==='proposal'?'Sent to the GC. CG is reading it.':'Sent. CG is reading it for the GC.');
+    const r=await call('pm-doc-read',{id:x.id});if(r.ok){Object.assign(x,r.doc);if(OPEN)drawItem();}
+  }catch(e){toast('Couldn\'t read that file. Try another.');}
+};
+async function readDoc(id){const x=DOCS.find(d=>d.id===id);if(!x)return;x.status='reading';drawItem();
+  if(DEMO){setTimeout(()=>{x.status='read';x.cg=DEMO_CG;drawItem();},900);return;}
+  const r=await call('pm-doc-read',{id});if(r.ok)Object.assign(x,r.doc);if(!x.cg){x.status='unread';toast('CG couldn\'t read it. Open the file instead.');}drawItem();}
+async function useDoc(id,as){const x=DOCS.find(d=>d.id===id);if(!x)return;
+  if(DEMO){const f=findIt(x.item).it,c=x.cg;
+    if(as==='proposal')f.proposal={status:'received',note:(c&&c.summary)||x.name,link:'',file:x.id};
+    if(as==='notes')(f.refs=f.refs||[]).push({title:'From '+x.byName+': '+((c&&c.title)||x.name),lines:c?[c.summary].concat((c.lines||[]).map(l=>l.desc+(l.amount?' · '+l.amount:'')),(c.exclusions||[]).map(e=>'Not included: '+e)):[x.name]});
+    x.used={as,at:new Date().toISOString(),by:byMe().name};logTo(x.item,as==='proposal'?'accepted '+x.name+' as '+x.byName+'\'s proposal':as==='notes'?'added '+x.name+' to this item\'s notes':'set aside '+x.name);saveDemo();D=view();drawItem();return;}
+  const j=await call('pm-doc-use',{id,as});if(!j.ok)return;Object.assign(x,j.doc);FULL=j.data;D=view();logTo(x.item,as==='proposal'?'accepted '+x.name+' as '+x.byName+'\'s proposal':as==='notes'?'added '+x.name+' to this item\'s notes':'set aside '+x.name);drawItem();toast(as==='dismiss'?'Set aside':'Added to the project');}
 
 /* ── GC edit forms (same screen, swapped body) */
 let FORM=null;
@@ -365,7 +456,7 @@ function editItem(id,phIdx){
     '<label class="fl" for="eN">Item</label><input class="f" id="eN" value="'+esc(it.name)+'" placeholder="e.g. Electrical walkthrough">'+
     '<label class="fl" for="eNote">Short note</label><input class="f" id="eNote" value="'+esc(it.note||'')+'">'+
     '<label class="fl">Status</label>'+opts('st',[['done','Done'],['now','In progress'],['next','Up next']],it.status)+
-    '<label class="fl">Shared with</label>'+(subs.length?'<div class="opts" data-multi="who">'+subs.map(p=>'<button type="button" data-v="'+esc(p.id)+'" class="'+((it.who||[]).includes(p.id)?'on':'')+'">'+esc(p.company||p.name)+'</button>').join('')+'</div><p class="hint">Only the subs you pick see this item and its conversation.</p>':'<p class="hint">Add a sub under Team &amp; links first.</p>')+
+    '<label class="fl">Shared with</label>'+(subs.length?'<div class="opts" data-multi="who">'+subs.map(p=>'<button type="button" data-v="'+esc(p.id)+'" class="'+((it.who||[]).includes(p.id)?'on':'')+'">'+esc(plabel(p))+'</button>').join('')+'</div><p class="hint">Only the subs you pick see this item and its conversation.</p>':'<p class="hint">Add a sub under Team &amp; links first.</p>')+
     (it.cta?'':'<label class="fl" for="eW">When</label><input class="f" id="eW" value="'+esc(it.when||'')+'" placeholder="e.g. Tue, Dec 29 · 9:00 AM">'+
     '<label class="fl" for="eWh">Where</label><input class="f" id="eWh" value="'+esc(it.where||'')+'">'+
     '<label class="fl" for="eG">The goal</label><textarea class="f" id="eG">'+esc(it.goal||'')+'</textarea>'+
@@ -415,6 +506,11 @@ function closeForm(){FORM=null;if(OPEN){drawItem();$('backTxt').textContent='Bac
 document.addEventListener('click',async e=>{
   const t=e.target.closest('button,a');if(!t)return;
   if(t.dataset.open){openItem(t.dataset.open);return;}
+  if(t.dataset.up){UPKIND=t.dataset.up;$('fileIn').value='';$('fileIn').click();return;}
+  if(t.dataset.docread){readDoc(t.dataset.docread);return;}
+  if(t.dataset.docuse){useDoc(t.dataset.docuse,t.dataset.as);return;}
+  if(t.id==='meSave'){if(await saveMe(val('meN'),val('meC'),val('meP'))){EDIT_ME=false;render();toast('Saved');}return;}
+  if(t.id==='meEdit'){EDIT_ME=true;render();return;}
   if(t.dataset.ag!=null){if(!t.disabled)tick(+t.dataset.ag);return;}
   if(t.dataset.type){TYPE=t.dataset.type;const v=$('msgIn').value;drawItem();$('msgIn').value=v;$('msgIn').focus();return;}
   if(t.id==='sendBtn'){send();return;}

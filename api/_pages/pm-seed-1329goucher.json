@@ -1,5 +1,5 @@
 {
- "seedRev": 2,
+ "seedRev": 3,
  "project": {
   "address": "1329 Goucher St",
   "city": "Pacific Palisades, CA 90272",
@@ -27,9 +27,9 @@
    "id": "hvac",
    "role": "sub",
    "name": "",
-   "company": "SoCal Climate Control & Mechanical",
+   "company": "",
    "trade": "HVAC",
-   "license": "CSLB 1043665",
+   "license": "",
    "phone": "",
    "email": ""
   }
@@ -49,27 +49,27 @@
     },
     {
      "id": "hvac-walk",
-     "name": "HVAC walkthrough with SoCal Climate Control",
-     "note": "Confirm the two replacement systems and duct routes",
+     "name": "HVAC walkthrough",
+     "note": "Confirm both replacement systems and every duct route",
      "status": "now",
      "who": [
       "hvac"
      ],
-     "when": "Tue, Dec 29 · time to confirm",
-     "where": "1329 Goucher St",
-     "goal": "Walk both systems and every duct route together, so SoCal can send one accurate, itemized quote for the minimum replacement the fire requires. No guesses, no surprises later.",
+     "when": "Tue, Dec 29, 2026 · 1:00 PM",
+     "where": "1329 Goucher St, Pacific Palisades, CA 90272",
+     "goal": "Walk both systems and every duct route together, so you can send one accurate, itemized quote for the minimum replacement the fire requires. No guesses, no surprises later.",
      "agenda": [
       {
-       "text": "Unit 2 size: the priced section lists an 80,000 BTU furnace and a 4-ton coil for the 5-ton system. Which is right?"
+       "text": "Unit 2 size: the earlier report lists a 100,000 BTU furnace with a 5-ton coil in one place and an 80,000 BTU furnace with a 4-ton coil in another. Confirm what the house needs."
       },
       {
-       "text": "Ducting: the scope says 79 ft of metal duct per unit, the priced section says 119 ft. Measure the real runs."
+       "text": "Ducting: the earlier report says 79 ft of metal duct per unit in one place and 119 ft in another. Measure the real runs."
       },
       {
        "text": "Which duct runs, plenums and flex lines have to be replaced, and which (if any) can stay."
       },
       {
-       "text": "Zoning: dampers and a zoning board are listed on Unit 1 only. Does Unit 2 need zoning?"
+       "text": "Zoning: the earlier report has dampers and a zoning board on Unit 1 only. Does Unit 2 need zoning?"
       },
       {
        "text": "Return plenum: is one needed on Unit 2?"
@@ -89,7 +89,14 @@
      ],
      "refs": [
       {
-       "title": "What the Mar 15 report found",
+       "title": "About these notes",
+       "lines": [
+        "They come from an earlier HVAC report on the house, dated Mar 15. It's reference only, to help you prepare.",
+        "It isn't your scope or your quote. Tell us anywhere you see it differently on site."
+       ]
+      },
+      {
+       "title": "What an earlier HVAC report found",
        "lines": [
         "Direct fire damage, heavy smoke and ash; the front door blew open during the fires.",
         "Do not run the HVAC until it is replaced, or it will recontaminate the house.",
@@ -123,7 +130,7 @@
        ]
       },
       {
-       "title": "Not in the estimate",
+       "title": "Not in that report's estimate",
        "lines": [
         "Drywall opening and patching to reach the ducts",
         "Electrical, gas line and roof work",
@@ -132,14 +139,13 @@
       }
      ],
      "bring": [
-      "The Mar 15 report (estimate 416196268)",
       "Tape or laser measure for every duct run",
-      "Equipment cut sheets for both systems",
+      "Cut sheets for the equipment you'd install",
       "Your earliest open install dates"
      ],
      "proposal": {
       "status": "pending",
-      "note": "Not yet. Send your revised quote here after the walkthrough, built from what we confirm on site."
+      "note": "Upload your quote here after the walkthrough, built from what we confirm on site."
      }
     },
     {
@@ -191,7 +197,7 @@
      "goal": "Replace both systems and the contaminated ductwork to the scope confirmed at the walkthrough.",
      "proposal": {
       "status": "pending",
-      "note": "Waiting on the revised quote from the walkthrough."
+      "note": "Comes from the walkthrough quote."
      }
     },
     {

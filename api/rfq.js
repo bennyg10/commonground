@@ -439,7 +439,7 @@ function sanitizePm(d, prev) {
   const was = Object.fromEntries((((prev || {}).people) || []).map((p) => [p.id, p]));
   const ids = new Set(), uid = (v, pre) => { let id = T(v, 24).replace(/[^a-z0-9-]/gi, '') || pre + Math.random().toString(36).slice(2, 8); while (ids.has(id)) id += 'x'; ids.add(id); return id; };
   const people = arr(d.people, 30, (p) => {
-    if (!p || !(p.name || p.company)) return null;
+    if (!p || !(p.name || p.company || p.trade)) return null;
     const id = uid(p.id, 'p'), role = ['pm', 'gc', 'sub'].includes(p.role) ? p.role : 'sub';
     const key = role === 'pm' ? undefined : ((was[id] && was[id].key) || token(18));   // private links are made here, never taken from the browser
     const tier = role === 'pm' ? 1 : role === 'gc' ? (+p.tier === 1 ? 1 : 2) : undefined;   // Tier 1 = master controls, Tier 2 = GC/PM who reports to Tier 1
@@ -512,9 +512,41 @@ async function pmReport(slug, by, lines, item) {
   for (const t of lines) await redis(['LPUSH', PM_ACT(slug), JSON.stringify({ at, by, text: T(t, 300), item: item || '' })]);
   await redis(['LTRIM', PM_ACT(slug), '0', '199']);
 }
+const PM_DOCS = (s) => `cg:pmdocs:${s}`, PM_DOC_TYPES = ['application/pdf', 'image/jpeg', 'image/png', 'image/webp'], PM_DOC_MAX = 4_000_000; // base64 chars ≈ 3 MB
+const pmDocsList = async (slug) => (await getJSON(PM_DOCS(slug)).catch(() => null)) || [];
+// what a sub sees of their own upload (CG's read and the GC's decision stay with the GC side)
+const pmDocPublic = (x, gc) => (gc ? x : { id: x.id, item: x.item, kind: x.kind, name: x.name, type: x.type, size: x.size, at: x.at, by: x.by, byId: x.byId, byName: x.byName, note: x.note, state: x.used ? 'added' : 'review' });
+// CG filter: read the raw document and pull out what the GC needs, checked against the item's own questions
+async function pmReadDoc(slug, doc, it) {
+  if (!process.env.ANTHROPIC_API_KEY) return null;
+  const data = await redis(['GET', `cg:file:${doc.id}`]).catch(() => null);
+  if (!data) return null;
+  const block = doc.type === 'application/pdf' ? { type: 'document', source: { type: 'base64', media_type: 'application/pdf', data } } : { type: 'image', source: { type: 'base64', media_type: doc.type, data } };
+  const qs = (it.agenda || []).map((a, i) => `${i + 1}. ${a.text}`).join('\n');
+  const prompt = `You are Common Ground's document filter for a residential construction project. A ${doc.byTrade || 'subcontractor'} uploaded this ${doc.kind === 'proposal' ? 'proposal / quote' : 'document'} for the item "${it.name}".
+Read it and reply with ONLY a JSON object, no prose:
+{"title":"what the document is, a few words","company":"company on the document or empty","summary":"two plain sentences on what it covers","total":"the total price exactly as written, or empty","lines":[{"desc":"line item or scope piece","amount":"price as written, or empty"}],"exclusions":["what it says is not included"],"schedule":"dates or durations it gives, or empty","answers":[{"q":1,"a":"what the document says about that question, or empty"}],"flags":["anything unclear, missing or that conflicts with the questions"]}
+The questions the GC needs answered for this item:
+${qs || '(none listed)'}
+Only report what is in the document. Never invent prices, quantities or dates.`;
+  try {
+    const resp = await fetch(process.env.CG_ANTHROPIC_URL || 'https://api.anthropic.com/v1/messages', {
+      method: 'POST', headers: { 'Content-Type': 'application/json', 'x-api-key': process.env.ANTHROPIC_API_KEY, 'anthropic-version': '2023-06-01' },
+      body: JSON.stringify({ model: process.env.CG_AI_MODEL || 'claude-sonnet-5', max_tokens: 3000, messages: [{ role: 'user', content: [block, { type: 'text', text: prompt }] }] }),
+    });
+    const j = await resp.json().catch(() => ({}));
+    if (!resp.ok) return null;
+    const text = (j.content || []).filter((c) => c.type === 'text').map((c) => c.text).join('\n'), m = text.match(/\{[\s\S]*\}/);
+    const x = m ? JSON.parse(m[0]) : null;
+    if (!x) return null;
+    return { title: T(x.title, 120), company: T(x.company, 120), summary: T(x.summary, 600), total: T(x.total, 60), schedule: T(x.schedule, 200),
+      lines: arr(x.lines, 60, (l) => (l && l.desc ? { desc: T(l.desc, 240), amount: T(l.amount, 40) } : null)), exclusions: strs(x.exclusions, 20, 240),
+      answers: arr(x.answers, 30, (a) => (a && a.a ? { q: Math.max(1, Math.min(30, +a.q || 1)), a: T(a.a, 400) } : null)), flags: strs(x.flags, 12, 300), at: nowIso() };
+  } catch (e) { return null; }
+}
 const pmItems = (d) => d.phases.flatMap((ph) => ph.items);
 const pmCanItem = (who, it) => !!it && (who.role === 'gc' || (who.role === 'sub' && (it.who || []).includes(who.me.id)));
-const pmBy = (who) => ({ id: who.me.id, name: who.me.name || who.me.company, company: who.me.company, role: who.me.role, tier: who.tier || undefined });
+const pmBy = (who) => ({ id: who.me.id, name: who.me.name || who.me.company || who.me.trade || 'Sub', company: who.me.company, role: who.me.role, tier: who.tier || undefined });
 function pmPublic(r, who) {
   const d = JSON.parse(JSON.stringify(r.data)), nokey = (p) => { delete p.key; return p; };
   if (who.role === 'gc') { d.people.forEach(nokey); return d; }
@@ -557,6 +589,8 @@ async function requireAdmin(req, res) {
   return u;
 }
 
+export const config = { api: { bodyParser: { sizeLimit: '4.5mb' } } };   // project documents up to 3 MB
+
 export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
   const q = req.query || {};
@@ -591,6 +625,7 @@ export default async function handler(req, res) {
         return sendHtml(res, inject(readPage('progress.html'), 'CG_PM', { slug: pubSlug, role: who.role, demo: !!who.demo, admin: !!who.admin, me: who.me ? { id: who.me.id, name: who.me.name, company: who.me.company, role: who.me.role, trade: who.me.trade, tier: who.me.tier } : null,
           g: who.role === 'gc' && !who.admin && !who.demo ? String(q.g || '') : '', s: who.role === 'sub' ? String(q.s || '') : '',
           tier: who.tier || 0, activity: who.tier === 1 && !who.demo ? ((await redis(['LRANGE', PM_ACT(slug), '0', '39']).catch(() => [])) || []).map((x) => { try { return JSON.parse(x); } catch (e) { return null; } }).filter(Boolean) : [],
+          docs: who.role === 'client' ? [] : (await pmDocsList(slug)).filter((x) => pmItems(data).some((i) => i.id === x.item) && (who.role === 'gc' || x.byId === who.me.id)).map((x) => pmDocPublic(x, who.role === 'gc')),
           data, msgs: th.msgs, seen: th.seen, approvedAt: r.approvedAt || '', updatedAt: r.updatedAt, links: who.role === 'gc' && !who.demo ? pmLinks(req, r, slug, who) : null }));
       }
       if (view === 'proposal') {
@@ -659,6 +694,18 @@ export default async function handler(req, res) {
       return res.status(200).send(Buffer.from(b64, 'base64'));
     }
 
+    // ── project page: a document someone uploaded, raw, to the GC side or the person who sent it
+    if (req.method === 'GET' && action === 'pm-file') {
+      const r = await loadPm(slug); if (!r) return res.status(404).end();
+      const who = await pmWho(req, r, String(q.g || ''), String(q.s || ''));
+      const x = (await pmDocsList(slug)).find((d) => d.id === clean(String(q.id || ''), 40));
+      if (!x || who.role === 'client' || (who.role === 'sub' && x.byId !== who.me.id)) return res.status(404).end();
+      const data = await redis(['GET', `cg:file:${x.id}`]);
+      if (!data) return res.status(404).end();
+      res.setHeader('Content-Type', x.type); res.setHeader('Content-Disposition', `inline; filename="${x.name.replace(/[^\w.\- ]/g, '_')}"`); res.setHeader('Cache-Control', 'private, max-age=600');
+      return res.status(200).send(Buffer.from(data, 'base64'));
+    }
+
     // ── public: homeowner approves or asks to discuss the proposal
     if (req.method === 'POST' && action === 'proposal-respond') {
       if (await rateLimited(`cg:rl:prop:${ip(req)}`, 10, 3600)) return res.status(429).json({ ok: false, error: 'Too many messages from this connection. Try again later.' });
@@ -694,7 +741,7 @@ export default async function handler(req, res) {
     }
 
     // ── project page: GC saves, anyone on an item posts to its thread, checks agenda lines, marks it seen
-    if (req.method === 'POST' && ['pm-save', 'pm-msg', 'pm-check', 'pm-seen'].includes(action)) {
+    if (req.method === 'POST' && ['pm-save', 'pm-msg', 'pm-check', 'pm-seen', 'pm-me', 'pm-doc-up', 'pm-doc-read', 'pm-doc-use'].includes(action)) {
       const r = await loadPm(slug);
       if (!r) return res.status(404).json({ ok: false, error: 'Project not found' });
       const who = await pmWho(req, r, String(b.g || ''), String(b.s || ''));
@@ -712,10 +759,58 @@ export default async function handler(req, res) {
         if (report.length) await pmReport(slug, by, report);
         return res.status(200).json({ ok: true, data: pmPublic(r, who), links: pmLinks(req, r, slug, who), updatedAt: r.updatedAt });
       }
+      if (action === 'pm-me') {   // anyone with a link can put their own name and mobile on the team card
+        const p = r.data.people.find((x) => x.id === who.me.id);
+        if (!p) return res.status(400).json({ ok: false, error: 'Open your private link to do this.' });
+        const nm = T(b.name, 80), ph = T(b.phone, 40), co = T(b.company, 120);
+        if (!nm) return res.status(400).json({ ok: false, error: 'Add your name' });
+        const was = p.name; p.name = nm; if (ph) p.phone = ph; if (co && p.role === 'sub') p.company = co;
+        r.updatedAt = nowIso(); await setJSON(PM_KEY(slug), r);
+        if (who.role === 'sub' || who.tier === 2) await pmReport(slug, pmBy({ me: p, tier: who.tier }), [was ? `changed their name to ${nm}` : `added their name: ${nm}${p.trade ? ' (' + p.trade + ')' : ''}`]);
+        return res.status(200).json({ ok: true, me: { id: p.id, name: p.name, company: p.company, role: p.role, trade: p.trade, tier: p.tier, phone: p.phone } });
+      }
+      if (action === 'pm-doc-read' || action === 'pm-doc-use') {
+        const list = await pmDocsList(slug), x = list.find((d) => d.id === clean(String(b.id || ''), 40));
+        const it = x && pmItems(r.data).find((i) => i.id === x.item);
+        if (!x || !it || !(who.role === 'gc' || x.byId === who.me.id)) return res.status(404).json({ ok: false, error: 'Document not found' });
+        if (action === 'pm-doc-read') {
+          if (x.cg) return res.status(200).json({ ok: true, doc: pmDocPublic(x, who.role === 'gc') });
+          if (await rateLimited(`cg:rl:pmread:${slug}`, 30, 3600)) return res.status(429).json({ ok: false, error: 'CG is busy reading documents. Try again shortly.' });
+          const cg = await pmReadDoc(slug, x, it);
+          x.status = cg ? 'read' : 'unread'; if (cg) x.cg = cg;
+          await setJSON(PM_DOCS(slug), list);
+          return res.status(200).json({ ok: true, doc: pmDocPublic(x, who.role === 'gc') });
+        }
+        if (who.role !== 'gc') return res.status(403).json({ ok: false, error: 'Only the GC adds documents to the project.' });
+        const as = ['proposal', 'notes', 'dismiss'].includes(b.as) ? b.as : 'notes', by = pmBy(who);
+        if (as === 'proposal') it.proposal = { status: 'received', note: (x.cg && x.cg.summary) || `${x.name}, uploaded ${x.at.slice(0, 10)}`, link: '', file: x.id };
+        if (as === 'notes') { (it.refs = it.refs || []).push({ title: `From ${x.byName}: ${(x.cg && x.cg.title) || x.name}`, lines: x.cg ? [x.cg.summary].concat((x.cg.lines || []).map((l) => l.desc + (l.amount ? ' · ' + l.amount : '')), (x.cg.exclusions || []).map((e) => 'Not included: ' + e), x.cg.schedule ? ['Schedule: ' + x.cg.schedule] : []).filter(Boolean).slice(0, 30) : [x.name] }); }
+        x.used = { as, at: nowIso(), by: by.name };
+        await setJSON(PM_DOCS(slug), list); r.updatedAt = nowIso(); await setJSON(PM_KEY(slug), r);
+        await pmLog(slug, it.id, by, as === 'proposal' ? `accepted ${x.name} as ${x.byName}'s proposal` : as === 'notes' ? `added ${x.name} to this item's notes` : `set aside ${x.name}`);
+        if (who.tier === 2) await pmReport(slug, by, [`${as === 'proposal' ? 'accepted' : as === 'notes' ? 'added' : 'set aside'} ${x.byName}'s ${x.name} on ${it.name}`], it.id);
+        return res.status(200).json({ ok: true, doc: x, data: pmPublic(r, who) });
+      }
       const it = pmItems(r.data).find((i) => i.id === clean(String(b.item || ''), 30));
       if (!pmCanItem(who, it)) return res.status(403).json({ ok: false, error: 'This item isn\'t shared with you.' });
       if (action === 'pm-seen') { await redis(['HSET', PM_SEEN(slug, it.id), who.me.id, nowIso()]); return res.status(200).json({ ok: true }); }
       if (await rateLimited(`cg:rl:pm:${ip(req)}`, 120, 3600)) return res.status(429).json({ ok: false, error: 'Too many messages. Try again later.' });
+      if (action === 'pm-doc-up') {
+        if (await rateLimited(`cg:rl:pmdoc:${ip(req)}`, 30, 86400)) return res.status(429).json({ ok: false, error: 'Too many uploads today.' });
+        const type = clean(String(b.type || ''), 40), data = typeof b.data === 'string' ? b.data : '';
+        if (!PM_DOC_TYPES.includes(type)) return res.status(400).json({ ok: false, error: 'Upload a PDF or a photo (JPG, PNG).' });
+        if (!data || data.length > PM_DOC_MAX || !/^[A-Za-z0-9+/=]+$/.test(data)) return res.status(413).json({ ok: false, error: 'That file is over 3 MB. Send a smaller PDF, or photos of the pages.' });
+        const list = await pmDocsList(slug);
+        if (list.length >= 200) return res.status(409).json({ ok: false, error: 'This project has too many documents.' });
+        const kind = b.kind === 'proposal' ? 'proposal' : 'doc', by = pmBy(who);
+        const x = { id: 'pmd' + Date.now().toString(36) + token(3).replace(/[^a-zA-Z0-9]/g, ''), item: it.id, kind, name: T(b.name, 160) || (kind === 'proposal' ? 'Proposal' : 'Document'), type, size: Math.round(data.length * 0.75),
+          note: T(b.note, 600), at: nowIso(), byId: who.me.id, byName: who.me.company || who.me.name || who.me.trade || 'Sub', byTrade: who.me.trade || '', by: by.name || by.company || who.me.trade || '', status: 'reading' };
+        await redis(['SET', `cg:file:${x.id}`, data]);
+        list.push(x); await setJSON(PM_DOCS(slug), list);
+        await pmLog(slug, it.id, by.name ? by : Object.assign(by, { name: x.byName }), `uploaded ${kind === 'proposal' ? 'their proposal' : 'a document'}: ${x.name}`);
+        if (who.tier === 2 || who.role === 'sub') await pmReport(slug, by.name ? by : Object.assign(by, { name: x.byName }), [`uploaded ${kind === 'proposal' ? 'their proposal' : 'a document'} on ${it.name}: ${x.name}`], it.id);
+        return res.status(200).json({ ok: true, doc: pmDocPublic(x, who.role === 'gc') });
+      }
       if (action === 'pm-check') {
         const a = (it.agenda || [])[+b.i];
         if (!a) return res.status(400).json({ ok: false, error: 'No such line' });
@@ -725,6 +820,7 @@ export default async function handler(req, res) {
         if (who.tier === 2) await pmReport(slug, pmBy(who), [`${a.done ? 'checked' : 'unchecked'} “${T(a.text, 80)}” on ${it.name}`], it.id);
         return res.status(200).json({ ok: true, line: a });
       }
+      if (!who.me.name && b.name) { const p = r.data.people.find((x) => x.id === who.me.id); if (p) { p.name = T(b.name, 80); who.me = p; await setJSON(PM_KEY(slug), r); } }
       const text = T(b.text, 4000), type = PM_TYPES.includes(b.type) ? b.type : 'note';
       if (!text) return res.status(400).json({ ok: false, error: 'Write a message first' });
       const m = { id: token(6), at: nowIso(), by: pmBy(who), type, text };
