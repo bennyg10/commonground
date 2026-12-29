@@ -384,6 +384,10 @@ function sanitizeDoc(d) {
       milestones: arr(pay.milestones, 12, (x) => (x && (x.name || x.pct) ? { name: T(x.name, 120), desc: T(x.desc, 200), pct: num(x.pct, 100) } : null)), note: T(pay.note, 600) },
     terms: arr(d.terms, 12, (x) => (x && (x.title || x.text || (x.items || []).length) ? { title: T(x.title, 120), text: T(x.text, 1500), items: strs(x.items, 20, 300) } : null)),
     accept: { title: T(ac.title, 120), sub: T(ac.sub, 600), fine: T(ac.fine, 400) },
+    progress: d.progress && typeof d.progress === 'object' ? (() => { const pr = d.progress, st = (v) => (['done', 'now', 'next'].includes(v) ? v : 'next');
+      return { title: T(pr.title, 120), sub: T(pr.sub, 600),
+        phases: arr(pr.phases, 12, (x) => (x && x.name ? { name: T(x.name, 120), status: st(x.status), items: arr(x.items, 20, (i) => (i && i.name ? { name: T(i.name, 200), note: T(i.note, 300), status: st(i.status) } : null)) } : null)),
+        payments: arr(pr.payments, 30, (x) => (x && (x.label || x.amount) ? { label: T(x.label, 120), date: T(x.date, 40), amount: num(x.amount, 1e8) } : null)) }; })() : undefined,
   };
 }
 // The master sheet holds the GC's own prices. This is the only form of it that ever goes to the client page:
