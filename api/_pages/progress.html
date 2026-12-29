@@ -125,6 +125,9 @@ button.it:hover{background:rgba(255,255,255,.45)}
 h1 .acc{color:#ED732F}
 .back-prop{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-top:28px;border:1px solid var(--line);background:var(--s2);border-radius:14px;padding:16px}
 .back-prop .cta{margin-top:0}
+.ag-note{padding:0 14px 12px 48px}
+.ag-note textarea{min-height:52px;font-size:14.5px;background:#fff}
+.ag-saved{display:block;font-size:12px;color:var(--fg3);margin-top:4px;min-height:14px}
 .pfoot{margin:40px 0 0;padding:26px 0 calc(40px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);display:flex;flex-direction:column;gap:4px;text-align:center;align-items:center}
 .pfoot .brand{font-size:14px;margin-bottom:4px}
 .foot{color:var(--fg3);font-size:12.5px;padding:40px 0 60px}
@@ -489,7 +492,7 @@ function drawItem(){
   if(ROLE==='gc')h+='<div style="margin-top:12px"><button class="cta sm ghost" id="editItem">Edit this item</button></div>';
   if(it.goal)h+='<div class="blk"><div class="eyebrow">The goal</div><p class="goal">'+esc(it.goal)+'</p></div>';
   if((it.agenda||[]).length){const dn=it.agenda.filter(a=>a.done).length;
-    h+='<div class="blk"><div class="eyebrow">What we\'re confirming · '+dn+' of '+it.agenda.length+'</div><div class="ag">'+it.agenda.map((a,i)=>'<button class="ag-r'+(a.done?' on':'')+'" data-ag="'+i+'"'+(canTick(it)?'':' disabled')+'><span class="box">'+SVG.check+'</span><span><span class="ag-t" style="display:block">'+esc(a.text)+'</span>'+(a.done&&a.by?'<span class="ag-by" style="display:block">✓ '+esc(a.by)+' · '+esc(pt(a.at))+'</span>':'')+'</span></button>').join('')+'</div><p class="hint">Tick each one on site. Every tick is recorded below with who and when.</p></div>';}
+    h+='<div class="blk"><div class="eyebrow">What we\'re confirming · '+dn+' of '+it.agenda.length+'</div><div class="ag">'+it.agenda.map((a,i)=>'<button class="ag-r'+(a.done?' on':'')+'" data-ag="'+i+'"'+(canTick(it)?'':' disabled')+'><span class="box">'+SVG.check+'</span><span><span class="ag-t" style="display:block">'+esc(a.text)+'</span>'+(a.done&&a.by?'<span class="ag-by" style="display:block">✓ '+esc(a.by)+' · '+esc(pt(a.at))+'</span>':'')+'</span></button>'+(ROLE==='gc'?'<div class="ag-note"><textarea class="f" data-agnote="'+i+'" rows="2" placeholder="What we found, what was decided" data-nt>'+esc(a.note||'')+'</textarea><span class="ag-saved" id="agS'+i+'">'+(a.note&&a.noteAt?esc('Saved · '+(a.noteBy||'')+' · '+pt(a.noteAt)):'')+'</span></div>':'')).join('')+'</div><p class="hint">Tick each one on site. Every tick is recorded below with who and when.</p></div>';}
   if((it.refs||[]).length)h+='<div class="blk"><div class="eyebrow">What we already know</div>'+it.refs.map((r,i)=>'<details class="ref"'+(i===0?' open':'')+'><summary>'+esc(r.title)+'</summary><ul>'+r.lines.map(l=>'<li>'+esc(l)+'</li>').join('')+'</ul></details>').join('')+'</div>';
   if((it.bring||[]).length)h+='<div class="blk"><div class="eyebrow">Bring with you</div><ul class="bring">'+it.bring.map(b=>'<li>'+esc(b)+'</li>').join('')+'</ul></div>';
   const myDocs=DOCS.filter(x=>x.item===it.id&&(ROLE==='gc'||(ME&&x.byId===ME.id)));
@@ -677,6 +680,13 @@ document.addEventListener('click',async e=>{
 });
 $('scrBack').onclick=()=>{if(FORM){closeForm();return;}if(history.state&&history.state.i)history.back();else{closeItem();history.replaceState(null,'',location.pathname+location.search);}};
 window.addEventListener('popstate',()=>{FORM=null;const m=location.hash.match(/^#i=(.+)$/);if(m)openItem(decodeURIComponent(m[1]),false);else if(OPEN)closeItem();});
+const NT={};
+async function saveNote(i,v){const it=items().find(x=>x.id===OPEN);if(!it)return;const a=it.agenda[i];if((a.note||'')===v)return;const S=$('agS'+i);if(S)S.textContent='Saving…';
+  if(DEMO){const f=findIt(OPEN).it.agenda[i];Object.assign(f,{note:v,noteBy:byMe().name,noteAt:new Date().toISOString()});if(v)logTo(OPEN,'noted on “'+a.text.split(':')[0]+'”: '+v);saveDemo();D=view();if(S)S.textContent='Saved · '+byMe().name+' · '+pt(f.noteAt);return;}
+  const j=await call('pm-check',{item:OPEN,i,note:v});if(!j.ok){if(S)S.textContent='Not saved. Check your connection.';return;}
+  const f=FULL.phases.flatMap(p=>p.items).find(x=>x.id===OPEN);f.agenda[i]=j.line;D=view();if(v)logTo(OPEN,'noted on “'+a.text.split(':')[0]+'”: '+v);if(S)S.textContent='Saved · '+(j.line.noteBy||'')+' · '+pt(j.line.noteAt);}
+document.addEventListener('input',e=>{const n=e.target.dataset&&e.target.dataset.agnote;if(n!=null){clearTimeout(NT[n]);const v=e.target.value.trim();NT[n]=setTimeout(()=>saveNote(+n,v),1200);}});
+document.addEventListener('focusout',e=>{const n=e.target.dataset&&e.target.dataset.agnote;if(n!=null){clearTimeout(NT[n]);saveNote(+n,e.target.value.trim());}});
 document.addEventListener('input',e=>{if(e.target.id==='msgIn'){e.target.style.height='auto';e.target.style.height=Math.min(200,e.target.scrollHeight)+'px';}});
 document.addEventListener('keydown',e=>{if(e.target.id==='msgIn'&&e.key==='Enter'&&(e.metaKey||e.ctrlKey)){e.preventDefault();send();}});
 

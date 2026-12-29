@@ -456,7 +456,7 @@ function sanitizePm(d, prev) {
     // home: the brief shared with the homeowner, in her words
     home: x.home && x.home.on ? { on: true, goal: T(x.home.goal, 1500), about: strs(x.home.about, 6, 300) } : undefined,
     when: T(x.when, 80), where: T(x.where, 160), goal: T(x.goal, 1500),
-    agenda: arr(x.agenda, 30, (a) => (a && a.text ? { text: T(a.text, 400), done: !!a.done, by: T(a.by, 80), at: T(a.at, 40) } : null)),
+    agenda: arr(x.agenda, 30, (a) => (a && a.text ? { text: T(a.text, 400), done: !!a.done, by: T(a.by, 80), at: T(a.at, 40), note: T(a.note, 3000), noteBy: T(a.noteBy, 80), noteAt: T(a.noteAt, 40) } : null)),
     refs: arr(x.refs, 10, (r) => (r && (r.title || (r.lines || []).length) ? { title: T(r.title, 120), lines: strs(r.lines, 30, 300) } : null)),
     bring: strs(x.bring, 20, 300),
     proposal: x.proposal && typeof x.proposal === 'object' ? { status: x.proposal.status === 'received' ? 'received' : 'pending', note: T(x.proposal.note, 1000), ask: T(x.proposal.ask, 1000), by: T(x.proposal.by, 30), file: T(x.proposal.file, 40), link: /^https:\/\//.test(String(x.proposal.link || '')) ? T(x.proposal.link, 500) : '' } : undefined,
@@ -586,11 +586,13 @@ function pmPublic(r, who) {
   if (who.role === 'sub') {
     const me = r.data.people.find((p) => p.id === who.me.id) || who.me;
     d.phases = d.phases.map((ph) => Object.assign(ph, { items: ph.items.filter((i) => pmSees(r.data, me, i)) })).filter((ph) => ph.items.length);
+    d.phases.forEach((ph) => ph.items.forEach((i) => (i.agenda || []).forEach((a) => { delete a.note; delete a.noteBy; delete a.noteAt; })));
     if (me.bidFor) d.phases.forEach((ph) => ph.items.forEach((i) => { if (i.proposal) i.proposal = { status: i.proposal.by === me.id ? 'received' : 'pending', note: i.proposal.by === me.id ? i.proposal.note : (i.proposal.ask || (i.proposal.status === 'pending' ? i.proposal.note : '')) }; }));
     d.people = d.people.filter((p) => p.role !== 'sub' || p.id === who.me.id).map(nokey);
     d.project = { address: d.project.address, city: d.project.city, title: d.project.title };
     return d;
   }
+  d.phases.forEach((ph) => ph.items.forEach((i) => (i.agenda || []).forEach((a) => { delete a.note; delete a.noteBy; delete a.noteAt; })));
   d.phases.forEach((ph) => ph.items.forEach((i) => {
     if (i.home && i.home.on) {   // the homeowner gets the same checklist and review notes, without the trade's bring list or proposal
       if (i.home.goal) i.goal = i.home.goal;
@@ -965,6 +967,15 @@ export default async function handler(req, res) {
       if (action === 'pm-check') {
         const a = (it.agenda || [])[+b.i];
         if (!a) return res.status(400).json({ ok: false, error: 'No such line' });
+        if (typeof b.note === 'string') {   // the GC side's walkthrough note on one checklist line
+          if (who.role !== 'gc') return res.status(403).json({ ok: false, error: 'Only the GC side takes notes here.' });
+          const nt = T(b.note, 3000); if (nt === (a.note || '')) return res.status(200).json({ ok: true, line: a });
+          a.note = nt; a.noteBy = who.me.name || who.me.company; a.noteAt = nowIso();
+          await setJSON(PM_KEY(slug), r);
+          if (nt) await pmLog(slug, it.id, pmBy(who), `noted on “${T(a.text.split(':')[0], 80)}”: ${T(nt, 400)}`);
+          if (who.tier === 2 && nt) await pmReport(slug, pmBy(who), [`noted on ${it.name}: ${T(nt, 120)}`], it.id);
+          return res.status(200).json({ ok: true, line: a });
+        }
         a.done = !!b.done; a.by = a.done ? (who.me.name || who.me.company) : ''; a.at = a.done ? nowIso() : '';
         await setJSON(PM_KEY(slug), r);
         if (who.me.bidFor && who.me.status !== 'hired') return res.status(403).json({ ok: false, error: 'The GC ticks these on site.' });
