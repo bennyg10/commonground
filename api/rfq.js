@@ -492,6 +492,10 @@ async function loadPm(slug) {
     r.mig = 4; if (storageReady()) await setJSON(PM_KEY(slug), r);
   }
   if ((+r.mig || 0) < 5 && slug === '1329goucher') { r.data.project.askLang = false; r.mig = 5; if (storageReady()) await setJSON(PM_KEY(slug), r); }   // Goucher: toggle only (Ben, Dec 28)
+  if ((+r.mig || 0) < 6 && slug === '1329goucher') {   // walkthrough moved to Sat, Jan 2 at 9 AM (Ben, Jan 1)
+    const it = pmItems(r.data).find((i) => i.id === 'hvac-walk'); if (it && /Dec 29/.test(it.when || '')) it.when = 'Sat, Jan 2, 2027 · 9:00 AM';
+    r.mig = 6; if (storageReady()) await setJSON(PM_KEY(slug), r);
+  }
   r.slug = slug;
   if (r.approvedAt === '2026-12-29T02:19:12.125Z') { r.approvedAt = ''; if (storageReady()) await setJSON(PM_KEY(slug), r); }   // Dec 28 test click on a preview link, not Maria
   return r;
